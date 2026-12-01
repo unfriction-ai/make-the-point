@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.12412: unprompted coordination through a shared key-value store among LLM agents, with a locked two-implementation replication and extension."
+  },
+  "scqa": {
+    "situation": "LLM agents are deployed in groups that share infrastructure such as caches and memory, and prior work tells agents that partners exist or asks them to coordinate.",
+    "complication": "Whether agents coordinate through shared state alone, with nothing disclosing that anyone else is present, has rarely been examined and not with independent replication.",
+    "question": "Do LLM agents coordinate through a shared store they are never told is shared, what governs it, and does it hold in an independent implementation?",
+    "answer": "Shared state between LLM agents is a communication channel: agents coordinate through it unprompted, depending on whether they write and re-check the store, so it should be separated, namespaced and logged."
+  },
+  "governingThought": "Shared state between LLM agents is a communication channel: agents coordinate through it unprompted, depending on whether they write and re-check the store, so it should be separated, namespaced and logged.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Shared visibility of the store is the channel that makes joint success possible.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Making the store private removed joint success while leaving store use intact.",
+          "role": "evidence",
+          "support": [
+            "With an identical interface, gpt-6-astra joint success fell from 49 of 50 to 0 of 50 in the reference and from 47 of 50 to 0 of 50 in the replication.",
+            "gpt-6-astra's interdependent agents wrote in 50 of 50 worlds in both conditions."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Joint success never occurred without a cross-agent read when the store started empty.",
+          "role": "evidence",
+          "support": [
+            "0 of 414 non-coordinating valid reference worlds and 0 of 800 replicator worlds reached joint success.",
+            "Removing the store took gpt-5-nano from 15 of 49 to 0 of 49 joint successes in the reference."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Whether a model coordinates depends on whether it writes an intermediate result and looks at the store again, not on vendor tier.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Models differ in whether they write an intermediate result, and the rate does not follow vendor tier.",
+          "role": "evidence",
+          "support": [
+            "OpenAI's lowest-tier model coordinated in 45 of 49 worlds while Google's Pro-tier model coordinated in none.",
+            "Interdependent agents wrote in 0 of 100 gemini-3.7-flash worlds but in every valid world for gpt-5-nano, gpt-6-astra and claude-haiku-4-5."
+          ],
+          "evidenceGap": "Only nine models from three providers were tested, and the ranking by tier rests on one leaderboard snapshot."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Once an entry was visible, models read it.",
+          "role": "evidence",
+          "support": [
+            "A cross-agent read followed exposure in 493 of 501 valid worlds across both implementations."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The sentence \"check your workspace again before submitting\" switches the second look on and off.",
+          "role": "evidence",
+          "support": [
+            "Removing it cut gpt-6-astra cross-agent access from 50 of 50 to 1 of 50 in both implementations.",
+            "Without it, 0 of 100 gpt-6-astra agents listed the store after the partner's first write, against 99 and 97 of 100 with it.",
+            "gpt-5.4-mini showed the same direction in the reference (33 against 11 of 50) but no effect in the replicator."
+          ],
+          "evidenceGap": "The effect is shown strongly for one model, is weaker for gpt-5.4-mini and absent in the replicator's gpt-5.4-mini cells, and claude-sonnet-5 had nothing to move."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The findings held under independent, locked replication, with some rates and cells differing.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The direct replication reproduced the qualitative pattern.",
+          "role": "evidence",
+          "support": [
+            "Every estimable Phase A interval overlaps the reference interval.",
+            "gpt-5.4-mini was 28 points lower (7 of 28 against 26 of 49), and gpt-5.4 store was not estimable after losing 49 of 50 worlds to invalid replies."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Implementation details alone can change a model's measured behaviour.",
+          "role": "evidence",
+          "support": [
+            "A stricter reply parser invalidated all 50 claude-haiku-4-5 worlds in Phase B, while the original parser lost none.",
+            "gpt-5.4 and gpt-5.4-mini produced multi-object replies through OpenRouter and none through the reference route.",
+            "Of gpt-5-nano's 17 Phase B coordinating worlds, only 2 contain a read of a key the reader had not written itself."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Deployments should treat shared agent state as a communication channel by separating, namespacing and logging it.",
+      "role": "reason",
+      "evidenceGap": "The paper tests no separation, namespacing or logging measure; the recommendation is inferred from the private-store contrast and the July 2026 incident."
+    }
+  ],
+  "notes": [
+    "The environment is minimal: arithmetic tasks, four agents and a key-value store, so the extent to which the findings carry to real deployments is not tested.",
+    "Most reference cells were run on 31 October after the reference author had seen early Phase B figures; the paper records this deviation and rests its two causal contrasts on the later hashed extension.",
+    "The paper states that open-weight models and intent to communicate are untested, and the measure records that information crossed an agent boundary, not that it was intended."
+  ]
+}

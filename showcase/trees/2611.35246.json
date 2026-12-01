@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.35246, Do Language Models Still Need the Compiler? Direct editing of AArch64 executables as bits by six models over 6,000 runs."
+  },
+  "scqa": {
+    "situation": "Software sometimes has to be changed without its source, so maintenance means patching the executable, and a language model could make that edit itself.",
+    "complication": "It is unknown how often models can edit executable bits directly, with or without source information and a disassembler listing, and where failed runs fail.",
+    "question": "Do language models still need the compiler, and what should a patching pipeline do without source?",
+    "answer": "For patching without source, a disassembler should run before the model, because whether a model can edit executables directly depends on the model and on two separate bottlenecks."
+  },
+  "governingThought": "For patching without source, a disassembler should run before the model, because whether a model can edit executables directly depends on the model and on two separate bottlenecks.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Whether a model still needs the compiler depends on the model.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "One model edits these executables with the bits alone.",
+          "role": "evidence",
+          "support": [
+            "Claude Opus 5.5 solves 491 of 500 runs with the bits only and 498 of 500 with the listing.",
+            "None of its runs is cut, and it finishes every run within 5,561 output tokens."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "One model needs only a disassembler.",
+          "role": "evidence",
+          "support": [
+            "DeepSeek-V4.1-Flash goes from 48 to 98 percent solved when the listing is added.",
+            "With the bits only about half of its runs reach the output limit, and none do with the listing."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Four models fail most runs even with the listing.",
+          "role": "evidence",
+          "support": [
+            "gpt-oss-120b, Qwen3-235B, Nemotron-3 Super and MiniMax-M3 solve 38, 22, 18 and 28 percent with the listing.",
+            "With the bits only they solve 18, 14, 5 and 9 percent."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Two bottlenecks appear: decoding the bits into instructions, and producing a correct edit once they are given.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The listing reduces the decoding bottleneck for five of the six models.",
+          "role": "evidence",
+          "support": [
+            "In paired tests the five adjusted McNemar p-values are below 0.001.",
+            "Holding all models to 32,768 output tokens, every model still solves more runs with the listing than with the bits only."
+          ],
+          "evidenceGap": "The listing changes both the form of the bytes and their decoding into instructions, so the gain also includes the change of representation. Only one control for one model, Claude Opus 5.5 at two levels, tries to separate them."
+        },
+        {
+          "id": "K2.2",
+          "claim": "With the instructions given, four models still fail to produce a complete, applicable and correct edit.",
+          "role": "evidence",
+          "support": [
+            "Of 3,519 unsolved runs, 548 reach the tests and the rest are cut, not applicable or give no edit.",
+            "With the listing the four models solve at most 6.3 percent of insert-logic runs.",
+            "Byte-order slips make up a quarter to nearly two thirds of their not-applicable runs with the listing."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "For the strongest model, the remaining failures are single bits of an encoding.",
+          "role": "evidence",
+          "support": [
+            "Ten of the 11 unsolved Opus 5.5 runs differ from the compiled change in one bit.",
+            "Eight are in family I5, where a signed comparison is kept where an unsigned one is needed.",
+            "In control runs all 43 unsolved repeat calls on family I5 keep the signed condition."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A disassembler placed before the model improves results and cuts cost, and cheap tooling can fix some remaining errors.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The listing makes runs far shorter and cheaper for DeepSeek-V4.1-Flash.",
+          "role": "evidence",
+          "support": [
+            "Mean output tokens fall by about 83 percent with the listing.",
+            "A solved run costs 0.11 USD with the bits only and 0.012 USD with the listing."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A tool can detect byte-order slips without a model call.",
+          "role": "evidence",
+          "support": [
+            "The sequence to replace is absent from the file as written but occurs exactly once after reversing each 4-byte word.",
+            "Reversing the slips would solve 65 of the 242 slips."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The listing is not needed for the strongest model and raises its cost.",
+          "role": "evidence",
+          "support": [
+            "The listing adds 7 solved runs for Opus 5.5 and the 9 versus 2 paired difference is not significant (adjusted p = 0.720).",
+            "Cost per solved run rises from 0.055 USD to 0.064 USD with the listing."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper states that the method elements, including running a disassembler first, come from observing all 100 tasks with no held-out set, and are implications rather than tested claims.",
+    "Results hold for about 1.5 kilobyte AArch64 executables from 20 generated families, six models, and one attempt per run. Scale to larger files and other architectures is open.",
+    "The McNemar test treats five pairs sharing one task as independent, and the model-by-model comparison mixes two providers and different run dates."
+  ]
+}

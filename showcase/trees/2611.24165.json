@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.24165, MemoSync: Co-Managing Developer-Agent Metamemory Across Contexts (formative study, system, N=132 between-subjects study, 9-developer deployment)."
+  },
+  "scqa": {
+    "situation": "AI coding agents increasingly carry memory across sessions and projects, while developers rely on that memory to shape code generation.",
+    "complication": "Developers cannot see what the agent stores, selects, or applies, so what they expect the agent to remember and its actual memory state diverge unnoticed.",
+    "question": "How can developers and coding agents keep agent memory aligned across contexts?",
+    "answer": "Treat agent memory as a shared, operable representation that developer and agent co-manage, as MemoSync does, because it restores the monitoring-control loop and improves alignment and task performance without added perceived workload."
+  },
+  "governingThought": "Treat agent memory as a shared, operable representation that developer and agent co-manage, as MemoSync does, because it restores the monitoring-control loop and improves alignment and task performance without added perceived workload.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Memory misalignment arises because the agent-developer boundary breaks the metamemory loop of monitoring and control.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Developers can only infer agent memory state indirectly, so outdated, leaked, or unused entries go unnoticed.",
+          "role": "evidence",
+          "support": [
+            "In the 12-developer formative study, 11 could not confirm which CLAUDE.md rules the agent followed.",
+            "All 12 could not observe which memory the agent was following during generation.",
+            "Eleven could not tell whether a specific memory item was used, ignored, or misapplied."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Current practices (manual injection, static files, automatic extraction) each give up either persistence, monitoring, or control.",
+          "role": "evidence",
+          "support": [
+            "Manual injection is limited to a single session.",
+            "Static files hide which rules the agent applied.",
+            "Automatic extraction relieves effort but strips user control."
+          ],
+          "evidenceGap": "This characterization rests on the authors' review of tools and prior work plus 12 interviews, not on a measured comparison of these practices."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "MemoSync closes the loop by pairing monitoring with control across memory evolution, selection, execution, and impact.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Evolution and selection: the agent proposes memory candidates and per-turn working memory, and the developer approves, edits, and scopes them.",
+          "role": "evidence",
+          "support": [
+            "Only changes the developer approves are written to the store.",
+            "Each memory has a personal, project, or session scope, and transferred rules are abstracted and localized for review.",
+            "Developers can add or remove items from the turn's working memory before generation starts."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Execution and impact: inline citations let developers stop a run mid-generation, and a post-turn audit judges rule use independently of the agent's report.",
+          "role": "evidence",
+          "support": [
+            "Hovering a citation shows the item, and Stop plus a correction resumes the run.",
+            "A forked conversation audits each injected item as shaped, violated, not applicable, or no visible effect.",
+            "In the worked example the audit flagged an integer-cents violation the agent had not cited."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "In a 132-participant controlled study, MemoSync improved alignment and task performance without raising perceived workload.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "MemoSync gave the highest developer-agent memory alignment.",
+          "role": "evidence",
+          "support": [
+            "Content alignment was 88.0% for MemoSync, 77.6% for Auto, and 66.2% for Static.",
+            "Content+Scope beat Static (69.0 vs 50.0, p = .005) but not Auto (p = .101)."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "MemoSync participants achieved significantly higher task performance than both baselines.",
+          "role": "evidence",
+          "support": [
+            "Overall performance was 59.8% for MemoSync, 47.7% for Auto, and 51.1% for Static (both p < .001).",
+            "MemoSync was above the task mean in all four sessions."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The alignment advantage was driven mainly by more accurate monitoring.",
+          "role": "evidence",
+          "support": [
+            "The indirect effect through Monitoring Accuracy was +20.2 pp versus Static and +11.0 pp versus Auto.",
+            "The indirect effect through Control Accuracy was not significant, and neither residual direct effect reached p < .05."
+          ],
+          "evidenceGap": "The authors label the mediation exploratory and cross-sectional; the vs-Auto interval barely excludes zero [0.01, 21.50], so the causal path is not established."
+        },
+        {
+          "id": "K3.4",
+          "claim": "More monitoring and control activity did not raise perceived workload.",
+          "role": "evidence",
+          "support": [
+            "MemoSync users averaged 70.3 monitoring and 25.3 control actions, versus 7.3 and under one for Auto.",
+            "No condition differences in Raw TLX workload, and equivalence tests held within a medium effect."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Memory monitoring and control fit into everyday development work.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "In a week-long deployment, developers folded inspection and editing into real projects and delegated more over time.",
+          "role": "evidence",
+          "support": [
+            "Six of nine participants showed more agent execution in the latter half of the week.",
+            "One participant caught a missed memory item through the audit after delegating a task."
+          ],
+          "evidenceGap": "Nine self-selected developers, interview-based and with no comparison condition, cannot show that the fit holds for developers generally."
+        }
+      ]
+    }
+  ],
+  "prose": "Treat agent memory as a shared, operable representation that developer and agent co-manage, as MemoSync does. Misalignment arises because the developer-agent boundary breaks the monitoring-control loop. MemoSync closes that loop across evolution, selection, execution, and impact. In a 132-participant study it raised alignment and task performance without raising perceived workload, and a week-long deployment suggests it fits everyday work.",
+  "notes": [
+    "The Auto baseline caps memory at 50 entries and the tasks are two structurally similar rental apps, so the advantage may not generalize to other agents or dissimilar projects.",
+    "Several explanations for the results, such as Static's richer detail or scope cues in Auto's summaries, are the authors' speculation and are not tested.",
+    "Participants were Prolific crowdworkers using a DeepSeek-based agent, and the authors built both the system and the baselines."
+  ]
+}

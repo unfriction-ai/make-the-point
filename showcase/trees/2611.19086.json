@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Deshapriya et al., empirical study of three LLMs and agentic patterns for SCA warning classification on four unseen datasets."
+  },
+  "scqa": {
+    "situation": "Static code analysis tools produce many false positives, and studies increasingly use LLMs to classify warnings.",
+    "complication": "Prior studies report strong results on public datasets that LLMs may have memorised, ignore team coding standards, and underuse agentic patterns.",
+    "question": "How well do LLMs and agentic patterns classify SCA warnings on unseen, real-world data?",
+    "answer": "LLMs classify SCA warnings well only for certain warning types and datasets, agentic patterns rarely help, and LLMs should be evaluated on real-world data rather than public benchmarks."
+  },
+  "governingThought": "LLMs classify SCA warnings well only for certain warning types and datasets, agentic patterns rarely help, and LLMs should be evaluated on real-world data rather than public benchmarks.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "On unseen datasets, LLM performance varies widely with dataset and warning type.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "F1-Scores for the best models range from 0.52 to 0.96 across the four datasets.",
+          "role": "evidence",
+          "support": [
+            "All three LLMs did well on Dataset 1 but lower on the other datasets.",
+            "Datasets 1 and 2 hold PMD warnings; Datasets 3 and 4 hold SonarQube warnings."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Public benchmark results overstate real-world performance because LLMs may have memorised those datasets.",
+          "role": "reason",
+          "support": [
+            "Existing studies report near-perfect results on public datasets, while the authors' unseen datasets gave lower results."
+          ],
+          "evidenceGap": "The memorisation explanation is inferred from the performance gap; the study did not test whether the models had seen the public datasets."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Agentic patterns (Debating and Self-Consistency) do not improve classification in most scenarios.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Performance did not improve with the patterns, except one SonarQube rule with O4-mini.",
+          "role": "evidence",
+          "support": [
+            "Self-Consistency made performance worse in most scenarios.",
+            "O4-mini improved on the \"Magic numbers should not be used\" rule but declined on another rule (LOD)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The patterns add cost and processing time without a significant gain.",
+          "role": "reason",
+          "support": [
+            "They need multiple LLM API calls and take longer per warning."
+          ],
+          "evidenceGap": "The paper asserts higher cost and latency but the text read gives no cost or timing figures for the patterns."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Practitioners should supply their own coding standards and choose models against their own goals.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Teams classify warnings by individual preferences, so classifiers should take defined standards in the prompt instead of LLM internal knowledge.",
+          "role": "reason",
+          "support": [
+            "The authors added rule descriptions, checked against established standards, to each prompt.",
+            "Prior studies did not provide defined code standards in prompts."
+          ],
+          "evidenceGap": "The study did not compare classification with and without the standards, so their benefit is not measured."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Locally hosted LLMs can outperform proprietary ones, which may cut token cost and protect data privacy.",
+          "role": "reason",
+          "support": [
+            "The conclusion states locally hosted LLMs generated better results than proprietary LLMs."
+          ],
+          "evidenceGap": "Cost and privacy benefits are stated as possibilities with no measurement."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Simple ML models such as Random Forest currently beat LLMs on this task.",
+          "role": "reason",
+          "support": [
+            "Random Forest trains on commodity hardware and responds faster than LLMs."
+          ],
+          "evidenceGap": "The ML comparison results are asserted in the discussion without figures in the text read."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The agentic-pattern conclusion rests on only two rules, and the authors say it may not generalise.",
+    "Models were chosen by LiveCodeBench, a code-generation benchmark, so better-suited models may exist.",
+    "Datasets are biased toward one label; the authors used F1 and balanced accuracy instead of rebalancing.",
+    "The authors used temperature 0.7 for agentic patterns, which they concede is not recommended for code-understanding tasks, and tested no other hyperparameters."
+  ]
+}

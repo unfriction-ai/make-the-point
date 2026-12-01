@@ -1,0 +1,30 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"Position paper proposing a research agenda for measuring human-AI alignment in hybrid SE teams."},
+"scqa":{
+"situation":"AI agents are increasingly embedded in SE processes, creating hybrid human-AI teams.",
+"complication":"Effective collaboration depends on AI teammates aligning with human expectations and project constraints, but existing metrics measure collaboration at run time, not alignment.",
+"question":"How can we systematically measure human-AI alignment in hybrid SE teams?",
+"answer":"Build an SE-specific static alignment metric suite, validate it as an early indicator of effective collaboration, and implement it in a static measurement tool."},
+"governingThought":"Build an SE-specific static alignment metric suite, validate it as an early indicator of effective collaboration, and implement it in a static measurement tool.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Alignment needs measuring because it is a key prerequisite for effective collaboration in hybrid SE teams.","role":"reason","children":[
+{"id":"K1.1","claim":"Misaligned AI teammates violate process norms, introduce technical debt, and force exhaustive review cycles.","role":"evidence","evidenceGap":"The paper asserts these consequences and gives no data or cases showing them."},
+{"id":"K1.2","claim":"Agent granularity is hard to get right: role-sized agents are hard to build and delegate to, while single-task agents add coordination overhead.","role":"evidence","support":["Canonical SE roles assigned to an AI agent lead to large and complex teammates.","Fine-grained, single-task agents may increase coordination overhead."],"evidenceGap":"The claims are hedged (\"may increase\") and no study is reported."}]},
+{"id":"K2","claim":"Existing metrics do not fill the gap, but alignment can be measured early because it can be assessed statically.","role":"reason","children":[
+{"id":"K2.1","claim":"Most metrics for hybrid teams measure collaboration, not alignment, and need the process to be executed.","role":"evidence","support":["Measuring collaboration requires executing the process and observing actual team dynamics and performance."]},
+{"id":"K2.2","claim":"Few papers consider SE-specific aspects of alignment metrics, and those that do lack operational definitions.","role":"evidence","support":["A rapid literature review indicates only few papers consider SE-specific aspects."],"evidenceGap":"The review's method and scope are not reported, and a rapid review is a light form of evidence."},
+{"id":"K2.3","claim":"Alignment can be measured statically from agent specifications, prompts, or constraints, which enables early quality assurance.","role":"evidence","evidenceGap":"The paper states this as a premise with no demonstration that static scores reflect real alignment."}]},
+{"id":"K3","claim":"The metric suite will integrate principles from three research areas.","role":"reason","children":[
+{"id":"K3.1","claim":"Software architecture metrics such as coupling and cohesion may help assess agent granularity.","role":"example","evidenceGap":"The paper only says it will explore whether they help; no results."},
+{"id":"K3.2","claim":"Organizational psychology's IMO framework, e.g. team capabilities and abilities, may serve as a starting point for SE-specific metrics.","role":"example","support":["The IMO framework is a classic model for understanding how teams function."],"evidenceGap":"Its fit to AI teammates is untested."},
+{"id":"K3.3","claim":"HCI alignment criteria (Knowledge Schema, Autonomy, Operational, Accountability, Human Engagement) may serve as a basis for SE-specific metrics.","role":"example","support":["The criteria are defined in existing HCI research on AI-human alignment."],"evidenceGap":"Their applicability to SE teams is untested."}]},
+{"id":"K4","claim":"A validation methodology will test whether the metrics measure alignment and predict effective collaboration.","role":"reason","children":[
+{"id":"K4.1","claim":"Empirical evaluation will check that each metric measures the concept it claims to, with inter-rater reliability and reproducibility checks.","role":"evidence","evidenceGap":"This is a plan; no evaluation has been done."},
+{"id":"K4.2","claim":"Business process monitoring will track whether static alignment leads to effective collaboration at run time and prevents deviations.","role":"evidence","evidenceGap":"This is a plan; no monitoring results exist."},
+{"id":"K4.3","claim":"Evaluation will cover a broad range of entities, from canonical SE roles to project-specific roles to micro-roles.","role":"evidence","evidenceGap":"This is a plan; no entities have been evaluated."}]},
+{"id":"K5","claim":"A static assessment tool can be built on declarative business process modeling languages.","role":"reason","support":["Declarative languages capture constraints, process norms, and expected outcomes without rigidly dictating execution paths.","They allow formalizing metrics and conformance-checking an agent's proposed actions against declarative models."],"evidenceGap":"Feasibility is unproven; translating HCI/IMO-style metrics into checkable constraints is an open challenge the paper names."}
+],
+"notes":["The paper is a position paper: every key-line branch except the problem framing describes planned work, not results.","K3 and K4 are not independent of K2.3: if static measurement does not track real alignment, the suite and its validation fail.","The tree omits the authors' experience table, which supports their qualifications, not the argument."]
+}

@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Mach2 paper (arXiv 2611.14777): rule-gated agent execution, agent packages, provenance, proposed evaluation."
+  },
+  "scqa": {
+    "situation": "Language-model agents formulate workflows and invoke specialized tools, including for computational engineering.",
+    "complication": "Natural-language operating rules are not reliably followed, and a rule violation can invalidate an engineering result even when the run appears to succeed.",
+    "question": "How can an agent platform make compliance with domain rules enforceable and results verifiable, including when execution leaves the local harness?",
+    "answer": "Mach2 makes agent compliance enforceable by gating actions, state changes, and returned results on deterministic, lint-like predicates instead of relying on prompts."
+  },
+  "governingThought": "Mach2 makes agent compliance enforceable by gating actions, state changes, and returned results on deterministic, lint-like predicates instead of relying on prompts.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Prompting alone cannot guarantee compliance, so rules must become executable predicates checked outside the model.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Agents and their underlying models tend to defy written instructions.",
+          "role": "evidence",
+          "support": [
+            "Evaluations of verifiable instruction following and tool-using agents document deviations from stated requirements, including failures induced by untrusted tool output."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Translating eligible rules into lint-like predicates separates the model's choice of an action from the harness's decision to permit it.",
+          "role": "reason",
+          "support": [
+            "Predicate subjects include permitted tools and filesystem paths, allowable source changes, required test evidence, output schemas, and provenance records.",
+            "A gated action or artifact can advance only when every mandatory rule passes."
+          ],
+          "evidenceGap": "The paper shows no case study or measurement that the predicates catch violations that prompting misses."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Deterministic gates apply at three lifecycle boundaries: local actions, candidate engineering artifacts, and returned external results.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Branch-local agent proposals are integrated only if they pass mandatory rules, and the accepted project state changes only after post-merge validation passes.",
+          "role": "reason",
+          "support": [
+            "Eigen builds a task graph and assigns runnable subtasks to workers on logically isolated branches.",
+            "Integration yields a candidate state; a failed or review-required check leaves the accepted state unchanged and returns diagnostics for replanning."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "User-specified TDD and history-guided search make completion depend on external test evidence rather than the model's own statement.",
+          "role": "reason",
+          "support": [
+            "Tests are specified before implementation, a baseline records unmet requirements, and revisions are accepted only after tests are re-executed.",
+            "Rule and test checks establish admissibility, and objective measurements rank the candidates that satisfy them."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Generated agent packages can run on independent endpoints, and their returned results are validated before acceptance.",
+          "role": "reason",
+          "support": [
+            "At import, Mach2 checks schema conformity, required outputs, task identity, and available domain verification.",
+            "The imported record distinguishes the remote executor's assertions from results supported by independently executed checks."
+          ],
+          "evidenceGap": "The paper gives only an illustrative solver task and no run showing that return validation catches a bad remote result."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The assurance offered is bounded and measurable compliance with specified checks, not proof of engineering correctness.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Determinism covers only the encoded predicates on observed inputs.",
+          "role": "evidence",
+          "support": [
+            "It does not establish perfect translation of a natural-language requirement, a complete test suite, or compliance at an unobserved external endpoint.",
+            "Tests may miss physical errors, and an AST cannot prove runtime correctness."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Claims without recorded provenance are flagged as potentially dependent on model-internal knowledge and routed for verification.",
+          "role": "reason",
+          "support": [
+            "A claim with no recorded source, AST-backed relation, user specification, or executed verification is flagged.",
+            "The flag is not a determination that the assertion is false."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Effectiveness is not yet demonstrated; the paper formalizes the model and proposes evaluation criteria.",
+          "role": "evidence",
+          "support": [
+            "The abstract says the paper formalizes the model and proposes measurable criteria for rule compliance, engineering validity, and cross-endpoint continuity.",
+            "Proposed tests include deliberate rule violations, untrusted tool outputs, missing provenance, malformed return packages, and adversarial code changes."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper presents a design and formalization with no quantitative results, so every claim that Mach2 improves reliability is a design intent.",
+    "The comparison with OpenCode and DeepSeek Harness is explicitly about configured mechanisms and does not claim those systems cannot implement similar checks."
+  ]
+}

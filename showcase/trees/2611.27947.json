@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Survey paper (n=48) comparing self-rated programming activities and experiences with and without AI, by years of experience."},
+  "scqa": {
+    "situation": "Generative AI is changing software engineering, and engineers increasingly direct AI rather than perform every part of the work themselves.",
+    "complication": "Prior work covers task delegation, but not how engineers perceive the broad set of activities and experiences with and without AI, or whether this varies with experience.",
+    "question": "How do programmers' activities and experiences differ with and without AI, and what follows for the profession?",
+    "answer": "Programming with AI changes the craft around code production far more than code production itself, and more for experienced engineers, so training, recruitment, and retention must adapt."
+  },
+  "governingThought": "Programming with AI changes the craft around code production far more than code production itself, and more for experienced engineers, so training, recruitment, and retention must adapt.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Engineers perceive large differences in the activities and experiences around code production, but small ones in core code production.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Activities such as searching documentation, debugging, decomposing problems, and talking with peers are rated lower under AI.",
+          "role": "evidence",
+          "support": [
+            "12 of 26 items differed significantly after FDR correction, and 11 of those were rated lower under AI.",
+            "Searching documentation or forums showed the largest drop (Δ = −1.73), then the debugger (−1.23) and talking with peers (−0.94).",
+            "Breaking problems into smaller parts dropped by 0.56."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Experiences such as deep focus and control over design are rated lower under AI, and task switching higher.",
+          "role": "evidence",
+          "support": [
+            "Deep focus fell by 1.23 and control over code design and architecture by 1.17.",
+            "Losing track of what code is supposed to do became more common (−0.88).",
+            "Task switching rose by 0.56."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Core code-production activities such as writing, refactoring, and fixing code show only small mean differences.",
+          "role": "evidence",
+          "support": [
+            "Writing original code, refactoring, finding and fixing bugs, solving hard problems alone, and writing unit tests all had |Δ| ≤ 0.21.",
+            "Equivalence tests showed four items practically unchanged: bug fixing, repeated tasks, deadline rushing, and solving hard problems alone."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The differences grow with years of programming experience.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Programmers with five or more years of experience show a larger AI versus no-AI difference than those with fewer than five.",
+          "role": "evidence",
+          "support": [
+            "The mixed-model condition × experience term was −0.54 (95% CI −0.95 to −0.13, p = .010).",
+            "Mean Δ was −0.64 for the 34 more-experienced respondents and −0.10 for the 14 less-experienced.",
+            "The difference was more negative for the more-experienced group on 23 of 26 items."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The gradient holds when experience is treated as ordered bands rather than a five-year cutoff.",
+          "role": "evidence",
+          "support": [
+            "Spearman ρ = −.34 (p = .016), with a mixed-model trend of −0.25 per band.",
+            "Band means ran from +0.41 for 1–2 years to −0.92 for 15+ years."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Experienced engineers may feel a more jarring transition because they worked without AI before.",
+          "role": "reason",
+          "evidenceGap": "The paper offers this as one possible cause and tests none. It also raises bias and expectation as an alternative, and non-users' larger expected drop is consistent with that."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "These shifts matter for how the profession trains, recruits, and retains engineers.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Traditional skills such as searching documentation, debugging, code review, and designing code are becoming less important.",
+          "role": "reason",
+          "support": [
+            "These activities were rated lower under AI.",
+            "Respondents also reported less review of pull requests (−0.67) and less feedback on code (−0.44)."
+          ],
+          "evidenceGap": "The survey measures how much an activity applies under AI, not its importance. The paper itself says it is unknown what skills engineers need when directing AI."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Engineers who rely on flow, language learning, or social discussion of code may become disenchanted with the career.",
+          "role": "reason",
+          "evidenceGap": "The survey did not measure satisfaction, enjoyment, or intent to leave. The paper states that whether this alienation occurs is an open question."
+        },
+        {
+          "id": "K3.3",
+          "claim": "The changed experience may attract a different type of person to software engineering.",
+          "role": "reason",
+          "evidenceGap": "The survey sampled current programmers and students and measured no motivations or career choices. The paper raises this as a possibility only."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All results are self-reported, and the no-AI ratings are partly retrospective, so contrast or nostalgia effects are possible.",
+    "The sample is a small convenience sample (n = 48) from one university mailing list and online developer communities, and likely more engaged with AI than average.",
+    "RQ2 and its five-year cutoff were specified after data collection, so the experience gradient is exploratory. Experience is also confounded with role and cohort, so it is an association, not an effect.",
+    "Item-level tests have low power, so most non-significant items are not evidence of no change. Only four items were shown equivalent, and the borderline ones sat at the threshold.",
+    "The no-AI respondents (n = 9) expected a larger AI drop than users reported, which suggests expectations can inflate perceived differences.",
+    "Several explanations in the Discussion, such as AI tasks interrupting deep focus, are the authors' suggestions and are not tested."
+  ]
+}

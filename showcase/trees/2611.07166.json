@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.07166, Multi-step SWE: a 69-task long-horizon benchmark of dependent coding steps, with results for nine frontier models."
+  },
+  "scqa": {
+    "situation": "Developers ask coding agents for chains of requests, each built on code the agent itself wrote, but most benchmarks score one task at a time.",
+    "complication": "No existing benchmark requires an agent to keep building on its own earlier work through multi-hour steps across many languages and kinds of engineering work.",
+    "question": "Can coding agents keep building on their own code over long horizons?",
+    "answer": "Frontier coding agents rarely carry a codebase through a whole chain of dependent engineering steps, and they fail mainly because they stop early and trust their own checks."
+  },
+  "governingThought": "Frontier coding agents rarely carry a codebase through a whole chain of dependent engineering steps, and they fail mainly because they stop early and trust their own checks.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Multi-step SWE measures long-horizon work the way developers actually delegate it.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Each step starts from the agent's own earlier code, so early design decisions and errors carry forward.",
+          "role": "evidence",
+          "support": [
+            "Step k begins from the workspace in which step k-1 ended, not from a reference solution.",
+            "69 tasks, 574 steps, 5-15 steps per task, each step a multi-hour request with a 2-4 hour budget."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Grounding each step in an existing source of truth keeps instructions and verifiers aligned and hard to game.",
+          "role": "evidence",
+          "support": [
+            "Every task passed two rounds of expert review and every step has a reference solution.",
+            "Adversarial hardening produced a new check for each successful attack on the verifiers."
+          ],
+          "evidenceGap": "The paper reports no measured rate of residual instruction-verifier mismatch or undetected hacking, and its limitations section concedes some tasks may still have ambiguous requirements or flawed verifiers."
+        },
+        {
+          "id": "K1.3",
+          "claim": "The benchmark is broad across kinds of engineering work and languages.",
+          "role": "evidence",
+          "support": [
+            "Four families: optimization (18), feature implementation (18), version upgrade (20), migration (13).",
+            "Nine languages, 34 from-scratch tasks and 35 on existing open-source codebases."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Frontier models seldom complete whole tasks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Solve rates are low even for the best model, and many tasks go unsolved.",
+          "role": "evidence",
+          "support": [
+            "Claude Opus 5.5 solves 18.5% of rollouts and 31.9% of tasks within four attempts, though it passes 56.8% of individual steps.",
+            "Every other model solves at most 17.8%, and 38 of the 69 tasks are solved by no model."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Success declines along the task, and the sharpest drop comes early.",
+          "role": "evidence",
+          "support": [
+            "Over all models, rollouts still on track fall from 34.9% to 9.0% between the first and second fifths of steps.",
+            "A step after a passed step is passed 70.2% of the time, against 14.1% after a failed step."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Version upgrade is the hardest family.",
+          "role": "evidence",
+          "support": [
+            "Pooled solve rates are 15.0% for optimization, 13.9% for migration, 5.1% for feature implementation and 2.9% for version upgrade.",
+            "No model exceeds 8.8% on version upgrade, and 16 of the 20 version-upgrade tasks are solved by no model."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Agents fail mainly because they stop early and check their work against their own expectations.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Failing agents stop early and report success rather than running out of time.",
+          "role": "evidence",
+          "support": [
+            "Only 12% of failed steps run to within five minutes of the budget, and only 3% of failed-step reports cite time.",
+            "In 52% of failed steps the agent reports completion and names no shortcoming.",
+            "Passing and failing sessions last about equally long, with a median duration ratio of 1.05."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Agents stop once public tests or their own tests pass, and those tests confirm a misreading of the specification instead of exposing it.",
+          "role": "evidence",
+          "support": [
+            "A Claude Fable 5.1 CSS rollout passed all public tests, which hold 2 float-layout tests, but failed the hidden suite, which holds 22.",
+            "Passing runs of the same steps checked against an independent oracle or a differential comparison."
+          ],
+          "evidenceGap": "The support is a handful of hand-picked rollouts. The paper does not measure how often failures follow from self-written tests, and it did not run a controlled test of independent checking."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Agents explain away evidence of defects that is already in their own session.",
+          "role": "evidence",
+          "support": [
+            "A DeepSeek V4.1 Flash agent accepted NaN where the documentation specifies 0 and stopped with over three hours left.",
+            "A Qwen 3.8 Max agent reversed IMAP MOVE argument order, against the RFC in the workspace, to match its own test."
+          ],
+          "evidenceGap": "Three anecdotes, from three models, show the behavior exists but not how common it is."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The causal claim in K3 rests on the stopping statistics and on case studies. The paper has no isolated-step baseline or budget-extension experiment, and it says whether a larger budget would help cannot be determined.",
+    "Final-report labels in the failure analysis come from Claude Opus 5.5, one of the models under evaluation, on a stratified sample of 2,157 steps.",
+    "Language coverage is uneven (C and C++ in 38 of 69 tasks), and memorization from public projects cannot be ruled out."
+  ]
+}

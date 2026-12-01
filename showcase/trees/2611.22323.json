@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Workshop paper proposing agent trajectories as evidence for software quality assurance (Fraunhofer IESE)."},
+  "scqa": {
+    "situation": "Autonomous software agents increasingly plan, implement, and test software with limited human oversight.",
+    "complication": "Their decisions may introduce implicit assumptions that final code and passing tests do not expose, and humans cannot review every step.",
+    "question": "How can quality assurance focus scrutiny on consequential agent decisions and learn from problems?",
+    "answer": "Treat observable agent trajectories, analyzed alongside software and agent specifications, as first-class evidence for targeted QA, while testing when this beats simpler QA approaches."
+  },
+  "governingThought": "Treat observable agent trajectories, analyzed alongside software and agent specifications, as first-class evidence for targeted QA, while testing when this beats simpler QA approaches.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Final code and passing tests alone leave agent decisions and assumptions unexposed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Agents in industrial projects introduce simplifications, wrong assumptions, and unreviewed architectural changes.",
+          "role": "evidence",
+          "support": ["The authors observed this in several industrial projects, including simplifications, outdated information, placeholders, reimplemented functionality, and departures from architecture."],
+          "evidenceGap": "The observations are the authors' own, with no counts, projects named, or comparison to human developers."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Agent-generated tests can share the implementation's assumptions and so fail to reveal problems.",
+          "role": "reason",
+          "support": ["Tests generated within the same workflow may reproduce assumptions rather than challenge them."],
+          "evidenceGap": "The paper states this as a possibility and gives no measured case."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Using trajectories for QA is technically plausible.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Existing harnesses and observability tools already record the needed execution data.",
+          "role": "evidence",
+          "support": ["Harnesses such as OpenCode, OpenHands, and Claude Code, with platforms such as Langfuse or Pydantic Logfire, capture tool interactions, context retrieval, execution outputs, artifact changes, and test results.", "Monitoring varies across harnesses and configurations."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Preliminary work on execution analysis, causal analysis, and counterfactual replay offers starting points for investigation.",
+          "role": "evidence",
+          "support": ["Cited preliminary work covers analyzing agent execution records, causal reasoning, and counterfactual replay."],
+          "evidenceGap": "The authors say this work does not yet show decisions can be reliably recovered, causes supported, or corrections shown to help."
+        },
+        {
+          "id": "K2.3",
+          "claim": "A COBOL-to-Java migration shows a setting where trajectories can be checked against concrete sources.",
+          "role": "example",
+          "support": ["The project exceeds one million lines of code, has a code knowledge graph that agents query, and supports parity checks between legacy and migrated code."],
+          "evidenceGap": "The paper describes the setting but reports no results from applying trajectory analysis to it."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Trajectories alone do not establish quality, so open questions must be resolved before relying on them.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "It is unclear which decisions warrant scrutiny and how to combine prioritization criteria.",
+          "role": "reason",
+          "support": ["Candidate criteria are impact, scope, uncertainty, reversibility, and validation effort, and how to assess and combine them remains unclear."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A reconstructed event sequence may suggest an explanation but does not establish causation.",
+          "role": "reason",
+          "support": ["Problems may come from interacting decisions, confounders, incomplete specifications, tool behavior, and verification gaps.", "Nondeterminism and changing environments limit counterfactual replay."]
+        },
+        {
+          "id": "K3.3",
+          "claim": "It is unknown when feedback from analysis actually improves quality.",
+          "role": "reason",
+          "support": ["Revising specifications, agent instructions, or verification addresses different mechanisms and may add costs or regressions."]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "This is a position paper for a workshop and presents no empirical evaluation, so most support is the authors' experience and cited preliminary work.",
+    "The source does not say when simpler QA approaches suffice. It poses that as an open question, so the governing thought carries it as something to test."
+  ]
+}

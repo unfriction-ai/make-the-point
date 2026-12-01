@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.10977, DM-Call: decision-model-guided function calling with cumulative verification feedback."
+  },
+  "scqa": {
+    "situation": "LLMs call external functions by turning requests into structured invocations.",
+    "complication": "Syntactically valid calls can still pick the wrong function or pass wrong arguments, and schema checks, self-refinement and multi-agent review do not reliably catch this.",
+    "question": "How can function-calling accuracy improve without executing tools or paying heavy inference overhead?",
+    "answer": "DM-Call, which verifies function selection and arguments with a separate decision model and refines rejected calls using cumulative hybrid feedback, raises function-calling accuracy over direct generation at modest additional cost."
+  },
+  "governingThought": "DM-Call, which verifies function selection and arguments with a separate decision model and refines rejected calls using cumulative hybrid feedback, raises function-calling accuracy over direct generation at modest additional cost.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Separate decision-model verification of function selection and arguments catches errors that schema validation misses.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Syntactically valid calls can still be semantically wrong.",
+          "role": "evidence",
+          "support": [
+            "In the sikhae case, a schema-valid HNA_WQA_search call got a function probability of 0.37 and was rejected.",
+            "In the Musk case, a schema-valid calculate_tax call was rejected with probabilities of 0.03 and 0.12."
+          ],
+          "evidenceGap": "The support is a handful of hand-picked case studies, with no rate of how often valid calls are wrong."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Function errors and argument errors can be told apart and each is repaired.",
+          "role": "evidence",
+          "support": [
+            "A low function probability redirected claude-sonnet-5.5 to the right function.",
+            "A low argument probability (0.19) led gpt-5.4-mini to correct a rating value from 5 to 4.",
+            "Variants that verify only function or only arguments each beat Direct by 8.9 to 10.2 points."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Cumulative hybrid feedback guides refinement better than latest-only or single-format feedback.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Keeping earlier rejected attempts beats keeping only the latest one.",
+          "role": "evidence",
+          "support": [
+            "On BFCL with gpt-5-nano and Jev, latest-only feedback scores 73.05 against 74.32 for full history, a 1.3 point drop."
+          ],
+          "evidenceGap": "The comparison covers one generator and one decision model, and the 1.3 point gap is small."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Hybrid feedback is the best default representation.",
+          "role": "evidence",
+          "support": [
+            "Hybrid has the highest average score with both decision models, 83.16 against 83.03 and 83.02 with Jev, and 82.95 against 82.88 and 82.83 with PPLX.",
+            "For gpt-5-nano, Hybrid beats Numeric by 0.3 to 0.4 points and Text by 0.5 to 0.6 points."
+          ],
+          "evidenceGap": "Averages differ by about 0.1 points and the other three generators differ by 0.1 or less, so the edge is within noise for most settings."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "DM-Call improves accuracy over direct generation and over refinement and multi-agent baselines on BFCL, with more limited gains on API-Bank.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "DM-Call has the highest BFCL accuracy across all four generators.",
+          "role": "evidence",
+          "support": [
+            "The gain is largest for gpt-5-nano, at 10.5 points over Direct.",
+            "Refinement and multi-agent baselines show less consistent improvements."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "On API-Bank, DM-Call is competitive but not consistently best.",
+          "role": "rebuttal",
+          "support": [
+            "Several baselines perform better on individual generators.",
+            "API-Bank uses 156 first-call cases without no-call negatives."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The additional cost of DM-Call is modest and its repair budget is well chosen.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "DM-Call is faster than the other multi-call baselines.",
+          "role": "evidence",
+          "support": [
+            "At r=3, mean latency is 4.0 s against 2.6 s for Direct, 6.1 s for PF-FC and 10.5 s for MAD-FC."
+          ],
+          "evidenceGap": "Latency is shown for one generator on BFCL only, and the Table 1 dollar figures show DM-Call costing several times Direct for some generators, so \"modest\" is not quantified."
+        },
+        {
+          "id": "K4.2",
+          "claim": "A repair budget of three balances accuracy and latency.",
+          "role": "evidence",
+          "support": [
+            "Going from r=3 to r=10 adds only 1.8 points while p95 latency rises from 9.7 s to 24.3 s.",
+            "Going from r=3 to r=5 adds 0.9 points but needs 16% more requests and 42% higher p95 latency."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "DM-Call is cheaper than conventional refinement and multi-agent baselines.",
+          "role": "evidence",
+          "evidenceGap": "The text says baselines often cost more, but the cost table is not legible enough in the source to check this against each generator."
+        }
+      ]
+    }
+  ],
+  "prose": "DM-Call raises function-calling accuracy over direct generation at modest additional cost. Separate verification of function and arguments catches errors that schema checks miss. Cumulative hybrid feedback guides refinement better than latest-only feedback. It gives the best BFCL accuracy for all four generators, with more limited gains on API-Bank. Its extra cost is modest, and a repair budget of three balances accuracy against latency.",
+  "notes": [
+    "The abstract's \"modest additional cost\" is the weakest part of the thesis, since DM-Call adds latency and dollars over Direct.",
+    "Most ablations use a single setting (gpt-5-nano, BFCL, Jev), so they may not generalize to stronger generators that need few repairs.",
+    "The paper reports no significance tests, and several gaps are close to the stated standard deviations."
+  ]
+}

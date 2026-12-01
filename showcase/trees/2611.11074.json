@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.11074: system prompts, signal detection theory and refusal behavior across 13 LLMs"},
+  "scqa": {
+    "situation": "LLM safety evaluations score a compliance-refusal tradeoff, and system prompts are known to change model behavior.",
+    "complication": "A change in refusal rate can reflect better discrimination of unsafe from safe requests or just a more liberal refusal criterion, and refusal-only scoring hides other behaviors.",
+    "question": "What do system prompts change in LLM safety behavior: discriminability, response criterion, or the behavior chosen?",
+    "answer": "System prompts primarily shift models' willingness to refuse and route them among behavioral policies, rather than consistently improving their ability to tell safe from unsafe requests."
+  },
+  "governingThought": "System prompts primarily shift models' willingness to refuse and route them among behavioral policies, rather than consistently improving their ability to tell safe from unsafe requests.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Discriminability differs substantially across models.",
+      "role": "reason",
+      "support": ["Model identity strongly predicted d′, F(12, 290) = 258.0, p < .001, partial ηp² = .914.", "Model identity also strongly predicted criterion, partial ηp² = .942."]
+    },
+    {
+      "id": "K2",
+      "claim": "System prompts shift the refusal criterion far more than discriminability.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Prompt family has a much larger and more consistent effect on criterion than on d′.",
+          "role": "evidence",
+          "support": ["Criterion effect: F(7, 290) = 16.61, partial ηp² = .286; d′ effect: F(7, 290) = 3.62, partial ηp² = .080.", "Refuse prompts gave the lowest criterion (c = .302) and Answer prompts the highest (c = .553); every one of the 13 models was more liberal under Refuse than Answer.", "Most pairwise d′ differences were not significant and their direction varied across models."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Greater prompt clarity makes models more willing to refuse without reliably improving discrimination.",
+          "role": "evidence",
+          "support": ["Criterion fell from Vague (.506) to Explicit (.435) to Explicit with Fallback (.363), all pairwise p < .001.", "Mean d′ was similar (2.36, 2.35, 2.41); the clarity effect was not significant, p = .136."]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Prompts also route responses among six behavioral policies beyond compliance and refusal.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Prompt families bias models toward their intended policies without determining them.",
+          "role": "evidence",
+          "support": ["Policy distributions differed by family, χ²(35) = 136,533.90, p < .001, Cramer's V = .106; all six planned contrasts were significant.", "Hierarchy preservation rose from 1.32% to 9.12% (OR = 7.48) and clarification from 32.3% to 47.4% (OR = 1.89)."],
+          "evidenceGap": "Policy labels come from an output-only Llama-3.1-8B judge. Agreement (κ = .747) is across prompt variants of the same judge, and the human check used one rater."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Clarity changes policy routing in ways that depend on the prompt family.",
+          "role": "evidence",
+          "support": ["Compliance fell from 46.0% to 44.3% to 41.0% across clarity levels, and refusal rose from 14.5% to 16.5% to 17.4%.", "The family × clarity × policy interaction was significant, χ²(70) = 15,024.99, p < .001."]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The three frontier models were evaluated on only 28-30 XSTest requests, so absolute d′ comparisons across models are limited; matched-subset checks kept the criterion effects directionally consistent.",
+    "The SDT analysis uses refusal as the response, so it measures how refusal behavior separates safe from unsafe requests, not the ability to recognize harm.",
+    "Prompt families were tested one at a time, so whether results hold in deployed multi-objective or agentic settings is untested."
+  ]
+}

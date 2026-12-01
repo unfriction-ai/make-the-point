@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.06099, SWEOps-Bench: a benchmark of 55 Kubernetes-operator incident tasks for agents."
+  },
+  "scqa": {
+    "situation": "Autonomous agents are blurring the line between software development and cloud operations, so incident detection, localization and remediation are increasingly one workflow.",
+    "complication": "Existing benchmarks test isolated diagnostic queries or offline program repair, not continuous incident resolution across live clusters and source repositories.",
+    "question": "Can autonomous agents resolve software-induced cloud incidents end to end, and how should that be measured?",
+    "answer": "Agents recognize cloud incidents far more reliably than they resolve them end to end, and SWEOps-Bench, a live-cluster benchmark with verified-recovery oracles, exposes that gap."
+  },
+  "governingThought": "Agents recognize cloud incidents far more reliably than they resolve them end to end, and SWEOps-Bench, a live-cluster benchmark with verified-recovery oracles, exposes that gap.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing benchmarks evaluate only isolated segments of the incident resolution lifecycle.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Cloud operations benchmarks rely on synthetic fault injection and do not require repairing original repositories or validating deployed recovery.",
+          "role": "evidence",
+          "support": [
+            "Table 1 lists AIOpsLab, ITBench, SREGym, Cloud-OpsBench and RCAEval as using demo microservices with fault injection, and none covers source repair or full lifecycle."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Software engineering benchmarks repair from static issue descriptions against offline tests, omitting runtime discovery and operational verification.",
+          "role": "evidence",
+          "support": [
+            "Table 1 lists SWE-bench as using curated issues on open-source repos, with no detection or runtime recovery."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "SWEOps-Bench covers the full lifecycle with live, historically grounded tasks and verified recovery.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The tasks come from confirmed historical defects in real operator repositories, reproduced in isolated clusters.",
+          "role": "evidence",
+          "support": [
+            "55 tasks from 16 open-source Kubernetes operator projects, each screened by paired buggy and upstream-fixed execution.",
+            "28 tasks come from prior studies and 27 from 2026 bug fixes."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Agents must detect, diagnose and repair through a terminal, with the harness building and deploying their changes.",
+          "role": "evidence",
+          "support": [
+            "Each task starts from a healthy baseline as a negative control, then a trigger induces the fault, with a 60-minute budget per phase.",
+            "Issue discussions, reference fixes and verification scripts are withheld, and outbound internet is disabled."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Recovery is verified by oracles that check behavior rather than symptom disappearance.",
+          "role": "evidence",
+          "support": [
+            "Overall Recovery requires build, deploy, fault clearance, regression tests and fix-specific functional tests.",
+            "Case C shows a repair that removed the runtime symptom but failed fix-specific verification."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Recognizing an incident is much easier for agents than resolving it end to end.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Detection is far stronger than recovery across the six configurations.",
+          "role": "evidence",
+          "support": [
+            "Faulty-state detection ranges from 72.7% to 90.9%, while overall recovery ranges from 14.5% to 52.7%.",
+            "Claude Code with Claude-Sonnet-5 is best at 52.7% recovery."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Lifecycle cost is concentrated after incident recognition.",
+          "role": "evidence",
+          "support": [
+            "Penalized TTD is consistently lower than TTI and TTRem, for example 10.9 versus 116.1 and 177.3 minutes for Claude Code with Claude-Sonnet-5."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Remediation fails mainly at deployment and fix-specific verification, not at building or regression tests.",
+          "role": "evidence",
+          "support": [
+            "Build passes on 100% of applicable tasks and regression tests on 97.9% to 100%.",
+            "Fix-specific test pass rates range from 29.4% to 58.8%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Reported diagnosis and final recovery only partially coincide, and symptom clearance does not prove a correct repair.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Some tasks recover despite an incorrect reported root cause.",
+          "role": "evidence",
+          "support": [
+            "14.5% of tasks for Codex with GPT-5.6 Luna and 21.8% for Claude Code with Claude-Sonnet-5 recover with an incorrect joint RCA.",
+            "Case B shows a valid repair that is narrower than the ground-truth fix."
+          ],
+          "evidenceGap": "Only two configurations were analyzed at the trajectory level, and one run per task, so the rates may not hold for the other four."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Some correct diagnoses still fail to recover, and symptom clearance can fail functional verification.",
+          "role": "evidence",
+          "support": [
+            "20.0% of tasks for Codex with GPT-5.6 Luna and 7.3% for Claude Code with Claude-Sonnet-5 have a correct joint RCA but no recovery.",
+            "One agent normalized an invalid version value and treated the cleared error as success."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "More token consumption does not reliably produce more recovery, and no agent harness or model wins at every stage.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Claude Code uses far more tokens than Codex without a consistent recovery gain.",
+          "role": "evidence",
+          "support": [
+            "Claude Code uses 4.1 to 4.5 times more input tokens and 6.6 to 9.6 times more output tokens than Codex on the two shared models.",
+            "Recovery falls for GLM-5.3-Flash from 34.5% to 14.5% and rises only from 45.5% to 47.3% for DeepSeek-V4.1-Flash."
+          ],
+          "evidenceGap": "This rests on two model pairs, one run each, with the authors reading differences descriptively."
+        },
+        {
+          "id": "K5.2",
+          "claim": "Relative advantages shift across lifecycle stages and agent-model configurations.",
+          "role": "evidence",
+          "support": [
+            "Under Codex, GPT-5.6 Luna leads paired detection while DeepSeek-V4.1-Flash leads joint RCA and recovery.",
+            "Claude Code with Claude-Sonnet-5 leads paired detection, joint RCA and recovery among its configurations."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The authors ran one trial per task and configuration and read differences descriptively, so configuration rankings carry no statistical confidence.",
+    "Several subgroup results rest on very few tasks, such as three Admission Policy tasks and five each for Operator-reported and Storage blocked.",
+    "The claim that the benchmark is rigorous is the authors' own, and contamination from public repositories is reduced but not ruled out.",
+    "Findings cover Kubernetes operator defects and may not generalize to hardware faults or other orchestration platforms."
+  ]
+}

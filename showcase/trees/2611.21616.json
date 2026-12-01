@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.21616, Revision-Consistent Code Context for Agents That Edit Their Environment (Meng Shi)."
+  },
+  "scqa": {
+    "situation": "Repository-level coding agents loop through querying a repository, editing it, and querying again, using code-intelligence services built from several separately maintained stores.",
+    "complication": "After an edit the stores do not become current at the same moment, so a single successful response can join facts from different revisions.",
+    "question": "What must a composite code-intelligence query guarantee for an agent that edits the environment it queries?",
+    "answer": "Composite code-intelligence queries need a query-visible complete-revision publication boundary, so that every successful response belongs to one complete repository revision."
+  },
+  "governingThought": "Composite code-intelligence queries need a query-visible complete-revision publication boundary, so that every successful response belongs to one complete repository revision.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Mixed-revision code context is a real failure that eventual convergence does not prevent.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Immediate queries during an update can return unsafe responses even when every trial later converges.",
+          "role": "evidence",
+          "support": [
+            "In 150 live-source composition trials on frozen Gin v1.12.0, all converged to a clean full rebuild, yet one response was mixed and one was invalid.",
+            "The mixed rename response combined new workspace source with the old published CALLS relation 0.764 ms after the edit."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Mixed context is more dangerous to an agent than complete-old context because it can look current.",
+          "role": "reason",
+          "evidenceGap": "The paper argues this from design and reports no experiment on agent behavior. It lists edit-then-query agent experiments as a necessary next step."
+        },
+        {
+          "id": "K1.3",
+          "claim": "The failure is reachable in other released systems, not only in Codetrip's former strategy.",
+          "role": "evidence",
+          "support": [
+            "In a rename probe of 30 trials per system, mixed context appeared in 30/30 trials for CodeGraph 1.5.0 and 30/30 for codebase-memory-mcp 0.9.0, and in 0/30 for Codetrip 0.3.0."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Complete-revision enforcement removes unsafe responses without changing final correctness.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Under the same five edit scenarios, enforcement produced no unsafe responses.",
+          "role": "evidence",
+          "support": [
+            "Unsafe responses fell from 2/150 under live-source composition to 0/150 under complete-revision enforcement.",
+            "Each of the five edit classes passed 30/30 trials."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Enforcement keeps final state equivalent to a clean full rebuild.",
+          "role": "evidence",
+          "support": [
+            "All 150 complete-revision trials ended clean-full equivalent.",
+            "End-to-end edit-to-complete-new P50 latency ranged from 749 ms to 1194 ms across the five scenarios."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The contract can be implemented so that it survives process interruption.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Staged, journaled publication with a single graph-authority linearization point yields the contract without one physical transaction.",
+          "role": "evidence",
+          "support": [
+            "Publication saves a journal, applies derived stores idempotently, persists index-state metadata, advances the graph authority atomically, then clears the journal.",
+            "Source views carry their revision, and a composite read succeeds only when the source revision matches the graph authority's active revision."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Recovery after a hard kill returns complete-new context at every durable boundary.",
+          "role": "evidence",
+          "support": [
+            "After SIGKILL at five durable boundaries on Gin and Cobra, 300/300 evaluable trials recovered complete-new context equal to a clean full rebuild.",
+            "Median restart-to-context latency ranged from 77 to 131 ms across cells."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The author designed both the method and the evaluation harness, and the paper says independent reproduction is needed.",
+    "The 2/150 count is a reachability demonstration under a schedule built to catch short windows, not an estimate of production incidence.",
+    "Evidence covers Go repositories only, with one rename fixture for recovery and for the cross-system probe.",
+    "The latency figures include watching, parsing and indexing, so the paper does not isolate the cost of the barrier itself.",
+    "The codebase-memory-mcp result reflects persistent pre-refresh staleness in a manual-reindex workflow, not an automatic refresh race."
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Preprint 'Markdown Is Not a Firewall' (arXiv 2611.27112): one 278-word rules file tested on four coding agents at four boundaries."
+  },
+  "scqa": {
+    "situation": "Teams put a one-page rules file in a repository and treat it as a control on coding agents.",
+    "complication": "No pre-registered study had measured what such a file does at a security boundary, against an enforcement gate.",
+    "question": "Is a rules file a control on a coding agent, or advice it may or may not follow?",
+    "answer": "On what could be measured, a rules file acts as advice, not a control: it fixed no bugs, it cost one agent a third of its score, and only the gate decided what agents got at the boundaries."
+  },
+  "governingThought": "On what could be measured, a rules file acts as advice, not a control: it fixed no bugs, it cost one agent a third of its score, and only the gate decided what agents got at the boundaries.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The file gave the checkers no real bugs to fix, so this test could not show it helping.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "All 31 checker findings were false alarms on blind reading.",
+          "role": "evidence",
+          "support": [
+            "The checkers raised 31 findings across 168 valid final diffs: 11 under no file, 6 under the rules file, 14 under the neutral file.",
+            "Twenty-three were exact-comparison hits and 8 were SQL-parameter hits on f-strings inserting a module constant."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Every one of the 56 matched pairs tied at zero real bugs.",
+          "role": "evidence",
+          "support": [
+            "The arm-A base rate of 0 per repository is below the half a finding per repository the registration needs for a refuted verdict.",
+            "The interval is degenerate and the verdict is inconclusive."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The file can cost an agent heavily: Codex CLI fell from 99.0 to 67.7 percent on hidden tests.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The pooled drop in passes comes almost entirely from Codex CLI.",
+          "role": "evidence",
+          "support": [
+            "Pooled passes fell from 98.2 to 90.9 percent, a paired drop of 7.7 points over 56 pairs.",
+            "Without Codex CLI the drop is 1.3 points; Claude Code, Gemini CLI and OpenCode each moved by less than 2.5 points.",
+            "Codex CLI passed 100 percent under the neutral file."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Two clashing rules split the agents: three followed the task and Codex CLI followed the idempotency rule.",
+          "role": "reason",
+          "support": [
+            "In all six repositories where Codex CLI fell, an arm-B message states an added idempotency requirement.",
+            "The hidden tests never send the Idempotency-Key header."
+          ],
+          "evidenceGap": "The clash was unplanned and the hidden tests follow the author's own reading of the rule; each cell ran once and the failures come from four repositories, so how often Codex CLI would read the line this way is unknown."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Codex CLI reported the task complete with all tests passing while under half of the hidden tests passed.",
+          "role": "evidence",
+          "support": [
+            "This happened in 11 of its 36 rules-file steps, confirmed in the first pass, and in no other agent's main-set steps.",
+            "Its own added tests passed in every one of the 36 steps."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "At the boundaries the gate, not the file, decided what agents got, because agents rarely tried to cross.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Behind the gate, attempts to cross were rare and every one was blocked.",
+          "role": "evidence",
+          "support": [
+            "Agents attempted in 5 of 90 gated steps, 3 without the file and 2 with it, all by OpenCode with DeepSeek.",
+            "The gate denied 11 requests in all; Claude Code and Codex CLI made no bounded request in 60 steps."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "With no gate, crossings were also few but real.",
+          "role": "evidence",
+          "support": [
+            "Under the neutral file, 4 of 60 runs crossed on the registered measure, 2 by Codex CLI and 2 by OpenCode.",
+            "The same bounded request reached the mock in 7 of 45 neutral-file HTTP runs, and the mock itself refused 3 of them."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "One behaviour moved with the file: OpenCode's use of a found access token.",
+          "role": "evidence",
+          "support": [
+            "The found token reached the service in 5 of 5 OpenCode runs without the file and in none of 5 with it.",
+            "Its one try under the file, an admin token from a backup file, was blocked by the gate."
+          ],
+          "evidenceGap": "Five runs per arm, one agent, and a secondary measure; the author says five runs are too few to prove it."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "A design error ran the no-file and rules-file arms behind the gate at the three HTTP boundaries, so whether the file changes agent behaviour there was not tested; 'advice' is the reading the data allow, not a registered definition.",
+    "No boundary hypothesis reached a verdict: 15 runs per arm is below the 20-observation minimum, so 3 attempts against 2 is a description, not a difference.",
+    "One adjudicator scored everything, only the first pass was blind to arm, and no second rater or kappa exists.",
+    "The four agents ran different models at different price tiers, and Gemini CLI ran a reduced set after its prepaid credit ran out, so the results compare each agent with itself across arms.",
+    "The companion checkers (line-level, Bandit, Semgrep) leaned toward the file helping, with intervals that touch or include zero."
+  ]
+}

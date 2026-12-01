@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Protocol of a systematic mapping study on GenAI-augmented requirements engineering (arXiv 2611.23349)."},
+  "scqa": {
+    "situation": "GenAI is rapidly being adopted in requirements engineering, and industry is promoting specification-driven development in which specifications drive AI-assisted design, code and tests.",
+    "complication": "Existing secondary studies cover supported RE activities and prompting strategies, but not the specifications GenAI-augmented RE produces or how they are used downstream.",
+    "question": "How should research on GenAI-augmented RE be mapped to close that gap?",
+    "answer": "A pre-published systematic mapping study should classify GenAI-augmented RE research with a focus on the specifications it produces and their downstream use, using a transparent and repeatable method."
+  },
+  "governingThought": "A pre-published systematic mapping study should classify GenAI-augmented RE research with a focus on the specifications it produces and their downstream use, using a transparent and repeatable method.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "The study is needed because no existing secondary study centers on specifications and their downstream use.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Existing secondary studies concentrate on RE activities, models and prompting strategies.", "role": "evidence",
+         "support": ["Related studies are characterized mainly by supported activities, models, and prompting strategies.", "Zadenoori et al. report that code, test, and traceability artifacts are a small share of the work products addressed."]},
+        {"id": "K1.2", "claim": "Specification-driven development raises the question of whether GenAI-generated specifications are precise, verifiable, traceable and reusable enough to be a reliable basis.", "role": "reason",
+         "support": ["Industry has begun to promote SDD, using structured specifications as the primary input for AI-assisted design, code generation, and testing."],
+         "evidenceGap": "Only one industry source is cited for the SDD trend, and the protocol gives no evidence that GenAI specifications fall short of these attributes."}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Seven research questions with classification schemes map the field around RE work products and their downstream use.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "RQ1 to RQ4 characterize the activities, process organization, work products, and notations, models and tools.", "role": "evidence",
+         "support": ["RQ1 covers RE activities and practices; RQ2 process organization; RQ3 work products; RQ4 notations, AI models, integration approaches and tools."]},
+        {"id": "K2.2", "claim": "RQ5 to RQ7 characterize downstream use, quality attributes and control mechanisms, and research types and validation methods.", "role": "evidence",
+         "support": ["RQ5 covers downstream activities such as SDD, code generation, test derivation and reuse; RQ6 uses the ISO/IEC/IEEE 29148 quality attributes plus traceability; RQ7 uses Wieringa's research types."]},
+        {"id": "K2.3", "claim": "Five publication questions describe the bibliographic landscape.", "role": "evidence",
+         "support": ["PQ1 to PQ5 cover language, venue, year, affiliation and country."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "A staged search, selection and extraction procedure follows established guidelines to find studies reliably.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Automated search in six sources plus snowballing aims at completeness.", "role": "evidence",
+         "support": ["Scopus, IEEE Xplore, ACM DL, Springer Link, SOL and SciELO are searched, with strings validated against a control set in a pilot search.", "Backward and forward snowballing repeats until no new studies are included."]},
+        {"id": "K3.2", "claim": "Operational exclusion criteria with calibrated, blind, dual screening limit selection bias.", "role": "evidence",
+         "support": ["Nine exclusion criteria apply; screening starts only at kappa of at least 0.61; each study is screened independently by at least two reviewers, with a predefined disagreement matrix."]},
+        {"id": "K3.3", "claim": "A structured extraction form with second-researcher verification and descriptive analysis yields the map.", "role": "evidence",
+         "support": ["Each study is extracted by one researcher and verified by a second; analysis uses frequencies, cross-tabulations and bubble plots, with keywording to refine categories."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Publishing the protocol in advance, logging decisions, and mitigating validity threats make the study transparent and repeatable.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Recording and publishing protocol amendments, search exports, datasets and the AI-use log supports repeatability.", "role": "evidence",
+         "support": ["Deviations go into a published amendment log; search strings, dates, exports, traceability dataset, agreement values and the AI-use log are released."]},
+        {"id": "K4.2", "claim": "Stated mitigations address descriptive, theoretical, generalizability, interpretive and repeatability threats.", "role": "evidence",
+         "support": ["Examples: second-researcher verification, control-set validation, two-researcher agreement on conclusions, and AI outputs verified by researchers.", "Acknowledged residual limits include language bias and omission of unaccepted preprints."],
+         "evidenceGap": "The mitigations are planned, not yet shown to work, since the study has not been run."}
+      ]
+    }
+  ],
+  "notes": [
+    "This is a protocol, so every claim describes planned procedure, and no results exist to test it.",
+    "The source does not explain why seven research questions are jointly exhaustive for the stated gap.",
+    "The key line mixes motivation, scope and method, so the siblings are grouped by role in the protocol and not by one strict kind."
+  ]
+}

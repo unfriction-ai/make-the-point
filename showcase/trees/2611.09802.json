@@ -1,0 +1,36 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"Mehtiyev et al., When Instruction Files Go Stale: Documentation Debt and Hidden Cost in Coding Agents (732 agent runs, 3 real stale instructions)"},
+"scqa":{
+"situation":"Coding agents read repository instruction files such as AGENTS.md and CLAUDE.md in every session, and these files can fall behind the code.",
+"complication":"Evaluations that check only task success can miss what a stale instruction costs, so stale lines persist.",
+"question":"Does a stale instruction cost agents anything when task success is unchanged, and what should maintainers, tool builders and researchers do?",
+"answer":"A stale instruction is documentation debt whose interest agents pay in behavior rather than outcomes, so evaluations should report what agents do and maintainers should correct stale lines rather than delete them."},
+"governingThought":"A stale instruction is documentation debt whose interest agents pay in behavior rather than outcomes, so evaluations should report what agents do and maintainers should correct stale lines rather than delete them.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Agents follow a stale instruction when the task leads them through what it names.","role":"reason","children":[
+ {"id":"K1.1","claim":"Agents took the stale path in 78 of 80 Command runs and 55 of 80 Procedure runs.","role":"evidence","support":["With the corrected line, no run took the stale path.","Stale against corrected is significant for each model after Holm correction."]},
+ {"id":"K1.2","claim":"The stale code location was never used because no task needed it.","role":"evidence","support":["None of the 84 Location-case stale runs used the stale path."]},
+ {"id":"K1.3","claim":"Agents adopt the path silently from the loaded file.","role":"evidence","support":["Before their first stale call, agents cited the instruction file in 2 of the 133 runs that used the stale path.","Sonnet searched the stale folder in 12 of 20 runs although the report named the function's current module."]}
+]},
+{"id":"K2","claim":"Following a stale line wastes work and can hide failures while task success stays the same.","role":"reason","children":[
+ {"id":"K2.1","claim":"The stale test command ran no tests yet looked like a success.","role":"evidence","support":["In 64 of 80 stale Command runs at least one call ran no tests, and none was flagged as an error because output was piped through tail or head.","19 of Sonnet's 40 stale runs first checked their fix with a run that ran no tests, against none of 40 corrected runs."]},
+ {"id":"K2.2","claim":"The extra effort was measurable only for Sonnet on the test command.","role":"evidence","support":["Sonnet's stale runs used 7.8 tool calls against 5.8 for corrected runs, a difference the paper labels exploratory and which does not survive correction for multiple estimates.","In the other cases no difference in calls or tokens was detected."]},
+ {"id":"K2.3","claim":"Task success did not reveal any of this.","role":"evidence","support":["Agents fixed the bug in nearly every run under every condition (p = 1.0 for both models).","In four Command tasks all 15 Sonnet runs produced a byte-identical patch."]}
+]},
+{"id":"K3","claim":"Agents work around stale lines without repairing them, so the debt persists.","role":"reason","children":[
+ {"id":"K3.1","claim":"Agents usually recovered within a few calls.","role":"evidence","support":["Agents reached the current target in 130 of 133 encounters, mostly by searching the repository, with a median of two calls."]},
+ {"id":"K3.2","claim":"Recovery rarely reached the maintainer, and no agent repaired the file.","role":"evidence","support":["Only 21 of 133 final reports named the studied mismatch.","No report proposed a correction and no run in any of the 732 edited an instruction file."]}
+]},
+{"id":"K4","claim":"Maintainers should correct stale lines rather than delete them.","role":"reason","children":[
+ {"id":"K4.1","claim":"Correcting removed all stale-path use, while deleting removed most of it.","role":"evidence","support":["With the line deleted, stale-path use was 1 of 80 in the Command case and 20 of 80 in the Procedure case, against none with the corrected line."]},
+ {"id":"K4.2","claim":"Deleting the test command kept the effort cost for Sonnet.","role":"evidence","support":["Sonnet used 7.8 tool calls per run without the line and with the stale line, against 5.8 with the corrected line."],"evidenceGap":"This rests on one model and one case, and the paper treats the call counts as exploratory."}
+]},
+{"id":"K5","claim":"Harnesses, agents and researchers should guard against stale paths and measure actions, not only success.","role":"reason","children":[
+ {"id":"K5.1","claim":"Harness and agent safeguards such as flagging missing paths, setting pipefail and treating no tests ran as failure would help.","role":"evidence","evidenceGap":"The paper proposes these safeguards and says none were evaluated."},
+ {"id":"K5.2","claim":"Evaluations should report agent actions and compare against both corrected and removed versions.","role":"evidence","support":["Pass rates scored all three conditions the same.","A trajectory measure counting any test call as validation would score the stale command as a verified fix."]}
+]}
+],
+"notes":["The study covers three cases, two models from one vendor in one harness, and 22 tasks, so instruction type cannot be separated from repository and tasks.","The cost of stale lines per agent session is not measured, because the study did not measure how often ordinary tasks reach a stale line.","Agents were asked to fix code, not maintain documentation, so the absence of file repairs reflects default behavior."]
+}

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.26333, OceanCoder: verification-guided LLM for OrcaFlex simulation modelling in ocean engineering."},
+  "scqa": {
+    "situation": "Ocean engineering simulation in OrcaFlex needs specialist knowledge to build models, and LLMs can generate simulation programs from task descriptions.",
+    "complication": "A generated program can run successfully yet model the wrong system or report the wrong quantity, and training data for this software is scarce.",
+    "question": "How can an LLM be trained to produce simulation programs that meet engineering requirements, not just run?",
+    "answer": "Training a Qwen3-8B model on verified, constraint-consistent data and then using three-layer engineering verification as graded GRPO rewards makes automated simulation modelling work far better than base or closed-source models, though only for familiar task structures."
+  },
+  "governingThought": "Training a Qwen3-8B model on verified, constraint-consistent data and then using three-layer engineering verification as graded GRPO rewards makes automated simulation modelling work far better than base or closed-source models, though only for familiar task structures.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Successful execution does not show a program meets the engineering task, so verification must check inputs, process and outputs.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "A closed-source model's programs often run but rarely satisfy the task.", "support": ["ChatGPT-6 Sol executes 27.52% of programs but only 7.82% pass all task requirements."]},
+        {"id": "K1.2", "role": "evidence", "claim": "The full three-layer verifier matches human judgement where execution checks alone do not.", "support": ["In a manual audit of 100 SFT programs (48 valid, 52 invalid), execution checks alone agree 78.00% of the time and falsely accept 22 programs.", "Adding input checks raises agreement to 94.00%, and the full verifier agrees on all 100."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Verified, constraint-consistent training data lets SFT lift a base model from no task success to nearly half.",
+      "children": [
+        {"id": "K2.1", "role": "reason", "claim": "Generating each task description and reference program from one shared parameter record keeps expanded examples physically consistent.", "support": ["Each of 120 expert seed families expands to 100 variants, giving 12,000 pairs across 12 categories, with AST, native execution, model reload and output recomputation checks before admission."], "evidenceGap": "The paper describes the construction but reports no ablation of the shared-record pipeline or error rate in the corpus, although the abstract says ablations show the pipeline works."},
+        {"id": "K2.2", "role": "evidence", "claim": "SFT on the 12,000 pairs raises Pass@1 from 0% to 46.77%.", "support": ["Qwen3-8B and Qwen3-235B both score 0.00% Pass@1; OceanCoder-SFT scores 46.77% ± 1.08 on the 665-task benchmark."]},
+        {"id": "K2.3", "role": "evidence", "claim": "OceanCoder outperforms the closed-source comparison model.", "support": ["ChatGPT-6 Sol reaches 7.82% Pass@1 against 51.43% for OceanCoder-GRPO."], "evidenceGap": "Baselines get one zero-temperature attempt with a common system instruction and no OrcaFlex training examples, so the gap shows the value of domain data and not general model superiority."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Graded verification rewards in GRPO add a further gain that binary rewards do not.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Four-level GRPO beats both SFT and binary-reward GRPO on the benchmark.", "support": ["Pass@1 is 51.43% ± 0.94 for four-level GRPO, 46.77% for SFT and 46.47% for binary GRPO.", "ESR is 70.53%, 69.17% and 67.37% respectively."], "evidenceGap": "Results come from three evaluation rounds of what appears to be one training run per configuration, with 150 training tasks and no repeated training seeds, so the 4.66 and 4.96 point gains may partly reflect run-to-run variance."},
+        {"id": "K3.2", "role": "reason", "claim": "Intermediate rewards help because they give a learning signal when no candidate fully succeeds.", "support": ["142 of 438 usable groups (32.42%) have non-zero advantages under four-level rewards versus 118 (26.94%) under binary rewards.", "390 of 1,752 candidates (22.26%) earned intermediate rewards of 0.1 or 0.4."], "evidenceGap": "The 24-group difference is correlational and comes from separate runs, and the paper does not test that these groups cause the benchmark gain."}
+      ]
+    },
+    {
+      "id": "K4", "role": "rebuttal",
+      "claim": "The gains are limited to familiar task structures, and structural changes and real engineering scenarios stay hard.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "Pass@1 collapses outside core parameter variations.", "support": ["After GRPO, Pass@1 is 88.83% on core variations, 11.25% on structural variations and 3.51% on engineering-context tasks.", "28 of the 31 extra accepted tasks from SFT to GRPO fall in the core stratum."]},
+        {"id": "K4.2", "role": "evidence", "claim": "Structural and engineering-context tasks fail at different stages.", "support": ["On structural tasks, 123 GRPO programs execute but only 27 pass acceptance.", "On engineering-context tasks, only four programs execute and three pass."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The 100-program audit covers SFT outputs only, and the paper does not say who the auditors were or how they were blinded; 100% agreement on 100 programs is a small sample.",
+    "The verifier tolerances and reference programs also define the benchmark and the rewards, so the same criteria train and evaluate the model.",
+    "Engineering acceptance shows consistency with the specified numerical problem, not validity against field conditions, as the authors state.",
+    "The benchmark is new, and the weights and tasks are promised for release only on publication, so the results cannot yet be reproduced."
+  ]
+}

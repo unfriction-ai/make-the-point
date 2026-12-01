@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.07286: empirical study of AST, call-graph, dependency, docs and hybrid repository maps for Claude Code with Haiku 4.5 on four SE benchmarks."
+  },
+  "scqa": {
+    "situation": "LLM coding agents handle repository-level tasks mostly through raw files, lexical search and shell commands.",
+    "complication": "Code representations are bundled with agent scaffolds, so it is unclear which representation helps which task and at what cost.",
+    "question": "How should agents see code during repository-level software engineering tasks?",
+    "answer": "Agents should pick a code representation by the task's bottleneck: map-based views mainly save tokens and help when finding code is the hard step, and their benefits are task-dependent rather than universal."
+  },
+  "governingThought": "Agents should pick a code representation by the task's bottleneck: map-based views mainly save tokens and help when finding code is the hard step, and their benefits are task-dependent rather than universal.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "When localization is the bottleneck, representation workflows improve success and cut cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "On LinuxFLBench every representation improves recall@10 over the baseline.",
+          "role": "evidence",
+          "support": [
+            "Recall@10 is 0.757 to 0.829 against a 0.717 baseline, with Hybrid highest at 0.829.",
+            "Recall@1 differences are smaller and mixed."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "On LinuxFLBench every representation reduces token use.",
+          "role": "evidence",
+          "support": [
+            "Token use falls 25 to 39 percent, with Hybrid cheapest at 39 percent.",
+            "Baseline averages 8 reads, 6 greps and 10 shell calls per task; representation agents replace nearly all of that with 9 to 13 map calls."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "When patch or test authoring is the decisive step, success gains narrow and the main effect is on cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "On SWE-bench Pro, resolution stays near the baseline while token use drops.",
+          "role": "evidence",
+          "support": [
+            "Resolution is 44.3 to 50.6 percent against a 49.0 percent baseline.",
+            "Token use falls 17 to 26 percent, and wall time falls from 269s to 194 to 209s."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "On SecBench, Callgraph gives the best patch resolution, but all workflows add latency.",
+          "role": "evidence",
+          "support": [
+            "Callgraph resolves 34.3 percent against a 28.9 percent baseline, with 614K tokens against 684K.",
+            "Wall time rises from 66s for the baseline to 136 to 290s for the workflows.",
+            "AST falls below the baseline at 25.3 percent."
+          ],
+          "evidenceGap": "Each instance ran once per workflow, and the authors say small differences may be one-shot variance, so one run per instance cannot separate Callgraph's lead from chance."
+        },
+        {
+          "id": "K2.3",
+          "claim": "On SWT-bench, success changes are small and every workflow costs more tokens and time.",
+          "role": "evidence",
+          "support": [
+            "Hybrid and Docs reach 47.8 and 47.2 percent against a 44.7 percent baseline; Callgraph falls to 37.9 percent.",
+            "Tokens rise for all workflows and wall time rises from 161s to 170 to 201s."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The benefit appears when a representation's relation matches what the task needs, and the savings come from replacing reads.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Token savings come mostly from read displacement, where map output replaces native file reads.",
+          "role": "evidence",
+          "support": [
+            "On LinuxFLBench, read displacement explains 72 to 117 of each representation's fewer-token runs.",
+            "On SWE-bench Pro it explains 115 to 188 of 181 to 197 fewer-token runs."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Each single-relation map wins on the bug shape its relation exposes and loses when that relation is missing.",
+          "role": "evidence",
+          "support": [
+            "All 17 AST wins on LinuxFLBench are report-named in-file faults, and all 17 Callgraph wins are call-reachable cross-file faults.",
+            "Hybrid has zero losses on LinuxFLBench."
+          ],
+          "evidenceGap": "The categories come from two authors' free-text reading of trajectories, and the paper itself says they describe common patterns, not causal proof."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Callgraph beats Hybrid on SecBench because the execution relation is more salient, not because it carries more information.",
+          "role": "evidence",
+          "support": [
+            "Of 18 instances Callgraph resolved and Hybrid did not, Hybrid edited the same file in 14 cases but produced a failing patch."
+          ],
+          "evidenceGap": "The paper only says Hybrid's extra context may have made execution-flow information less prominent; no experiment tests this."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Maps add cost when the agent must still read and edit after finding code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "On SecBench and SWT-bench, more instances use more tokens than fewer for nearly every representation.",
+          "role": "evidence",
+          "support": [
+            "On SecBench the more-token counts of 87 to 92 exceed the fewer-token counts of 74 to 79 for every representation.",
+            "On SWT-bench only Callgraph uses fewer tokens on a majority of instances."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Overspend comes from map overhead on easy cases, redundant re-exploration, and large verbatim-source payloads.",
+          "role": "evidence",
+          "support": [
+            "Map overhead is the top more-token category for AST at 30/41 on LinuxFLBench, and for Hybrid it is verbatim-source explosion at 27/35.",
+            "One Docs run on a file the report named outright used 27.7 times the baseline's tokens."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The treatment bundles map content with usage steering and, on repair, a hook forcing one map query before native reads, so effects are not attributable to the data structure alone.",
+    "One agent stack (Claude Code with Haiku 4.5 at low effort), one run per instance, and four benchmarks limit how far the task-dependence claim generalizes.",
+    "The conclusion that agents should choose representations by bottleneck is a recommendation the paper does not test, since no experiment selects a representation per task.",
+    "Wall time rose on LinuxFLBench, SecBench and SWT-bench, so the cost story is about tokens, not latency."
+  ]
+}

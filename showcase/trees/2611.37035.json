@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "ChainVul paper: Root-Cause-Chain-based vulnerability benchmark for LLMs and agents."},
+  "scqa": {
+    "situation": "LLMs and agents are increasingly used for vulnerability detection, and real-world benchmarks are used to assess them.",
+    "complication": "Existing benchmarks inherit SAST-era assumptions: patch-based context and relaxed location matching, which do not fit LLM-based systems.",
+    "question": "How can LLM and agent vulnerability detection be evaluated precisely on real-world vulnerabilities?",
+    "answer": "Benchmarks should annotate each vulnerability with a Root Cause Chain (RCC) and use it for both context construction and report matching, as ChainVul's 1,000 samples do."
+  },
+  "governingThought": "Benchmarks should annotate each vulnerability with a Root Cause Chain (RCC) and use it for both context construction and report matching, as ChainVul's 1,000 samples do.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Existing benchmarks rest on SAST-era assumptions that break down for LLM-based systems.",
+      "children": [
+        {"id": "K1.1", "role": "reason", "claim": "Patch-based context is incomplete because LLMs cannot process whole repositories and need complete vulnerability context.",
+         "support": ["Under patch-based context, 40.8% of samples are inter-procedural; under RCC-based context 70.3% are.", "29.5% of samples shift from intra-procedural to inter-procedural, so nearly 60% of samples have complex contexts that patch annotations do not capture."]},
+        {"id": "K1.2", "role": "reason", "claim": "Relaxed location-based matching is too lenient because LLMs can report on arbitrary or incomplete reasoning.",
+         "evidenceGap": "The paper states this as an observation and shows no measurement of how often LLM reports are right for the wrong reasons under location matching."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "The RCC is an accurate and model-independent representation of vulnerability root causes.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "Extracted RCCs are accurate on manual inspection.",
+         "support": ["On a 100-sample subset, key-statement coverage is 87.8% and triggering-condition accuracy is 98.0%."]},
+        {"id": "K2.2", "role": "evidence", "claim": "RCC extraction is consistent across models.",
+         "support": ["Pairwise F1 of extracted key statements across three models is 70.6%, 74.4% and 68.4%.", "Semantic-level consistency is 93.6%, 94.6% and 95.7%."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "RCC-based context and matching measurably improve evaluation.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "RCC-based context is more complete yet compact compared with static-analysis context construction.",
+         "support": ["RCC context reaches 97.4% key-statement coverage at a median of 2.2k tokens."]},
+        {"id": "K3.2", "role": "evidence", "claim": "RCC-based context improves LLM detection performance.",
+         "support": ["Across four LLMs, gains reach up to 13% in F1 and 16% in paired accuracy over patch-based context."]},
+        {"id": "K3.3", "role": "evidence", "claim": "RCC-based matching improves evaluation accuracy by around 30%.",
+         "support": ["On 400 reports from four LLMs, matching accuracy improved by 10% to 38% over binary matching, for example from 35% to 73%."],
+         "evidenceGap": "The baseline accepts every report as positive, a weak stand-in for existing location-aware metrics, so the gain overstates the advantage over real prior practice."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "ChainVul yields insight into LLM and agent strengths and limits: context completeness and utilization both matter.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "Context-dependent vulnerabilities are harder for LLMs than context-independent ones.",
+         "support": ["With RCC context, F1 on context-independent samples exceeds that on context-expanded samples by 5.2 to 11.0%."]},
+        {"id": "K4.2", "role": "evidence", "claim": "Agents explore relevant context well on their own.",
+         "support": ["Key-statement coverage of agent exploration is 95.6% for true positives and 87.2% for false negatives.", "Context-guided agents gain only marginally over standard agents."]},
+        {"id": "K4.3", "role": "evidence", "claim": "Agent benefit depends on the backbone model: weaker models gain, stronger ones do not.",
+         "support": ["DeepSeek-V4-Flash non-thinking gains 11.7% F1 and 15.0% paired accuracy.", "GPT-5.5 drops 0.5 to 1.4% on both metrics."],
+         "evidenceGap": "Only two backbone models were tested, so the weak-versus-strong pattern rests on two cases."}
+      ]
+    }
+  ],
+  "notes": [
+    "Most manual validation uses a 100-sample subset and most LLM and agent experiments a 300-sample subset, not the full 1,000.",
+    "The benchmark covers mainly C/C++ vulnerabilities from one source dataset, and the authors admit possible selection bias.",
+    "RCC matching relies on one LLM judge, GPT-5.5, which is also one of the evaluated models. The authors call it not perfectly reliable.",
+    "The authors are the benchmark builders and the annotators."
+  ]
+}

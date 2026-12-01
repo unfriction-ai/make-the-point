@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.18754, KernelArmor: agentic SMT-based memory and thread safety verification for CUDA kernels."
+  },
+  "scqa": {
+    "situation": "Agents now generate and optimize CUDA kernels, and their output needs automated, rigorous validation.",
+    "complication": "Optimized kernels pass tests while hiding memory and concurrency bugs, and existing testing and verification tools miss them or cannot model the CUDA features these kernels use.",
+    "question": "How can memory and thread safety of optimized, agent-generated CUDA kernels be established without giving up speed?",
+    "answer": "KernelArmor, which pairs LLM-generated annotations with an extended SMT verifier, establishes memory and thread safety for optimized CUDA kernels under explicit contracts, beats existing tools on detection, and keeps 99% of unconstrained speedup inside an agentic optimization loop."
+  },
+  "governingThought": "KernelArmor, which pairs LLM-generated annotations with an extended SMT verifier, establishes memory and thread safety for optimized CUDA kernels under explicit contracts, beats existing tools on detection, and keeps 99% of unconstrained speedup inside an agentic optimization loop.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Testing and existing GPU verifiers leave optimized CUDA kernels unchecked.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Passing tests does not rule out bugs, because dynamic tools only see the inputs and error classes they exercise.",
+          "role": "reason",
+          "support": [
+            "Compute Sanitizer detects memory errors and shared-memory races only during execution, limited by inputs and supported error classes.",
+            "A clean run does not establish absence of errors across untested inputs and paths."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Existing GPU verifiers support only a small subset of CUDA.",
+          "role": "reason",
+          "support": [
+            "Optimized kernels routinely use warp-level shuffles, cp.async, inline PTX, and tensor-core instructions.",
+            "A verifier that cannot model these must reject the fastest kernels or leave them unchecked."
+          ],
+          "evidenceGap": "The paper asserts the subset limit and cites the verifiers without running any of them on its kernels, apart from ProofWright."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "KernelArmor's design covers advanced CUDA features and gives feedback an agent can act on.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "It extends VerCors to model asynchronous copies, warp synchronization, packed accesses, shared memory, pointer casts, and library calls.",
+          "role": "reason",
+          "support": [
+            "The extensions comprise about 20.6 KLOC of net implementation changes, excluding tests.",
+            "Library calls get typed safety contracts for cuBLAS, cuBLASLt, CUTLASS, WMMA, and PTX operations."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "An annotation-integrity guard keeps LLM annotations from changing the program being verified.",
+          "role": "reason",
+          "support": [
+            "The guard strips annotation comments from the candidate and the preprocessed baseline and requires byte-for-byte identical code."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Verdicts separate a likely defect, an unfinished proof, and an unsupported construct, and point to the failing obligation in the source.",
+          "role": "reason",
+          "support": [
+            "Each run ends as verified, potential bug, or inconclusive, with source-grounded feedback on unresolved obligations.",
+            "In the loop, an unsupported-construct verdict that named only the blocker class made the agent abandon a 6.6x cuBLAS kernel. Once the call was explained, the agent switched to a supported one."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "The reusable Verification Handbook is essential for convergence and correctness.",
+          "role": "reason",
+          "support": [
+            "With the handbook 3 of 6 cases verified, against 2 of 6 without it.",
+            "Irregular Matmul needed 6 turns with the handbook and 12 without."
+          ],
+          "evidenceGap": "Six randomly selected cases are too few to show the handbook is essential, and the gain is one extra verified case."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "KernelArmor detects more bugs than the evaluated state-of-the-art tools.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "It finds all memory-safety bugs in the cuCatch suite.",
+          "role": "evidence",
+          "support": [
+            "KernelArmor detected 56 of 56, against 35.7% for Compute Sanitizer, 14.3% for GMOD, 42.9% for GPUShield, and 71.4% for cuCatch.",
+            "GMOD and GPUShield numbers are published figures, not rerun."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "It finds every race within its analysis scope on the cuHadron suite with no false positives.",
+          "role": "evidence",
+          "support": [
+            "It detects 14 of 14 in-scope races and clears all 4 race-free controls.",
+            "Over all 23 race-positive tests its coverage is 61%, against 4% for iGUARD, 39% for Compute Sanitizer, and 87% for SuperCollider."
+          ],
+          "evidenceGap": "The 100% figure counts only races the authors define as in scope. On the full suite KernelArmor trails SuperCollider, and the paper calls the out-of-scope gap a limit of the current implementation without evidence."
+        },
+        {
+          "id": "K3.3",
+          "claim": "It verifies more kernels than ProofWright and handles features ProofWright cannot.",
+          "role": "evidence",
+          "support": [
+            "On 100 legacy KernelBench kernels it verifies 89%, against 74% for ProofWright.",
+            "ProofWright supports none of the 1,370 kernels in the expanded corpus."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Optimized production-grade kernels often hide safety bugs that benchmark tests miss.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "KernelArmor reports potential bugs in most instances and establishes safety in a minority.",
+          "role": "evidence",
+          "support": [
+            "Across 740 instances with 1,370 kernels it reports potential bugs in 78.6%, establishes safety for 11.4%, and is inconclusive on the rest.",
+            "Integer overflow (311 instances) and misaligned accesses (175) account for 83.5% of the 582 primary findings."
+          ],
+          "evidenceGap": "Findings are called potential bugs and are not confirmed against ground truth, apart from the counterexample KernelArmor returns. The high rate is read as prevalence of real bugs without that check."
+        },
+        {
+          "id": "K4.2",
+          "claim": "The bugs sit outside the tested input range, so shape-based testing cannot expose them.",
+          "role": "example",
+          "support": [
+            "None of the findings on the unconstrained loop's best kernels trigger on the benchmark shapes. They include signed overflow near INT_MAX, float4 misalignment, and an out-of-bounds shared-memory write at batch size 257 in LayerNorm.",
+            "Listing 1's fused kernel has a global-memory race that Compute Sanitizer does not detect."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Verification inside the agentic optimization loop yields verified kernels at almost no cost in speed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Every accepted kernel in the gated arm is verified, and the gated arm keeps 99% of the unconstrained geometric-mean speedup.",
+          "role": "evidence",
+          "support": [
+            "All 77 gated trajectories end with a verified kernel and a gated-to-unconstrained speedup ratio of 0.99.",
+            "The unconstrained arm ends with a verified kernel in only 12 of 77 trajectories."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Verifying in the loop beats filtering for verified kernels after the fact, because the feedback steers the agent to fix defects while it keeps optimizing.",
+          "role": "reason",
+          "support": [
+            "Post-hoc filtering leaves a kernel in only 31 of 77 trajectories, often slow ones: 0.16x for cumsum and 1.74x for LayerNorm, against 8.3x in the loop for LayerNorm.",
+            "KernelArmor rejected a 6.4x Gemm+GroupNorm+Hardtanh kernel for an overflow. The next round kept the cuBLAS design and was verified.",
+            "The fixes seen, such as 64-bit divisions and a scalar fallback for misaligned float4, cost no measurable speed."
+          ],
+          "evidenceGap": "The no-cost claim for the fixes is stated without a measured comparison of fixed and unfixed kernels, and the loop covers only 11 KernelBench tasks."
+        },
+        {
+          "id": "K5.3",
+          "claim": "The remaining cost is verifier capacity and time, which is modest.",
+          "role": "rebuttal",
+          "support": [
+            "In 13 of 77 trajectories the gate rejected a candidate more than 1% faster than the final kernel.",
+            "A single run takes a median of 12 minutes, and the median gated trajectory spends 1.45 h in KernelArmor.",
+            "The average cost is about $3.58 per instance in model fees."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The 0.99 ratio is a geometric mean over 11 KernelBench tasks with 7 trajectories each, on one GPU model. Per-task ratios range from 0.89 to 1.13, so some tasks run faster gated.",
+    "Safety guarantees hold under stated contracts and modeling assumptions, including trusting the external library implementations. Only 11.4% of instances are fully verified, and the 100% claims depend on scope definitions the authors chose.",
+    "The authors are at NVIDIA and Stanford, and some compared benchmarks and tools come from overlapping authors, so the comparisons are not independent.",
+    "KernelBench matrix and fused-GEMM cases make up 75% of inconclusive outcomes, which points to library-modeling gaps the tree does not cover."
+  ]
+}

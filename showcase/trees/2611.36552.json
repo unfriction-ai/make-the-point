@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.36552, Agent Smith in Action: Internet-scale, Automated Security Analysis of MCP Tools (SCAN-MCP), ICSE 2027."
+  },
+  "scqa": {
+    "situation": "MCP is becoming common infrastructure for agents, and public registries list thousands of independently built MCP servers whose tools an LLM or user composes at run time.",
+    "complication": "Exploitable tool chains can arise even when each tool looks benign, and the cross-tool edges are absent from source-level call graphs, so existing rule-based and interprocedural analyzers miss them.",
+    "question": "How should MCP servers be security-audited at ecosystem scale?",
+    "answer": "Securing the MCP ecosystem requires analyzing tool compositions, not only individual tools, and SCAN-MCP, a tool-chain-aware framework, does so at scale with the highest observed precision among the evaluated analyzers."
+  },
+  "governingThought": "Securing the MCP ecosystem requires analyzing tool compositions, not only individual tools, and SCAN-MCP, a tool-chain-aware framework, does so at scale with the highest observed precision among the evaluated analyzers.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Exploitable flaws arise from tool composition and are invisible to per-tool and call-graph analysis.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Composition edges are chosen by an LLM or user at run time, so no source-level call graph contains them.",
+          "role": "reason",
+          "support": [
+            "In the motivating example, write_file creates a script and execute_command runs it, bypassing the command blacklist.",
+            "Neither function calls the other, so a call-graph analysis of the full source finds no edge between them."
+          ],
+          "evidenceGap": "The argument rests on one worked example. No call-graph analyzer was run on chains. The Semgrep, A.I.G and mcp-scanner results reflect tool-local configurations."
+        },
+        {
+          "id": "K1.2",
+          "claim": "The confirmed chains depend on composition rather than on the final tool alone.",
+          "role": "evidence",
+          "support": [
+            "Sink-only controls used the same clean initial state and attacker privileges, with schema-valid, repeated and encoded inputs.",
+            "The complete sequences reproduced the asserted effect in all 19 confirmed tool-chain findings, and the sink-only controls reproduced it in 0 of 19."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Tool-chain flaws are common in real MCP servers.",
+          "role": "evidence",
+          "support": [
+            "8,422 of 27,123 reported findings (31.05%) across 10,121 servers are tool-chain reports.",
+            "The 19 confirmed tool-chain findings occurred across nine of the 100 sampled servers."
+          ],
+          "evidenceGap": "The 31.05% describes the distribution of reports, not confirmed vulnerabilities, and the paper says the number of distinct underlying defects is unverified. Confirmation covers only a 100-server sample."
+        },
+        {
+          "id": "K1.4",
+          "claim": "Composition flaws are practically relevant to maintainers.",
+          "role": "example",
+          "support": [
+            "A browser-automation server vendor first deemed the browse-click-upload file-disclosure chain out of scope, then patched file-upload path handling about two weeks later."
+          ],
+          "evidenceGap": "This is a single case, and the paper does not show that the patch was prompted by the report."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "SCAN-MCP's design recovers compositions that source-level analysis cannot.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Handler mapping and Tree-sitter slicing cope with heterogeneous implementations and registration idioms.",
+          "role": "evidence",
+          "support": [
+            "On all 754 tools in the 100-server sample, handler mapping scored 100.00% precision and 99.60% recall, and slicing scored 100.00% on both.",
+            "Two researchers independently labeled the reference data."
+          ],
+          "evidenceGap": "In the full corpus, 9,654 of 90,200 tools (10.70%) were marked unresolved and excluded before slicing, and the 100-server accuracy figures do not cover them."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Source-grounding requirements and deterministic filters keep LLM proposals precise.",
+          "role": "evidence",
+          "support": [
+            "Without the filters (V2), precision fell from 82.67% to 32.37% and reports rose from 150 to 519.",
+            "Without slicing (V1), precision was 21.40%.",
+            "78.87% of 9,871 edge decisions were rejected, and edge inference had 98.39% precision."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The inter-tool dependency graph is what surfaces tool chains.",
+          "role": "evidence",
+          "support": [
+            "Without inter-tool reasoning (V3), SCAN-MCP emitted zero tool-chain reports and recovered none of the 19 confirmed chains.",
+            "The LLM-only baseline confirmed six tool-chain findings, all shared with the full system, which confirmed 13 more."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "SCAN-MCP achieves the highest observed precision among the evaluated analyzers.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "On the same 100-server sample, SCAN-MCP confirmed 124 of 150 reports, with precision far above the baselines.",
+          "role": "evidence",
+          "support": [
+            "Precision was 82.67% (95% CI 76.67% to 88.67%), against 19.15% for Semgrep, 36.65% for A.I.G, 50.79% for Pure-LLM and 0.0% for mcp-scanner.",
+            "SCAN-MCP also had the largest number of confirmed findings: 105 single-tool and 19 tool-chain."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "SCAN-MCP finds findings the baselines miss, not only fewer false positives.",
+          "role": "evidence",
+          "support": [
+            "For confirmed single-tool findings, the SCAN-MCP-only counts were 83 against Semgrep, 78 against A.I.G and 91 against Pure-LLM.",
+            "The baseline-only counts were 5, 43 and 44 respectively."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "SCAN-MCP scales to ecosystem-sized corpora.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Stage 1 runtime grows near-linearly with the number of tools.",
+          "role": "evidence",
+          "support": [
+            "Runtimes at 100 to 5,000 tools under 10 threads, with five seeds per setting, fit 10.09 seconds per tool with R2 = 0.998.",
+            "The paper extrapolates 10.5 days and $631 of LLM cost for 90,200 tools."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Inter-tool reasoning stays tractable because most servers expose few tools and chain enumeration is bounded.",
+          "role": "evidence",
+          "support": [
+            "Most servers expose fewer than 10 tools, giving at most 72 directed pairs.",
+            "On an upper-tail server with 22 tools (462 directed pairs), edge scoring takes 0.44 seconds and chain scoring 1.23 seconds under 10 threads."
+          ],
+          "evidenceGap": "Cost was measured on one upper-tail server. The paper reports no measurement for servers exposing 50 or more tools, which produced 30.9% of corpus tool-chain reports."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The 82.67% precision counts the 26 unconfirmed reports, including those blocked by unmet runtime prerequisites. Confirmation was done manually by the authors on one 100-server sample.",
+    "Only 20 tool-chain reports were validated, all from Python and TypeScript servers. None came from servers exposing 50 or more tools, which limits generalization.",
+    "Recall is not measured end to end, so the precision comparison does not show how many real vulnerabilities each analyzer misses.",
+    "The mcp-scanner baseline ran in a tool-local configuration and produced only two reports, so its 0.0% precision is weak evidence of comparative weakness.",
+    "The paper's claim that tool chaining is common rests on reported findings, which the authors themselves say are risk signals and not prevalence estimates."
+  ]
+}

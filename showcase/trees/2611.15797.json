@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.15797: bibliometric study of 1,918 ICSE Research and SEIP papers, 2019-2026, on LLM-based SE research."},
+  "scqa": {
+    "situation": "LLMs have come to dominate software engineering research, but they carry steep financial and computational costs.",
+    "complication": "Those costs risk creating geographical and institutional disparities in who can take part in research.",
+    "question": "Who participates in LLM-based SE research, and what does that mean for the field?",
+    "answer": "LLM-based SE research at ICSE is concentrated in a few countries and institutions and diverges between industry and academia in model use, so the community should ensure that access to LLMs does not determine who shapes the field."
+  },
+  "governingThought": "LLM-based SE research at ICSE is concentrated in a few countries and institutions and diverges between industry and academia in model use, so the community should ensure that access to LLMs does not determine who shapes the field.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "LLM-based SE research is concentrated in a small number of countries and institutions.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "China and the US dominate LLM-based publications.", "role": "evidence",
+         "support": ["Chinese and US institutions appear in 73.9% (n=337) of LLM-based papers in 2023–2026.", "Chinese institutions alone appear in 45% of LLM-based papers, the US in 32%, and Singapore in 14%."]},
+        {"id": "K1.2", "claim": "A handful of institutions account for most of each leading nation's output.", "role": "evidence",
+         "support": ["In China, five institutions appear on more than 50% of the 207 LLM-based papers.", "In the US, as few as 7 institutions feature in more than half of LLM-based work."]},
+        {"id": "K1.3", "claim": "Fewer countries and institutions take part in LLM-based work than in other work.", "role": "evidence",
+         "support": ["47 countries took part in non-LLM-based work post-LLM, but only 38 in LLM-based research.", "In the US, 85 of 165 active institutions took part in LLM-based research, versus 11 of 15 in Singapore."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Industry is more involved in LLM-based research than in non-LLM-based research.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "In the Research track, industry involvement is higher for LLM-based papers.", "role": "evidence",
+         "support": ["Industry involvement is 23.4% (87/372) for LLM-based papers versus 16.9% (107/635) for non-LLM-based papers.", "Academia-only papers are 63.4% of LLM-based work versus 70.9% of non-LLM-based work."]},
+        {"id": "K2.2", "claim": "In the SEIP track, LLM-based work has grown rapidly and includes more industry-only papers.", "role": "evidence",
+         "support": ["The LLM-based share of SEIP papers nearly tripled from 22% in 2024 to 61% in 2026.", "Industry-only papers are 29.8% of SEIP LLM-based works versus 19.1% of non-LLM-based works."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Model usage differs sharply between industry and academia and between countries.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "SEIP papers lean far more on commercial LLMs than Research-track papers do.", "role": "evidence",
+         "support": ["77.4% of SEIP papers feature commercial models and 40.5% use them exclusively.", "Only 21.2% of post-LLM Research-track papers use exclusively commercial models."]},
+        {"id": "K3.2", "claim": "US papers rely on commercial models more than Chinese papers do.", "role": "evidence",
+         "support": ["US-only papers use solely commercial models at 34.7% versus 9.9% for China-only papers.", "China-only papers use exclusively open models at 34.1% versus 25.0% for the US."]},
+        {"id": "K3.3", "claim": "Newcomer institutions lean towards commercial models.", "role": "evidence",
+         "support": ["Papers with 2026 newcomers use commercial models at 81.4% versus 67.5% for the 2023–2025 baseline.", "In 2026, newcomer papers are more likely to use exclusively commercial models than established peers (28.8% vs 18.4%)."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "The concentration reflects the high cost of taking part in LLM-based research.", "role": "reason",
+      "support": ["A 2025 questionnaire of 57 authors of LLM-based ICSE papers found more than half were uncertain they could sustain the costs of commercial LLM experiments.", "As early as 2021, industry-developed AI models were on average 29 times larger than academic ones."],
+      "evidenceGap": "The study measures affiliations and model types, not financial or compute costs, so it approximates accessibility rather than measuring it. The support is a small survey and a 2021 model-size figure from other work."
+    },
+    {
+      "id": "K5", "claim": "The split between commercial and open-weight model use may leave academic research misaligned with industry practice.", "role": "reason",
+      "support": ["Task performance does not necessarily translate across models, and open-source benchmarks do not represent industrial workloads."],
+      "evidenceGap": "The paper only raises this as a question for reflection and cites one external study. It does not test whether Research-track findings fail to transfer to industrial settings."
+    }
+  ],
+  "notes": [
+    "The study covers one venue (ICSE Research and SEIP tracks), so the findings may not generalise to SE research as a whole.",
+    "Papers that all three label sources agreed on were not manually validated, so some LLM-based papers may be missed.",
+    "Country counts count a paper once for each represented country, and country-level findings can largely reflect the behaviour of a few institutions, so K1.1 and K1.2 overlap."
+  ]
+}

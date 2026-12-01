@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Measurement study of 513 open-source LLM service freeloading projects, 1,588 inference paths, 64 upstream services."
+  },
+  "scqa": {
+    "situation": "LLM providers offer free inference through web apps and dedicated clients, under conditions on eligibility, automation, sharing and redistribution.",
+    "complication": "Third-party projects repackage that free access into independent APIs, and the scale and mechanisms of this practice are poorly understood.",
+    "question": "How large is LLM service freeloading, how does it work, and does it conflict with provider terms?",
+    "answer": "LLM service freeloading is a large, fast-growing ecosystem that mostly conflicts with provider terms and works by reproducing product protocols, adapting them to standard APIs and pooling accounts, so providers should address it explicitly and users should avoid it."
+  },
+  "governingThought": "LLM service freeloading is a large, fast-growing ecosystem that mostly conflicts with provider terms and works by reproducing product protocols, adapting them to standard APIs and pooling accounts, so providers should address it explicitly and users should avoid it.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "LSF is a large, fast-growing ecosystem with concentrated attention and upstream dependencies.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Most projects are new and creation stayed high through autumn 2026.",
+          "role": "evidence",
+          "support": [
+            "477 of 513 repositories (93.0%) were created in 2026.",
+            "Monthly creation rose from 41 in July to 78 in August, 91 in September and 84 in October."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Popularity and development effort concentrate in a few projects.",
+          "role": "evidence",
+          "support": [
+            "The ten most-starred projects hold 89.0% of all stars, while the median repository has one star.",
+            "Ten projects account for 41.5% of post-creation commits."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Projects depend on a few upstream web products and reuse each other's code.",
+          "role": "evidence",
+          "support": [
+            "264 projects (51.5%) support at least one of DeepSeek Web, Gemini Web, Qwen Web and ChatGPT Web.",
+            "1,828 commits are shared by two or more repositories across 90 repositories."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Provider terms mostly prohibit LSF practices, including the means of obtaining upstream inference.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Nearly every service with available terms prohibits at least one LSF-related practice.",
+          "role": "evidence",
+          "support": [
+            "58 of the 62 services with available terms explicitly prohibit at least one examined practice."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Restrictions cover how inference is obtained as well as redistribution.",
+          "role": "evidence",
+          "support": [
+            "Counting conditional restrictions, automated access is restricted by 57 services (91.9%) and redistribution by 50 (80.6%).",
+            "Limit circumvention is restricted by 49 services (79.0%), account sharing by 48 (77.4%) and multiple accounts by 35 (56.5%)."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Some providers leave the status of third-party relays unspecified.",
+          "role": "evidence",
+          "support": [
+            "12 services' terms did not address redistribution, though 11 of them prohibited another examined practice."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "LSF works by reproducing product protocols, adapting them to standard APIs and managing accounts.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Most paths call the product's own HTTP or WebSocket endpoints directly.",
+          "role": "evidence",
+          "support": [
+            "1,322 of 1,588 inference paths (83.2%) use direct HTTP or WebSocket requests."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Projects adapt requests and responses so standard clients can use product inference.",
+          "role": "evidence",
+          "support": [
+            "794 paths (50.0%) reconstruct prompts or conversation histories.",
+            "210 paths emulate tool calls by converting generated text into structured responses."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Account handling lets projects spread requests across several free allowances.",
+          "role": "evidence",
+          "support": [
+            "Credential import and persistence appears on 298 paths.",
+            "Account selection or rotation appears on 304 paths (19.1%), and retry or failover on 357."
+          ],
+          "evidenceGap": "The counts show that rotation code exists on these paths, not how many deployments run several accounts or exceed an allowance; the paper words the effect as conditional on multiple configured accounts."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The governing thought's recommendations to providers and users are not tested in the study; they follow from the findings and the authors' reading of provider terms.",
+    "Whether a practice violates provider terms rests on the authors' reading of the terms, not on legal analysis or provider confirmation.",
+    "The dataset covers public GitHub repositories found through 24 queries and three API families, so it does not establish the full size of LSF.",
+    "The 2026 creation share may partly reflect the search window and recent interest, and the paper notes that much recent push activity accompanied repository creation.",
+    "Mechanism labels for most projects were proposed by an LLM and then reviewed by the authors."
+  ]
+}

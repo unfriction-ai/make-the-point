@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.06135, SBVUL: Statement-Based Vulnerability Detection, full paper text."
+  },
+  "scqa": {
+    "situation": "LLM-based vulnerability detectors classify C/C++ functions as vulnerable or benign, and perform poorly at telling vulnerable from patched real-world functions.",
+    "complication": "Developers still have to find the exploitable statements, and the few statement-level detectors use fix-changed lines as ground truth.",
+    "question": "Can an agentic approach locate exploitable statements with checkable explanations and improve on existing classification?",
+    "answer": "SBVUL, a two-phase agentic approach, locates exploitable statements with checkable explanations and classifies more pairs correctly than prior approaches, but it still confirms candidates in many patched functions."
+  },
+  "governingThought": "SBVUL, a two-phase agentic approach, locates exploitable statements with checkable explanations and classifies more pairs correctly than prior approaches, but it still confirms candidates in many patched functions.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing detectors do not point developers to the exploitable statements.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Almost all prior approaches only label a function as vulnerable or benign.",
+          "role": "evidence",
+          "support": [
+            "Even when they explain the decision, as VulInstruct and CORRECT require, the developer still has to locate the statements that make the function exploitable."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Statement-level approaches that use fix-changed lines as ground truth reward finding the fix, not the exploitable statement.",
+          "role": "evidence",
+          "support": [
+            "Only 37% of the 380 ground-truth statements are modified by the patch.",
+            "In 113 of 200 vulnerable functions the patch leaves all ground-truth statements unchanged, and 58 patches only insert code."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Phase 1 finds candidates that hit the exploitable statements in most vulnerable functions.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Phase 1 identifies a ground-truth statement in 56–77% of vulnerable functions.",
+          "role": "evidence",
+          "support": [
+            "Opus 5.5 (medium) reaches a 77% hit rate and 0.658 recall, with 4.3 candidates per vulnerable function.",
+            "Qwen 3.8 reaches 56% and DeepSeek V4.1 73%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The choice of model matters more than the amount of tool use.",
+          "role": "evidence",
+          "support": [
+            "Opus 5.5 (medium) makes 2–5 tool calls per function in Phases 1 and 2 and outperforms DeepSeek V4.1 (high), which makes 25–33."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Phase 2 confirms exploitable statements with explanations that an LLM judge accepts.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Phase 2 confirms a ground-truth statement with an accepted explanation in 26–73% of vulnerable functions.",
+          "role": "evidence",
+          "support": [
+            "Opus 5.5 (xhigh) reaches a 73% hit rate (146 functions), recall 0.605 and precision 0.511 on vulnerable functions."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Verifying candidates in a second phase raises precision at a cost in recall.",
+          "role": "evidence",
+          "support": [
+            "Compared with Phase 1, precision rises by a factor of 1.7 to 2.9 for all models while recall drops by 0.05–0.21."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "A hit almost always comes with the right reason.",
+          "role": "evidence",
+          "support": [
+            "The judge accepts 94–99% of confirmed verdicts on ground-truth statements.",
+            "A second judge (DeepSeek V4.1) agrees on 96–98% of confirmed verdicts (Cohen's kappa 0.93–0.95)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Classification derived from the confirmed statements beats previously reported approaches.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Opus 5.5 (xhigh) classifies more pairs correctly than the best previous approach.",
+          "role": "evidence",
+          "support": [
+            "It classifies 42.0% of pairs correctly with MCC 0.449, against 33.8% and 0.290 for VulTriage and 18.6% for VulTrial."
+          ],
+          "evidenceGap": "SBVUL is run on a 200-pair sample, the prior approaches report results on all 435 pairs, and each configuration ran once, so the gap is not a like-for-like comparison."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Under the lenient CORRECT criterion, SBVUL far exceeds VulInstruct.",
+          "role": "evidence",
+          "support": [
+            "Opus 5.5 (xhigh) classifies 75.5% of pairs correctly against 17.2% for VulInstruct."
+          ],
+          "evidenceGap": "The CORRECT criterion ignores most confirmed verdicts on patched functions that the statement-level metrics count as false positives, and the samples differ."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "SBVUL still does not reliably separate vulnerable from patched code.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Every model confirms candidates in many patched functions.",
+          "role": "evidence",
+          "support": [
+            "Confirmation rates on patched functions range from 23% (Qwen 3.8) to 61% (DeepSeek V4.1), and Opus 5.5 confirms in 54%."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Statement-level precision is modest, and would be low at realistic vulnerability rates.",
+          "role": "evidence",
+          "support": [
+            "The best precision over vulnerable and patched functions is 0.315 at recall 0.605 (Opus 5.5 xhigh).",
+            "With 3% vulnerable functions the authors estimate about 2.4% statement precision, and about 20 flagged functions per vulnerable one."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The ground truth was drafted by Opus 5.5, which is also an evaluated model, and then verified by two authors.",
+    "Under the right-reason criterion, MCC falls to 0.197 at best (Opus 5.5 xhigh) and to about zero for the other configurations, which tempers the classification claim.",
+    "The paper states that differences of a few percentage points may lie within run-to-run variation, because each configuration ran once."
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Paper on Agent-Native Programming and the Jac language, with evaluation on five benchmarks and two case studies."
+  },
+  "scqa": {
+    "situation": "Developers build agentic applications by combining LLM operations, workflow structure and state, and model-guided routing, using SDKs or agent frameworks.",
+    "complication": "These approaches need supporting code that must change in step with the workflow, and splitting execution between application code and framework internals limits compiler visibility for optimization.",
+    "question": "How can agentic workflows be built more simply while exposing the information needed for automatic optimization?",
+    "answer": "Unifying model operations, workflow structure and state, and model-guided routing in one language, as Jac does, reduces development effort, keeps task quality competitive, and lets the compiler and runtime optimize automatically."
+  },
+  "governingThought": "Unifying model operations, workflow structure and state, and model-guided routing in one language, as Jac does, reduces development effort, keeps task quality competitive, and lets the compiler and runtime optimize automatically.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "SDK and framework approaches need supporting code that adds effort and hides control flow from the compiler.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Routing changes require coordinated edits to several separate declarations.",
+          "role": "evidence",
+          "support": [
+            "In the LangGraph CodeAgent, letting the model also choose Exploring after failed verification means changing graph destinations, the output type, and the candidate descriptions together.",
+            "In Jac the same change is the single declaration verifying ++> exploring."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Splitting execution between application code and framework internals blocks holistic compiler visibility.",
+          "role": "reason",
+          "support": [
+            "The paper says a compiler for Python and LangGraph could do the analysis but must interpret framework dispatch and follow application and library calls."
+          ],
+          "evidenceGap": "The paper argues this from the design of the frameworks and does not measure how hard the analysis is on them."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Jac lowers development effort.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Jac needs less AI-integration code than the baselines.",
+          "role": "evidence",
+          "support": [
+            "The SDK needs 1.8–8.7× the AI-integration lines of Jac across five applications.",
+            "Summed over the five applications, the SDK needs 3.38× Jac's lines.",
+            "Every baseline needs more AI-integration code than Jac on all five applications."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Coding agents spend fewer tokens building applications in Jac.",
+          "role": "evidence",
+          "support": [
+            "With open designs, Claude Code uses 48% and Codex 51% fewer tokens with Jac than with the SDK.",
+            "Claude Code uses 53–81% and Codex 53–73% fewer tokens with Jac than with the four frameworks.",
+            "With fixed designs, Jac builds use fewer tokens than LangGraph, DSPy, CrewAI, and NOOA, and Claude Code averages 0.96M tokens with both Jac and the SDK."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Jac keeps task quality competitive with the baselines.",
+      "role": "reason",
+      "support": [
+        "Across 15 application/model pairs, Jac's score differences from the SDK range from −3.2 to +4.4 points.",
+        "On CodeAgent, Jac's margin stays positive across three models and varies by about 1.7 points, against 22.2 for LangGraph and 13.5 for CrewAI."
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The unified execution model lets the compiler and runtime automate optimizations.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Speculative execution cuts routing latency where it is eligible and declines where it is not.",
+          "role": "evidence",
+          "support": [
+            "Jac saves a median 31% on RagGPT, 29% on YTNavigator, and 39% on CodeAgent, against 15–33% for safe baseline implementations.",
+            "Jac correctly declines on Meeting and Email.",
+            "10 of 25 baseline builds speculate unsafely, including all five Email builds."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Service partitioning needs far less builder effort in Jac.",
+          "role": "evidence",
+          "support": [
+            "Jac uses a mean of 0.19M builder tokens per application, against 0.73M–1.65M for the baselines.",
+            "All evaluated partitions pass the deployment and correctness checks."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Speculation preserves workflow behavior.",
+          "role": "reason",
+          "support": [
+            "The compiler rejects candidates whose request preparation has writes, external effects, model requests, or scheduling.",
+            "The runtime reuses a response only when the complete request matches."
+          ],
+          "evidenceGap": "The preservation argument assumes sound effect summaries, trusted declarations, and fair scheduling, and the paper does not verify these assumptions."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Effort is measured by lines of code and coding-agent tokens, which are proxies for developer effort. No human developers were studied.",
+    "Jac's token savings versus the SDK are not uniform: Claude Code uses the fewest tokens with Jac on four of five applications, and fixed-design usage matches the SDK for Claude Code.",
+    "Task quality is judged by GPT-4.1-mini on four of five benchmarks, and the paper gives no confidence intervals or equivalence threshold. \"Competitive\" is the authors' reading of small score differences.",
+    "Case-study builder effort excludes shared compiler and runtime development, and the authors wrote the Jac mechanisms being compared.",
+    "The paper does not isolate which part of the unification, rather than the language or its skill files, causes the gains."
+  ]
+}

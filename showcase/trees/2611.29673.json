@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "AutoRPG paper (arXiv 2611.29673): two-phase mobile RPG combat harness, evaluated on three games."},
+  "scqa": {
+    "situation": "Automated combat in mobile RPGs is needed for game quality assurance and must drive the device the way a player does.",
+    "complication": "Existing agents need game APIs, lack fine-grained control, or add high inference latency inside the combat loop.",
+    "question": "How can an automated harness fight in real time, precisely and human-like, without touching the game or device?",
+    "answer": "AutoRPG, which does LLM planning before combat and runs lightweight vision-guided modules during combat, is a more effective, more human-like and transferable non-intrusive combat harness for mobile RPG quality assurance than existing agents."
+  },
+  "governingThought": "AutoRPG, which does LLM planning before combat and runs lightweight vision-guided modules during combat, is a more effective, more human-like and transferable non-intrusive combat harness for mobile RPG quality assurance than existing agents.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {"id": "K1", "role": "reason", "claim": "Moving expensive reasoning before combat keeps the real-time loop fast and precise.", "children": [
+      {"id": "K1.1", "role": "evidence", "claim": "The design mirrors how players separate planning from execution.", "support": ["Interviewees with experienced RPG players described planning before combat and executing the strategy during the fight."], "evidenceGap": "The paper does not say how many players were interviewed or how the interviews were analysed."},
+      {"id": "K1.2", "role": "evidence", "claim": "Running the LLM planner only before combat keeps inference out of the combat loop.", "support": ["Combat Duty Cycle is 1.0 for AutoRPG on all ten Genshin Impact tasks, against 0.40 to 0.59 for UI-TARS, which pauses the game during inference."], "evidenceGap": "BetterGI, NitroGen and AI-Wukong also score 1.0, so the metric does not separate AutoRPG from three of the four baselines. It also does not measure latency directly."},
+      {"id": "K1.3", "role": "evidence", "claim": "Five lightweight modules, with a small VLA model only for complex dodging, give precise control.", "support": ["Tracking uses YOLOv11-X, moving uses minimap image matching and a CNN, simple dodges use rules, and complex dodges use a Qwen2.5-VL-3B model trained with SFT then PPO."], "evidenceGap": "The paper reports no per-module latency or precision measurement. It supports precision only through task success."}
+    ]},
+    {"id": "K2", "role": "reason", "claim": "AutoRPG fights more effectively than four baselines.", "children": [
+      {"id": "K2.1", "role": "evidence", "claim": "On Genshin Impact, AutoRPG reaches a Success Rate of 1.0 on easy, medium and hard tasks and the highest Damage Dealt on every task.", "support": ["Damage Dealt is 1.00 on the first eight tasks, up to 0.80 above BetterGI on hard tasks, and 0.14 to 0.26 above baselines on very hard tasks.", "Each task ran ten trials."]},
+      {"id": "K2.2", "role": "evidence", "claim": "The comparison is conservative toward AutoRPG.", "support": ["UI-TARS was given a synchronized protocol that pauses the game during inference, which AutoRPG does not need."], "evidenceGap": "All baselines also used the character team chosen by AutoRPG's planner and were adapted to mobile by the authors, which may favour or hinder them."},
+      {"id": "K2.3", "role": "rebuttal", "claim": "AutoRPG cannot yet win the very hard tasks.", "support": ["It fails Cocijo, Sappho Amidst the Waves, Dragon of Dirge and Triaggelos, and the authors blame insufficient survival against boss attacks."]}
+    ]},
+    {"id": "K3", "role": "reason", "claim": "AutoRPG behaves like a human player and loads the device like manual play.", "children": [
+      {"id": "K3.1", "role": "evidence", "claim": "Raters judged AutoRPG the most human-like agent.", "support": ["Its average human-likeness score is 2.14, against 2.39 for humans and 1.11 to 1.25 for baselines.", "It has the highest pairwise win rate among agents, behind only humans.", "18 valid raters took part."]},
+      {"id": "K3.2", "role": "evidence", "claim": "AutoRPG's impact on device performance is marginal compared with manual play.", "support": ["FPS is 30.17 against 30.20 for manual play.", "CPU, GPU and battery temperatures are higher by 5.27, 3.83 and 0.7."], "evidenceGap": "A 5.27 degree CPU rise is called slight without a threshold, and the test covers one task, Cocijo, with ten trials."}
+    ]},
+    {"id": "K4", "role": "reason", "claim": "AutoRPG transfers to other RPGs.", "children": [
+      {"id": "K4.1", "role": "evidence", "claim": "AutoRPG leads the baselines in Wuthering Waves and Arknights: Endfield.", "support": ["In Wuthering Waves it has a Success Rate of 1.0 on easy and medium tasks and 0.4 on the hard task.", "In Arknights: Endfield it has a Success Rate of 1.0 on easy, medium and hard tasks.", "It has the highest Damage Dealt on very hard tasks, 0.51 and 0.60."]},
+      {"id": "K4.2", "role": "evidence", "claim": "The transfer needs no game-specific re-engineering because the modules mirror combat structure shared across RPGs.", "evidenceGap": "The paper asserts this and never tests it. It also trains per-game detectors, a minimap CNN and a dodging model on small datasets, which is game-specific work."}
+    ]},
+    {"id": "K5", "role": "reason", "claim": "Each of the five execution modules is necessary.", "children": [
+      {"id": "K5.1", "role": "evidence", "claim": "Removing any one module lowers combat success.", "support": ["Removing the attacking module drops Success Rate to zero.", "Ablations ran on four Genshin Impact tasks, one per difficulty level."], "evidenceGap": "The text gives no numbers for the other four variants, and the results sit in a figure. The explanations of why each removal hurts are reasoning, not measured."}
+    ]}
+  ],
+  "notes": [
+    "All evidence comes from the authors' own experiments, and no external replication is offered.",
+    "The pages read end at Appendix A. The appendices on baselines, datasets and reward design were not read."
+  ]
+}

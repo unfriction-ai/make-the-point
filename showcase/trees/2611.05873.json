@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.05873, AdaptiTest: scoped experience memory with a validity contract for mobile GUI testing."},
+  "scqa": {
+    "situation": "Repeated mobile GUI tests can reuse routes, locators, and recovery strategies from earlier executions.",
+    "complication": "A route that worked in one workflow or app version may be irrelevant or misleading in another, so replaying memory uncritically can turn yesterday's observation into today's wrong instruction.",
+    "question": "How can an LLM-based tester keep useful experience while withholding entries that current observations contradict?",
+    "answer": "Treat remembered GUI experience as testing evidence under a validity contract of scope, provenance, conservative ranking, and withdrawal; the paper's bounded evidence supports this design as a case study, not as general efficacy or verified enforcement."
+  },
+  "governingThought": "Treat remembered GUI experience as testing evidence under a validity contract of scope, provenance, conservative ranking, and withdrawal; the paper's bounded evidence supports this design as a case study, not as general efficacy or verified enforcement.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Reused GUI experience is only safe as testing evidence if it carries scope, provenance, ranking, and withdrawal.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Without these properties, memory fails in two symmetric ways: too weak or too strong.",
+          "role": "reason",
+          "support": ["Memory that is too weak forces each run to rediscover useful facts.", "Memory that is too strong replays stale instructions with unwarranted authority."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A remembered route can be wrong in a neighboring workflow or after an app update.",
+          "role": "example",
+          "support": ["In a map workflow, a shortcut saved as general can pollute neighboring workflows with similar text.", "If the app moves the entry or changes target markers, the shortcut should no longer count as confirmed."]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The AdaptiTest contract specifies how experience is scoped, trusted, and retired.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Each entry records where it applies, with page, app, category, or universal scope, plus trace provenance.",
+          "role": "reason",
+          "support": ["Entries have context, action, outcome, validity scope, reliability state, and temporal metadata.", "The runtime cannot silently re-scope a Confirmed entry; it can only downgrade it to Suspect or Stale."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Confidence is a Laplace-smoothed success rate, and a distinct-session rule blocks one-shot confirmation.",
+          "role": "reason",
+          "support": ["conf = (succ + 1)/(use + 2); a fresh entry starts at 0.5 in Tentative.", "Confirmation requires success in two distinct sessions, yielding 0.75."]
+        },
+        {
+          "id": "K2.3",
+          "claim": "A four-state lifecycle with a Reflector-only write path withdraws entries that current evidence contradicts.",
+          "role": "reason",
+          "support": ["A version bump or Verifier contradiction moves Confirmed to Suspect; failed bounded replay moves Suspect to Stale.", "Stale entries are withheld from action prompts but kept as negative evidence.", "Recalled entries are advice, and current screen observations override memory."]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The packaged implementation does not verify the full contract.",
+      "role": "reason",
+      "support": ["The inspected memory manager uses additive match scores, not the specified scope/similarity/recency formula.", "It does not establish the four named lifecycle states, the promotion rule, or authenticated Reflector-only writes.", "A record command is exposed without a writer-role argument."]
+    },
+    {
+      "id": "K4",
+      "claim": "The archived evidence is bounded and descriptive; it supports the design as a case study and nothing broader.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Memory raises completion on the hard-task ready subset from 3/18 to 18/18.",
+          "role": "evidence",
+          "support": ["Full passes 18/18 and NoMem 3/18 on six tasks with three repeats (exact paired p = 0.000061).", "Full uses fewer actions and less time on the low-risk pool, where both pass 21/21."],
+          "evidenceGap": "Grounded single-agent controls also solve this pool, repeats share task definitions, and the implementation differs from the specification, so the gain is not attributable to the full contract."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Hiding a memory layer from retrieval changes outcomes, which is consistent with distinct semantic and procedural roles.",
+          "role": "evidence",
+          "support": ["NoS, NoP, and NoMem pass 0/12 and NoE passes 6/12, against 12/12 for Full."],
+          "evidenceGap": "The four contrasts are exploratory, unadjusted for multiplicity, and share four task definitions, so they do not show the three layers are necessary."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Scoped, marker-checked entries avoid wrong-route attempts on adjacent shortcuts.",
+          "role": "evidence",
+          "support": ["Memory-guided runs reach 24/24 targets with 0/24 wrong attempts, against 21/24 and 24/24 for cold runs.", "Cold runs average 6.0 actions and memory-guided runs 3.0."],
+          "evidenceGap": "The cold policy is built to try a neighboring shortcut first, so the difference is partly built into the intervention and is not an unbiased estimate of avoidance."
+        },
+        {
+          "id": "K4.4",
+          "claim": "Real app updates make old locators point at the wrong target, which motivates withholding or revalidating them.",
+          "role": "evidence",
+          "support": ["The core packet holds 13 records across nine packages, labeled as intended or benign revisions rather than confirmed regressions.", "In WPS 14.43 to 14.45, the old category coordinate selects ledger templates instead of the summary-report category."],
+          "evidenceGap": "Nine records share one Fossify settings-label family, per-event live execution of the guarded condition is not uniformly established, and the 13/13 offline retrieval hits come from queries that already contain the stale locator."
+        },
+        {
+          "id": "K4.5",
+          "claim": "The cross-session frontier probe (RQ2) is withdrawn from efficacy conclusions.",
+          "role": "evidence",
+          "support": ["Full and NoMem followed different route schedules, and state signatures include protocol-defined labels.", "Amap screenshots do not clearly show the claimed result list, detail panel, or layer panel.", "The SA+Mem wrapper calls the Full session function and rewrites the metadata."]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper states that no experiment shows the specified lifecycle beats simpler trace maintenance or strong retrieval with current-screen checks.",
+    "The evidence archive is local with no public release, so readers cannot rerun the evaluation, and the B annotation pass is a machine cross-check, not human ground truth.",
+    "The key line separates design, implementation, and evidence; the paper's own caveats are folded into the evidence leaves and these notes."
+  ]
+}

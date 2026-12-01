@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.06453, Beyond Infraction Scores: Failure-Boundary Profiles for Closed-Loop Evaluation of Driving and Robot Navigation Agents"
+  },
+  "scqa": {
+    "situation": "Closed-loop CARLA benchmarks rank driving agents by a driving score that multiplies route completion by an infraction penalty.",
+    "complication": "The driving score cannot separate an agent's decision to stop from its decision to continue, so it cannot explain why two agents differ.",
+    "question": "How should closed-loop driving and robot navigation agents be evaluated so that the decision to attempt a maneuver is separated from the ability to complete it?",
+    "answer": "Evaluate agents with failure-boundary profiles and decision accuracy, which sweep one certified factor and separate commitment from competence, because the driving score hides whether an agent stops when it should."
+  },
+  "governingThought": "Evaluate agents with failure-boundary profiles and decision accuracy, which sweep one certified factor and separate commitment from competence, because the driving score hides whether an agent stops when it should.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The driving score cannot distinguish stopping from pushing past an obstacle.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "On the Charger gauntlet's blocked widths, an agent that never stops scores higher than agents that always stop.",
+          "role": "evidence",
+          "support": [
+            "SimLingo, which drives through with contact, averages 52.2 on the blocked widths, while the agents that stop in all their blocked runs average between 37.8 and 40.6."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Driving score and decision accuracy rank the agents differently beyond the top three.",
+          "role": "evidence",
+          "support": [
+            "BridgeDrive has the fourth-highest driving score (71.8) but the lowest driving-agent decision accuracy (0.26).",
+            "TF++ stops at every blocked gauntlet width but has the lowest driving score (59.5) and a decision accuracy of 0.49."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Sweeping one certified factor and estimating commitment and competence curves exposes how agents fail.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Agents with similar driving scores fail in different ways.",
+          "role": "evidence",
+          "support": [
+            "On the gauntlet TF++ and TFv6 stop on all 12 blocked runs and HiP-AD on 11, while BridgeDrive and SimLingo never stop.",
+            "Commitment boundaries differ widely: the expert's is at 3.14 m, TFv6's at 2.82 m, and BridgeDrive and SimLingo commit at every width."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "No single agent is best on every family, so a profile does not reduce to one aggregate score.",
+          "role": "evidence",
+          "support": [
+            "SimLingo passes the narrowest corridor in the corridor-width family (2.44 m) yet needs the widest corridor on the gauntlet (3.38 m)."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Learned agents rarely wait for a gap in oncoming traffic, even those that stop at a blocked corridor.",
+          "role": "evidence",
+          "support": [
+            "On 29 wait windows per agent, the expert waits 13 times, TFv6 6 times, BridgeDrive 3 times and every other learned agent never."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Decision accuracy, computed against certified labels, summarizes whether an agent does the right thing.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Certified labels come from measurement rather than from an expert's behavior.",
+          "role": "evidence",
+          "support": [
+            "On the machine-intrusion family the expert hits the obstacle in every run although every variant is passable, so an expert-based check would have labeled the family blocked."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Decision accuracy separates agents and its extremes are robust to the declared certification constants.",
+          "role": "evidence",
+          "support": [
+            "The expert scores 0.74 and TFv6 0.60, while SimLingo and BridgeDrive score 0.28 and 0.26.",
+            "Re-labeling flow margins from 0 to 1 s and counting the 2.07 m width as passable leaves the expert first, TFv6 second, and SimLingo and BridgeDrive last; only the middle group reorders."
+          ],
+          "evidenceGap": "The top two intervals overlap (TFv6 0.60 [0.53, 0.68] against the expert 0.74 [0.67, 0.81] at the edge, and TFv6 against PlanT 2.0 checkpoint 1), and the summary rests on only three families with a stop side, so the middle of the ranking is a point estimate."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The same curves and metric carry over unchanged to robot navigation and show what fine-tuning does.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The released X-Mobility policy stops at blocked gaps in only one of three warehouse families.",
+          "role": "evidence",
+          "support": [
+            "It stops at all 15 blocked samples on the composed stacks and at none on the slab pincer or floor stock, with decision accuracy 0.34.",
+            "It never attempts a detour through the open neighboring aisle."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Fine-tuning improves clean passage but removes the decision to stop, which only reading the two sides separately reveals.",
+          "role": "evidence",
+          "support": [
+            "The whole-model fine-tune passes every passable gap cleanly in all three families, including the held-out stacks, but stops at 0 of 15 blocked samples there.",
+            "Its mean decision accuracy rises from 0.34 to 0.50, and on the held-out stacks it falls from 0.66 to 0.50."
+          ],
+          "evidenceGap": "This rests on one robot, one policy and two fine-tunes, each trained on two of the three families, so only the composed stacks are a held-out test."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All results come from simulation, so the paper does not show that the same failure boundaries appear on real vehicles or robots.",
+    "Labels are declared conventions: the 2.30 m policy floor and the 0.5 s gap-certificate margin, and a wait window is a weaker rule than the physical impossibility of a blocked width.",
+    "With three seeds per variant, intervals of neighboring agents often overlap, and the full evaluation of seven driving agents takes roughly 220 GPU hours.",
+    "The expert is a scripted reference planner, not an upper bound on good driving."
+  ]
+}

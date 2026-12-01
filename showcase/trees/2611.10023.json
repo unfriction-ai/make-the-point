@@ -1,0 +1,34 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"Position paper on executable specifications as IV&V artifacts for quantum information and machine learning (QIML) software."},
+"scqa":{
+"situation":"QIML applications combine classical data processing, parameterized quantum circuits, measurement and optimization, and tools such as static analysis, testing and Design by Contract already exist for checking them.",
+"complication":"Those tools say how to check behavior but not what behavioral claim to check, and existing specification methods do not transfer directly to QIML.",
+"question":"What should serve as the common layer for independent verification and validation of QIML systems, and what is needed to make it practical?",
+"answer":"Executable specifications should be treated as first-class IV&V artifacts for QIML, because checking mechanisms are informative only against explicit behavioral claims."},
+"governingThought":"Executable specifications should be treated as first-class IV&V artifacts for QIML, because checking mechanisms are informative only against explicit behavioral claims.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"IV&V needs explicit behavioral claims that are separate from the mechanism used to check them.","role":"reason","children":[
+{"id":"K1.1","claim":"No checking mechanism defines intended behavior by itself.","role":"evidence","support":["A passing test shows that particular executions succeeded; it does not establish that all relevant assumptions or cross-stage obligations were satisfied.","Static analysis, symbolic execution, quantum-specific testing and metamorphic testing each provide evidence but none states the intended behavior."]},
+{"id":"K1.2","claim":"Executable specifications are a practical representation of such expectations.","role":"reason","support":["Quantum Design by Contract frameworks express assertions over circuit states, measurements and statistical post-processing.","Deep-learning contracts cover data, model and execution properties."],"evidenceGap":"The support shows specifications can be written in prior work; it does not show they are practical for realistic QIML systems, which the paper itself lists as open."}]},
+{"id":"K2","claim":"Existing specification inference and assessment methods do not transfer directly to QIML.","role":"reason","children":[
+{"id":"K2.1","claim":"QIML offers limited evidence for deriving generalizable specifications.","role":"evidence","support":["Prior inference work mined almost 120 million lines of Java or drew on documentation, prior studies and buggy and correct programs.","The authors' preliminary search for qiskit-machine-learning repositories found 44 candidates with a median of 5.1 KLOC of Python."]},
+{"id":"K2.2","claim":"QIML properties are cross-stage and probabilistic.","role":"reason","support":["Data preparation can constrain circuit parameters, and measurement results can affect downstream classical processing.","Finite-shot noise affects gradient estimation in variational optimization."]},
+{"id":"K2.3","claim":"Repository-scale verification of hybrid workflows is difficult.","role":"reason","support":["SpecPylot uses symbolic execution for Python contracts but does not model quantum operations or quantum-state semantics.","General-purpose symbolic tools may not directly model circuit construction, measurements and classical-quantum dependencies."]},
+{"id":"K2.4","claim":"A checkable specification may still be wrong, and QIML often lacks strong behavioral oracles.","role":"reason","support":["Executability does not guarantee that a specification captures intended behavior.","Quantum testing already relies on alternative oracles when direct expected outputs are unavailable."]}]},
+{"id":"K3","claim":"Specification-driven IV&V must keep three evidence dimensions distinct.","role":"reason","children":[
+{"id":"K3.1","claim":"Specification justification: a specification needs a credible source of intent.","role":"reason","support":["Credible sources include an API requirement, mathematical constraint, framework semantics or developer requirement.","A condition can be checkable but still encode the wrong behavior."]},
+{"id":"K3.2","claim":"Implementation conformance: different properties need different evidence.","role":"reason","support":["Static analysis suits structural properties, symbolic execution searches for counterexamples, and simulator assertions check selected state and measurement properties.","A successful check supports conformance only within the scope explored."]},
+{"id":"K3.3","claim":"Evidence scope: results must state where the evidence applies.","role":"reason","support":["Results from symbolic exploration, simulation, finite-shot execution or a particular backend do not automatically generalize beyond those conditions."]}]},
+{"id":"K4","claim":"Four research directions would make this practical.","role":"reason","children":[
+{"id":"K4.1","claim":"QIML needs representative corpora and benchmarks for specification inference and assessment.","role":"reason","support":["This answers the limited, single-framework evidence base."]},
+{"id":"K4.2","claim":"Specification representations must capture cross-stage properties and statistical conditions.","role":"reason","support":["This answers the open problem of representing cross-stage QIML properties."]},
+{"id":"K4.3","claim":"Checking mechanisms should be matched to the property being assessed.","role":"reason","support":["Static analysis, symbolic reasoning, simulation, testing and execution provide different forms of evidence."]},
+{"id":"K4.4","claim":"QIML needs evaluation protocols that test whether specifications are meaningful, checkable and behaviorally discriminative.","role":"reason","support":["Mutation analysis can inject controlled faults and measure whether a specification detects them."],"evidenceGap":"The protocol is proposed but not tried; the paper reports no mutation study or other evaluation."}]}
+],
+"notes":[
+"The paper is a position paper and runs no experiment, so the argument rests on prior work and one small repository search.",
+"The four research directions are inferred to follow from the four challenges; the paper asserts the link without arguing it.",
+"The four evaluation criteria (semantic support, checkability, behavioral discrimination, scope and compositionality) are not in the key line; they elaborate K4.4."
+]}

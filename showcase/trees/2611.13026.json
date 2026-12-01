@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.13026: Repository-Context-Guided Image Understanding for Agentic Software Development; method, 36-bug Scratch GUI benchmark, three experiments, limitations."
+  },
+  "scqa": {
+    "situation": "Coding agents increasingly receive UI screenshots in bug reports and use them to find the source files to change.",
+    "complication": "Screenshots are often degraded by low resolution, compression or small text, and VLM-only, OCR-assisted and lexicon-guided approaches lose or propagate errors when the text is unreadable.",
+    "question": "How can a coding agent still identify the right UI elements and source files from a degraded screenshot?",
+    "answer": "Supplying crisp reference screenshots rendered from the current repository alongside the degraded screenshot improves a coding agent's source-file localization and UI-text recognition under degradation."
+  },
+  "governingThought": "Supplying crisp reference screenshots rendered from the current repository alongside the degraded screenshot improves a coding agent's source-file localization and UI-text recognition under degradation.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing ways of handling degraded screenshots lose the text the agent needs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "OCR-assisted pipelines fail when the OCR engine cannot read low-resolution text.",
+          "role": "evidence",
+          "support": [
+            "At 320 px, OCR w/ VLM reaches a BoW-F1 of 0.515 against 0.686 for Direct VLM.",
+            "Adding a 761-entry repository vocabulary to OCR w/ VLM gives 0.665, slightly below Direct VLM."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Degradation lowers file localization even when the agent is not told about it.",
+          "role": "evidence",
+          "support": [
+            "Without reference images, gold file match falls from 33% undegraded to 22-28% across degraded conditions."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Reference images improve source-file localization under degradation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Giving the agent the full five-image catalog raises gold file match at every degradation level.",
+          "role": "evidence",
+          "support": [
+            "The gain is +8 pp at 640 px, +14 pp at 480 px and +14 pp at 320 px.",
+            "At 320 px the gold file match rate rises from 28% to 42%.",
+            "All three degraded conditions exceed the undegraded no-reference baseline."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Retrieving only the single most similar reference does not help localization.",
+          "role": "evidence",
+          "support": [
+            "Top 1 reference matches the no-reference result at all degradation levels."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Reference images improve UI-text recognition more than OCR-based approaches under severe degradation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "At 320 px the proposed method scores highest in text recognition.",
+          "role": "evidence",
+          "support": [
+            "Proposed Top 1 reaches a BoW-F1 of 0.792, +0.105 over Direct VLM.",
+            "Proposed All reaches 0.765, +0.079 over Direct VLM, and also beats every baseline."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The advantage appears only as degradation worsens.",
+          "role": "evidence",
+          "support": [
+            "At 640 px all five methods score within about 0.81-0.82 BoW-F1."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Rendering references from the current repository makes them cheap to produce and faithful to the code under change.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "References can be produced automatically for reproducible application states without a known bug-free version or manual annotation.",
+          "role": "evidence",
+          "support": [
+            "The paper renders a catalog of five predefined states with a Playwright script on the bug-injected codebase."
+          ],
+          "evidenceGap": "The paper shows this on one web application and five states, and reports no effort, cost or coverage figures. Its limitations section says the catalog covers only scripted states and that the references may themselves show the bug."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The benchmark is 36 synthetic bugs in one React application, run once per condition with one agent and one VLM backend, so differences of a few instances may be noise.",
+    "The abstract's claim of about 12 percentage points over language-biased OCR matches 0.792 against 0.665 for OCR w/ VLM + Dict. at 320 px.",
+    "Text recognition and file localization favor opposite settings: Top 1 is best for text, the full catalog is needed for localization. The paper explains this by conjecture only.",
+    "The paper also tests issue-description detail: below the component-name level a screenshot adds +3 to +6 matches, and at that level or above it adds nothing. This is tangential to the main claim and left out of the key line."
+  ]
+}

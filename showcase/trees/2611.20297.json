@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.20297: mining 71,677 PRs from six AI coding agents; Simpson-type reversal, context cascade, observed-mode ranking."},
+  "scqa": {
+    "situation": "AI coding agents now open pull requests, and their operational records are mined to learn which PRs merge and which contexts matter.",
+    "complication": "The records come from different agents, repositories, tasks and workflows, so pooled analysis can reverse both descriptive and predictive conclusions.",
+    "question": "How should heterogeneous AI coding-agent data be mined reliably?",
+    "answer": "Mine heterogeneous agent data with explicit source, environment and workflow context, because pooling reverses conclusions and context improves prediction, while the ranking gains remain retrospective and non-causal."
+  },
+  "governingThought": "Mine heterogeneous agent data with explicit source, environment and workflow context, because pooling reverses conclusions and context improves prediction, while the ranking gains remain retrospective and non-causal.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Pooling agents reverses descriptive and predictive conclusions through agent composition.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "The pooled co-authorship merge gap is negative but flips sign when the dominant agent is removed.", "role": "evidence",
+         "support": ["Trailer PRs merge at 55.6% versus 77.5% without, a -21.8 pp gap; removing Codex gives +23.7 pp.", "Codex is 49.6% of PRs, merges at 82.9% and uses the trailer in 1.2% of its PRs."]},
+        {"id": "K1.2", "claim": "Within agents the gap is often positive and shrinks under repository and structure controls.", "role": "evidence",
+         "support": ["Copilot shows +41.9 pp and Devin +26.8 pp.", "Copilot falls to -1.1 pp (p = 0.78) among multi-commit PRs and Devin to +2.8 pp (p = 0.53) within repositories."]},
+        {"id": "K1.3", "claim": "A pooled predictive model inherits the wrong sign of the co-authorship coefficient.", "role": "evidence",
+         "support": ["The logistic-regression coefficient moves from -1.09 in the local model to +1.44 in the full cascade."]},
+        {"id": "K1.4", "claim": "The reversal does not identify a causal effect of co-authorship.", "role": "evidence",
+         "support": ["Cross-fitted AIPW point estimates change sign across trim levels (-1.3, +1.1, +1.7 pp) and every repository-clustered interval spans zero."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "A source, environment and workflow context cascade improves merge prediction and holds under shift.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Each added context level raises AUC across all four learners.", "role": "evidence",
+         "support": ["Gradient-boosting AUC rises 0.774, 0.786, 0.815, 0.832; XGBoost and LightGBM reach 0.834; logistic regression rises from 0.678 to 0.786."]},
+        {"id": "K2.2", "claim": "The advantage persists on future data and on unseen repositories.", "role": "evidence",
+         "support": ["Temporal AUC is 0.801 versus 0.775 local, and unseen-repository AUC is 0.807 versus 0.748."]},
+        {"id": "K2.3", "claim": "Transfer to unseen agents holds for five of six agents but fails for Codex.", "role": "evidence",
+         "support": ["Leave-one-agent-out macro AUC rises from 0.614 to 0.704, but Codex falls to 0.422.", "Training without Codex gives 0.613 AUC on the common test set."]},
+        {"id": "K2.4", "claim": "The gains are mostly retrospective, and strict creation-time prediction is weaker over time.", "role": "rebuttal",
+         "support": ["The strict creation-time model reaches 0.741 AUC in standard evaluation and 0.710 on unseen repositories, but only 0.641 temporally."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Resource-aware ranking over observed attribution modes gives retrospective decision support only.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Context-aware ranking shows a sizeable gain at a 30% budget on the non-Codex population.", "role": "evidence",
+         "support": ["The cross-sectional doubly robust gain is +12.3 pp (95% CI +10.7 to +14.1) and the temporal gain is +10.3 pp."]},
+        {"id": "K3.2", "claim": "Context-aware ranking is not resolved as better than simple risk ranking.", "role": "evidence",
+         "support": ["It is 0.5 pp above risk ranking cross-sectionally and 0.04 pp temporally, with an interval of -0.9 to +0.9 pp."]},
+        {"id": "K3.3", "claim": "The result is not a causal effect of assigning human review.", "role": "evidence",
+         "support": ["Attribution mode is derived from names in commit metadata, is not manually validated, and the data record no assignment of review."]}
+      ]
+    }
+  ],
+  "notes": [
+    "All results come from one dataset snapshot of public GitHub repositories, with no external replication.",
+    "Task type is a title-derived heuristic and open PRs (8.3%) are treated as not merged, which the authors acknowledge.",
+    "The three reasons are not strictly mutually exclusive: the Codex dependence recurs in K1 and K2."
+  ]
+}

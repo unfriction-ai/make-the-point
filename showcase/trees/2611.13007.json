@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.13007, Just AI Governance and the Forbidden-Boundary Principle (read through Section 10.6)"},
+  "scqa": {
+    "situation": "AI increasingly shapes consequential decisions about loans, hiring, health, welfare and security.",
+    "complication": "Predictive accuracy does not justify delegated authority, and existing runtime assurance work does not address rights, accountability or remedies.",
+    "question": "How should AI be evaluated for justice and kept from acting outside authorized boundaries?",
+    "answer": "Evaluate AI with a four-layer justice framework that first excludes uses violating minimum rights, and bound agent actions with a Forbidden-Boundary Principle enforced by the FPSSP safe-stop protocol, offered as a falsifiable proposal for future testing rather than as evidence of safety."
+  },
+  "governingThought": "Evaluate AI with a four-layer justice framework that first excludes uses violating minimum rights, and bound agent actions with a Forbidden-Boundary Principle enforced by the FPSSP safe-stop protocol, offered as a falsifiable proposal for future testing rather than as evidence of safety.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Predictive accuracy is not enough to justify delegated authority, so justice must be assessed across the whole system.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Justice is plural and cannot be reduced to a single metric.",
+          "role": "reason",
+          "support": ["Fairness criteria such as statistical equivalence, equal opportunity and calibration cannot all be satisfied when base rates differ, so metric choice is a normative judgment."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "AI can reproduce and amplify historical bias rather than act as a neutral calculator.",
+          "role": "reason",
+          "support": ["The paper gives hiring and policing examples in which models learn discriminatory patterns from past data."],
+          "evidenceGap": "The examples are described in general terms and no measured case is reported."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A four-layer framework with a two-stage rule evaluates just AI: exclude rights-violating uses first, then compare the eligible alternatives.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Rights constraints must be non-compensatory, so high performance cannot buy back a rights violation.",
+          "role": "reason",
+          "support": ["Rawlsian and Kantian arguments hold that efficiency cannot justify undermining basic rights.", "Utilitarian optimization can justify sacrificing minority rights."],
+          "evidenceGap": "The support is philosophical argument only, and the screening rule is not tested on any real system."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Six justice requirements can be mapped across the norms, data, model and governance layers to observable evidence.",
+          "role": "reason",
+          "support": ["Table 3 links each of the six elements to key layers and verifiable evidence such as rights impact assessments, group error records and incident records."]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "An AI agent must not execute externally consequential actions outside pre-authorized boundaries, and FPSSP is the protocol that enforces this.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Enforcement needs an independently governed monitor and a mandatory execution gate, because the model cannot judge its own violations.",
+          "role": "reason",
+          "support": ["A model that makes the final call on its own compliance can be neutralized by prompt injection, tool output forgery, log tampering and privilege escalation."],
+          "evidenceGap": "The threat claim is argued from design reasoning and no attack or test is reported."
+        },
+        {
+          "id": "K3.2",
+          "claim": "The safe state must be defined per domain, not as an unconditional shutdown.",
+          "role": "reason",
+          "support": ["Cutting power can endanger life in autonomous driving, medical devices and industrial control.", "In finance and administration, reversible measures such as transaction cancellation or credential revocation may take precedence."]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The contribution is a cross-layer traceability and accountability structure, not a new safety switch.",
+          "role": "reason",
+          "support": ["The paper credits monitor-based runtime assurance and formal Simplex work as the technical building blocks.", "The claimed increment links a normative boundary to policy, a gate, a safe-state transition, evidence, remedy and authorized restart."]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The proposal is made falsifiable but remains unvalidated.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "A policy schema, threat model, test matrix, outcome definitions and a prospective comparison design make the proposal testable.",
+          "role": "evidence",
+          "support": ["Section 6.9 defines a policy record schema and obligations O1 to O5.", "Section 6.10 sets out a threat model.", "Section 10 gives prospective test procedures."]
+        },
+        {
+          "id": "K4.2",
+          "claim": "No implementation, dataset, numerical improvement or verified latency bound is reported.",
+          "role": "evidence",
+          "support": ["The authors state that no FPSSP prototype, field data or statistical comparison was produced, and that numerical examples are illustrative."]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The tree rests on the source text through Section 10.6. The remaining sections, including limitations and the conclusion, were not read.",
+    "The paper itself labels most of its claims as normative argument or hypothetical engineering requirements, so leaf support is mostly argument and citation rather than measurement.",
+    "The Genesis analogy is explicitly limited by the author and is not a node in the tree because it motivates the boundary principle without supporting it."
+  ]
+}

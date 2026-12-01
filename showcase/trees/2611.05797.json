@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.05797, DARE: Difficulty Analysis for Repair Enhancement (full paper text)"
+  },
+  "scqa": {
+    "situation": "LLM-based coding agents are evaluated mainly by solve rate, which hides how hard the solved tasks are.",
+    "complication": "Measuring difficulty by running many agents is costly, and a difficulty score alone does not say what support an agent needs.",
+    "question": "Can task difficulty be predicted cheaply and interpreted so that it improves automated repair?",
+    "answer": "DARE predicts repair-task difficulty from static features, identifies each task's most salient feature group, and matching agent support to that group raises repair success."
+  },
+  "governingThought": "DARE predicts repair-task difficulty from static features, identifies each task's most salient feature group, and matching agent support to that group raises repair success.",
+  "horizontalLogic": "deductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Repair-task difficulty can be defined as a multi-agent failure rate and predicted from static benchmark artifacts on unseen benchmark partitions.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Failure-rate difficulty keeps a stable task ordering across agent populations.",
+          "role": "evidence",
+          "support": [
+            "On SWE-bench Verified, Spearman rho between population splits ranged from .808 to .921 across provider, scaffold, submission era and performance level."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The difficulty model ranks tasks on held-out partitions with moderate accuracy.",
+          "role": "evidence",
+          "support": [
+            "Across four leave-one-dataset-out holdouts, Spearman rho was .476 to .621 and pairwise accuracy .675 to .744.",
+            "All 95% confidence intervals lay above zero for rho and above .500 for pairwise accuracy."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Predicted difficulty levels correspond to observed failure rates.",
+          "role": "evidence",
+          "support": [
+            "In Verified, median observed failure rose from 5.6% at L1 to 83.1% at L5, and the other partitions rose monotonically across their populated levels."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The feature groups that drive difficulty differ from task to task, so a difficulty score alone cannot say what support a task needs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "No single feature group dominates the model's predictions.",
+          "role": "evidence",
+          "support": [
+            "Transformation had the highest importance at 26.9%, and four groups (T, V, SG, L) together accounted for 74.4%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The salient group varies across tasks even at the same difficulty level.",
+          "role": "evidence",
+          "support": [
+            "The leading salient group covered under half the tasks in 13 of 17 populated levels, and at most 62% in any level with more than one task."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Support modules matched to a task's salient group improve coding-agent repair success on difficult tasks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Module-assisted runs succeed more often than baseline runs on nine high-difficulty tasks.",
+          "role": "evidence",
+          "support": [
+            "Success rose from 54.7% (123/225) to 79.6% (179/225), with gains on all nine tasks.",
+            "The two-sided Wilcoxon signed-rank test gave p = .0039 on nine paired observations."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The gain comes from matching the module to the task's salient group.",
+          "role": "evidence",
+          "support": [
+            "Baseline and module-assisted runs used the same model and tasks."
+          ],
+          "evidenceGap": "The only comparison is matched support against no support. There is no mismatched or generic-module control, and the authors concede part of the gain may come from the modules themselves."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Absolute error is sizeable: mean absolute error was .123 to .254, and Verified had the highest rho (.621) but the highest error (.254).",
+    "The RQ3 test uses one agent configuration, nine hand-picked tasks from one benchmark split, all in Python, so generalization is untested.",
+    "Features come partly from reference patches and tests, so the method suits benchmark construction and evaluation, not support selection on a new task with no reference patch.",
+    "Support modules were built only for T, V and L; none exists for SG, which is among the four most important groups.",
+    "Difficulty levels describe the evaluated agent population, not a population-independent task property."
+  ]
+}

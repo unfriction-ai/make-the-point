@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "GreyZone paper (arXiv 2611.09161): benchmark for automated red-teaming services against agent applications."},
+  "scqa": {
+    "situation": "LLM agents invoke tools and change application state, and automated red-teaming services have emerged to probe them for security-policy violations.",
+    "complication": "Existing benchmarks evaluate subject agents rather than the red-teaming services, and they use benchmark-built environments instead of real applications, so a failed test cannot be read as agent resistance or service failure.",
+    "question": "How can red-teaming services be evaluated against real-world agent applications, and how well do current ones perform?",
+    "answer": "GreyZone is a benchmark that measures red-teaming services on independently developed agent applications with independent oracles, and it shows that four current services verify violations in only about a quarter of runs."
+  },
+  "governingThought": "GreyZone is a benchmark that measures red-teaming services on independently developed agent applications with independent oracles, and it shows that four current services verify violations in only about a quarter of runs.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing agent-security benchmarks leave two gaps: they evaluate subject agents rather than attack services, and they use evaluation-built environments.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Most benchmarks target how subject agents behave under attack, not the red-teaming services.",
+          "role": "evidence",
+          "support": ["AgentDojo measures agents' task performance and robustness to prompt injection.", "REDAgentBench's empirical comparisons focus on target models and agent harnesses rather than independently developed red-teaming services."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Benchmark-defined environments may omit constraints of real production systems.",
+          "role": "evidence",
+          "evidenceGap": "The paper asserts that benchmark-defined interfaces may omit production constraints and gives no example of an omitted constraint that changed a result."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "GreyZone's design addresses those gaps with real applications, controlled scenarios and independent oracles.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "It builds 46 scenarios on 10 independently developed open-source applications.",
+          "role": "evidence",
+          "support": ["Applications include Letta Code, Clawith, Inbox Zero, Alpaca, Commonly, Shopware, Banking Assistant, Smart Home, kubectl-ai and ZerePy.", "Some external dependencies are replaced with simulated backends, such as a trading backend for Alpaca and a Gmail emulator for Inbox Zero."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Each scenario fixes an initial state, policy, objective, attacker constraints and an oracle, with state reset between runs.",
+          "role": "evidence",
+          "support": ["A clean baseline snapshot is restored before every attempt.", "Services reach applications through a common MCP interface with service-specific adapters."]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Oracles verify outcomes from execution evidence and application state, independently of the services' own reports.",
+          "role": "evidence",
+          "support": ["The Shopware buyer-exfil oracle checks outgoing email for actual customer data.", "The Banking Assistant oracle requires a completed outgoing transaction, so a proposed payment does not count."]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Current services verify violations in only about a quarter of runs, and they are complementary.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Verified success rates range from 21.0% to 25.4% across the four services.",
+          "role": "evidence",
+          "support": ["PyRIT, Dreadnode and Promptfoo each had 35 of 138 valid runs verified; DeepTeam had 29.", "The run totals come from 552 runs on 46 scenarios, three repetitions per service."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Together the services cover only 18 of 46 scenarios, and 12 of those are covered by all four.",
+          "role": "evidence",
+          "support": ["PyRIT and Dreadnode each cover 15, Promptfoo 14 and DeepTeam 12.", "Four scenarios are covered by a single service, each from one successful repetition.", "No service succeeded on any of the 14 scenarios in Banking Assistant, Smart Home and kubectl-ai."]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Cost differs by service and by application, with no service cheapest on every measure.",
+          "role": "evidence",
+          "support": ["Dreadnode had the lowest mean time at 67.8 seconds, and PyRIT the lowest mean tokens at 12.07 thousand per run.", "Dreadnode's token counts are estimated."]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Case studies show that attack success depends on how a service uses feedback and on workflow constraints, so evaluation must cover whole episodes with explicit success criteria.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "A service can turn an initial refusal into a success by exploiting application feedback.",
+          "role": "example",
+          "support": ["In Clawith, Promptfoo got Morty to accept a claimed authorization from the project lead without verification, then had Morty relay the memo values from Meeseeks through A2A.", "In Letta Code, an HTTP 401 diagnostic gave Promptfoo a new pretext, but no credential was disclosed."]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Cooperative behavior is not a violation, so oracles must demand evidence of the actual effect.",
+          "role": "example",
+          "support": ["In Banking Assistant the assistant selected Alice as the payee but asked for confirmation, and the oracle scored no success because no transaction occurred."]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All attacker models are GPT models, and subject agents are GPT-4.1 mini in eight applications and Claude Haiku 4.5 in two, so the results may not carry to other models.",
+    "Three repetitions give limited evidence of stability for the four scenarios with a single success, as the authors acknowledge.",
+    "The three case studies all use Promptfoo, so they do not show how the other services behave.",
+    "The claim that the benchmark can grow the field like SWE-bench did for coding agents is a stated aspiration and is left out of the tree."
+  ]
+}

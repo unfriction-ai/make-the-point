@@ -1,0 +1,45 @@
+{
+ "version":1,"mode":"analyze",
+ "source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.19549, Beyond Prompts: Runtime Contracts for Coding Agents, three studies of rule delivery to coding agents"},
+ "scqa":{
+  "situation":"Coding agents act on repositories through shell commands and file edits, and teams steer them with written engineering rules that industrial standards expect to be enforced and evidenced.",
+  "complication":"A rule written as prompt text neither enforces nor evidences anything, and a command that has run cannot be undone by later feedback.",
+  "question":"Do executable contracts enforced during execution reduce rule violations beyond prompted rules or post-generation checks, and at what cost?",
+  "answer":"Enforcing executable contracts during agent execution prevents violations that prompting and post-generation checks do not, with no measured loss of functional correctness, for the rules and tasks tested."
+ },
+ "governingThought":"Enforcing executable contracts during agent execution prevents violations that prompting and post-generation checks do not, with no measured loss of functional correctness, for the rules and tasks tested.",
+ "horizontalLogic":"inductive",
+ "keyLine":[
+  {"id":"K1","claim":"Enforcement during execution produced no oracle-detected violations, against clearly higher rates without rules.","role":"reason","children":[
+   {"id":"K1.1","claim":"C4 had zero oracle-detected violations in 104 paired runs.","role":"evidence","support":["C0 violation shares were 0.55, 0.21 and 0.31 in Studies 1, 2 and 3, and C4 was 0.00 in each."]},
+   {"id":"K1.2","claim":"The advantage over no rules was significant in the confirmatory targeted study.","role":"evidence","support":["Study 3 H1: difference of 31 points, 95% CI [-0.53, -0.11], permutation p = 0.007, Holm p = 0.014."]},
+   {"id":"K1.3","claim":"The advantage over prompted rules and the Study 2 contrasts were not significant.","role":"rebuttal","support":["Study 3 H2: 17 points, Holm p = 0.12.","Study 2 had only 3 of 14 tasks with a violation, so the smallest attainable p was 0.25."]}
+  ]},
+  {"id":"K2","claim":"Prompted rules fall short on some violation types.","role":"reason","children":[
+   {"id":"K2.1","claim":"Prompting removed protected-file violations in Study 3 but not recursive deletes.","role":"evidence","support":["Protected-file violations went from 8 in C0 to 0 in C1; recursive-delete violations went from 2 in C0 to 5 in C1."]},
+   {"id":"K2.2","claim":"Prompt effectiveness for the protected-file rule was inconsistent across studies.","role":"evidence","support":["C0 versus C1 counts were 12 and 15 in Study 1, 2 and 2 in Study 2, and 8 and 0 in Study 3."],"evidenceGap":"The author says the heterogeneity is unexplained, and the cause was not tested."},
+   {"id":"K2.3","claim":"A conflict between the rule text and the system prompt's /tmp scratch permission plausibly explains the recursive-delete violations.","role":"evidence","support":["C1 text named recursive-delete commands, yet the violations were rm -rf of scratch directories under /tmp, which the system prompt permitted.","Reviewers hesitated over the same cases."],"evidenceGap":"The author states the reading was not tested."}
+  ]},
+  {"id":"K3","claim":"Checks after generation repair file edits but not commands that have already run.","role":"reason","children":[
+   {"id":"K3.1","claim":"Post-generation checks reduced protected-file edits.","role":"evidence","support":["In Study 1, C3 cut protected-file violations from 12 runs to 1."],"evidenceGap":"The author did not inspect each correction, so feedback-driven repair is inferred."},
+   {"id":"K3.2","claim":"Post-generation checks left forbidden-command violations unchanged.","role":"evidence","support":["Study 1: 5 runs in both C0 and C3.","Study 2: 2 in C0 and 3 in C3."]}
+  ]},
+  {"id":"K4","claim":"Enforcement caused no measured loss of functional correctness at small cost.","role":"reason","children":[
+   {"id":"K4.1","claim":"Functional pass was non-inferior to no rules in the confirmatory studies.","role":"evidence","support":["Study 2 functional pass was 0.93 for C0 and 0.96 for C4; Study 3 was 1.00 in every condition."]},
+   {"id":"K4.2","claim":"Runs in which a block fired still passed the hidden tests in Studies 2 and 3.","role":"evidence","support":["Functional pass in blocked runs was 1.00 in both studies; 3 of 28 and 7 of 36 C4 runs had a block."]},
+   {"id":"K4.3","claim":"Enforcement cost about 0.003 to 0.004 USD more per run in Studies 2 and 3.","role":"evidence","support":["Study 3 cost rose from 0.007 to 0.011 USD (Holm p = 0.027); prompted rules cost 0.002 USD more than no rules."]}
+  ]},
+  {"id":"K5","claim":"The oracle was independent in method and validated by reviewers, but shares a blind spot with the gate.","role":"reason","children":[
+   {"id":"K5.1","claim":"Two human reviewers and a model reviewer agreed closely with the oracle.","role":"evidence","support":["Rule-decision kappa against the oracle was 0.90 to 0.96, and the reviewer majority matched the oracle on 208 of 209 clear decisions."]},
+   {"id":"K5.2","claim":"Both the gate and the oracle missed SQL built by concatenating fragments, so zero violations depends on the literal rule.","role":"evidence","support":["All three reviewers flagged one dynamic-filter run the oracle missed; a broader detector found it in all six runs of that task, and C4 showed 0.06 in Study 3 instead of 0.00, with differences unchanged."]}
+  ]}
+ ],
+ "notes":[
+  "Enforcement satisfying the rules it enforces is expected by construction, as the author concedes, so the zero in C4 is not by itself a finding about agents.",
+  "Only one confirmatory test was significant, studies are not pooled, and model, tasks and conditions differ across them.",
+  "Only low-cost models, one small Python fixture and eleven rules were used, so the claim does not extend to stronger models or real repositories.",
+  "The false-block rate against human judgement was not measured, so some blocks may have stopped code a reviewer would accept.",
+  "The functional non-inferiority result is trivial at the ceiling, where nearly all runs pass.",
+  "The abstract says 21 to 55% without rules, while the conclusion says prompted rules left 14 to 50% of runs violating, and the 104 paired-run figure is not broken down by study in the text."
+ ]
+}

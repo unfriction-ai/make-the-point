@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Xia et al., Does the Judge See What the Evaluation Requires? Input Assurance for LLM Agent Evaluation (arXiv 2611.02676)"
+  },
+  "scqa": {
+    "situation": "LLM judges assess individual steps in recorded agent runs from text packets that a renderer builds, while software checkers and hashes guard the pipeline.",
+    "complication": "In one pipeline, matching hashes, passing checkers and successful staging coexisted with a renderer that omitted every tool call and with failed or changed packets reaching the judge.",
+    "question": "What evidence shows that a judge's input meets the evaluation's requirements?",
+    "answer": "Evaluations should show input assurance through four obligations (required content survives rendering, checkers cover their requirements, a failed check stops later use, the judge reads the bytes last checked), each with a direct test, because hashes and passing checkers did not establish them."
+  },
+  "governingThought": "Evaluations should show input assurance through four obligations (required content survives rendering, checkers cover their requirements, a failed check stops later use, the judge reads the bytes last checked), each with a direct test, because hashes and passing checkers did not establish them.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Required content must survive rendering, because a matching hash does not show the packet holds the judged action.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The renderer omitted every structured tool call, yet the packets still matched their hashes.",
+          "role": "evidence",
+          "support": [
+            "53 of 60 judged steps were blank in the original packets (26 of 30 error targets, 27 of 30 comparison targets).",
+            "The other seven targets had text but still lost their calls."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The omission distorted a judge-based measurement.",
+          "role": "evidence",
+          "support": [
+            "Under J0 with original packets, later context raised error flags by 15 on error steps and 2 on correct steps, a contrast of 13.",
+            "With calls restored the contrast was 2, a reduction of 11 (0.37 per trajectory, 95% cluster-bootstrap interval 0.17 to 0.53)."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The judges' answers did not reveal the missing calls.",
+          "role": "evidence",
+          "support": [
+            "J0 abstained on blank original prefix targets, while J1 to J4 flagged 20, 20, 7 and 19 of the 26 blank error targets.",
+            "The answer schema had no category for defective input."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Checkers must cover their stated requirements, because passing checkers missed violations.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Both separately written checkers accepted a tool result with no matching call.",
+          "role": "evidence",
+          "support": [
+            "This was the only one of 34 shared mutation cases both accepted.",
+            "The inline checker's loop starts from calls and skips messages without them."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The disk checker's staged-file hash comparison could never fail.",
+          "role": "evidence",
+          "support": [
+            "It built the expected hash from loaded archive text and hashed the same unchanged text again.",
+            "It read archived packets, not the staged copies or the written manifest."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A failed check must stop later use, because downstream steps ran on failed output.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A failed build's defective packet was staged and read by the stub judge.",
+          "role": "evidence",
+          "support": [
+            "Staging passed because the failed build wrote the packet and its manifest hash from the same altered text.",
+            "The recording stub read the altered packet in both scheduled draws."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Stopping on failure blocks such cases.",
+          "role": "evidence",
+          "support": [
+            "The P1 stop-on-failure control stopped 11 of the 19 constructed fault cases."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The judge must read the bytes last checked, because packets could change between check and use.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The stub read a packet changed after staging passed.",
+          "role": "evidence",
+          "support": [
+            "This is a time-of-check-to-time-of-use gap."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Staging hashed normalised text, so a line-ending change before staging went undetected.",
+          "role": "evidence",
+          "support": [
+            "A packet changed to CRLF after build but before staging passed staging while the stub read the changed bytes."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Checking exact-byte hashes before use refuses changed staged files.",
+          "role": "evidence",
+          "support": [
+            "P2 refused dispatch in four more cases: three packets changed after staging and one extra staged file."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Each obligation can be checked by a direct test and cheap controls, but generality is unproven.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Three added controls stopped nearly all constructed fault cases.",
+          "role": "evidence",
+          "support": [
+            "The controls stopped 18 of 19 constructed fault cases before the stub read any packet; the remaining stale script never ran."
+          ],
+          "evidenceGap": "The controls were developed on the same cohort and the fault cases were written with knowledge of the code, so the result shows the controls fit this pipeline, not that they generalise."
+        },
+        {
+          "id": "K5.2",
+          "claim": "The four tests will transfer to independent pipelines.",
+          "role": "reason",
+          "evidenceGap": "The paper only plans to evaluate transfer on AgentRewardBench and held-out AgentProcessBench trajectories and reports no such result."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The study is an exploratory case study of one pipeline selected after the rendering omission was found, with 30 trajectories from 22 distinct user requests.",
+    "The contrast reduction is shown for one judge configuration; under original packets J1 to J4 had contrasts of 0, 5, 4 and -1, and configurations differ in several settings at once.",
+    "Original and call-restored packets differ only in call lines, but the restored rendering is still incomplete (tool names, result ids and tau2 tool definitions remain omitted)."
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Doctoral symposium paper proposing RFNIT, a non-invasive multimodal robotic framework for physical GUI testing on smartphones."
+  },
+  "scqa": {
+    "situation": "Mobile GUI testing relies on tools such as Appium, Espresso and UIAutomator, and on robotic systems such as RoScript.",
+    "complication": "Those tools need invasive access that is often unavailable, and existing robotic systems keep the device static and handle only 2D touch.",
+    "question": "How can a robotic testing framework perform reliable, autonomous, human-like GUI interactions on real smartphones without invasive system access?",
+    "answer": "RFNIT, a framework that combines camera and OCR perception, an LLM reasoning agent and a robot that moves the phone itself, can test physical GUI interactions non-invasively, and early results show it is feasible."
+  },
+  "governingThought": "RFNIT, a framework that combines camera and OCR perception, an LLM reasoning agent and a robot that moves the phone itself, can test physical GUI interactions non-invasively, and early results show it is feasible.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing testing approaches cannot reproduce realistic physical interactions without invasive access.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Instrumentation-based tools are often unusable in proprietary or safety-critical environments.",
+          "role": "evidence",
+          "support": [
+            "Appium, Espresso and UIAutomator rely on invasive APIs or instrumentation.",
+            "Invasive methods such as ADB-based testing fail to operate in realistic user conditions."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Earlier robotic systems are limited to two-dimensional touchscreen interactions.",
+          "role": "evidence",
+          "support": [
+            "RoScript-style systems keep the device static on a bench while a stylus executes gestures.",
+            "Orientation changes, physical buttons, motion gestures and NFC interactions stay out of scope."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "RFNIT's design covers a broader physical interaction space while staying non-invasive.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Mounting the phone on the robot lets it rotate the device, press side buttons and approximate NFC cards.",
+          "role": "evidence",
+          "support": [
+            "The stylus and camera stay fixed while the robot arm holds the phone.",
+            "The prototype presses volume and power buttons by aligning the device with a fixed actuator."
+          ],
+          "evidenceGap": "Only button pressing is described as demonstrated. No result is given for rotation, NFC or motion gestures."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Closed-loop visual feedback improves robustness and execution accuracy.",
+          "role": "reason",
+          "support": [
+            "Visual feedback is used to check whether each action produced the expected interface state transition."
+          ],
+          "evidenceGap": "The paper asserts the improvement and reports no comparison with open-loop execution."
+        },
+        {
+          "id": "K2.3",
+          "claim": "An LLM agent can choose the next interaction and spot data loss or UI faults.",
+          "role": "reason",
+          "evidenceGap": "The paper describes the agent's intended behavior and reports no result for it. Reasoning reliability is listed as an open challenge."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Preliminary results show the perception and actuation pipeline works on real devices.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Visual detection of interface elements from the external camera is accurate.",
+          "role": "evidence",
+          "support": [
+            "Detection reached 91% mAP@0.5 against ADB-based ground truth.",
+            "The abstract reports over 85% visual detection accuracy."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "OCR text recognition is robust under realistic lighting.",
+          "role": "evidence",
+          "support": [
+            "OCR accuracy exceeded 95% under varying natural lighting."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The robot taps accurately on identified components.",
+          "role": "evidence",
+          "support": [
+            "Physical taps achieved an average precision of 2.0 mm."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Coverage, repeatability and human-likeness remain to be shown.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The planned evaluation will test coverage, realism and reproducibility against baselines.",
+          "role": "evidence",
+          "support": [
+            "Planned comparison with DLD and DroidBot on state coverage, execution time and transitions.",
+            "Planned user studies on naturalness and repeated sessions under varying conditions."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Latency, glare, LLM inconsistency and multi-device scaling are unresolved challenges.",
+          "role": "evidence",
+          "support": [
+            "The authors list latency and synchronization, visual occlusion and reflection, reasoning reliability and scalability as open."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The results come from five Android apps, and the paper names no baseline for them.",
+    "Detection accuracy appears as over 85% in the abstract and as 91% mAP@0.5 in the results, and the paper does not say how the two relate.",
+    "The paper reports no test of the LLM agent or of fault detection, though both feature in the governing claim.",
+    "The device-agnostic claim for Android, iOS and embedded platforms appears in the introduction, and the results cover Android only.",
+    "The paper is a doctoral research proposal, so 'feasible' is the strongest conclusion it can support."
+  ]
+}

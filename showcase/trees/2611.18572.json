@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.18572: within-subjects experiment with 447 Microsoft engineers on AI disclosure and author seniority labels in code review."},
+  "scqa": {
+    "situation": "Code-review tools show author labels, increasingly including whether the author used AI, and prior studies report an AI-disclosure penalty.",
+    "complication": "Those studies come from populations where AI use is unfamiliar, and other long-standing labels such as author seniority may carry bias of their own.",
+    "question": "Does an AI-use label bias code review in a population where AI use is normalized, and does the seniority label bias it?",
+    "answer": "Where AI use is normalized, disclosed AI use brought no detected penalty in code review, but author seniority still biased ratings of identical code, so tool designers should consider which author attributes review tools surface."
+  },
+  "governingThought": "Where AI use is normalized, disclosed AI use brought no detected penalty in code review, but author seniority still biased ratings of identical code, so tool designers should consider which author attributes review tools surface.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Disclosed AI use produced no detected penalty among these AI-normalized reviewers.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The AI label had no detectable effect on any measured outcome.",
+          "role": "evidence",
+          "support": [
+            "On CoderCompetence the AI coefficient was -0.034 (95% CI [-0.130, +0.061], p = 0.481, d = -0.07).",
+            "There was no measurable Seniority x AI interaction."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The result is not an artifact of low power, unnoticed labels, or the AI-generated snippet.",
+          "role": "evidence",
+          "support": [
+            "The study had over 99% power to detect the penalty reported by Gai and colleagues, and the confidence interval excludes that magnitude.",
+            "Spontaneous AI mentions were more common in AI-labeled reviews (28/238 vs. 7/236; p < 0.001).",
+            "Excluding the AI-generated TicTacToe snippet did not change the result."
+          ],
+          "evidenceGap": "The authors say they ran no participant-level manipulation check, so the mention counts show only that some participants noticed the label, not how many."
+        },
+        {
+          "id": "K1.3",
+          "claim": "The null likely reflects participants' familiarity with AI tools.",
+          "role": "reason",
+          "support": [
+            "97.8% reported using AI to generate code and 81.2% use it for code reviews.",
+            "Comfort disclosing AI use was near ceiling (6.17 and 5.97 on a 7-point scale).",
+            "Gai and colleagues found the penalty vanished among AI-adopting reviewers (d = -0.02)."
+          ],
+          "evidenceGap": "The study had no low-adoption comparison group, so familiarity is offered as the explanation without being tested."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Author seniority biased ratings of identical code and its author.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Junior authors were rated lower on code effectiveness and coder competence although the code was held constant.",
+          "role": "evidence",
+          "support": [
+            "The senior-vs-junior coefficient was +0.178 on CoderCompetence (p < 0.001) and +0.148 on CodeEffectiveness (p = 0.001).",
+            "Junior code was rated lower on quality (-0.184), readability (-0.142) and security (-0.123)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The junior penalty was robust and universal across reviewers.",
+          "role": "evidence",
+          "support": [
+            "Effects held after excluding TicTacToe and after adding reviewer seniority and its interactions.",
+            "The effect did not differ significantly by reviewer seniority."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Bias on identical code could account for roughly 33% of the field-observed junior pushback gap.",
+          "role": "evidence",
+          "support": [
+            "Murphy-Hill and colleagues found senior engineers faced roughly 62% lower odds of high pushback across over two million Google reviews.",
+            "The estimate comes from putting a vignette composite and a field pushback outcome on a common scale."
+          ],
+          "evidenceGap": "The authors say the figure rests on cross-study scaling between different outcomes and is only an order-of-magnitude illustration."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Tool designers should therefore consider which author attributes review interfaces surface.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Status-based bias is long documented and many tools display seniority by default.",
+          "role": "evidence",
+          "support": [
+            "Status characteristics theory and halo work have documented such bias for decades.",
+            "Prior work found author gender visibility changed pull request acceptance."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The AI-null finding is a scope condition, not a rebuttal of AI penalties elsewhere.",
+          "role": "rebuttal",
+          "support": [
+            "The sample is from one large technology company with high AI comfort.",
+            "The disclosure was a free-text commit-message sentence, and vignettes lack real review dynamics."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The study was not pre-registered, and the authors treat the three composites as primary and the item and robustness analyses as secondary.",
+    "A null result cannot show no penalty exists; the paper claims only that none was detected in this setting.",
+    "The seniority contrast (Level 1 vs. Principal) is wide, so smaller gaps may give smaller effects."
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.18632, systematic mapping of 21 LLM-enabled DevSecOps security studies, 2024 to June 2026."},
+  "scqa": {
+    "situation": "LLMs are increasingly used in software security and DevSecOps workflows across six lifecycle stages.",
+    "complication": "The research landscape is fragmented, and it is unclear which stages get attention, which methods are emerging, how to read reported performance, and where gaps remain.",
+    "question": "What does the 2024-2026 LLM-enabled DevSecOps security literature look like, and what should future research address?",
+    "answer": "LLM-enabled DevSecOps research is uneven, stage-specific and weakly validated in industry, so future work should standardize evaluation, fill underexplored stages, and build trustworthy, cross-stage, production-grade systems."
+  },
+  "governingThought": "LLM-enabled DevSecOps research is uneven, stage-specific and weakly validated in industry, so future work should standardize evaluation, fill underexplored stages, and build trustworthy, cross-stage, production-grade systems.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Research attention is unevenly spread across lifecycle stages.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Test, Code and Monitor receive the most studies, while Deploy receives the fewest.", "role": "evidence", "support": ["Of 21 primary studies, Test has five, Code and Monitor four each, Plan and Review three each, and Deploy two."]},
+        {"id": "K1.2", "claim": "Supply-chain security, Infrastructure-as-Code analysis and cross-stage orchestration are sparsely represented or absent.", "role": "evidence", "support": ["Section 4.2 describes these areas as sparsely represented or absent from the primary corpus."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Recent systems move beyond single-shot prompting toward structured, adapted and hybrid approaches.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Code-stage repair relies on iterative or reasoning-guided workflows.", "role": "evidence", "support": ["LLM4CVE uses iterative feedback, and SAN2PATCH uses Tree-of-Thought reasoning and reports a 79.5% patch success rate in its own setting."]},
+        {"id": "K2.2", "claim": "Test-stage work combines LLMs with program analysis and dynamic verification.", "role": "evidence", "support": ["LLMxCPG uses Code Property Graphs, and ProtocolGuard pairs LLM-guided static analysis with dynamic verification."]},
+        {"id": "K2.3", "claim": "Effectiveness depends on how LLMs are integrated with security context and tools more than on model choice alone.", "role": "reason", "evidenceGap": "This is inferred from the pattern of methods across studies. The paper reports no controlled comparison of integration against model choice."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Evaluation is heterogeneous and rarely industrial, so performance is hard to compare and generalize.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Studies use different tasks, datasets, metrics and baselines.", "role": "evidence", "support": ["The paper therefore declines to build a global ranking of models or systems."]},
+        {"id": "K3.2", "claim": "Most studies rely on benchmarks, open-source repositories or controlled environments.", "role": "evidence", "support": ["Only LogSage (about 1.07 million CI/CD executions at ByteDance, over 98% root-cause precision), Jha et al. (over 500 users, 200,000 API calls) and Bedoya et al. (a realistic cloud system) provide substantial operational evidence."]},
+        {"id": "K3.3", "claim": "Benchmark quality itself can distort results.", "role": "evidence", "support": ["PrimeVul identifies duplication, labeling errors and data leakage in vulnerability-detection benchmarks."]},
+        {"id": "K3.4", "claim": "Research volume does not track evidence maturity.", "role": "evidence", "support": ["Test has the most studies, yet some of the strongest operational evidence is in Deploy and Monitor."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Existing systems are stage-specific, with little cross-stage security reasoning.",
+      "role": "reason",
+      "evidenceGap": "The paper states that most approaches are stage-specific, but it shows no tally of cross-stage systems. It also assigned each study a single primary stage."
+    },
+    {
+      "id": "K5",
+      "claim": "Autonomous and agentic remediation raises trust and governance risks that need addressing.",
+      "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "Work is shifting from passive assistance to automated remediation, where wrong actions can change code, pipelines or production systems.", "role": "evidence", "support": ["Cited examples include Cui's multi-agent CI/CD optimization, Kakarla's autonomous remediation framework with human oversight, and LogSage."]},
+        {"id": "K5.2", "claim": "Explanations and human oversight are poorly understood.", "role": "evidence", "support": ["Existing work gives limited evidence on how explanations affect human decisions or whether model reasoning matches correct security behavior."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The abstract says Test and Code receive substantially greater attention than Deploy and Review, but Section 4.2 says no single stage dominates, and Monitor ties Code at four studies. The counts are small (21 studies, 2 to 5 per stage), so the unevenness is modest.",
+    "The scope is 2024 to June 2026 in a limited set of databases, with each study assigned a single dominant stage. Section 7 acknowledges these limits.",
+    "The research directions are the authors' recommendations drawn from the gaps they identify. They are not tested findings."
+  ],
+  "prose": "LLM-enabled DevSecOps research is uneven, stage-specific and weakly validated in industry, so future work should standardize evaluation, fill underexplored stages, and build trustworthy, cross-stage, production-grade systems. Attention is unevenly spread across stages. Methods are shifting to structured, hybrid approaches. Evaluation is heterogeneous and rarely industrial. Systems are stage-specific. Autonomous remediation raises trust and governance risks."
+}

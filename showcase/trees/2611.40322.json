@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Industrial experience report comparing a scaffold-fill-verify pipeline builder with a generate-then-repair production builder over two campaigns."
+  },
+  "scqa": {
+    "situation": "An integration platform's production builder has one agent write a whole pipeline and then loop over validation, testing and repair.",
+    "complication": "That design's cost grows with pipeline size, and repair is global and depends on exit conditions that can fail to trigger.",
+    "question": "Is a scaffolded builder better than the production builder, and how far does the evidence go?",
+    "answer": "The scaffold, fill, verify builder replaced the production builder because it was reliably cheaper and faster in both campaigns, while its acceptance advantage was not shown to persist."
+  },
+  "governingThought": "The scaffold, fill, verify builder replaced the production builder because it was reliably cheaper and faster in both campaigns, while its acceptance advantage was not shown to persist.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The scaffolded builder cost less and built faster in every comparison.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "In Campaign A (October) cost and build time fell by about half and two fifths.",
+          "role": "evidence",
+          "support": [
+            "Cost per case was 49.3% lower [-55.2; -42.1] and build time 41.0% shorter [-45.6; -35.1] on the development sets.",
+            "Cost per passing case was 55.3% lower, and the two sets agree closely."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "In Campaign B (November) the efficiency gap grew on the development sets.",
+          "role": "evidence",
+          "support": [
+            "Cost per case was 74.2% lower [-76.7; -71.4] and build time 61.9% shorter [-65.8; -58.0].",
+            "The baseline's cost per case grew by factors of 1.8 on D1 and 1.5 on D2 between campaigns, after it raised its correction budget."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The efficiency advantage also held on held-out cases.",
+          "role": "evidence",
+          "support": [
+            "Held-out build time was 63.7% shorter [-67.9; -58.9].",
+            "Estimated held-out cost was 72% lower on Hcust and 85% lower on Hsyn."
+          ],
+          "evidenceGap": "Held-out cost is estimated from a linear model of token counts because of an event-store defect, and the authors give it without intervals."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The acceptance advantage is exploratory and did not replicate.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "In October the scaffolded builder passed more often under the symmetric criterion.",
+          "role": "evidence",
+          "support": [
+            "Symmetric pass was +11.9 pp [1.0; 24.0] over both sets, concentrated in D1 (+19.8 pp [4.8; 36.5]), with a sign-flip p = 0.040.",
+            "With raw validity the gap shrinks to +4.3 pp [-8.6; 17.9], so it depends on how validator false positives are treated."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "In November no acceptance difference was detected, with both builders near the ceiling.",
+          "role": "evidence",
+          "support": [
+            "Symmetric pass differed by -1.0 pp [-8.6; 6.7] on development sets and -1.6 pp [-4.7; 0.0] on held-out sets.",
+            "The baseline's D1 pass rate rose from 78.6% to 96.8% while the scaffolded builder's stayed near 97 to 98%."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "On held-out cases the sign of the difference depends on the measuring instrument.",
+          "role": "evidence",
+          "support": [
+            "Raw validity gave -9.4 pp [-18.8; -1.6], favouring the baseline.",
+            "The scaffolded builder's harness gave +10.9 pp [2.3; 20.3], and one false-positive class decided the triage result."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The design choices behind the savings should transfer to other proprietary DSLs.",
+      "role": "reason",
+      "support": [
+        "Defects handled by normalisers or safety nets did not recur, while instructions only moved them.",
+        "Filling steps in dependency order markedly cut data-flow defects, and a small model handled localised fill without a detectable loss of pass rate."
+      ],
+      "evidenceGap": "These lessons come from development history and were not measured in the campaigns, and apart from the critic stages no design decision was ablated."
+    },
+    {
+      "id": "K4",
+      "claim": "The scaffolded builder was ready to replace the production builder.",
+      "role": "reason",
+      "support": [
+        "Twelve internal and customer users piloted it for three weeks and reported corner cases in three bug tickets, which were fixed.",
+        "On 16 November 2026 it became the builder offered to customers, with the former builder kept as a fallback."
+      ],
+      "evidenceGap": "The pilot was small, and the authors do not yet measure how often users fall back to the former builder."
+    }
+  ],
+  "notes": [
+    "The symmetric criterion was fixed after Campaign A ran, and the authors' team defined the triage classes with no independent review.",
+    "Passing means valid and executing on a happy path with mocked services, not that the pipeline does what the customer needs.",
+    "The authors built both builders and the baseline changed during the study, so the comparison is not against a fixed system.",
+    "The study covers one platform, one model family and 67 cases, and several comparisons were made without multiplicity correction."
+  ]
+}

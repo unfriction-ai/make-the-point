@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Zhu, Lu and Ding, Understanding-First AI Engineering (arXiv 2611.13022), full text."
+  },
+  "scqa": {
+    "situation": "AI can increasingly produce and verify results more reliably than extra human intervention, so human understanding is no longer needed to correct errors.",
+    "complication": "Without an explicit commitment, systems built for correct output leave humans without the understanding they still need to shape work, form preferences, govern and satisfy curiosity.",
+    "question": "How should AI systems be designed so that producing results also supports humans in developing understanding?",
+    "answer": "Engineers should treat purpose-specific human understanding as a first-class design requirement, using four rationales, a reference architecture and five candidate patterns, adding components only where simpler arrangements leave requirements unmet."
+  },
+  "governingThought": "Engineers should treat purpose-specific human understanding as a first-class design requirement, using four rationales, a reference architecture and five candidate patterns, adding components only where simpler arrangements leave requirements unmet.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Understanding stays valuable beyond error correction, for four distinct purposes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Reflective agency, collective governance and epistemic value remain when human correction is unnecessary.",
+          "role": "evidence",
+          "support": [
+            "People still need to shape later AI-supported work, decide what they want, deliberate about shared priorities and pursue curiosity.",
+            "Accountability is one justification for understanding, not a necessary condition for valuing it."
+          ],
+          "evidenceGap": "This is conceptual argument and a classification built by selective narrative synthesis, with no empirical test that the four rationales cover the purposes or matter in practice."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Successful verification and explanation do not establish that a person understands.",
+          "role": "evidence",
+          "support": [
+            "Learning science distinguishes immediate performance from durable learning.",
+            "Studies cited show reduced unassisted performance after unrestricted AI help and learning gains from a structured tutor, within particular populations and tasks."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A reference architecture connects production, verification, use, and learning and exploration through shared records.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Humans can build understanding by explanation and by participating in the work, through a parallel route.",
+          "role": "evidence",
+          "support": [
+            "A person can reproduce a result, run checks, inspect a failure or try an alternative use, in live work, a replay or a simulation.",
+            "Participation can finish without changing production and is not proof of understanding."
+          ],
+          "evidenceGap": "The paper describes these mechanisms by design reasoning and gives no study showing that participation produces understanding."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Feedback from each rationale needs its own destination and control conditions.",
+          "role": "evidence",
+          "support": [
+            "A proposed repair is checked before use, while a proposed goal revision enters a personal or institutional decision process.",
+            "Records keep output acceptance, evidence of understanding and approved changes separate."
+          ],
+          "evidenceGap": "These routes are specified by the authors and not tested in any implementation."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Five candidate patterns address recurring design problems.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Parallel learning workflow separates the timing of learning from operational work.",
+          "role": "example",
+          "support": [
+            "Known uses include Salesforce Agentforce Sales Coach, Yoodli roleplay and Litt's agent-generated learning tools.",
+            "The paper states these do not establish the separate completion criteria, renewal controls or understanding outcomes the pattern proposes."
+          ],
+          "evidenceGap": "Known uses show only the underlying mechanism of practice apart from work, not the pattern or its effect on understanding."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Separate explanatory model separates explanatory from production representations.",
+          "role": "example",
+          "support": [
+            "Known uses include LIME, Azure MimicExplainer and H2O Driverless AI surrogate models."
+          ],
+          "evidenceGap": "These tools show surrogate explanation exists, not that it produces human understanding, and agreement with production outputs does not establish a mechanism."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Branch and compare goals separates exploration from commitment.",
+          "role": "example",
+          "support": [
+            "Known uses include Google What-If Tool threshold comparison and LangGraph state forking.",
+            "The paper notes neither covers recording reasons for revised goals or authorising changes."
+          ],
+          "evidenceGap": "Known uses cover only branching or comparison, not the full process of reasoned, authorised goal revision."
+        },
+        {
+          "id": "K3.4",
+          "claim": "Shared evidence with audience-specific views coordinates accounts across audiences.",
+          "role": "example",
+          "support": [
+            "Known uses include Intercom Fin and Copilot sharing one knowledge collection and NotebookLM audience-tailored overviews."
+          ],
+          "evidenceGap": "These show shared sources and audience tailoring, not preservation of disagreement, dependency-based revision or recipient understanding."
+        },
+        {
+          "id": "K3.5",
+          "claim": "Distributed expertise with tested handover preserves access to expertise when responsibility changes.",
+          "role": "example",
+          "support": [
+            "Known uses include Microsoft Copilot Studio, Intercom Fin and Salesforce Agentforce context transfer to a human.",
+            "The paper states none tests the receiving person's understanding."
+          ],
+          "evidenceGap": "The known uses show context transfer only and not the tested handover that defines the pattern."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Scenario analysis shows how the approach changes design and when simpler designs suffice.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "In the energy case, understanding requirements change the allocation of work and evidence with the deployed result held constant.",
+          "role": "evidence",
+          "support": [
+            "Scientists reconstruct two competing degradation accounts and propose a discriminating trial while operation continues unchanged.",
+            "Without an owner for follow-up or a review route, an unresolved question or revised account need not reach anyone."
+          ],
+          "evidenceGap": "The case is hypothetical and judged by the authors, who note confirmation bias; nothing was observed or measured."
+        },
+        {
+          "id": "K4.2",
+          "claim": "In the investment case, people can reconsider priorities without correcting forecasts.",
+          "role": "evidence",
+          "support": [
+            "Participants compare an output-prioritising portfolio with a land-preservation branch, and reasons and disagreement are recorded before authorisation.",
+            "An explanation owner reviews public views against technical uncertainty."
+          ],
+          "evidenceGap": "This is a hypothetical walkthrough with proposed checks, and no participants were assessed."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Existing tools may meet the requirements, so extra components are justified only where needs stay unmet.",
+          "role": "rebuttal",
+          "support": [
+            "Both cases show a simpler design with a scientific assistant or planning assistant plus explicit responsibilities could meet the same requirements.",
+            "Extra representations or workflows add maintenance and coordination cost."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper says its cases illustrate design consequences and do not establish empirical effectiveness, so the governing thought is a reasoned proposal and not a validated result.",
+    "The synthesis is selective and uses no systematic search, so the four rationales are offered as extensible and not exhaustive.",
+    "The paper's own limitations section says the cases do not measure understanding, compare implementations or show superiority over existing systems."
+  ]
+}

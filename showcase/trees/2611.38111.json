@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.38111, Collaboration Contracts for Cross-Organizational Industrial Agents (text covers abstract through Section 8.4; evaluation sections are not in the file)."},
+  "scqa": {
+    "situation": "Industrial procurement, logistics and manufacturing need several enterprises to coordinate outcomes while each keeps its own private information and decision authority.",
+    "complication": "When conditions change, rules for one relationship are scattered across code, scripts, configurations and human agreements, so parties can disagree about what an amendment does.",
+    "question": "How can agents establish executable agreements and keep responsibilities clear under limited disclosure, separate authority and changing conditions?",
+    "answer": "Model each cross-enterprise relationship as a first-class collaboration contract whose runtime adjudicates agent proposals against enterprise-controlled authority, a ledger of obligations and evidence references."
+  },
+  "governingThought": "Model each cross-enterprise relationship as a first-class collaboration contract whose runtime adjudicates agent proposals against enterprise-controlled authority, a ledger of obligations and evidence references.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Application-level integration leaves the rules of one relationship scattered, so parties can act on divergent understandings of a change.",
+      "role": "reason",
+      "support": [
+        "Rules can be spread across application code, workflow scripts, interface configurations and human agreements.",
+        "After a road closure, logistics may record a revised delivery date while the buyer still assesses lateness against the original date."
+      ],
+      "evidenceGap": "The support is a single illustrative scenario; the text does not measure how often integrations diverge this way."
+    },
+    {
+      "id": "K2",
+      "claim": "A persistent relationship entity with immutable versions, commitments and evidence references removes that ambiguity.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Binding each enterprise's consent to exact content prevents a stale or unauthorized reply from counting as agreement.",
+          "role": "reason",
+          "support": [
+            "Confirmations bind relationship, version, candidate digest and valid time, and any change to a hashed field invalidates them.",
+            "Pending status, silence, timeout and a coordinator's announcement supply no confirmation."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Deriving the amendment's scope from the effective ledger keeps old obligations, including untriggered conditional ones, from being dropped.",
+          "role": "reason",
+          "support": [
+            "A successor must carry out a complete disposition mapping over every outstanding old commitment, and a proposal cannot shorten that domain.",
+            "On targeted challenge cases, correct normative outcomes reach 74% with the guard and 32% without it."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Evidence applications that retain their sources let outcomes be tied to the specific version and commitment they support.",
+          "role": "reason",
+          "support": [
+            "The reference entry point rejects unregistered sources as origin_unattested and credentials bound to another relationship as origin_mismatch.",
+            "A submission's destination relationship cannot overwrite the original origin."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "The same references also support accountability analysis and qualified experience reuse.",
+          "role": "reason",
+          "support": [
+            "Responsibility claims must cite terms, event sources, causal judgments and excuse grounds.",
+            "A qualification gate checks applicability, ownership, evidence, validity and risk before a lesson is reused."
+          ],
+          "evidenceGap": "The supplied text describes these extensions and their evaluation designs (E5, E6, E9) but reports no results for them."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Enterprises keep authority because agents only propose and the runtime decides effect from authoritative inputs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Enterprise interfaces retain control of identity, permission, consent, factual attestation and disclosure.",
+          "role": "reason",
+          "support": [
+            "A candidate field claiming approval cannot promote a pending response into consent.",
+            "A rejected request preserves effective obligations and the normative projection."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Under trustworthy inputs and complete guards, every committed transition preserves the four invariants.",
+          "role": "reason",
+          "support": [
+            "A preservation argument covers authority, obligation continuity, reference completeness and evidence closure by induction over transitions."
+          ],
+          "evidenceGap": "The argument holds only under assumptions on trusted inputs and complete guards, and the experiments use trusted simulated interfaces."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The empirical support is real but narrow.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The clearest comparative result concerns ledger-derived disposition scope.",
+          "role": "evidence",
+          "support": [
+            "Correct normative outcomes reach 74% with the guard and 32% without it on targeted challenge cases."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Other comparisons expose coordination and coverage limits, including a reverse result whose process attribution remains unresolved.",
+          "role": "evidence",
+          "support": [
+            "The abstract reports these limits without giving the underlying numbers."
+          ],
+          "evidenceGap": "The supplied text omits the evaluation sections, so these results cannot be checked."
+        },
+        {
+          "id": "K4.3",
+          "claim": "A three-enterprise online instance shows an agent-directed path from formation to closure.",
+          "role": "evidence",
+          "support": [
+            "The abstract reports independent reconciliation of the implemented business predicates, and calls the path configuration-specific."
+          ],
+          "evidenceGap": "Only the abstract describes it, and the path holds for one configuration with trusted simulated services."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The supplied text ends in Section 8.4, so Sections 9 to 12 and all result tables are missing and the evaluation claims rest on the abstract.",
+    "The reference kernel does not expose new-obligation activation or multiparty closure. The paper evaluates those through a separate experimental extension.",
+    "The paper states the adoption conditions (identifiable participants, evidence interfaces, persistent versions) but offers no deployment evidence on integration cost or business benefit."
+  ]
+}

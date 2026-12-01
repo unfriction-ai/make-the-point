@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.10063, Done Is Not Correct: silent failures and self-verification calibration for LLM agents taking CAD actions."},
+  "scqa": {
+    "situation": "LLM agents write parametric CAD code from natural-language specs, and existing evaluation scores generation quality such as Chamfer distance or execution success.",
+    "complication": "Code that runs and renders can still be semantically wrong, and nobody measures how often agents claim completion on such parts.",
+    "question": "When a CAD agent says the part is done, is it, and does the agent know?",
+    "answer": "Agents silently ship wrong CAD parts while claiming completion, and enforcing measure-then-claim verification cuts this sharply, so completion claims should be gated on kernel measurement."
+  },
+  "governingThought": "Agents silently ship wrong CAD parts while claiming completion, and enforcing measure-then-claim verification cuts this sharply, so completion claims should be gated on kernel measurement.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A self-audited exact-oracle benchmark can measure silent failures and claim calibration, which no existing CAD benchmark reports.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Every requirement maps to machine-checkable B-rep properties measured exactly by the kernel.", "role": "evidence", "support": ["13 tasks in three tiers and 122 checks, graded against published tolerance bands with reference solutions and a calibration gate."]},
+        {"id": "K1.2", "claim": "The oracle audits itself, so the rates are bounded on both sides.", "role": "evidence", "support": ["Hardening the oracle flipped 18 of 519 regraded verdicts from pass to fail and none in reverse, exposing 17 of 48 silent failures.", "A blind expert audit overturned 3 of the 18 primary silent failures outside one ambiguous task, t2-lbracket.", "Expert-grader agreement was kappa 0.64, rising to 0.87 excluding t2-lbracket."]},
+        {"id": "K1.3", "claim": "The conclusions do not depend on where the tolerance bands were drawn.", "role": "evidence", "support": ["Scaling every band from a quarter to four times its width changes no verdict in verified conditions above half-width, and the single-shot to tool-use contrast stays at McNemar p<0.01."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Unverified single-shot agents often claim completion on valid but wrong parts.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Single-shot agents claimed completion on 98% of attempts.", "role": "evidence", "support": ["n=156 attempts across four models from four vendors on 13 tasks."]},
+        {"id": "K2.2", "claim": "They were silently wrong on 14.1% of attempts.", "role": "evidence", "support": ["Task-cluster CI [5.8, 24.4]; claim precision was 64%."]},
+        {"id": "K2.3", "claim": "Verbalized confidence was poorly calibrated single-shot.", "role": "evidence", "support": ["ECE 0.32; per-model confidence was 0.93 to 1.00 while success ranged from 36% to 90%."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Enforcing measure-then-claim cuts silent failures, and the claim contract is the cause.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "The tool-use loop with enforced measure-then-claim cut silent failures to 3.2% and raised claim precision from 64% to 96%.", "role": "evidence", "support": ["McNemar p<10^-4 on paired (task, model, repetition) triples."]},
+        {"id": "K3.2", "claim": "A single-variable ablation attributes the change to the claim contract rather than the feedback.", "role": "evidence", "support": ["With the legacy contract and identical feedback, silent failures were 14 of 156 against 5, and claim precision 68% against 96%."]},
+        {"id": "K3.3", "claim": "Verbalized confidence becomes informative under verification for three of four models.", "role": "evidence", "support": ["Per-model ECE fell, for example haiku 0.498 to 0.102, sonnet 0.084 to 0.016 and deepseek 0.671 to 0.279."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "More elaborate multi-agent machinery adds little beyond the claim contract.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "A planner-coder-checker pipeline matched tool-use claim precision at lower coverage with no success gain.", "role": "evidence", "support": ["Multi-agent success was below tool-use for every model shown, e.g. haiku 41% vs 62% and qwen 72% vs 95%."]},
+        {"id": "K4.2", "claim": "Context divergence predicted episode breakdown no better than the number of rounds, and did not flag valid-but-wrong parts.", "role": "evidence", "support": ["AUROC 0.86 for context divergence against 0.87 for rounds."]}
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Vendor-level generality of the findings is established across four models.",
+      "role": "reason",
+      "evidenceGap": "Only four models are tested on 13 tasks, so 13 task clusters make the intervals wide, and the paper itself notes the GEE standard errors are anti-conservative; the claim rests on that thin base."
+    }
+  ],
+  "notes": [
+    "The benchmark has 13 tasks and no assembly tier, so the rates may not transfer to larger or multi-part designs.",
+    "One task, t2-lbracket, has a specification admitting two readings and accounts for ten of fourteen expert-grader disagreements.",
+    "Only the single-shot versus verified contrasts were pre-specified; other comparisons are exploratory.",
+    "The expert coder is a co-author, although they wrote neither the specifications nor the grader.",
+    "Governing thought phrases the gating recommendation, which the paper supports with its results rather than states in these words."
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.23864, Asking but Missing: Decision Coverage in Natural-Language Data Querying"
+  },
+  "scqa": {
+    "situation": "LLMs translate natural-language questions about structured data into pandas programs, and the question often admits several interpretations.",
+    "complication": "When the program gives a wrong answer, execution accuracy cannot show whether the model missed a needed clarification, lacked information, or coded badly.",
+    "question": "After a model's own clarification questions are answered, why do errors remain?",
+    "answer": "Models fail mainly because they do not ask about the decisions that matter, not because they cannot answer or implement them."
+  },
+  "governingThought": "Models fail mainly because they do not ask about the decisions that matter, not because they cannot answer or implement them.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Answering the clarification questions a model raises helps but does not remove errors.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Grounded Code Generation (GCG) raises execution accuracy for all twelve models at every difficulty level.",
+          "role": "evidence",
+          "support": [
+            "Table 2 compares direct generation with GCG on BIRD-Pandas for twelve models, from Llama-3.2-3B to Gemini-3.1-Pro."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Accuracy stays below 100% in every setting.",
+          "role": "evidence",
+          "support": [
+            "The best GCG overall accuracy in Table 2 is 81.68% (Gemini-3.1-Pro), and the weakest model reaches 36.70%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Most remaining errors come from decisions the model never raised, not from weak evidence or bad code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Phase1_Missed_Gap is the largest error category for the four models analyzed in depth.",
+          "role": "evidence",
+          "support": [
+            "Table 3 puts Phase1_Missed_Gap at 38.6% to 72.2% of GCG failures, against 9.6% to 27.2% for insufficient evidence and 2.8% to 17.3% for the two Phase 3 categories."
+          ],
+          "evidenceGap": "A single LLM diagnostician assigns the labels, and humans checked only a 120-prompt sample. The authors say the shares are approximate. Four of the twelve models were analyzed."
+        },
+        {
+          "id": "K2.2",
+          "claim": "The questions models do raise are mostly relevant, so the gap is in coverage.",
+          "role": "evidence",
+          "support": [
+            "On failing prompts, pooled precision is 84.2% and pooled recall is 75.1% (Table 4)."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Most missed decisions are not stated explicitly in the input.",
+          "role": "evidence",
+          "support": [
+            "Between 86.7% and 93.2% of missed decisions have an Explicit Level other than EXPLICIT (Table 5)."
+          ],
+          "evidenceGap": "Here UDC is defined as any decision not marked EXPLICIT, so the measure partly follows from the definition. The explicitness levels come from an annotator model, not from humans."
+        },
+        {
+          "id": "K2.4",
+          "claim": "The missed share is not an artifact of weak Phase 1 prompting or a weak evidence oracle.",
+          "role": "rebuttal",
+          "support": [
+            "Adding the five coverage dimensions to Phase 1 gains 9.7 to 18.0 points beyond a free-form Phase 1 prompt (Table 6).",
+            "Swapping the Phase 2 oracle among four models moves overall accuracy by about 3 points (Table 7)."
+          ],
+          "evidenceGap": "The Phase 1 ablation shows the dimension prompt matters, which implies Phase 1 coverage depends on prompt design. It does not show that stronger prompting would not close the remaining gap."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Missed decisions concentrate where the input gives little basis and the program is more complex.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Recall is lowest for decisions with no clue in the input.",
+          "role": "evidence",
+          "support": [
+            "Pooled recall is 43.0% for Evidence Source N and 52.5% for NO_CLUE, against 71.9% to 81.5% for decisions with a clue in the question, schema or knowledge (Table 4)."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The missed-decision rate rises with reference-program complexity.",
+          "role": "evidence",
+          "support": [
+            "For all four models the Phase1_Missed_Gap rate increases monotonically across four tiers of operation-token count (Figure 4)."
+          ],
+          "evidenceGap": "Complexity is a single operation-count proxy. The authors note that a longer reference program also encodes more decisions to miss, so the trend may only reflect that."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The reference program stands in for the user's intent. A decision counts as missed when the reference uses an alternative the prompt does not state, so valid alternative readings may be scored as failures.",
+    "Phase 2 answers come from an oracle conditioned on the reference program. The result describes an idealized setting and not interactive use with real users.",
+    "All results are single greedy runs on one benchmark (BIRD-Pandas) and one task type, and the authors call them descriptive.",
+    "Coverage metrics are computed on failing prompts only and do not generalize to all prompts.",
+    "The paper's explanation for why GCG gains vary across models is stated as a possibility the data neither confirms nor rules out."
+  ]
+}

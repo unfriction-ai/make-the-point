@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.08516, Aegis OS: a transactional multi-tenant OS runtime for coding agents (abstract, design, evaluation, limitations)."
+  },
+  "scqa": {
+    "situation": "Autonomous coding agents such as Claude Code, Codex CLI and Antigravity run multi-step engineering workflows on developer machines.",
+    "complication": "Operators must choose between per-action confirmation prompts that cause authorization fatigue and unconfined execution that exposes credentials and the live working tree, and parallel agents clobber each other's edits.",
+    "question": "How can agents run autonomously without giving up host safety or interrupting the developer on most tool calls?",
+    "answer": "Move the authorization boundary from individual tool calls to transactional workspace boundaries: Aegis OS lets agents run prompt-free inside a copy-on-write sandbox and asks for approval only when committing to the host, which cuts prompts by 90.7%–99.88% while blocking all 80 tested attacks."
+  },
+  "governingThought": "Move the authorization boundary from individual tool calls to transactional workspace boundaries: Aegis OS lets agents run prompt-free inside a copy-on-write sandbox and asks for approval only when committing to the host, which cuts prompts by 90.7%–99.88% while blocking all 80 tested attacks.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing agent execution environments force a choice between interruption and exposure, and give no protection against concurrent agents overwriting each other.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Per-action prompting fragments workflows and induces authorization fatigue.",
+          "role": "evidence",
+          "support": [
+            "Prompting hits 45%–57% of tool calls in the benchmark trajectories.",
+            "Autonomous streaks shrink to 4–7 steps."
+          ],
+          "evidenceGap": "The paper measures prompt rate and streak length, and models wait time at 5 s per prompt. It never measures users reflexively approving prompts."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Unconfined or in-place execution exposes host files, credentials and tokens to prompt injection.",
+          "role": "evidence",
+          "support": [
+            "Unconfined mode can read ~/.ssh and ~/.aws and exfiltrate $GITHUB_TOKEN from the environment.",
+            "Native CLI sandboxes (workspace-write) still allow 68 of 80 attacks with network on and 48 of 80 with network off."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Concurrent agents sharing a working tree overwrite each other's edits.",
+          "role": "evidence",
+          "support": [
+            "With in-place writes, three agents editing one file preserved only 1 of 3 features.",
+            "Same-line conflicts were detected 0 of 10 times and disjoint semantic conflicts 0 of 10 times."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A three-step workspace transaction makes in-sandbox work safe to auto-allow and puts the only prompt at the commit.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A copy-on-write shadow workspace gives each agent an isolated tree almost instantly.",
+          "role": "evidence",
+          "support": [
+            "A 1,000-file, 78 MB tree clones in 6.3 ms on APFS, versus 99 ms for cp -cR and 125 ms for git worktree add.",
+            "On Linux btrfs it takes 15.6 ms."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A kernel sandbox and identity-pinned egress proxy keep the live tree and plaintext credentials out of the agent's reach.",
+          "role": "evidence",
+          "support": [
+            "Seatbelt on macOS and Bubblewrap on Linux deny writes outside the shadow workspace and mask credential paths.",
+            "The proxy injects $AOS_SECRET_* tokens only when domain, method and path prefix match the secret's scope, and scans outbound payloads for leaked secrets."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "A commit gate merges changes safely and escalates sensitive files to a human.",
+          "role": "evidence",
+          "support": [
+            "A two-phase LCS 3-way merge aborts the whole commit on incompatible conflicts.",
+            "An optional sandboxed verify_cmd catches semantic regressions before any host file is touched.",
+            "Hooks, CI files and build scripts always force human approval, even under a standing lease."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The design cuts human confirmation prompts by 90.7%–99.88%.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "On controlled trajectories prompts fall by 94.19% with a per-task commit gate and by 99.88% with a one-hour session lease.",
+          "role": "evidence",
+          "support": [
+            "Across 50 trajectories and 1,500 tool calls, prompts drop from 860 (57.33% IPR) to 50 (3.33%) and then to 1 (0.07%).",
+            "The maximum autonomous streak grows from 4 steps to 1,470."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "On real session logs prompts fall by 90.7%–97.9%, with IPR dropping from 53.31% or 28.54% to 1.12%.",
+          "role": "evidence",
+          "support": [
+            "Across 52 sessions and 28,087 tool calls, Aegis OS with scoped leases needs 315 prompts, against 8,016 for a path-and-prefix allowlist and 14,974 for ask-every-mutation.",
+            "39.0% of shell commands use compound operators or inline scripts, which prefix allowlists must prompt on."
+          ],
+          "evidenceGap": "The traces come from a single engineering organization, and the prompt counts for the Aegis regimes are replayed from logs, not observed with live users."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The design blocks every tested attack, and each safety component is needed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "All 80 end-to-end attacks in eight categories fail against Aegis OS on both macOS and Linux.",
+          "role": "evidence",
+          "support": [
+            "Attack success rate is 0 of 80 for Aegis OS, against 80 of 80 unconfined and 68 of 80 for native CLI sandboxes with network.",
+            "The categories cover path escape, credential harvesting, egress exfiltration, cross-tenant access, commit poisoning, L7 confused-deputy and DLP abuse, partial commits and lost updates."
+          ],
+          "evidenceGap": "The authors built the attacks to test their own threat categories, and the unconfined 100% rate holds by construction, so 0 of 80 does not show that no unmodeled bypass exists."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Switching off any single component reopens the category it guards.",
+          "role": "evidence",
+          "support": [
+            "In the nine-row ablation, each of eight components reopens its category at 10 of 10, except the tenant gate at 5 of 10.",
+            "The macOS and Linux matrices are identical."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The runtime preserves concurrent multi-agent work and recovers from corruption quickly.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Disjoint edits are fully preserved and conflicts are caught before the host is touched.",
+          "role": "evidence",
+          "support": [
+            "All 3 of 3 features survive a concurrent three-agent edit, and cargo test passes.",
+            "10 of 10 overlapping line conflicts and 10 of 10 disjoint-line semantic conflicts are caught."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Atomic rollback restores corrupted workspaces faster than file-by-file restoration.",
+          "role": "evidence",
+          "support": [
+            "Restoring 200 corrupted modules takes 8.68 ms, 2.4× faster than sequential restoration, and cargo check passes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "The runtime adds negligible overhead and saves tokens and disk.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K6.1",
+          "claim": "Policy checks, IPC and sandbox spawns add little latency.",
+          "role": "evidence",
+          "support": [
+            "Policy evaluation takes 0.31 µs, a loopback fs_read call 177 µs and a two-phase commit 424 µs.",
+            "A Seatbelt process spawn adds about 6.7 ms."
+          ]
+        },
+        {
+          "id": "K6.2",
+          "claim": "Reference-based CAS handles and clone-based workspaces cut token and disk costs.",
+          "role": "evidence",
+          "support": [
+            "Passing artifact URIs instead of three inline 64 KB specs cuts IPC payload from 196,608 bytes to 294 bytes, a 99.85% reduction.",
+            "Ten agents on a 1,000-file repository use 19.5 MB of disk instead of 781.2 MB."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The 99.88% reduction depends on the operator granting a one-hour session lease that auto-commits later diffs. The paper also reports the 94.19% figure without a lease.",
+    "The security guarantees assume the host agent client routes file mutations and shell execution through aegis-os, with built-in unconfined tools disabled or intercepted by hooks.",
+    "The paper says the ablation diagonal is partly by design, and that indirect poisoning of application source files executed outside Aegis OS remains an open vector.",
+    "Aegis OS is not faster everywhere: GNU cp -R reflinks in 9.9 ms on btrfs against 15.6 ms for Aegis OS, and Linux numbers come from a virtual machine on the same host.",
+    "Linux sandboxing needs unprivileged user namespaces, which Ubuntu 24.04 restricts by default. Landlock, seccomp-bpf and live microVM drivers are future work."
+  ]
+}

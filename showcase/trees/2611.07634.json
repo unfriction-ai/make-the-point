@@ -1,0 +1,37 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.07634, AiXapply: a specialized 4B model for full-file code integration (Apply) in IDE workflows."},
+"scqa":{
+"situation":"LLM-assisted IDEs produce partial update snippets that must be merged into existing files without touching unrelated content.",
+"complication":"Unified diff and search-and-replace are brittle, and full-file Apply by a large model is accurate but slow and costly (50 seconds on average in aiXcoder).",
+"question":"Can code integration be made accurate, fast and cheap enough for real IDE workflows?",
+"answer":"Treating code integration as a standalone Apply task for a specialized 4B model with speculative decoding keeps full-file accuracy while cutting latency and cost enough for real IDE use."},
+"governingThought":"Treating code integration as a standalone Apply task for a specialized 4B model with speculative decoding keeps full-file accuracy while cutting latency and cost enough for real IDE use.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Full-file Apply is the most accurate integration paradigm, but a large model pays heavily in latency to produce it.","role":"reason","children":[
+{"id":"K1.1","claim":"Accuracy rises and latency grows from unified diff to search-and-replace to full-file Apply.","role":"evidence","support":["DeepSeek-V3.2 accuracy goes 0.560, 0.749, 0.916 across the three paradigms.","Its latency goes 14.22s, 28.48s, 108.96s, with about 3684 tokens for full-file Apply versus 462 for diff.","Full-file Apply is highest for GLM-5 (0.921) and Qwen3.5-397B (0.948) too."]},
+{"id":"K1.2","claim":"Diff and search-and-replace lose accuracy because of structural brittleness, not edit semantics.","role":"reason","support":["Qualitative analysis found malformed diff headers and wrong hunk line numbers or counts.","Unmatched or ambiguous fragments can cause search-and-replace to fail."],"evidenceGap":"The failure analysis is qualitative; the paper gives no counts of failure causes and no test that the failures are independent of edit semantics."}]},
+{"id":"K2","claim":"A specialized 4B model matches large-model accuracy on Apply and generalizes beyond its training data, except on very long files.","role":"reason","children":[
+{"id":"K2.1","claim":"On the main benchmark the 4B models reach large-model accuracy.","role":"evidence","support":["aiXapply-SFT scores 0.944 and aiXapply-RL 0.938 on 1,637 examples in 20 languages and file types.","DeepSeek-V3.2 scores 0.916, GLM-5 0.921 and Qwen3.5-397B 0.948; untrained Qwen3-4B scores 0.651."]},
+{"id":"K2.2","claim":"Accuracy holds on unseen languages, randomized placeholders and chunked files.","role":"evidence","support":["Untrained languages average 0.938 (RL) and 0.941 (SFT) versus 0.932 for DeepSeek.","Chunk-file average is 0.900 for SFT versus 0.850 for DeepSeek.","Randomized placeholders leave scores close to the main benchmark."]},
+{"id":"K2.3","claim":"The model learns language-agnostic structural integration rather than surface patterns.","role":"reason","support":["Seen and unseen languages show a small accuracy gap."],"evidenceGap":"Support is accuracy on four unseen languages, and the split is by commit, not repository. The paper itself says this supports transfer only within the tested settings."},
+{"id":"K2.4","claim":"Very long files remain a limitation, especially for the RL model.","role":"rebuttal","support":["Long-context accuracy is 0.843 for SFT, 0.6471 for RL, 0.588 for DeepSeek and 0.2353 for the 4B baseline.","Long-context errors are 87.50% out-of-patch side effects for both SFT and RL."]}]},
+{"id":"K3","claim":"Speculative decoding removes the latency penalty because Apply is copy-dominant.","role":"reason","children":[
+{"id":"K3.1","claim":"N-gram speculation cuts latency about 26 times on the decoding subset.","role":"evidence","support":["Latency falls from 28.83s to 1.06s and throughput rises from 102 to 2692 tokens/s on 165 sampled examples.","Suffix decoding reaches 5.75s, about 2.6 times slower than the best n-gram setting."]},
+{"id":"K3.2","claim":"On the full benchmark aiXapply-RL is about 75 times faster than the API-served DeepSeek-V3.2.","role":"evidence","support":["Mean latency is 1.45s versus 108.96s for roughly the same 3700 output tokens."],"evidenceGap":"The comparison pits a local single-A100 model against an API-served model, so serving hardware and conditions differ and part of the gap is not due to the method."}]},
+{"id":"K4","claim":"Deployment in the aiXcoder IDE shows concrete latency, cost and quality benefits.","role":"reason","children":[
+{"id":"K4.1","claim":"Mean Apply latency in production dropped from 50 seconds to 1.89 seconds.","role":"evidence","support":["Measured over one week with 200 internal users; P95 fell from 89s to 3.78s.","Estimated end-to-end editing time falls from 240s to about 191.89s."]},
+{"id":"K4.2","claim":"Offloading Apply would save 20% of upstream machine cost.","role":"evidence","support":["Capacity scenario: five 8xH200 serving instances become four plus one shared A100 service."],"evidenceGap":"This is a scenario, not a measurement. It assumes workflow time converts proportionally into GPU capacity, and the paper says it needs capacity validation."},
+{"id":"K4.3","claim":"aiXapply-RL's first outputs are as acceptable as GLM-5's in real development tasks.","role":"evidence","support":["91 of 100 Apply outputs were acceptable for aiXapply-RL versus 88 of 100 for GLM-5, on first outputs without retries."],"evidenceGap":"One assessor judged each case, the tasks were chosen by the authors from internal projects, and a 3-case gap on 100 tasks has no significance test."}]},
+{"id":"K5","claim":"SFT and RL have complementary strengths, so the training choice should depend on the deployment setting.","role":"reason","children":[
+{"id":"K5.1","claim":"SFT is stronger in distribution and on long context.","role":"evidence","support":["SFT beats RL on the main benchmark (0.944 vs 0.938), untrained languages, placeholders and chunk files.","On long context SFT scores 0.843 versus 0.6471 for RL."]},
+{"id":"K5.2","claim":"RL transfers better to unified-diff inputs it was never trained on.","role":"evidence","support":["On Diff-XYZ, RL scores 0.664 overall, Qwen3-4B 0.596 and SFT 0.479, and RL leads in every language."]},
+{"id":"K5.3","claim":"RL's side-effect-weighted reward pushes the model toward strict locality.","role":"reason","support":["The dense reward penalizes side effects (0.35) more than patch errors (0.25).","RL has a lower share of side-effect errors (36.19%) than the baselines."],"evidenceGap":"The paper says a lower share among classified errors does not establish fewer side effects or a causal effect of the reward."}]}
+],
+"notes":[
+"Accuracy is token- or parse-level equivalence to a ground truth synthesized by LLMs, not byte equality or execution; normalization can hide meaningful changes and the data filter relied on the baseline models themselves.",
+"The test set is a commit-level random split, so repository-disjoint generalization is untested, and only the Qwen3-4B backbone was trained.",
+"The authors are the aiXcoder team and the deployment evidence comes from their own internal users and projects.",
+"The long-context set has only 51 examples, so SFT versus RL differences there are uncertain."]
+}

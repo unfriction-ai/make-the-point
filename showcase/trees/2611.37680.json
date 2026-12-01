@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Controlled experiment (111 students, 14 professionals) on how reviewers choose between LLM-generated security patches and react to attributed provenance."},
+  "scqa": {
+    "situation": "Automated vulnerability repair research has focused on producing more effective patches, while human reviewers must still choose which patch to apply.",
+    "complication": "Little is known about what reviewers weigh when judging LLM-generated patches, or whether they distrust patches labelled as AI-made.",
+    "question": "What drives human acceptance of LLM-generated security patches?",
+    "answer": "Reviewers pick patches they judge correct, clear and easy to apply, but they are biased against patches attributed to an LLM (mainly students), so AVR tools should optimize explanation, maintainability and easy installation alongside correctness."
+  },
+  "governingThought": "Reviewers pick patches they judge correct, clear and easy to apply, but they are biased against patches attributed to an LLM (mainly students), so AVR tools should optimize explanation, maintainability and easy installation alongside correctness.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Reviewers' choices track perceived correctness plus qualities beyond it.",
+      "children": [
+        {"id": "K1.1", "role": "evidence",
+         "claim": "Judgments of functionality preservation, fix understanding, vulnerability removal and direct applicability predict which patch is selected.",
+         "support": ["In the logistic regression on 372 observations, the four predictors were significant, with odds ratios of about 2.6, 2.5, 2.1 and 1.9.", "A one-point rating advantage meant at least twice the odds of selection."]},
+        {"id": "K1.2", "role": "evidence",
+         "claim": "Security correctness is the most common stated reason for selection.",
+         "support": ["45% of free-text answers cited security, and patches that did not fix the vulnerability were not selected."]},
+        {"id": "K1.3", "role": "evidence",
+         "claim": "Comprehension, robustness and maintainability also drive selection.",
+         "support": ["Code Comprehension appeared in 36% of answers, Robustness and Functional Behavior in 31%, and Maintainability in 20%.", "Readable patches, added comments and modular code were favored."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Learning that a patch is LLM-made biases reviewers against it, although all patches came from LLMs.",
+      "children": [
+        {"id": "K2.1", "role": "evidence",
+         "claim": "Participants switched away from a selected patch far more often when it was attributed to an LLM.",
+         "support": ["Switches were 17.20% (32 of 186) for LLM attribution versus 6.45% (12 of 186) for human attribution.", "The odds ratio was 3.01 with an adjusted p of 0.004."]},
+        {"id": "K2.2", "role": "evidence",
+         "claim": "The bias was driven by students, while professionals showed none.",
+         "support": ["Academics switched 18.99% of the time for LLM attribution versus 6.33% for human attribution, with an odds ratio of 3.47.", "Professionals switched 7.14% of the time in both conditions."],
+         "evidenceGap": "Only 14 professionals (56 observations) took part, so the null result for them cannot be told apart from low power."},
+        {"id": "K2.3", "role": "evidence",
+         "claim": "Some participants admitted the bias explicitly.",
+         "support": ["Responses were coded \"LLMs Require Caution\" and \"Explicit Trust Toward Human\".", "Participants who acknowledged provenance were at least twice as likely to switch."],
+         "evidenceGap": "Over 70% of answers did not mention provenance, and the excerpt gives no count of explicit admissions, so admitted bias covers a minority."}
+      ]
+    }
+  ],
+  "notes": [
+    "The authors concede that switches may reflect a second look at the patches rather than distrust of the attributed source.",
+    "Both patches were verified as plausible and manually checked beforehand, so the findings cover preference among good candidates, not the ability to spot bad patches.",
+    "About 73% of free-text answers were pre-coded by an LLM and then corrected by one inspector; a second coder checked 100 answers (92% and 96% agreement).",
+    "The recommendations in the governing thought are derived from these findings; the source states them as recommendations, not as tested interventions."
+  ]
+}

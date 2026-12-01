@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "ReqSeek paper (arXiv 2611.29722): abstract, introduction, method, and RQ1-RQ3 results read; RQ4-RQ5 results taken from the abstract."
+  },
+  "scqa": {
+    "situation": "Large, diverse requirements datasets are needed to advance AI in requirements engineering, and plenty of SRS documents exist.",
+    "complication": "Extracting requirements from heterogeneous SRSs is slow by hand, and existing automatic identification methods generalize poorly to unseen documents.",
+    "question": "Can a model identify ISO 29148-style requirements across heterogeneous SRSs precisely enough to build large requirements datasets?",
+    "answer": "ReqSeek, a fine-tuned RoBERTa model, identifies ISO 29148-style requirements precisely and generalizably enough to build large requirements datasets from heterogeneous SRSs."
+  },
+  "governingThought": "ReqSeek, a fine-tuned RoBERTa model, identifies ISO 29148-style requirements precisely and generalizably enough to build large requirements datasets from heterogeneous SRSs.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "ReqSeek identifies requirements precisely on held-out data from the 23 SRSs it was trained on.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "On the fixed 20% evaluation set, ReqSeek scores 0.95 precision, recall, and F1.",
+          "role": "evidence",
+          "support": [
+            "Per-class precision is 0.97 for contextual auxiliary, 0.95 for requirement, and 0.94 for system-related auxiliary, on 480 evaluation instances."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "RoBERTa is as good as the best alternative encoders, so the base model choice is sound.",
+          "role": "evidence",
+          "support": [
+            "In 10-fold cross-validation RoBERTa, BERT, and all-MiniLM-L6-v2 each reach 0.94 mean precision, with no significant differences among them.",
+            "GPT-2 is significantly worse, at 0.92 mean precision."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "ReqSeek performs about as well as human annotators and needs far less time.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "ReqSeek's agreement with consensus labels falls within the range of independent annotators.",
+          "role": "evidence",
+          "support": [
+            "Cohen's kappa against consensus is 0.81 for ReqSeek and 0.80 to 0.86 for the three annotators and the first-author labels.",
+            "Precision is 0.90 for ReqSeek and 0.89 to 0.91 for the annotators."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "ReqSeek labels the sample in a small fraction of the human time.",
+          "role": "evidence",
+          "support": [
+            "ReqSeek took 0.02 minutes on 102 instances, against 31.0 to 49.7 minutes for the annotators."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "ReqSeek's performance holds beyond its training data and tolerates label noise and wording variation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "ReqSeek identifies requirements in unseen SRSs whose requirements were labeled by their original authors.",
+          "role": "evidence",
+          "support": [
+            "The out-of-domain evaluation covers three SRSs and the abstract says it provides evidence of identification beyond ARID."
+          ],
+          "evidenceGap": "Only three SRSs were used, scores are binary (requirement vs auxiliary) and so not comparable to the three-class results, and the paper itself calls the evaluation post-hoc."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Precision stays stable up to 20% simulated label noise.",
+          "role": "evidence",
+          "support": [
+            "Mean precision falls from 0.95 at 0% noise to 0.94 at 10% and 0.92 at 20%, with no significant drop up to 20%.",
+            "Precision reaches 0.88 at 30% and 0.86 at 40% noise."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "ReqSeek ignores minor wording changes but reacts to major violations of ISO 29148 style.",
+          "role": "evidence",
+          "support": [
+            "Minor transformations T1 to T3 give p > 0.05 against untransformed predictions, with F1 of 0.92 to 0.94.",
+            "Major transformations T4 to T6 give p < 0.01, and F1 falls to 0.53 for T4 and 0.50 for T6."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "ReqSeek can build a large, diverse dataset (SwaRD) with properties like human-curated ones.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "ReqSeek identified 10,201 ISO 29148-style requirements from 231 industrial SRSs.",
+          "role": "evidence",
+          "support": [
+            "The source corpus holds 33,098 public records, flattened into 40,522 sentence-level records that ReqSeek classified."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "SwaRD matches the textual and semantic properties of human-curated datasets while exceeding them in scale and domain diversity.",
+          "role": "evidence",
+          "support": [
+            "The paper compares SwaRD with two human-curated datasets, PROMISE and NLP4RE, on seven corpus-level metrics, including vocabulary size, lexical diversity, and topic entropy."
+          ],
+          "evidenceGap": "The comparison is at corpus level only, and no sample of SwaRD's labels is checked against human judgment, so dataset quality is inferred from aggregate statistics."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The ARID training labels come from a single labeler, the first author; independent agreement was checked on only 101 instances.",
+    "The 0.95 headline comes from one fixed 80/20 split of ARID, and the human benchmark is self-described as exploratory, with a sample of 101 instances and three annotators.",
+    "The time saving covers prediction only; the paper says the time humans would need to review ReqSeek's output and reject false positives was not measured.",
+    "The paper says its comparison with earlier ARI studies is not direct, since datasets, domains, and protocols differ.",
+    "I read the abstract through the RQ3 results in full. The RQ4 and RQ5 claims rest on the abstract and the method sections, not on their results sections."
+  ]
+}

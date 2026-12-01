@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Summary of a July 2026 summit of 12 practitioners from 12 companies on AI and secure software development."},
+  "scqa": {
+    "situation": "Twelve practitioners from twelve companies met in July 2026 to discuss AI in secure software development.",
+    "complication": "AI speeds up both developers and attackers, but validation, patching and governance cannot keep pace.",
+    "question": "What do practitioners' experiences show about AI in secure software development?",
+    "answer": "AI speeds up developers and attackers alike, but validation, patching and governance lag behind, so organizations must invest in validation, human oversight and faster update processes."
+  },
+  "governingThought": "AI speeds up developers and attackers alike, but validation, patching and governance lag behind, so organizations must invest in validation, human oversight and faster update processes.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "AI speeds up code generation but moves the effort and cost to validation and expert review.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "AI-generated code cannot be trusted without checks and burdens expert reviewers.",
+         "support": ["Less experienced developers generate code they cannot review, which burdens experts with large volumes.", "AI slop filled with emojis appeared in unchecked technical documentation."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Cost grows through validation and certification, not through generation.",
+         "support": ["Attendees agreed that validation is more important than generation.", "An estimate cited a 40% efficiency improvement alongside a 60–70% increase in risk-related costs."],
+         "evidenceGap": "The estimate's origin and method are not given, and the cost claim rests on attendee agreement."},
+        {"id": "K1.3", "role": "evidence", "claim": "Costs of AI use are opaque and unpredictable.",
+         "support": ["The term \"wild west\" was mentioned multiple times.", "AI cost increased from July 1 2026 and could go up again."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "AI shortens attackers' time-to-exploit while defenders' time-to-patch cannot keep up.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "AI lowers the effort and raises the speed of attacks.",
+         "support": ["Attackers need little research and understanding to use AI.", "There are only hours between CVE and exploit.", "Time-to-exploit was given as less than an hour on average."],
+         "evidenceGap": "The time-to-exploit figure is stated without a source or measurement."},
+        {"id": "K2.2", "role": "evidence", "claim": "Updates are slow because of validation, customer coordination and product constraints.",
+         "support": ["Updates must be validated and arranged with the customer.", "Updates in operational technology cause production downtime and high costs.", "Embedded systems cannot take quick updates because whole sections must be changed."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Governance and safeguards for AI lag behind practice and rest on human adoption.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "AI usage policies exist but trail actual practice.",
+         "support": ["All attendees said their companies have AI usage policies.", "Attendees reported the policies lag behind development practice and new tools."]},
+        {"id": "K3.2", "role": "reason", "claim": "Containment safeguards such as sandboxing and agents surveilling agents are recommended.",
+         "support": ["Attendees agreed agents should be contained by sandboxing, access control via MCP and containers without internet access.", "Attendees reported decision fatigue when monitoring AI, leading to default trust in outputs."],
+         "evidenceGap": "The safeguards are proposals; no attendee reported results showing they work."},
+        {"id": "K3.3", "role": "reason", "claim": "Adopting AI is mainly a change-management problem.",
+         "support": ["One attendee proposed three steps: management backing, convincing leaders, and using leaders as multipliers.", "Some people reject AI for environmental reasons or because they enjoy programming."],
+         "evidenceGap": "The three-step approach comes from a single attendee and no outcome is reported."}
+      ]
+    }
+  ],
+  "notes": [
+    "The source is a summary of discussions among 12 self-selected practitioners under Chatham House Rules, so claims are attendee reports and are not independently verified.",
+    "The summit authors state no explicit recommendation; the action in the governing thought is inferred from the open problems in the executive summary."
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "BugGen 2.0 (arXiv 2611.23091): hybrid deterministic plus LLM RTL bug synthesis paper."},
+  "scqa": {
+    "situation": "AI-assisted RTL debugging and testbench grading need ground-truth bug datasets, and BugGen 1.0 uses LLMs to generate context-aware RTL mutations.",
+    "complication": "BugGen 1.0 relies on the LLM to choose both where to mutate and what edit to make, which raises inference cost and allows invalid choices.",
+    "question": "How should work be divided between deterministic algorithms and the LLM to synthesize RTL bugs at scale?",
+    "answer": "Give structural analysis, target selection and validation to deterministic algorithms and keep the LLM for localized semantic rewriting, which cuts inference and simulation cost while keeping quotas and mutation diversity consistent across models and designs."
+  },
+  "governingThought": "Give structural analysis, target selection and validation to deterministic algorithms and keep the LLM for localized semantic rewriting, which cuts inference and simulation cost while keeping quotas and mutation diversity consistent across models and designs.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Deterministic mechanisms remove wasted LLM calls and poor choices that the LLM-centered design leaves to advisory reasoning.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Pre-filtering gives the largest inference savings.", "role": "evidence",
+         "support": ["On AES with Gemma 4, removing pre-filtering raises tokens per accepted scenario from 4.4 to 22.1 kTok/A.", "The run without pre-filtering hit the two-day limit at 117 of 140 accepted scenarios."]},
+        {"id": "K1.2", "claim": "Compile learning reduces repeated invalid choices.", "role": "evidence",
+         "support": ["Removing compile learning on AES changes kTok/A only from 4.4 to 4.8 and validation from 81% to 78%."],
+         "evidenceGap": "The ablation shows a small difference from a single AES run with one model, so it barely shows that repeated invalid choices fall."},
+        {"id": "K1.3", "claim": "Stratified sampling spreads accepted mutations across the RTL file.", "role": "evidence",
+         "support": ["BugGen 2.0 has line-position spread of 0.858 on AES, against 0.514 for Firefly and 0.327 for BugGen 1.0.", "Removing stratification lowers spread from 0.862 to 0.823."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "BugGen 2.0 uses far fewer tokens than LLM-centered baselines, and its cost varies little across models.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "It reduces token use by 6.8×–15.4× relative to BugGen 1.0 in same-model comparisons.", "role": "evidence",
+         "support": ["BugGen 1.0 costs 41.9–89.4 kTok/A against 4.17–8.31 for BugGen 2.0 on AES and FabScalar."]},
+        {"id": "K2.2", "claim": "It reduces token use by 1.5×–7.9× relative to Firefly.", "role": "evidence",
+         "support": ["Firefly costs 10.5–41.6 kTok/A on AES and 10.6–14.6 on FabScalar."]},
+        {"id": "K2.3", "claim": "Its token cost stays within a narrow band across LLM backends and designs.", "role": "evidence",
+         "support": ["Cost stays within 4.17–8.31 kTok/A on AES and FabScalar, and 3.74–6.16 on the other three OpenTitan blocks."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "BugGen 2.0 reliably meets its quotas while representing most mutation types.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "It reaches every requested quota of accepted bug scenarios across five designs and three LLMs.", "role": "evidence",
+         "support": ["All AES, FabScalar and nine OpenTitan model-design runs reach their quota, while BugGen 1.0 on AES with G4 and OSS missed the quota within 48 hours."]},
+        {"id": "K3.2", "claim": "It covers 14–16 of the 16 configured mutation types.", "role": "evidence",
+         "support": ["Table III and Table IV report T between 14 and 16 for every BugGen 2.0 run."]},
+        {"id": "K3.3", "claim": "The pipeline, not the model, drives the preserved diversity.", "role": "evidence",
+         "support": ["Mutation distributions look broad and consistent across LLM backends."],
+         "evidenceGap": "The paper says only that this is suggested, and it runs no test that varies the pipeline apart from the model."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Variant augmentation expands the dataset while simulating only a subset of new bugs.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Budgeted simulation skips a large share of variant simulations.", "role": "evidence",
+         "support": ["It skips 63.6% of AES and 33.9% of FabScalar variant simulations."]},
+        {"id": "K4.2", "claim": "The acceptance estimate for skipped variants is accurate.", "role": "evidence",
+         "support": ["On FabScalar the estimate is 906 against 916 measured accepted variants, a 1.09% error, against 5.0% for assuming all are accepted.", "On AES the estimate has a 14.0% error on a separate fully simulated set, against 28.7% for assuming all are accepted."],
+         "evidenceGap": "Only FabScalar offers a same-set check, it relies on a cache of 437 earlier outcomes whose cost is excluded, and the AES error is much larger."},
+        {"id": "K4.3", "claim": "Budgeted simulation shortens run time.", "role": "evidence",
+         "support": ["AES Budget takes 12.3 hours against 27.3 hours for the All run."],
+         "evidenceGap": "The two AES runs use different base runs and variant sets, and the paper says they permit no controlled speedup comparison."}
+      ]
+    }
+  ],
+  "notes": [
+    "BugGen 1.0 on AES with G4 and OSS did not reach quota, so its token figures are for partial runs.",
+    "Firefly gets one attempt per scenario and FabScalar workloads differ slightly between systems, so attempts are not a common budget.",
+    "All results come from the authors' own reruns of the baselines with adapted interfaces, and no independent replication is reported."
+  ]
+}

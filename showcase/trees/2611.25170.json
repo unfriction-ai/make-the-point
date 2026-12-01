@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.25170, Before the Choice: an evidential framework for prospective representations in language models."
+  },
+  "scqa": {
+    "situation": "An observable decision reveals the chosen action but not which alternatives a language model internally represented, and prospection research motivates asking about unchosen trajectories.",
+    "complication": "Decodability of an unchosen future from hidden states can come from the prompt, the observed choice, or the decoder itself, and a failed probe may only be insensitive.",
+    "question": "How should claims about prospective representations in language models be constrained by evidence?",
+    "answer": "Claims about prospective representations should be constrained by an evidential framework (PREM) that separates content, computation and causal guidance, and requires identifiability, sensitivity and dependence-aware nulls, as the paper's negative and exploratory results illustrate."
+  },
+  "governingThought": "Claims about prospective representations should be constrained by an evidential framework (PREM) that separates content, computation and causal guidance, and requires identifiability, sensitivity and dependence-aware nulls, as the paper's negative and exploratory results illustrate.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Behavior and decodability alone underdetermine the internal process, so content, computation and causal guidance must be separated.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "A chosen action does not identify which alternatives were represented.", "role": "reason", "support": ["A left turn may follow deliberation, a cached response or a local rule, and these can be behaviorally indistinguishable."]},
+        {"id": "K1.2", "claim": "Decodability does not establish active construction or causal use.", "role": "reason", "support": ["A probe can exploit information recoverable from the prompt, the observed choice or the candidate representations.", "Principles P2 and P3 state that decodability implies neither a sweep through the future nor functional use in the choice."]},
+        {"id": "K1.3", "claim": "Failed detection constrains only the tested instrument, not the model as a whole.", "role": "reason", "support": ["Principle P4 holds that failure to detect has meaning only relative to instrument sensitivity and statistical power."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "PREM maps competing explanations to the contrasts that can constrain them.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Five operational requirements bound any content claim.", "role": "reason", "support": ["The requirements are a defined target, pre-output measurement, sensitivity to manipulated alternatives, reconstruction controls and instrument validation."]},
+        {"id": "K2.2", "claim": "An invariant-comparator bound shows what matched worlds can exclude.", "role": "evidence", "support": ["Proposition 1: a deterministic decoder given only the chosen action, candidates and bitwise-identical keys returns the same candidate in both worlds, so its paired world-level accuracy cannot exceed 0.5."]},
+        {"id": "K2.3", "claim": "PREM is provisional: only the content contrasts K1 and K2 were exercised, and K3 and K4 were not investigated.", "role": "reason", "support": ["The paper calls PREM a provisional map, not a validated diagnostic instrument."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The first test case yielded negative and exploratory results that illustrate these constraints.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "The preregistered H1 probe did not meet its criterion on the sealed TEST.", "role": "evidence", "support": ["Paired accuracy was 0.020 for the probe versus 0.195 for the text-and-observed-choice baseline, on 293 admissible pairs."]},
+        {"id": "K3.2", "claim": "H1b exposed reconstruction by elimination, so identifying the chosen candidate can determine the unchosen target.", "role": "evidence", "support": ["H1b was exploratory, and the paper says it motivated the redesigned H1c with keys held bitwise invariant."]},
+        {"id": "K3.3", "claim": "H1c found no detectable unchosen-continuation signal after positive controls passed.", "role": "evidence", "support": ["Late-key decoding was 0.521 (p = 0.18) over 141 families, while the 12-candidate positive control PC1 reached 0.886 and chosen-continuation decoding reached 0.756."]},
+        {"id": "K3.4", "claim": "A dependence-aware null was needed because paired success can reach 0.50 without target information.", "role": "evidence", "support": ["Null simulations showed anticorrelated null strategies can reach 0.50 paired success, so the 0.25 threshold was rejected before H1c-DEV capture."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The results are not evidence for or against prospective simulation, and the framework is not validated by them.",
+      "role": "rebuttal",
+      "children": [
+        {"id": "K4.1", "claim": "The H1c null is exploratory and limited to one decoder architecture.", "role": "reason", "support": ["No H1c TEST was generated; a roughly 600-family TEST would have had power of about 0.35 if the true effect matched the DEV advantage of 0.02."]},
+        {"id": "K4.2", "claim": "Even a positive result would not establish forward computation.", "role": "reason", "support": ["The P0 control shows a solver can exploit terminal rewards to reconstruct transitions backward."]}
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "This framework is a methodological contribution to empirical AI welfare research.",
+      "role": "reason",
+      "evidenceGap": "The abstract asserts that welfare research will require such distinctions. The paper does not test welfare-relevant properties, and its own scope disclaims consciousness, sentience and moral status."
+    }
+  ],
+  "notes": [
+    "The extract read was partial and out of order, so the Section 6 and 7 numbers come from tables and discussion text rather than every figure.",
+    "The paper stresses that H1b and H1c are exploratory and that the post hoc chosen/unchosen asymmetry is a separate, untested hypothesis."
+  ]
+}

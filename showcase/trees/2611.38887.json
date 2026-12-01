@@ -1,0 +1,40 @@
+{
+ "version": 1,
+ "mode": "analyze",
+ "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.38887, MockMaster: automatic mock generation for cloud APIs using LLMs plus symbolic techniques, evaluated on 10 RESTful benchmarks."},
+ "scqa": {
+  "situation": "Cloud applications are built from API-connected components, and developers test them with mocks of dependencies they cannot easily deploy or run.",
+  "complication": "Hand-written mocks are brittle, costly to maintain, and cover mostly happy paths, while live services make tests flaky and slow.",
+  "question": "How can developers get diverse, cheap, deterministic mocks that expose more bugs?",
+  "answer": "Generating mocks automatically from API specifications, with LLMs producing component-level values that are symbolically recombined and replayed over multiple trajectories, finds more failures than hand-written mocks or live services, cheaply and without flakiness."
+ },
+ "governingThought": "Generating mocks automatically from API specifications, with LLMs producing component-level values that are symbolically recombined and replayed over multiple trajectories, finds more failures than hand-written mocks or live services, cheaply and without flakiness.",
+ "horizontalLogic": "inductive",
+ "keyLine": [
+  {"id": "K1", "claim": "Decomposing responses into components and using an LLM per component yields diverse, meaningful mocks.", "role": "reason", "children": [
+   {"id": "K1.1", "claim": "Prompting an LLM for a whole response gives limited variety when outputs are large and intricate.", "role": "reason", "support": ["Direct one-shot generation and code-stub agents work for small, simple APIs but become less effective on larger, more intricate responses."], "evidenceGap": "This is stated from prior work and the paper runs no comparison against whole-response generation."},
+   {"id": "K1.2", "claim": "Per-component generation recombined so every generated value is used at least once gives broad coverage of the response space.", "role": "reason", "support": ["TempRange example: four low values and five high values are combined into six composite responses covering each value at least once.", "Recombination is a simple baseline; the authors defer comparing alternatives and do not filter semantically odd combinations."], "evidenceGap": "The worked example is illustrative, and no experiment isolates recombination or compares it with other strategies."}
+  ]},
+  {"id": "K2", "claim": "Multi-trajectory testing with failure injection exposes more failures and coverage than developer mocks or live services.", "role": "reason", "children": [
+   {"id": "K2.1", "claim": "MockMaster finds more distinct 500 errors on every benchmark.", "role": "evidence", "support": ["It found 119 distinct 500 errors against 60 for Tecton with application-provided mocks or live services.", "On Genome Service the count rose from 7 to 22.", "Each error bin was manually verified as a real, distinct bug, and the same errors were found on every one of 10 runs."]},
+   {"id": "K2.2", "claim": "Line coverage improves on three benchmarks and is comparable on the other seven.", "role": "evidence", "support": ["Improvements are up to 12 percentage points on three benchmarks.", "Coverage meets industry guidelines on 9 of 10 benchmarks: 3 exceptional, 4 high-quality, 2 sufficient.", "Maximum run-to-run variance in coverage is 3%."]},
+   {"id": "K2.3", "claim": "Diverse successful responses and failure injection each contribute to exposing errors.", "role": "evidence", "support": ["The ablation in Table 10 reports errors from value generation alone and additional errors from failure injection; both columns are non-zero on most services.", "A smaller number of failures needed multi-trajectory mixing of failure and success responses."]},
+   {"id": "K2.4", "claim": "Spec-anticipatory responses reveal latent defects that matter even if the current dependency never returns such values.", "role": "reason", "support": ["Every 500 error bin contained at least one true-positive witness."], "evidenceGap": "The claim that currently infeasible responses are true latent defects that could manifest in future dependency versions is asserted and not tested."}
+  ]},
+  {"id": "K3", "claim": "Mock generation is cheap in money and tolerable in time.", "role": "reason", "children": [
+   {"id": "K3.1", "claim": "LLM cost stays under $0.20 per service.", "role": "evidence", "support": ["Per-benchmark cost ranges from $0.01 to $0.17.", "Generated mocks can be serialized and reused across test runs, lowering the effective cost further."]},
+   {"id": "K3.2", "claim": "Generation takes between 2 and 54 minutes per service.", "role": "evidence", "support": ["Time depends on the number and complexity of endpoints needing mocks; Genome Service takes 54 minutes and Rental Service takes 2."]}
+  ]},
+  {"id": "K4", "claim": "Fully local mocks make test suites stable and faster in CI.", "role": "reason", "children": [
+   {"id": "K4.1", "claim": "MockMaster eliminates flaky tests.", "role": "evidence", "support": ["Tecton's harness was unstable on three benchmarks, including Catwatch, which calls github.com during tests; every MockMaster suite was stable."]},
+   {"id": "K4.2", "claim": "Test execution time drops by up to 15 times.", "role": "evidence", "support": ["Catwatch falls from 60 to 4 minutes and Genome Service from 67 to 12 minutes; benchmarks without external dependencies see no change."]}
+  ]}
+ ],
+ "notes": [
+  "The baseline is Tecton with the benchmarks' own mocks or live services, so the comparisons depend on baseline quality, as the authors acknowledge.",
+  "Ten Java Spring Boot services with OpenAPI-derived TypeSpec specifications limit generalization to other ecosystems and to native specifications.",
+  "Failure counts rely on manual classification by the authors, and the oracle is HTTP 500 only.",
+  "The conclusion that coverage is a weak indicator of testing quality rests on a few benchmarks where coverage was equal but errors differed.",
+  "Cost and time figures cover mock generation with one model, DeepSeek-V3.1; other models are not evaluated."
+ ]
+}

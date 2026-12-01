@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Trustworthy Execution of Industrial Agents (arXiv 2611.02300): framework paper with prototype evidence for agents that modify engineering objects."},
+  "scqa": {
+    "situation": "Industrial agents now modify persistent engineering objects such as CAD, CAE, MBSE and PLM baselines instead of only generating text.",
+    "complication": "Authentication and successful tool calls cannot show that intended changes occurred, that evidence supports a conclusion, or that historical results still apply.",
+    "question": "How should a single enterprise make industrial-agent execution trustworthy?",
+    "answer": "Trustworthy industrial-agent execution needs a framework that keeps tool returns, evidence coverage and lifecycle state separate from actual effects, engineering judgment and current applicability, supported by bounded prototype evidence."
+  },
+  "governingThought": "Trustworthy industrial-agent execution needs a framework that keeps tool returns, evidence coverage and lifecycle state separate from actual effects, engineering judgment and current applicability, supported by bounded prototype evidence.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing safeguards leave an engineering execution semantics gap.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Industrial-agent outputs have persistent side effects and carry evidence obligations.",
+          "role": "reason",
+          "support": ["An object admitted to a formal baseline is consumed by manufacturing, procurement, testing and certification.", "Obtaining a result is distinct from supporting a target conclusion."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A stronger model, safer prompts or tool-call approval is insufficient by itself.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this in the introduction and gives no experiment comparing stronger models or prompts against its framework."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Eight control domains, four planes and three control chains assign responsibilities through typed, version-bound interfaces.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The specification separates tool returns from actual effects, coverage from judgment, and lifecycle state from current applicability.",
+          "role": "reason",
+          "support": ["An OpenFOAM fixture gives COMPLETE coverage with FAIL judgment: low-flow G17 yields 74.85 °C against a 40 °C limit.", "An expired-job case requires readmission despite completed computation: the real run took about 91 seconds against a 60-second token."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The contribution is an arrangement of non-substitutable decisions, not a new primitive.",
+          "role": "reason",
+          "support": ["The authors state it is not a new lease, provenance format or three-valued logic."]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Bounded prototypes show the specification is implementable and exposes where fact binding fails.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The full configuration commits none of the 29 frozen hazardous cases.",
+          "role": "evidence",
+          "support": ["Hazardous commits across B0, B1, B1+ and B2 are 29, 26, 22 and 0.", "B2 yields 22 confirmed blocks, four unknown-isolation outcomes and three REBASE outcomes."],
+          "evidenceGap": "The authors say 0/29 measures closed-set conformance, not unseen-fault detection or a safety probability."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Individual mechanisms are partly redundant.",
+          "role": "evidence",
+          "support": ["Removing a mechanism restores hazardous commits in 6/6, 4/4, 1/4, 3/4 and 2/4 of its family's cases.", "Recovery and evidence checks still block F28 and F29 when atomic-activation checks are removed."]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Counterexamples and targeted repairs expose omitted checks and inconsistent mappings.",
+          "role": "evidence",
+          "support": ["Initial exact terminal agreement was 28/40; v3.1 reached 40/40 after joint regression of rules, Oracle and checks on the same cases."],
+          "evidenceGap": "The 40/40 result was tuned on the same cases, and Oracle derivation was by the same AI, so it is not independent evidence."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Extending these results requires check-inventory completeness and cross-module fact preservation.",
+      "role": "reason",
+      "evidenceGap": "The abstract names these as prerequisites. The paper shows no test of extension beyond the closed case sets."
+    }
+  ],
+  "notes": [
+    "The paper separates the complete framework, the implemented paths and the empirical evidence. Many responsibilities are left as future work.",
+    "OpenFOAM and reduced-order values are scenario fixtures, not validated product performance.",
+    "Multi-agent handoffs are an extension tested only through deterministic interface tests.",
+    "The scope is one enterprise governance domain, so inter-enterprise trust is not covered."
+  ]
+}

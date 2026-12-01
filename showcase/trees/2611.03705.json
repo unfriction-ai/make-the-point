@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "EuSpRIG 2026 paper proposing a compact formula-aware spreadsheet abstraction for LLMs, evaluated on 50 cases."},
+  "scqa": {
+    "situation": "LLM-based tools help users build formulas and analyze spreadsheets, usually by sending raw text renderings of ranges to the model.",
+    "complication": "Raw renderings give unreliable answers, burn tokens, run slowly on large sheets and ignore formulas.",
+    "question": "How should spreadsheet content be presented to an LLM to make processing accurate and cheap?",
+    "answer": "Send the LLM a compact formula-aware abstraction of large homogeneous ranges before any detailed content, so it answers more accurately and requests less data."
+  },
+  "governingThought": "Send the LLM a compact formula-aware abstraction of large homogeneous ranges before any detailed content, so it answers more accurately and requests less data.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {"id": "K1", "claim": "Sending raw text renderings of spreadsheets to an LLM works badly.", "role": "reason", "children": [
+      {"id": "K1.1", "claim": "Raw renderings produce incorrect answers even for simple queries.", "role": "evidence", "support": ["The paper says an LLM asked for the cell at row 3, column 4 of a 100-row, 5-column table may answer incorrectly."], "evidenceGap": "The failure is stated as a possibility, and no error rate for the vanilla approach is given outside the evaluation."},
+      {"id": "K1.2", "claim": "Raw renderings consume many tokens, slow responses and can exceed the model's capacity.", "role": "evidence", "support": ["In the motivating example all 909 data rows of A1:E910 are transmitted literally in the second request."]},
+      {"id": "K1.3", "claim": "Raw renderings carry no information about formulas.", "role": "evidence", "support": ["The vanilla prompt in the example contains only the JSON values of the range, with no formula text."]}
+    ]},
+    {"id": "K2", "claim": "The abstraction lets the LLM answer without content or request much less of it.", "role": "reason", "children": [
+      {"id": "K2.1", "claim": "Many queries can be answered from the abstraction alone.", "role": "evidence", "support": ["Of 50 cases, 12 were answered correctly without any spreadsheet content.", "Of the other 38, the abstraction approach answered 11 correctly from the serialization alone, mostly formula generation, optimization, correction and analysis."]},
+      {"id": "K2.2", "claim": "When content is needed, the abstraction targets ranges more precisely and cuts token use.", "role": "evidence", "support": ["Across the 27 cases needing extra content, requested cells fell 77% and total tokens across all requests fell 86%."]}
+    ]},
+    {"id": "K3", "claim": "The abstraction makes LLM answers more reliable.", "role": "reason", "children": [
+      {"id": "K3.1", "claim": "The abstraction fixes most cases where the vanilla approach was unstable.", "role": "evidence", "support": ["Vanilla failed at least one of three runs in 22 of 50 cases.", "On those 22 cases the abstraction reached 100% success across three runs in 16."]},
+      {"id": "K3.2", "claim": "The gain comes from the structural view improving the LLM's location of cell content.", "role": "reason", "evidenceGap": "The paper asserts this mechanism and ran no ablation or error analysis to isolate it."}
+    ]},
+    {"id": "K4", "claim": "The algorithm builds a good abstraction cheaply.", "role": "reason", "children": [
+      {"id": "K4.1", "claim": "It grows regions from formula-derived seeds, then groups neighbouring lists into tables and detects headers.", "role": "evidence", "support": ["Seeds are repeated R1C1 formula patterns and the lists they reference, then single-type ranges.", "Neighbouring lists of similar height and position are merged, tolerating a few empty cells."]},
+      {"id": "K4.2", "claim": "The abstractions correctly identify main tables and headers in all 50 cases.", "role": "evidence", "support": ["The authors manually examined every generated serialization and confirmed it."], "evidenceGap": "The authors judged their own output, with no stated criteria or independent check."},
+      {"id": "K4.3", "claim": "The algorithm is inexpensive in time and space.", "role": "evidence", "evidenceGap": "Cheapness is set as a design criterion, and no runtime or memory measurement is reported."}
+    ]}
+  ],
+  "notes": [
+    "The content and token results come from a single run on the authors' own 50 cases with one model, and the comparison pits two different tools, so differences beyond representation may contribute.",
+    "The vanilla baseline is the authors' own earlier implementation, not an outside method such as the cited encoding work.",
+    "The paper lists its own limits: merged cells, horizontal lists, sparse sheets and formatting are not handled."
+  ]
+}

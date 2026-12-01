@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "VISE paper (arXiv 2611.32480): verifier-independent skill evolution using feedback from tool implementations."
+  },
+  "scqa": {
+    "situation": "Agent skills are reusable workflows in SKILL.md that guide LLM agents in using tools, and skill self-evolution refines them from execution feedback.",
+    "complication": "Task-specific verifiers are not always available, and existing feedback sources (self-feedback, execution experience, task evaluation) do not say which instructions are missing or wrong.",
+    "question": "Can tool implementations serve as a practical feedback source for revising skills without a task verifier?",
+    "answer": "Tool implementations are a practical verifier-independent feedback source: VISE aligns operational knowledge extracted from scripts with SKILL.md to find gaps, and the resulting revisions raise success over no-verifier baselines and match or beat verifier-based feedback."
+  },
+  "governingThought": "Tool implementations are a practical verifier-independent feedback source: VISE aligns operational knowledge extracted from scripts with SKILL.md to find gaps, and the resulting revisions raise success over no-verifier baselines and match or beat verifier-based feedback.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Scripts expose the operations, conditions and constraints needed to locate missing or conflicting workflow instructions.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "VISE extracts capabilities, applicability conditions, usage steps, limits and source references from script code into workflow-level records.",
+          "role": "evidence",
+          "support": [
+            "A language model reads the full source, aided by a syntax index of definitions, calls and branches where parsing is supported.",
+            "Each record is k = (cap, cond, steps, limits, src), and VISE checks the cited file and line ranges."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Comparing those records with SKILL.md under the task request and execution trace yields specific, conditional edits.",
+          "role": "evidence",
+          "support": [
+            "Each feedback item states the issue, a recommended change and when it applies, with references to the supporting knowledge.",
+            "In the object-counting example, the feedback adds explicit invocation arguments and reading the printed count per frame–template pair."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "VISE-revised skills outperform the No-verifier versions of four evolution methods.",
+      "role": "reason",
+      "support": [
+        "Across Self-Refine, TraceEvo, SkillLearn and SkillRevise on SkillsBench and SkillLearnBench, overall P@1 rises 9.14–13.35 points.",
+        "Overall P@3 rises 4.59–7.93 points and Hit3 (solved in all three runs) rises 12.36–18.29 points."
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "VISE matches or beats feedback from the task verifier.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "VISE exceeds the Binary, Report and Diagnostic conditions on overall P@1 and Hit3 for all four methods.",
+          "role": "evidence",
+          "support": [
+            "Margins over the best task-verifier condition are 0.76–9.16 points in P@1 and 3.62–16.10 points in Hit3."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "VISE's advantage is not uniform across P@3, native workflows or task categories.",
+          "role": "rebuttal",
+          "support": [
+            "Overall P@3 rankings vary, with VISE highest only for TraceEvo and SkillLearn.",
+            "Native SkillLearn and SkillRevise score higher overall P@1 and Hit3 than VISE.",
+            "On SkillLearnBench Software Engineering, Report gains 5.9–21.6 points while VISE changes −3.9 to 3.9."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "VISE-revised skills keep their advantage when task requirements change.",
+      "role": "reason",
+      "support": [
+        "Frozen skills evaluated on 233 SkillsBench variants improve in all three variant categories for all four methods.",
+        "Overall variant success rises from 46.35–49.36% to 61.37–66.52%."
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The gains come from grounding revision in tool implementations through structured feedback.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Removing workflow revision, structured feedback, workflow alignment, or using raw source revision lowers TraceEvo performance.",
+          "role": "evidence",
+          "support": [
+            "On 60 TraceEvo tasks, Full VISE scores P@1 57.78, P@3 76.67 and Hit3 30.00.",
+            "Raw-source revision drops P@1 by 18.89 and Hit3 by 16.67 points."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Revised instructions change how the agent uses the tool in execution.",
+          "role": "example",
+          "support": [
+            "In the video-counting case, the original run processed a single frame after the CSV existed.",
+            "With the revised skill, the agent calls the counter in a frame–template loop, parses printed counts and aggregates them into the CSV."
+          ],
+          "evidenceGap": "This is one qualitative case study from one task and does not show the pattern holds generally."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All evaluations use a single model, GPT-5.5, for both skill evolution and execution.",
+    "Ablations cover only TraceEvo on 60 tasks that ship with scripts, so the component claim is narrower than the four-method headline.",
+    "Gains are measured on tasks with accessible scripts; the paper concedes closed-source tools or remote APIs limit what VISE can extract.",
+    "The paper's own repeated evaluations show similar aggregate scores can hide changes in which tasks succeed, which tempers small P@1 margins."
+  ]
+}

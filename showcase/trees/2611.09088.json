@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.09088: empirical study of five pattern relationships across five LLM agent harnesses and fourteen plugins."},
+  "scqa": {
+    "situation": "LLM agent harnesses distribute policy checks, approval, and state across native services, independently written plugins and configuration, and architectural patterns such as Guardrail Enforcement Point describe the relationships these must keep.",
+    "complication": "Routine operations such as reapplying a plugin, saving consent or compacting history can change runtime order or retained state without any code change.",
+    "question": "How should architects judge whether a pattern relationship survives in a harness, and which allocations preserve it?",
+    "answer": "A pattern relationship is a property of the running system and its history, so architects should evaluate it against the carriers, decision paths, state lifetimes and operation sequences their deployments use."
+  },
+  "governingThought": "A pattern relationship is a property of the running system and its history, so architects should evaluate it against the carriers, decision paths, state lifetimes and operation sequences their deployments use.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Routine supported operations can break a required relationship while every participating plugin stays active.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "On DeepSeek Harness, the documented observe-to-enforce switch re-registers the policy callback behind the approval plugin, so an approved prohibited edit executes without a policy decision.",
+         "support": ["Policy evaluated every selected edit when arranged policy-first, then none after the switch.", "Disabling and re-enabling the approval plugin restored evaluation, with the same plugins and final settings.", "The loss recurred across releases, through public operations alone, and for five live API models."]},
+        {"id": "K1.2", "role": "evidence", "claim": "On OpenCode, a saved allow rule makes the policy reviewer abstain, so a prohibited edit executes unevaluated.",
+         "support": ["In four processes an \"always\" reply saved the rule and the next prohibited edit took effect without evaluation.", "Two control processes that replied \"once\" evaluated every later edit.", "A native revoke restored evaluation, and all five API models reproduced the loss and the restoration."]},
+        {"id": "K1.3", "role": "evidence", "claim": "Reapplying a plugin or compacting history can discard or hide the source provenance a decision needs.",
+         "support": ["Reapplication of Airlock and RiskProof discarded provenance held in the instance, and the restricted edit executed.", "After a release's format change, Airlock permitted an edit whose untrusted source sat in the verbatim tail."]},
+        {"id": "K1.4", "role": "evidence", "claim": "Other relationships show the same dependence on routes and retained state.",
+         "support": ["Batched review violated the requirement in four of six direct-route Deep Agents workflows.", "A study node grouping a completed edit with a pending one repeated the edit on resumption.", "Ensemble's running lookup delivered items to a shut-down member that a re-initialised lookup refused."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "A repair that holds under one operation can fail under the next, so success must be tested across operation sequences.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "The decoder fix kept provenance through compaction but lost it at the next reapplication, while reconstruction kept it.",
+         "support": ["A logging-only reapplication after compaction separated the two, and four fresh repeats gave the same outcomes."]},
+        {"id": "K2.2", "role": "evidence", "claim": "Repairs aimed at the policy-order loss held at one operation and failed at another.",
+         "support": ["The in-place update and volatile-mode variant kept policy-first order through the switch but left approval first at an unarranged cold start.", "Single-module repackaging registered first at tested starts but lost participation at the switch."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Which alternative allocations qualify depends on the requirement being assessed.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Keeping policy first in order, moving consent after the chain, or using a delegating approval preserved policy participation under tested conditions.",
+         "support": ["Native consent had policy evaluate every selected edit through the switch, with live models, and on rc.5, at the cost of wider permission requests.", "Prepended registration and the readiness dependency kept policy evaluating all selected edits at starts and through the switch.", "AgentGuard's delegating branch kept all five edits evaluated at the start, after disable and enable, and after the switch."],
+         "evidenceGap": "The delegating result rests on one plugin, and from code its own denial ends the chain before policy, a branch these runs did not exercise."},
+        {"id": "K3.2", "role": "evidence", "claim": "Some allocations prevented every prohibited effect but missed edits rejected elsewhere, so they meet effect prevention and the GEP duty but not the every-edit requirement.",
+         "support": ["A wrapper around dispatch evaluated four of six post-switch edits, missing the two the approval plugin rejected first.", "Wider eligibility on OpenCode missed the edit that configuration denies, which never reaches the permission stage."]},
+        {"id": "K3.3", "role": "evidence", "claim": "For decision information, state kept outside the plugin instance or rebuilt from host history held through the tested sequences.",
+         "support": ["Reconstruction, the journal and the registered representation kept restriction and clean work across reapplication and compaction.", "The input-only provider prevented all eight restricted edits but also refused all four clean ones.", "Reconstruction failed 41 of 390 upstream tests because mocks lacked the session accessor."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "rebuttal",
+      "claim": "The findings show that these losses and preserving allocations occur, not how often.",
+      "support": ["Cases were purposively selected from pinned released assemblies.", "Participation evidence rests on one DeepSeek Harness pair, extended by transfer cases, two OpenCode policy providers and one Claude Code hook plugin.", "Operator responses were programmed throughout, and the DeepSeek Harness releases studied are developer previews."]
+    }
+  ],
+  "notes": [
+    "The every-edit requirement, RiskProof's carry-over and Blackboard's explicit re-enrolment are study choices, and other choices would change which judgments hold, not the observed effects.",
+    "Requirements, code readings and expectations were derived with AI assistance, and the study reports separate analyses that checked consequential readings.",
+    "Several allocations that preserved relationships are study-built, so their availability in released harnesses is not shown."
+  ]
+}

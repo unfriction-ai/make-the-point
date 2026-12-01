@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.26525, Backtracking Agent Applications Security Incidents (Origin tool); read through the start of the Discussion section."},
+  "scqa": {
+    "situation": "Deployed LLM agent applications face agent-specific attacks such as indirect prompt injection and memory and context poisoning, and organizations backtrack incidents to find the compromise entry point (CEP) using trajectory logs and source code.",
+    "complication": "Trajectory logs describe agent functionalities while CEP candidates are function calls in code, so analysts must manually inspect code for each of thousands of candidates, and existing tools do not return CEPs.",
+    "question": "How can an analyst identify the CEP of an agent application incident without exhaustive manual code inspection?",
+    "answer": "Origin, a cross-layer dependency graph with a region-level query language and rule-based region inference, lets an analyst identify the CEP of agent application incidents with a few queries instead of manual code inspection."
+  },
+  "governingThought": "Origin, a cross-layer dependency graph with a region-level query language and rule-based region inference, lets an analyst identify the CEP of agent application incidents with a few queries instead of manual code inspection.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Manual CEP identification is too costly and existing tools do not solve it.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Trajectory logs and taint analysis sit at different abstraction layers, leaving a large candidate set for manual inspection.",
+         "support": ["After log-based pruning, 1,518 CEP candidates remained in GPT-Researcher, from 1,895 taint source candidates.", "The analyst spent hours on manual code inspection, because the code around candidates carries little agent functionality semantics."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Existing tools do not give the analyst the CEP.",
+         "support": ["Log-based diagnosis, failure attribution and information flow control return faulty execution state, faulty agents or LLM tool calls rather than source-level function calls.", "Joern and CodeQL failed on all eight incidents and Pysa on seven, given the ground-truth source and sink."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "A region-based intermediate abstraction bridges the two layers.",
+      "children": [
+        {"id": "K2.1", "role": "reason", "claim": "Agent functionalities fall into a small number of regions by type of information source.",
+         "support": ["Five regions are defined: Per, PA, RR, PK and UNK.", "Knowledge-base retrieval and memory recall are distinct functionalities but both fall in one group, since both use internal sources."]},
+        {"id": "K2.2", "role": "reason", "claim": "The CLDG plus a query language lets the analyst exclude irrelevant candidates at the region level before pinpointing the CEP at the variable level.",
+         "support": ["The CLDG links region-inferred function nodes to the taint-graph variable plane through cross-plane edges.", "Queries such as CHECK (PK DEPENDS_ON PA) AND (PA DEPENDS_ON PK) are evaluated by taint reachability."]},
+        {"id": "K2.3", "role": "reason", "claim": "Rule-based region inference with a small set of developer labels can assign functions to regions.",
+         "support": ["Three label propagation rules and nine condition-action rules mimic the analyst's inspection reasoning.", "Only 2.4%-8.9% of functions need developer labels, and an LLM-generated report speeds labeling."],
+         "evidenceGap": "Region inference precision and recall are 0.70-0.88, and the strongest evidence uses human-validated labels; the labeling study has only four participants and 200-function sets."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Origin finds the CEPs with little analyst effort in case studies.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "An analyst using Origin correctly identified the CEP in all eight incidents, each with a single candidate.",
+         "support": ["The incidents span five applications and cover IPI, MC-Poison and a compound attack.", "Five incidents needed two queries and three needed four."],
+         "evidenceGap": "One analyst-driven case study on eight incidents; the paper reports no independent analysts."},
+        {"id": "K3.2", "role": "evidence", "claim": "Region-level queries sharply reduce the inspection scope.",
+         "support": ["Region-level queries reduce the variable plane to 6.49%-35.76% of its size.", "In Quivr, the analyst examined 8 function names and 2 taint subgraphs instead of 2,615 lines of code."]},
+        {"id": "K3.3", "role": "evidence", "claim": "Origin's cost is practical.",
+         "support": ["Query evaluation takes under 90 ms on average per application and peak memory stays under 7 GB.", "CLDG construction is a one-time offline cost, up to 109 s."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The scope is limited to predefined-workflow applications; LLM-directed agents and agent library frameworks are out of scope.",
+    "The case studies cover five open-source applications and only IPI and MC-Poison attacks.",
+    "The part of the paper after the start of the Discussion section was not read."
+  ]
+}

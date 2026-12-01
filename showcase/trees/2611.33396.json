@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.33396, GhostAPI-V: Evaluating Audited Diagnostics for Internal API Migration Repair"
+  },
+  "scqa": {
+    "situation": "Internal API migrations need coordinated edits, and coding agents can leave them incomplete by mixing usages from different versions.",
+    "complication": "A before/after gain from any second attempt, test log or diff could look like a diagnostic benefit, so it is unclear whether audited temporal contracts actually help.",
+    "question": "Do audited bidirectional temporal contracts improve independently measured migration success over raw version evidence and test feedback?",
+    "answer": "The complete audited diagnostic package improves hidden-test success over the same raw version evidence and test failures on this corpus, while the forbidden-usage component alone is only exploratory evidence."
+  },
+  "governingThought": "The complete audited diagnostic package improves hidden-test success over the same raw version evidence and test failures on this corpus, while the forbidden-usage component alone is only exploratory evidence.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The controlled design rules out extra attempts, extra evidence and symbolic scoring as explanations.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "All five revision arms branch from the same 192 initial candidates.",
+          "role": "evidence",
+          "support": [
+            "48 tasks x 2 agents x 2 runs gives 192 initial candidates, each revised once per arm, for 960 revisions.",
+            "Every arm has the same denominators and parent candidates."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The strongest control receives the same provider evidence the contracts were built from.",
+          "role": "evidence",
+          "support": [
+            "Diff+tests received the identical provider-only evidence packet plus development test failures.",
+            "Full+tests had no source of knowledge beyond that packet."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Success is measured by independent hidden behavioral tests, not by the symbolic matcher.",
+          "role": "evidence",
+          "support": [
+            "Hidden checks were frozen before model runs, and contract authors never saw them.",
+            "Failures, timeouts and missing patches stay in the denominator."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Full audited feedback beats the direct-evidence control, and the effect is robust to the reported sensitivity analyses.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Full+tests succeeds more often than diff+tests.",
+          "role": "evidence",
+          "support": [
+            "Hidden-test success is 148/192 (77.1%) for full versus 120/192 (62.5%) for diff+tests, a 14.6-point gain.",
+            "Full wins on 34 parents and loses on six."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The interval for the gain stays above zero under both uncertainty models.",
+          "role": "evidence",
+          "support": [
+            "The hierarchical bootstrap 95% interval is [6.3, 24.0] points.",
+            "The repository-t interval at the 97.5% per-contrast level is [6.5, 22.6] points."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The effect is positive across repositories, agents and repetitions.",
+          "role": "evidence",
+          "support": [
+            "All eight repository effects are positive, from +4.2 to +25.0 points.",
+            "Agent-specific effects range from +11.5 to +17.7 points, and delete-one-repository effects from +13.1 to +16.1."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The forbidden-usage component adds a gain that is analysis-sensitive and so exploratory.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Adding forbidden feedback raises success over required-only feedback in aggregate.",
+          "role": "evidence",
+          "support": [
+            "Full is 148/192 versus 130/192 for required+tests, a 9.4-point gain with 23 wins and five losses.",
+            "The hierarchical bootstrap 95% interval is [2.1, 18.2]."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The gain does not survive the repository-level t analysis.",
+          "role": "evidence",
+          "support": [
+            "The repository-t 97.5% interval is [-0.8, 19.6] points, crossing zero.",
+            "Seven of eight repository effects were positive."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Symbolic compliance cannot replace independent behavioral evaluation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "On initial candidates, symbolic and executable outcomes disagree.",
+          "role": "evidence",
+          "support": [
+            "Of 192 candidates, 63 pass both, 11 pass symbolically but fail execution, nine fail symbolically but pass execution, and 109 fail both.",
+            "Precision of symbolic satisfaction for execution is 63/74 (85.1%)."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "A purpose-built challenge set shows the matcher accepting wrong patches and rejecting right ones.",
+          "role": "evidence",
+          "support": [
+            "All 48 string-compliant invalid candidates pass the matcher but fail hidden execution.",
+            "Only 16 of 48 valid alternatives pass the matcher, while all 48 pass hidden execution."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The full method causes fewer regressions on initially successful candidates.",
+      "role": "reason",
+      "support": [
+        "Among 72 initially successful parents, regressions are seven for retry, four for tests, four for diff+tests, two for required+tests, and zero for full."
+      ],
+      "evidenceGap": "The counts are very small and no interval or test is reported for them. The paper itself says zero observed regressions does not establish absence of regression risk."
+    }
+  ],
+  "notes": [
+    "The package effect combines human interpretation, obligation wording and candidate-specific checking. The design cannot separate them, and the paper says so.",
+    "Human contract authoring and audit cost was not measured, so the results say nothing about cost effectiveness.",
+    "Scope is 48 tasks, eight purposively selected Python repositories, two agents under mediated tools, so generalization is untested."
+  ]
+}

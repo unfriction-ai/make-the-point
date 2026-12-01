@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "MongoBench paper (arXiv 2611.09065): benchmark of LLMs predicting which _ids a MongoDB find() filter matches."
+  },
+  "scqa": {
+    "situation": "LLM agents increasingly generate and run database queries on their own, and are judged by query validity and final-answer correctness.",
+    "complication": "Neither check shows whether an agent knows what its query will do before it runs, or whether the query it hands to an executor keeps its intended meaning.",
+    "question": "Should consequence prediction be evaluated on its own, and what should agent builders do about its weaknesses?",
+    "answer": "Consequence prediction must be evaluated in its own right: current LLMs misjudge what composed MongoDB filters match, so agent builders should execute the original filter against the engine and use its result verbatim, while checking that the executed filter preserves the intended query."
+  },
+  "governingThought": "Consequence prediction must be evaluated in its own right: current LLMs misjudge what composed MongoDB filters match, so agent builders should execute the original filter against the engine and use its result verbatim, while checking that the executed filter preserves the intended query.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Current models predict match sets unreliably, and by widely varying amounts.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Exact-set accuracy spans 22 points across four models.",
+          "role": "evidence",
+          "support": [
+            "gpt-5.5 scores 92.1%, opus-4-8 85.1%, deepseek-reasoner 72.3% and gemini-3.1-pro 70.1%, against a 14.0% always-empty baseline.",
+            "Run-to-run std is below one point, and all pairwise differences are significant except deepseek-reasoner vs. gemini-3.1-pro (p=0.06)."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Errors are usually small but silent, and do not lean in a safe direction.",
+          "role": "evidence",
+          "support": [
+            "Per-document accuracy is far higher than exact-set accuracy, e.g. gemini-3.1-pro 92.2% vs. 70.7%.",
+            "gpt-5.5 and gemini-3.1-pro over-match on about 82% of their errors, while opus-4-8 under-matches on 63%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Difficulty tracks which semantic pitfall a query exercises, not its surface complexity.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Range comparisons and null literals are the strongest predictors of failure.",
+          "role": "evidence",
+          "support": [
+            "Items with a range comparison are failed by at least one model 50% of the time vs. 19% without.",
+            "Comparison against null is the hardest family: gemini-3.1-pro scores 43% and deepseek-reasoner 44% vs. gpt-5.5 96%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Collection size and the number of composed rules do not predict failure.",
+          "role": "evidence",
+          "support": [
+            "Accuracy does not fall as the collection grows (Pearson -0.03).",
+            "Items composing four families are no harder than three (standardized coefficient -0.12)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Producing a query does not imply predicting its effect.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Each proposer mispredicts 10–31% of the items it wrote itself.",
+          "role": "evidence",
+          "support": [
+            "opus-4-8, gpt-5.5 and gemini-3.1-pro get 11%, 10% and 31% of their own items wrong."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "On every item source, the best solver is a model other than the item's author.",
+          "role": "evidence",
+          "support": [
+            "gpt-5.5 is best on opus-4-8's and gemini-3.1-pro's items, and opus-4-8 is best on gpt-5.5's."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Engine delegation is the most reliable mitigation, but it must be checked.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Rule sheets and per-document decomposition help unevenly or not at all.",
+          "role": "reason",
+          "children": [
+            {
+              "id": "K4.1.1",
+              "claim": "A verified rule sheet lifts some models and not others.",
+              "role": "evidence",
+              "support": [
+                "gemini-3.1-pro rises to 95.3% and deepseek-reasoner to 93.3%, while gpt-5.5 is unchanged (91.2% vs. 92.1%)."
+              ]
+            },
+            {
+              "id": "K4.1.2",
+              "claim": "Rule injection patches missing knowledge more than faulty application of a known rule.",
+              "role": "reason",
+              "support": [
+                "The lift is largest for comparison vs. null (+29) and type bracketing, and smaller for dot-notation into arrays (+8 points)."
+              ],
+              "evidenceGap": "The paper infers a knowledge gap from the size of the lift and runs no test that separates missing knowledge from faulty application."
+            },
+            {
+              "id": "K4.1.3",
+              "claim": "Per-document decomposition is not a reliable safeguard.",
+              "role": "evidence",
+              "support": [
+                "It raises opus-4-8 by about four points, to 89.3%, and leaves the other three within two points."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Giving the model an engine tool yields near-perfect match sets for most models.",
+          "role": "evidence",
+          "support": [
+            "opus-4-8 and gpt-5.5 reach 100% and deepseek-reasoner 99.7%, while gemini-3.1-pro reaches 92.1%."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Delegation can fail when the model alters the query before executing it.",
+          "role": "evidence",
+          "support": [
+            "On 28% of items on average, no filter gemini-3.1-pro executed passed the canonical check against the intended query; the other three models passed on every item.",
+            "On about 22 of those items per run its final answer was also wrong.",
+            "In one case it quoted the positional key v.0 as a literal string, so the engine answered a different query and returned the empty set instead of {1,2}."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All items are proposed by the same three vendors' models that are evaluated, with no human-written control, and the three sources differ in difficulty, so own-item effects cannot be fully separated from source difficulty.",
+    "Reasoning budgets are not matched across vendors, so the cross-model spread reflects capability and effort together.",
+    "The failure-mode findings are associations, since items compose several families, not isolated causes. The logistic model reaches only 62% held-out accuracy against a 55% base rate.",
+    "The rule sheet names the same ten families the items are built from, so it is an upper bound on in-context help.",
+    "The canonicalization check is conservative and may flag rewrites that are in fact equivalent.",
+    "Scope is limited to find() filters, not projections, updates or aggregation pipelines, so the delete-safety framing is extrapolated from match-set prediction."
+  ]
+}

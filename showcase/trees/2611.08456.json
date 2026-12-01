@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Storey, Cognitive Tours: Making Understanding a Deliverable in AI-Assisted Development (arXiv 2611.08456), a tool and design-proposition paper."
+  },
+  "scqa": {
+    "situation": "Generative AI and agentic development let teams generate and change code faster than ever.",
+    "complication": "Teams struggle to keep track of what they build and why, so cognitive debt and intent debt accumulate.",
+    "question": "How can developers keep shared understanding and intent alive when AI accelerates development?",
+    "answer": "Cognitive Tours mitigates cognitive and intent debt by making human-curated understanding a deliverable, with AI auditing and suggesting but people writing the explanations."
+  },
+  "governingThought": "Cognitive Tours mitigates cognitive and intent debt by making human-curated understanding a deliverable, with AI auditing and suggesting but people writing the explanations.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "AI-accelerated development erodes shared understanding and loses the reasons behind decisions.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Delegating coding to AI removes opportunities to build understanding.",
+          "role": "reason",
+          "support": [
+            "Writing and modifying code has traditionally given developers understanding through implementation decisions and problem solving."
+          ],
+          "evidenceGap": "The paper hedges that delegation \"may\" remove these opportunities and offers no measurement here."
+        },
+        {
+          "id": "K1.2",
+          "claim": "The why behind decisions is often not in the source code, and neither humans nor agents can recover it.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this and gives no example or data."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Curated paths linking needs, decisions, code, tests, and open questions give a way to repair that understanding.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Waypoints, named relationships, and tours connect intent to implementation in one navigable map.",
+          "role": "evidence",
+          "support": [
+            "A waypoint can be a goal, need, feature, decision, code component, test, risk, or open question, and can link to a spec, ADR, file, or test.",
+            "A tour is an ordered selection of waypoints telling the story of a feature or decision, viewable as a graph or exported as markdown."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Writing docent annotations pushes developers to articulate rationale, including discarded alternatives.",
+          "role": "reason",
+          "support": [
+            "Creating annotations encourages developers to articulate decisions and alternatives that may not be recoverable from the source code."
+          ],
+          "evidenceGap": "This is the author's design intent, and no study of the effect is reported."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Giving AI the audit and suggestion work and people the authoring keeps the productive friction that builds understanding.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The four Claude Code skills audit and suggest but never write the map or the narratives.",
+          "role": "evidence",
+          "support": [
+            "The skills audit-waypoints, audit-tours, suggest-waypoint, and suggest-tour read the map, git history, and linked files, and never write to the map.",
+            "A skill drafts content only on request, after first prompting the author to write their own."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Human authorship yields more accurate, durable, and shared understanding than AI-generated explanations.",
+          "role": "reason",
+          "evidenceGap": "The paper hypothesizes this and says it \"remains future work\"."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The author's early use suggests tours help.",
+      "role": "evidence",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Six months of use by the author gave cognitive support across sessions and exposed an ADR that conflicted with a recent implementation choice.",
+          "role": "evidence",
+          "support": [
+            "The author used the tool during its development over six months."
+          ],
+          "evidenceGap": "One author's self-report on their own tool, with no comparison or independent observer."
+        },
+        {
+          "id": "K4.2",
+          "claim": "After an unrecorded evening of over 20 commits, a skill ranked a decision that contradicted an outdated ADR first, and recording it helped rebuild context.",
+          "role": "example",
+          "support": [
+            "The next day the skill compared recent commits against the map and ranked first a design decision contradicting ADR 007, still marked Accepted.",
+            "Recording it was tedious, but it helped the author rebuild context and regain momentum weeks later."
+          ],
+          "evidenceGap": "A single anecdote from the tool's author."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper calls itself a tool and interaction-design proposition, not a validated claim that tours reduce cognitive or intent debt. The governing thought is the paper's proposal, not an established result.",
+    "The paper lists costs it does not resolve: tours may go stale, AI suggestions may be wrong, curated paths may omit steps, and human curation may become a burden.",
+    "The positioning against tools such as CodeTour, LACY, CodeMap, Bram, and DeepWiki is left out of the tree because it distinguishes the tool rather than supporting the main claim."
+  ]
+}

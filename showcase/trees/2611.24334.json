@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "JetBrains Research paper on multimodal AI-XR interactions for software development: 13 expert interviews, 12-developer prototype study, 7-researcher demonstration."
+  },
+  "scqa": {
+    "situation": "AI tools generate code quickly, but developers still have to understand and check the results.",
+    "complication": "More generated code does not bring equivalent support for understanding it, and XR with multimodal input could help but may add its own interaction costs.",
+    "question": "What interaction opportunities and design requirements arise when multimodal AI and XR are brought into software development?",
+    "answer": "Short natural-language outlines of code can support attention in XR, but only if they are recognizable, predictable, reversible, verifiable against source, and consistent with familiar IDE habits."
+  },
+  "governingThought": "Short natural-language outlines of code can support attention in XR, but only if they are recognizable, predictable, reversible, verifiable against source, and consistent with familiar IDE habits.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Experts framed the problem as finite attention and shared control, which motivated attention support for code exploration.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Experts said contextual AI should filter and organize information rather than keep adding to it.",
+          "role": "evidence",
+          "support": [
+            "Thematic analysis of 13 expert interviews produced 156 codes in five themes.",
+            "Experts saw finite attention as a constraint on contextual AI."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Experts said combining inputs needs an understandable model of shared control.",
+          "role": "evidence",
+          "support": [
+            "P2 said, \"We have to learn how to share control between a human and a machine.\""
+          ],
+          "evidenceGap": "One quote from one expert stands in for the experts' view. The paper gives no count of how many raised it."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Developers and researchers saw value in short descriptions as overviews and reminders.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Developers used descriptions to choose where to inspect and as landmarks when revisiting code.",
+          "role": "evidence",
+          "support": [
+            "N2 collapsed a complex-looking block for an overview, then returned to the implementation.",
+            "N6 saw descriptions as landmarks when revisiting referenced functions.",
+            "N4 proposed documentation summaries to select detail for inspection."
+          ],
+          "evidenceGap": "Eight developers took part, and some accounts followed moderator guidance or were proposals rather than observed use. The paper says it does not show improved understanding."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Researchers appraised outlining favorably, with conditions.",
+          "role": "evidence",
+          "support": [
+            "R1 and R2 appraised outlining favorably.",
+            "R3 accepted selective folding of boilerplate while retaining important code.",
+            "R6 accepted the function tentatively."
+          ],
+          "evidenceGap": "This was an open-ended demonstration with a median viewing time of 10 minutes, and R4 and R7 criticized the interaction."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Obtaining and trusting outlines adds effort, so the design must make them recognizable, predictable, and reversible.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Outlines must be recognizable before their value can be assessed.",
+          "role": "evidence",
+          "support": [
+            "N1 initially treated the outline as an ordinary comment.",
+            "N5 wanted descriptions distinct from source.",
+            "N8 wanted the collapse control to look like a button."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Availability and scope of the collapse offers were hard to predict.",
+          "role": "evidence",
+          "support": [
+            "N5 said, \"I don't understand what will appear.\"",
+            "N7 reported offers disappearing before activation and extra scrolling to find collapse actions.",
+            "N8 described repeated effort to elicit offers."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Developers need to check descriptions against source, so views should not be mutually exclusive.",
+          "role": "evidence",
+          "support": [
+            "N3 said collapsing \"hides the implementation itself, so you can't cross-reference it\".",
+            "N7 preferred simultaneous source and summary and asked to see the affected lines before collapse.",
+            "N4 found one prompted spot-check approximately consistent."
+          ],
+          "evidenceGap": "The accounts are requests and expectations. The paper says they do not establish summary inaccuracy or better understanding, and the proposed remedies were not evaluated."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Outlines must fit familiar IDE routines and a stable workspace, because headset and control friction competes with their value.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Developers expect familiar operations such as navigation, comments, and editing.",
+          "role": "evidence",
+          "support": [
+            "N1 requested find-usages and documentation.",
+            "N6 stressed that review requires comments or edits.",
+            "N8 described habitual language-server navigation and found the static surface harder to use without it.",
+            "R4 compared the interaction with familiar IDE folding controls."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Headset limitations and unstable layout compete with the semantic benefit.",
+          "role": "evidence",
+          "support": [
+            "Participants reported blur, small targets, wrong-panel scrolling, display movement, and tiredness.",
+            "N3 and N5 questioned the headset's added value.",
+            "SUS averaged 59.6 and UEQ-S scores were near neutral."
+          ],
+          "evidenceGap": "The paper says some of these costs concern the surrounding interface, not outlining. It does not separate them statistically, and the questionnaires come from 8 respondents."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Head direction should supply context while manual action applies changes, because sensed behavior did not reliably express intent.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Head orientation supplied context but did not show when developers wanted less detail.",
+          "role": "evidence",
+          "support": [
+            "Difficulties accessing outlines exposed a gap between sensed behavior and intended action.",
+            "R6 questioned gaze's role.",
+            "Head direction is only a coarse orientation context on the PICO 4 Ultra."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Hands-free and proactive assistance should still be considered, so agency should not be equated with manual effort.",
+          "role": "rebuttal",
+          "support": [
+            "R2 preferred hands-free action.",
+            "R6 and R7 proposed earlier summaries."
+          ],
+          "evidenceGap": "These are researcher proposals from a demonstration. The paper says they remain prospective requirements."
+        }
+      ]
+    }
+  ],
+  "prose": "Short natural-language outlines of code can support attention in XR, but only if they are recognizable, predictable, reversible, verifiable against source, and consistent with familiar IDE habits. Experts framed the problem as finite attention and shared control. Developers and researchers saw value in descriptions as overviews and reminders. Obtaining and trusting outlines adds effort, so the design must make them recognizable, predictable, and reversible. Outlines must fit familiar IDE routines and a stable workspace. Head direction should supply context while manual action applies changes, because sensed behavior did not reliably express intent.",
+  "notes": [
+    "The paper is explicitly formative: it reports no quantitative attention or comprehension benefit, and the authors say these remain to be tested.",
+    "The pilot (4 developers) and the outline study (8 developers) are small, internally recruited JetBrains cohorts and are not compared as matched conditions.",
+    "Qualitative analysis of Study 2 was assisted by a generative AI model, and the authors reviewed the output.",
+    "The design requirements are the authors' interpretation of accounts. The paper says counts aid retrieval and do not estimate prevalence."
+  ]
+}

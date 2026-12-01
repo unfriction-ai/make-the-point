@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "SPRING-5 (arXiv 2611.10040): a cost-scored benchmark for tool-documentation repair with three validity instruments."
+  },
+  "scqa": {
+    "situation": "Methods that repair tool documentation for LLM agents are mostly evaluated on task accuracy.",
+    "complication": "Unclear documentation often makes agents spend extra calls or fail silently, which accuracy cannot see, and benchmark gains are reported without a measured noise floor.",
+    "question": "How should documentation-repair methods be evaluated so that their results can be trusted?",
+    "answer": "Score tool-documentation repair on cost, and report three validity instruments (ceiling assertion, direct noise floor, dud rule) with any result."
+  },
+  "governingThought": "Score tool-documentation repair on cost, and report three validity instruments (ceiling assertion, direct noise floor, dud rule) with any result.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Accuracy is the wrong axis, because documentation defects cost calls and fail silently.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Unclear documentation often costs extra calls on every request while the answer stays correct.",
+          "role": "evidence",
+          "support": [
+            "Baseline cost indices sit between 13 and 14 times the ideal call path.",
+            "Calls per correct task is reported beside the cost index because it carries no charge for wrong answers."
+          ],
+          "evidenceGap": "The 13 to 14 times figure is mostly the full budget charged for wrong answers, so it does not isolate the extra-call cost on correct answers."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Most wrong answers give no signal that a structural rule could read.",
+          "role": "evidence",
+          "support": [
+            "Over 2,644 luna baseline sessions, 857 of 1,597 wrong answers (54%) had no rejected call, no refusal and no retry.",
+            "On sol, 153 of 303 wrong answers (50%) were silent."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Three validity instruments let a reader judge how far a result can be trusted.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A build-time ceiling assertion checks that the honest specification reaches the ideal path.",
+          "role": "evidence",
+          "support": [
+            "It fails systematically on only one family, event_count, at 1.46 times the declared ideal under luna.",
+            "It excluded the earlier Spring-2 dataset, where perfect documentation reached only 343% of the ideal path."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A directly measured noise floor is wide, and the cheap estimator of it is biased.",
+          "role": "evidence",
+          "support": [
+            "Two evaluations of a byte-identical specification differ by a 95% factor of 0.64 to 1.56 on luna.",
+            "About 12% of same-text comparisons on luna cross the 0.90 win threshold.",
+            "On sol the opportunistic estimator reports 0.0% wins against a directly measured 9.2%, because only the 11 quietest families yield control cells."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "A dud rule names families that a stronger model solves cold and that no longer measure documentation.",
+          "role": "evidence",
+          "support": [
+            "Four of twenty families fall below 1.35 times ideal on sol while sitting between 4.0 and 18.3 times on luna."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Under these instruments, methods that read more evidence repair more documentation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A schema-only method recovers nothing, and the published methods recover little.",
+          "role": "evidence",
+          "support": [
+            "easytool closes 1.0% of the cost gap, draft 10.4% and session-evo 12.9%, and the intervals of all three include zero."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "One batch rewrite over all training transcripts beats both published methods.",
+          "role": "evidence",
+          "support": [
+            "global-observer closes 32.9%, beating draft by +22.5pp and easytool by +31.9pp, with intervals clear of zero."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The batch advantage over the online loop comes from the evidence it reads, not from batching.",
+          "role": "evidence",
+          "support": [
+            "Held to the loop's exposure of about 20 transcripts, the batch arm closes 14.2% against 10.6%, a contrast of +3.6pp with an interval that includes zero.",
+            "With all 172 transcripts it closes 34.0%, +23.3pp above the loop."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "A variant given correctness labels closes the most, as a ceiling and not as a deployable method.",
+          "role": "evidence",
+          "support": [
+            "labelled-observer closes 58.2% of the gap, and the paper notes no deployment has such labels."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The effect holds with more tools in context, but a machine-written description can misroute calls.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Baseline cost and the repair effect do not change with catalogue size.",
+          "role": "evidence",
+          "support": [
+            "Baseline cost is 13.3 to 13.8 times at one, five and ten tools.",
+            "The loop closes 5.9% to 18.5% at five and ten tools, and the spread between runs is as large as the difference between sizes."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Only rewritten descriptions sent calls to the wrong tool.",
+          "role": "evidence",
+          "support": [
+            "Baseline and optimal sessions had zero off-target calls across 2,064 sessions, while rewritten text drew calls from regional_index to capability_probe, such as 10 of 416 calls in one run."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Third-party benchmarks need partitioning by headroom before a pooled number is quoted.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "BFCL's pooled null comes from queries already answered from the shipped documentation.",
+          "role": "evidence",
+          "support": [
+            "62% of held-out queries are saturated, with the weaker model answering 94.5% of them cold.",
+            "The audit loop gains +3.4pp pooled with an interval of [-0.4, +7.4]."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "The hard remainder is reachable in principle.",
+          "role": "evidence",
+          "support": [
+            "On the hard stratum, schedule moves accuracy from 2.0% to 8.2%, with an interval clear of zero."
+          ],
+          "evidenceGap": "The counts are tiny, 2 correct against 7 and 8, which the paper itself says supports a direction and not a magnitude."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The cost claim has never been tested off this dataset, since tau-bench has no headroom and BFCL does not execute.",
+    "The defects are planted by the authors, so effect sizes are effect sizes on planted defects.",
+    "Twenty families give low power, with 19% power to detect a 0.10 difference in cost ratio, so nearby methods cannot be separated.",
+    "The paper states that the three instruments, and not the effect sizes, are its best-supported contribution."
+  ]
+}

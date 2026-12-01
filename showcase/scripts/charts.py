@@ -81,6 +81,10 @@ def reading_time(root, papers, n):
     ax.set_yticks([])
     ax.grid(axis="y", visible=False)
     ax.legend(loc="lower right", frameon=False, fontsize=18, markerscale=(70 / dot) ** 0.5)
+    capped = sum(p["capped"] for p in rows)
+    head["papers_capped_at_150k_chars"] = capped
+    if capped:
+        fig.text(0.95, 0.03, f"{capped} long papers were cut at 150,000 characters before reading, so their paper time is understated.", fontsize=14, color=INK2, ha="right")
     ax.annotate(f"median tree {med_t:.1f} min", (med_t, len(rows) - 1), xytext=(0, 16), textcoords="offset points", ha="center", fontsize=17, color=INK)
     ax.annotate(f"median paper\n{med_p:.0f} min", (med_p, len(rows) / 2), xytext=(60, 0), textcoords="offset points", ha="left", va="center", fontsize=17, color=INK)
     save(root, fig, "1-reading-time", {"headline": head, "rows": [{"paper": p["paper"], "paper_minutes": p["paper_minutes"], "tree_minutes": p["tree_minutes"]} for p in rows]})
@@ -136,7 +140,7 @@ def tree_size(root, papers, n):
             "inductive": sum(p["logic"] == "inductive" for p in papers)}
     fig, ax = frame(
         f"A whole paper's argument fits in {lo} to {hi} leaf claims",
-        f"Number of leaf claims per tree, {n} papers. The median tree has {head['median_key_line']:.0f} key-line points and {head['median_leaves']:.0f} leaf claims, two levels deep.",
+        f"Number of leaf claims per tree, {n} papers. The median tree has {head['median_key_line']:.0f} key-line points and {head['median_leaves']:.0f} leaf claims.",
         "Distribution, histogram")
     bars = ax.bar(xs, [counts.get(x, 0) for x in xs], width=0.8, color=BLUE, edgecolor=SURFACE, linewidth=2)
     ax.bar_label(bars, labels=[str(counts[x]) if counts.get(x) else "" for x in xs], padding=4, fontsize=17, color=INK)

@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Paper 'Silent Instrument Errors Reorder Agent Leaderboards' (arXiv 2611.04399)."},
+  "scqa": {
+    "situation": "Public agent leaderboards such as HAL and τ²-bench are used to compare agents, scaffolds and costs.",
+    "complication": "A general agent seems to trail a benchmark-specific scaffold by 13 points, but the gap comes from the grader, and other pipeline errors produce plausible numbers with no visible sign.",
+    "question": "What should the field conclude from these silent errors, and what should it do?",
+    "answer": "The code that grades, logs, replays and versions an agent evaluation is part of the measurement and fails silently, so leaderboards should publish cheap checks on the instrument alongside the scores."
+  },
+  "governingThought": "The code that grades, logs, replays and versions an agent evaluation is part of the measurement and fails silently, so leaderboards should publish cheap checks on the instrument alongside the scores.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Four silent instrument errors on two public leaderboards moved scores and orderings.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "HAL's cost column counts nested model calls twice, unevenly across rows.",
+          "role": "evidence",
+          "support": [
+            "Exactly 2x in 70 of 134 runs and 1x in 46.",
+            "44 of the 94 leaderboard rows matched to a logged archive carry a doubled cost.",
+            "Tool-Calling with Claude Opus 4.1 is listed at $149.98 against a root-span cost of $74.99."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The Generalist agent was graded in only about half its episodes, so ungraded ones were stored as failures.",
+          "role": "evidence",
+          "support": [
+            "Tool-Calling was graded in 98% of episodes and the Generalist in 51%.",
+            "Grading the rest offline raises the Generalist's pooled accuracy from 0.30 to 0.43 and turns a 13-point gap into a tie.",
+            "The order of the two scaffolds changes for one model, gemini-2.0-flash."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Archived trajectories record grader-written actions as agent actions.",
+          "role": "evidence",
+          "support": [
+            "Grader actions appear in 68% of 2,334 public airline records.",
+            "In 58 records the agent made no tool call while the record shows the full gold sequence.",
+            "Removing grader actions raises replay agreement with the recorded reward from 70% to 92%."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "Re-grading saved trajectories under newer evaluators is a new measurement that is not version stable.",
+          "role": "evidence",
+          "support": [
+            "The announced banking re-grade reverses 4 of 136 pairwise orderings and moves gemini-3-flash from ninth to a tie for fifth.",
+            "The airline re-grade flips 77 of 800 simulations and reverses the order of gpt4.1-mini and claude-3-7-sonnet.",
+            "A solo-mode check that misreads four telecom files cuts their scores by 59 to 82 points and prints no error."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The errors follow from how agent evaluation pipelines are built, so more are expected elsewhere.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Agent evaluation hides errors in four places that static benchmarks lack.",
+          "role": "reason",
+          "support": [
+            "Grading is triggered by agent behaviour, logging has layers, replay writes into records, and evaluators and archives move at different speeds."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Each error came from a locally sensible decision, so component-level code review would likely have passed it.",
+          "role": "reason",
+          "support": [
+            "Summing all spans, computing reward at episode end, replaying gold through the real environment and lenient replay are each natural choices.",
+            "The failures came from interactions between components written by different people at different times."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Undiscovered cases are expected to outnumber discovered ones.",
+          "role": "reason",
+          "support": [
+            "A small search of two leaderboards over a few days, with no agent runs, found four errors.",
+            "The authors' earlier work found similar instrument effects in a function-calling benchmark and in coding-agent harnesses."
+          ],
+          "evidenceGap": "The expectation is an argument from mechanism, not a survey of other leaderboards, and the paper's own limitations section says so."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A few cheap checks would expose the instrument.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Report the graded fraction of episodes for every leaderboard cell.",
+          "role": "reason",
+          "support": [
+            "A cell reading accuracy 0.30, graded 51% would have stopped a reader before any conclusion was drawn."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Aggregate cost from root spans and print the all-span to root-span ratio.",
+          "role": "reason",
+          "support": [
+            "A ratio of exactly two is a recognisable bug signature and printing it costs one division."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Tag the provenance of every recorded action as agent, user simulator or grader.",
+          "role": "reason",
+          "support": [
+            "Without the tag, provenance is inferred from position, which fails where the harness writes after the grader."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Pin evaluator versions and publish re-grade diffs that fail on mismatched replays.",
+          "role": "reason",
+          "support": [
+            "τ²-bench already published before-and-after tables for its banking re-grade and separates 1.x and 2.0 results on separate tabs."
+          ]
+        },
+        {
+          "id": "K3.5",
+          "claim": "Attach machine-readable errata to frozen archives.",
+          "role": "reason",
+          "evidenceGap": "The paper gives only the reasoning that a web notice does not reach people who already downloaded the traces, and cites no example of an errata file working."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper does not test the proposed checks on a leaderboard. Its claim that each would have exposed an error is a retrospective argument.",
+    "The paper says the errors do not change which model generation is stronger, so the claim that they reorder leaderboards concerns close comparisons within scaffolds and cost-accuracy plots.",
+    "Per-model gaps of a few points are not resolved by the data, and the paper rests only on the direction of the shift."
+  ]
+}

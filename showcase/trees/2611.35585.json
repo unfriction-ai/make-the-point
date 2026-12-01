@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.35585, Interactive Prompting Assistant: Just-in-Time Requirement Clarification for Agentic Software Development"
+  },
+  "scqa": {
+    "situation": "Developers increasingly direct LLM software agents through natural-language prompts, and existing clarification methods ask questions only after a requirement or turn is complete.",
+    "complication": "Omissions and inconsistencies accumulate while the prompt is written, but invoking a large reasoning model at every token is too expensive.",
+    "question": "How should an assistant clarify requirements while a developer is still writing the prompt?",
+    "answer": "Clarify requirements just in time while the prompt is written, using a cheap token-level controller to decide when to call a reasoning model, and keep post-hoc clarification as a final stage."
+  },
+  "governingThought": "Clarify requirements just in time while the prompt is written, using a cheap token-level controller to decide when to call a reasoning model, and keep post-hoc clarification as a final stage.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Separating when to verify from what to ask makes within-turn clarification affordable.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A lightweight controller can watch every token without running a large model.",
+          "role": "reason",
+          "support": [
+            "The controller uses frozen Gemma 4 12B token embeddings with no LM forward pass, a two-layer GRU with causal attention, and a Wait/Track/Verify automaton."
+          ],
+          "evidenceGap": "The paper asserts the controller is inexpensive but reports no compute, memory, or cost measurement for it."
+        },
+        {
+          "id": "K1.2",
+          "claim": "The larger reasoning model is called only when the controller emits Verify.",
+          "role": "reason",
+          "support": [
+            "On Verify the reasoning model decides whether the issue is genuine and returns at most one evidence-grounded question, or no question."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Within-turn clarification adds blocker response beyond post-hoc clarification alone.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Adding IPA before post-hoc clarification raises blocker response rate for all three simulated authors.",
+          "role": "evidence",
+          "support": [
+            "BRR rises from 62.6% to 75.6% for DeepSeek (+13.0 pp), 75.1% to 79.6% for Grok (+4.5 pp), and 71.6% to 78.2% for Kimi (+6.6 pp).",
+            "Both pipelines share the same initial prompt, author and verification models, clarification budget, and post-hoc procedure."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "IPA acts mainly as a contextual reminder that recovers omitted requirements.",
+          "role": "evidence",
+          "support": [
+            "Among unaddressed missing-information blockers, 43.1% (Kimi), 29.0% (DeepSeek), and 19.5% (Grok) become addressed under IPA.",
+            "Among unaddressed ambiguity and contradiction blockers, only 8.7%, 10.2%, and 8.5% receive a repair attempt, a ratio of about 2.3x to 5.0x."
+          ],
+          "evidenceGap": "The two rates are computed on different blocker populations, as the paper itself notes, so the ratio does not show that reminders are inherently stronger than repairs."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Simulated authors find IPA's questions actionable.",
+          "role": "evidence",
+          "support": [
+            "Authors accept 93.6% (DeepSeek), 98.5% (Grok), and 95.0% (Kimi) of IPA questions before any gold resolution is revealed."
+          ],
+          "evidenceGap": "Acceptance measures perceived usefulness to an LLM author, not correctness, and the paper says it does not show that IPA avoids excessive questioning."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Interactive clarification detects blockers better and earlier than post-hoc clarification.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "IPA with token-level control improves blocker-detection F1 over post-hoc clarification.",
+          "role": "evidence",
+          "support": [
+            "AskF1 rises from 44.4 to 59.2 for DeepSeek, 48.1 to 60.1 for Kimi, and 40.2 to 63.2 for Grok, gains of 12.0 to 23.0 pp."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "IPA surfaces blocker questions with much less authoring context.",
+          "role": "evidence",
+          "support": [
+            "Mean prefix length at a correct question is roughly 438 to 483 tokens for IPA versus 766 to 817 tokens for PostHoc."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The learned controller places Verify better than a fixed sentence schedule.",
+          "role": "evidence",
+          "support": [
+            "Verify F1 is 0.184 for the trained model versus 0.119 for the chunked schedule, a 54.6% relative improvement; Track F1 is 0.537."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Most blockers are surfaced soon after they become verifiable.",
+      "role": "reason",
+      "support": [
+        "65.4% to 72.0% of correctly detected blockers are Easy, with mean total latency of 6.3 to 27.9 seconds.",
+        "The remaining 28.0% to 34.6% take 214.5 to 226.6 seconds, mostly from additional authoring before the correct question is triggered."
+      ],
+      "evidenceGap": "Authoring latency is estimated from a published typing rate of 48 words per minute applied to token counts, not observed from real authors."
+    }
+  ],
+  "notes": [
+    "All evidence comes from LLM-simulated authors on 100 HiL-Bench tasks; the paper states this is not evidence of human usability, so the recommendation to adopt IPA for developers rests on an untested transfer.",
+    "IPA alone reaches lower blocker response than post-hoc alone (29.2% to 52.4% versus 62.6% to 75.1%), so the case rests on complementarity, not replacement.",
+    "Absolute Verify F1 is low (0.184), so the learned controller is better than the baseline but still places most Verify events outside the tolerance window.",
+    "Adding the final post-hoc stage raises recall but lowers precision, and the paper does not report the cost of the extra questions on the author."
+  ]
+}

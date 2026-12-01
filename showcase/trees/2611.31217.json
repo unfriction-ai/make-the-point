@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.31217, mixed-methods study of personal software creation: 6,168 grey-literature posts and an observation of eight people building with AI coding agents."},
+  "scqa": {
+    "situation": "People have long wanted software shaped around their own data, routines and preferences, and AI coding agents now let non-programmers build full applications from natural-language descriptions.",
+    "complication": "Personal software has rarely been studied at scale, so little is known about what people build and why, how they build it, and what opportunities and challenges they meet.",
+    "question": "What characterizes personal software, how is it created, and what do creators gain and struggle with?",
+    "answer": "Personal software is defined by how closely it fits a person or community; it takes shape through iteration in which creators' effort shifts from writing code to checking it, and the hard engineering work that remains calls for tools that help creators understand, verify and undo what the agent builds."
+  },
+  "governingThought": "Personal software is defined by how closely it fits a person or community; it takes shape through iteration in which creators' effort shifts from writing code to checking it, and the hard engineering work that remains calls for tools that help creators understand, verify and undo what the agent builds.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Personal software is defined by how closely it fits a particular person or community, not by what it does.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Creators build it because general-purpose tools do not fit their workflows, routines or budgets.", "role": "evidence",
+         "support": ["Personal fit appeared in 3,534 grey-literature posts (58.17%).", "Seven of eight observed participants named existing applications that required inconvenient workflows, had unnecessary complexity or assumed a different way of working, and four cited budget constraints."]},
+        {"id": "K1.2", "claim": "Its scope can stay bounded because meeting the specific need can be enough.", "role": "evidence",
+         "support": ["Bounded scope appeared in 683 posts (11.24%).", "P7 was pretty satisfied with the software at the end of the session, and P3 made no changes after a week because its capabilities were sufficient."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Personal software takes shape through prompting, trying and revising, and creators' effort shifts from writing code to checking it.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Most functionality emerges during building rather than being planned.", "role": "evidence",
+         "support": ["In the observation study, 89 of 131 functionalities (68%) emerged during building.", "103 of 131 functionalities (79%) involved multiple requests."]},
+        {"id": "K2.2", "claim": "Creators spend their building time checking the agent's work rather than editing code.", "role": "evidence",
+         "support": ["47% of annotated building intervals were testing or reading the agent's output, 28% waiting, 20% prompting and 0.2% editing code by hand."]},
+        {"id": "K2.3", "claim": "Checking by watching the visible result is not enough to guarantee the software works.", "role": "evidence",
+         "support": ["All eight participants hit a mismatch between expected and delivered behavior, and six had to prompt repeatedly for one change.", "Participants judged only 12 of 28 usage scenarios fully supported by the software they had just built.", "No participant was observed using version control, automated tests or linters."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "AI agents lower the entry barrier and make sharing valuable, but hard engineering work remains for creators.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Building and sharing personal software gives creators learning and wider value.", "role": "evidence",
+         "support": ["Value through sharing appeared in 2,766 posts (45.53%).", "Five of the six follow-up respondents would share their software.", "One creator's bib generator earned five payments totalling €65 from strangers."]},
+        {"id": "K3.2", "claim": "Simple-looking features hide hard problems such as data synchronization and integration.", "role": "evidence",
+         "support": ["Hidden technical complexity appeared in 1,688 posts (27.79%).", "Three participants had trouble storing or syncing data, and only two realized the syncing problem before the scenario walkthrough."]},
+        {"id": "K3.3", "claim": "Upkeep, external dependencies and serving other people each demand ongoing work from the creator.", "role": "evidence",
+         "support": ["Maintenance burden appeared in 1,596 posts (26.27%) and sharing work in 2,536 posts (41.74%).", "Only three of six follow-up respondents changed their software during the week.", "All five participants willing to share estimated a few hours to more than a week of further work."]},
+        {"id": "K3.4", "claim": "Tools should help creators understand, verify and undo what the agent builds.", "role": "reason",
+         "evidenceGap": "This is the authors' design inference. The study tested no tool that offers assumption display, embedded verification or one-step undo."}
+      ]
+    }
+  ],
+  "notes": [
+    "The grey-literature themes were generated with LLM-assisted coding using three prompted perspectives of one model, so they are not independent coders.",
+    "The observation study has eight participants, mostly aged 18 to 24, using different tools, and the authors say its percentages describe their sessions only.",
+    "The follow-up lasted one week with six participants, so claims about long-term maintenance rest on creator accounts that are self-selected and retrospective."
+  ]
+}

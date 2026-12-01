@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Micius-Flash technical report (arXiv 2611.10015): a 27B engineering model with data pipeline, MOPD training, benchmarks, harness and case studies."},
+  "scqa": {
+    "situation": "LLMs are expanding into science and engineering, where semiconductor work needs specialized knowledge, multimodal inputs and professional tools.",
+    "complication": "Engineering knowledge is fragmented, complementary skills are hard to combine in one model, and real workflows need dedicated execution infrastructure.",
+    "question": "Can a lightweight 27B model be built to handle semiconductor and engineering tasks, including agentic tool use?",
+    "answer": "Micius-Flash, a 27B model trained with a knowledge-tree data flywheel and multi-teacher on-policy distillation and paired with the Micius Harness, delivers strong semiconductor and engineering performance and open-sources it."
+  },
+  "governingThought": "Micius-Flash, a 27B model trained with a knowledge-tree data flywheel and multi-teacher on-policy distillation and paired with the Micius Harness, delivers strong semiconductor and engineering performance and open-sources it.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "A knowledge-tree-driven data flywheel supplies targeted, verified domain data.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Evaluation failures are mapped back to knowledge nodes, which guide the next round of data collection and synthesis.",
+         "support": ["Failed examples are traced to nodes, relationships or subgraphs and then drive node expansion, resampling or data correction."],
+         "evidenceGap": "The paper describes the loop but reports no ablation showing the flywheel improves model results."},
+        {"id": "K1.2", "role": "evidence", "claim": "Synthetic samples are filtered by execution or cross-checking before training.",
+         "support": ["Coding samples are kept only if they pass compilation and simulation.", "Reasoning samples are kept only if several strong models agree with the reference answer and source evidence.", "Visual samples that a text-only model can answer are discarded."]},
+        {"id": "K1.3", "role": "example", "claim": "The agentic data pipeline generalizes beyond semiconductors.",
+         "support": ["The pipeline was also used to generate game development data and evaluated on game development tasks."],
+         "evidenceGap": "The paper states the results are effective but gives no numbers or comparison for the game development experiment in this section."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Multi-teacher on-policy distillation consolidates specialist skills into one model.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "Four SFT teachers cover knowledge and reasoning, coding, multimodal and agentic tasks, and each student trajectory is supervised by its matching teacher.",
+         "support": ["The student generates trajectories and receives token-level forward-KL supervision over the teacher's top-32 tokens plus a tail category."]},
+        {"id": "K2.2", "role": "reason", "claim": "Distillation integrates complementary capabilities without interference or loss of general performance.",
+         "support": ["Micius-Flash scores 87.90 on HMMT and 84.20 on MMLU-Pro, above Qwen3.8-27B at 81.82 and 83.60."],
+         "evidenceGap": "There is no comparison against other merging methods or an ablation of MOPD, so the benchmark scores do not show that distillation caused the retained general performance."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Benchmarks show clear gains over a same-size baseline and leading results on several specialized tasks.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Micius-Flash beats the same-size baseline on hardware coding and semiconductor agent tasks.",
+         "support": ["It averages 64.2% on 12 hardware coding benchmarks, 15.0 points above the baseline.", "It scores 62.4% on Semiconductor Agent, 17.2 points above the baseline.", "On SemiBench it scores 49.70 against 42.51 for Qwen3.8-27B."]},
+        {"id": "K3.2", "role": "evidence", "claim": "It leads all compared models on selected vision and knowledge benchmarks.",
+         "support": ["It scores 72.40 on RFSchemBench and 71.00 on CircuitSense, ahead of Qwen3.8-27B at 66.80 and 69.80.", "It has the highest SuperGPQA Microelectronics score at 84.00.", "It ties GPT-5.6 Sol for the top RTLLM-v2 score at 79.10."]},
+        {"id": "K3.3", "role": "evidence", "claim": "On agentic engineering benchmarks it ranks second behind GPT-5.6 Sol.",
+         "support": ["It scores 62.41 on Semiconductor Agent, 83.30 on PCB Agent and 50.50 on GameCraft-Bench.", "GPT-5.6 Sol scores 87.25, 86.70 and 60.50 on those three."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Micius Harness and case studies show the model can use tool feedback in real engineering workflows.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "The Harness gives scoped tool access, traceable artifact viewing and recoverable remote execution.",
+         "support": ["A Capability Broker filters tools by domain and stage and the Runtime enforces the allowlist at each call.", "The Engineering Viewer checks artifact content hashes when files open.", "Unresolved remote outcomes are queried by saved invocation identity and never resubmitted."],
+         "evidenceGap": "The paper describes the design but reports no evaluation of the Harness itself, such as its effect on task success or failure recovery."},
+        {"id": "K4.2", "role": "example", "claim": "In six case studies the model iterates on execution feedback to produce verified artifacts.",
+         "support": ["In the Sobel case it fixed post-route timing violations by pipelining the datapath and closed timing at 100 MHz.", "In the GPU kernel case it cut kernel launches from 1,322 to one and passed all 12 validation tests with a 174.8x geometric mean speedup.", "A plugin was completed in 33 minutes with 29 model calls after six check runs."],
+         "evidenceGap": "The cases are hand-picked single runs with no success rates, failure cases or comparison against other models."}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper offers no ablation for the flywheel, MOPD or the Harness, so attributing the gains to each component is an assumption.",
+    "The agentic rank of second is stated among models with reported results, and several baselines have no reported scores on those benchmarks.",
+    "SemiBench, Semiconductor Agent and PCB Agent are the authors' own benchmarks, and the paper does not describe independent validation."
+  ]
+}

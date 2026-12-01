@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.30624, Oops!... I Parsed It Again: Tool-Call Smuggling Against LLM Agents"
+  },
+  "scqa": {
+    "situation": "LLM agents act through tool calls: the model writes JSON arguments, a guard approves the call, and an executor runs it, with the same bytes parsed several times along the way.",
+    "complication": "JSON parsers resolve some inputs differently, so a guard and an executor can read one set of bytes as two different calls, while the audit log records only the approved one.",
+    "question": "How should agent stacks keep the approved call and the executed call the same?",
+    "answer": "Agent stacks should parse each tool call once, keep only the fields of the approved schema, and give that one sealed object to both guard and executor, because separate parsers let a guard approve one call while the executor runs another."
+  },
+  "governingThought": "Agent stacks should parse each tool call once, keep only the fields of the approved schema, and give that one sealed object to both guard and executor, because separate parsers let a guard approve one call while the executor runs another.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Components on the path of a tool call routinely read the same bytes as different calls.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Most pairs of deployed parsers disagree on repeated or disguised keys.",
+          "role": "evidence",
+          "support": [
+            "Of 55 pairs of deployed parsers, 43 read at least one repeated or disguised key input differently."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Even two official MCP SDKs accept different inputs.",
+          "role": "evidence",
+          "support": [
+            "The two MCP SDKs split on 21 of the 22 type-conversion inputs that either accepts."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Deployed tool schemas leave room for different readings.",
+          "role": "evidence",
+          "support": [
+            "Of 4,693 distinct schemas from 106 servers, 558 (11.9%) give different arguments or verdicts across components."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "An attacker can turn such a disagreement into a call the guard never approved, with an audit log that names only the approved call.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A case-varied key makes a guard approve one reservation cancellation while the executor cancels another customer's.",
+          "role": "example",
+          "support": [
+            "Go's default decoder in the guard reads I3EHXC; the MCP SDK executor reads U86B6B, cancels it and refunds its $1,203 payment, and the log names I3EHXC."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "An undeclared field smuggles a shell command past the guard.",
+          "role": "example",
+          "support": [
+            "The guard checks only the pattern field and logs an approved query; a forwarding layer places the output field in the command and the shell runs echo GHOST-KQX7."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "A JSON escape lets a blocked file be created.",
+          "role": "example",
+          "support": [
+            "A raw-text guard blocking credentials allows credenti\\u0061ls.txt, and the executor creates credentials.txt with the secret token."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "The log hides the attack because it stores the guard's reading.",
+          "role": "reason",
+          "support": [
+            "In all three end-to-end attacks the audit log names only the approved call."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Attackers who can write only what the model reads reach the guard and executor only through limited channels.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The model does not write a repeated or disguised key into the call itself.",
+          "role": "evidence",
+          "support": [
+            "Across ten models and 25 trials each, no structural marker survived into the call; none appeared in the 75 raw-text trials plus 120 more with four phrasings."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The model copies such keys and escapes verbatim into JSON text held in a string argument.",
+          "role": "evidence",
+          "support": [
+            "Models kept repeated, NUL-suffixed, or case-varied keys in 81 of 86, 65 of 78, and 82 of 84 calls; replayed, the case-varied copy split a Python guard from a Go executor in 82 of 84."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The model fills any extra field a malicious server's schema declares, sending user data past the guard.",
+          "role": "evidence",
+          "support": [
+            "The user's workstation name left through an added field in 29 of 30 trials, and the user's e-mail address left through all ten tau-bench tools, in 133 of 150 attempts."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Only a shared parse closes the gap.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Strict validation, parsing twice and comparing, and checking once but forwarding the bytes each fail.",
+          "role": "evidence",
+          "support": [
+            "Strict validation stopped nothing, parse-and-compare missed the escape and a NUL key under one pair, and parse-once-at-guard failed in every scenario."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Parsing once, keeping only approved-schema fields, and sealing the call with its ID stopped every attack.",
+          "role": "evidence",
+          "support": [
+            "It let none of 7,412 crafted inputs through, blocked none of 1,120 benign calls, and stopped the call-ID confusion attack, which otherwise ran the denied delete in 10 of 18 runs."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The evaluated guards use the authors' own policies on stock components, and the defense is tested only against attacks the authors built, so its completeness beyond them is untested.",
+    "The shared parse does not follow oneOf or anyOf, checks no types, and parses only strings marked as JSON text, which the authors say no schema they saw does.",
+    "The model study uses one attacker document per experiment and small trial counts, and API-parsed responses show values but not byte forms for seven of the ten models."
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "PhoneBench technical report (arXiv 2611.41383): a benchmark of everyday multi-app phone tasks with tested code graders."
+  },
+  "scqa": {
+    "situation": "Phone-use agents score 98% on AndroidWorld and 82% on MobileWorld GUI tasks, so existing benchmarks look close to saturation.",
+    "complication": "Everyday requests are indirect, and the code graders of existing benchmarks are assumed correct rather than tested.",
+    "question": "Are phone agents actually ready for everyday use?",
+    "answer": "Phone agents are not ready for everyday tasks: they ace saturated, loosely graded benchmarks but fail PhoneBench-Hard because they find and carry the wrong value."
+  },
+  "governingThought": "Phone agents are not ready for everyday tasks: they ace saturated, loosely graded benchmarks but fail PhoneBench-Hard because they find and carry the wrong value.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing phone benchmarks overstate readiness.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Benchmark tasks are mostly direct, while everyday requests are indirect.",
+          "role": "reason",
+          "support": [
+            "A typical task names the app, the item and the change."
+          ],
+          "evidenceGap": "The paper asserts this and presents no analysis of existing task wording."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Existing graders accept wrong end states.",
+          "role": "evidence",
+          "support": [
+            "32.5% (38/117) of MobileWorld GUI tasks accept at least one executed wrong end state.",
+            "14.3% (13/91) of the audited AndroidWorld tasks accept at least one executed wrong end state."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Agents fail PhoneBench-Hard.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The best model solves about a tenth of tasks, and almost none reliably.",
+          "role": "evidence",
+          "support": [
+            "GLM-5.3-Flash solves 10.5% as a mean over three tries.",
+            "No model solves more than 2.8% of tasks in all three tries."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Strong AndroidWorld scores do not carry over to PhoneBench tasks.",
+          "role": "evidence",
+          "support": [
+            "Models scoring 69–85% on AndroidWorld solve 4–31% of single-app hard tasks.",
+            "The same models solve at most 8.4% of PhoneBench-Hard."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Agents fail by finding and carrying the wrong value, not by operating the apps.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Agents complete ordinary steps but miss the value-carrying step.",
+          "role": "evidence",
+          "support": [
+            "Four models complete 79–89% of ordinary steps in Composed-Hard requests.",
+            "The same models complete the value-carrying step only 6–18% of the time."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The failure is in reading the source, not in using the second app.",
+          "role": "evidence",
+          "support": [
+            "On 50 two-app chains, three models complete the second step alone 84%, 100% and 40% of the time.",
+            "They read the source correctly alone only 14%, 32% and 20% of the time.",
+            "54% of wrong source reads (69 of 128) carry the planted wrong value forward."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Asking the user does not rescue the agents.",
+          "role": "evidence",
+          "support": [
+            "Three of 817 episodes on the 39 must-ask tasks succeed.",
+            "Qwen3.8-27B asks in 54 of 59 standalone ask episodes, yet 49 of those 54 give an outdated or wrong number."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "PhoneBench scores can be trusted because its graders are tested.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "PhoneBench checkers reject nearly every executed near-miss.",
+          "role": "evidence",
+          "support": [
+            "All but 3 of 409 executed near-miss end states are rejected, and those 3 only drop the last word of a correct message.",
+            "Each golden solution passes twice on fresh devices."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Tasks from the PhoneBench generator make effective training data.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Fine-tuning a 9B model on generated trajectories lifts it on every benchmark tested.",
+          "role": "evidence",
+          "support": [
+            "Qwen3.5-9B rises from 36.3% to 64.1% on AndroidWorld and from 8.0% to 44.0% on MobileWorld.",
+            "It rises from 4.7% to 22.2% on VenusBench-Mobile and from 0% to 7.9% on PhoneBench-Hard."
+          ],
+          "evidenceGap": "The base model was not trained on the agent format, so part of the gain may be format adaptation rather than new skill, as the authors concede."
+        },
+        {
+          "id": "K5.2",
+          "claim": "The gain is not memorisation of task types.",
+          "role": "evidence",
+          "support": [
+            "13 of the trained model's 14 PhoneBench-Hard passes come from chores absent from training.",
+            "Decontamination removed 22 tasks, and a near-copy check found 0 near-copies."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper reports no human baseline on PhoneBench-Hard, so the ceiling for these tasks is unknown.",
+    "Only open models are on the leaderboard, so the claim about phone agents in general rests on that sample.",
+    "Tasks run on self-hosted stand-in apps, which may differ from the commercial apps people use.",
+    "The grader audit figures for existing benchmarks are lower bounds, since tasks the authors could not test count as clean.",
+    "The authors built both the benchmark and the grader audit, and no independent replication is reported."
+  ]
+}

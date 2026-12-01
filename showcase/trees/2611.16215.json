@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.16215, guided generation of Linux kernel semantic patches with small local language models"
+  },
+  "scqa": {
+    "situation": "When a Linux kernel API changes, drivers are converted by hand over months, and earlier conversions are reviewed examples for later ones.",
+    "complication": "Spinfer and frontier LLMs struggle when the examples contain several variants of a change, and frontier APIs are a poor fit for kernel workflows.",
+    "question": "Can small open language models running on a laptop turn earlier conversions into correct Coccinelle semantic patches?",
+    "answer": "Structured, guided generation lets a 7B local model write working semantic patches from earlier conversions, close to Spinfer in solved conversions and more precise than every other system tested, but it does not rescue general-purpose 4-8B models or changes that span a declaration and its uses."
+  },
+  "governingThought": "Structured, guided generation lets a 7B local model write working semantic patches from earlier conversions, close to Spinfer in solved conversions and more precise than every other system tested, but it does not rescue general-purpose 4-8B models or changes that span a declaration and its uses.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Structuring the work takes Qwen2.5-Coder 7B from almost nothing to close to Spinfer.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Prompted directly, the local models cannot turn the training siblings into a working rule.",
+          "role": "evidence",
+          "support": [
+            "On the test set Qwen2.5-Coder solves 1.0 of 122 conversions one-shot, and Llama and Gemma solve none."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Decomposition and guidance carry most of the gain.",
+          "role": "evidence",
+          "support": [
+            "On the test set, test feedback alone leaves Qwen2.5-Coder at 1.0, decomposition raises it to 18.0, and guidance raises it to 35.3."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The framework closes most but not all of the distance to Spinfer, and the frontier agent stays well ahead.",
+          "role": "evidence",
+          "support": [
+            "Qwen2.5-Coder solves 35.3 on average (range 32-41), Spinfer 41 and the frontier LLM agent 66."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The compile critic makes the local model's rules the most precise on the test set.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The critic removes outputs that match the human fix but do not build, without changing the number solved.",
+          "role": "evidence",
+          "support": [
+            "Before the critic, Qwen2.5-Coder's composed rules produce 13.0 such broken outputs per seed; after it, 0.0, while solved conversions stay at 35.3."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Precision rises above Spinfer and the frontier agent on the test set.",
+          "role": "evidence",
+          "support": [
+            "Precision goes from 0.48 to 0.74, against 0.55 for Spinfer (with 13.0 broken outputs) and 0.70 for the frontier agent."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Two limits remain that the structure does not remove.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The general-purpose models stay weak because they rarely write SmPL that parses.",
+          "role": "evidence",
+          "support": [
+            "With the framework Llama 3.1 8B solves 7.0 and Gemma 3 4B 2.7 of 122.",
+            "Without auto-repair, the best rule of 100% of Gemma's leaf tasks does not parse, against 43% for Llama and 44% for Qwen2.5-Coder."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Changes that span a declaration and its uses defeat every local model.",
+          "role": "evidence",
+          "support": [
+            "On gpio_set_rv and ethtool_rx_ring_count, whenever a model composed a rule its outputs on the training files did not compile, repair did not fix them, and the critic abstained for all three models on every seed.",
+            "Neither Qwen2.5-Coder nor Spinfer solves anything on these two migrations, while the frontier agent does."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The ranking of components differs on the development set, where decomposition adds little (21.3 to 21.7) and guidance and auto-repair add most; the development migrations shaped the design, so those numbers are optimistic.",
+    "Success needs a match with the human fix and a successful x86_64 allmodconfig build, so it undercounts equivalent correct rules and tests no behaviour; the author did not label divergent outputs manually.",
+    "The frontier agent may have seen these migrations in training and is a reference point, not a like-for-like competitor. On the development set it is also more precise than the framework (0.79 against 0.61).",
+    "The test set has 7 migrations and 122 buildable targets, with per-migration results swinging on whether one leaf rule is right, and the paper reports seed ranges rather than significance tests.",
+    "The paper's contribution list mentions 123 held-out conversions while the abstract and tables give 122.",
+    "The generality critic changed no solved counts, and the author says the data give no evidence that it is needed."
+  ]
+}

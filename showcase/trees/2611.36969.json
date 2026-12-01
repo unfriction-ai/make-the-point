@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.36969, ImReq: an LLM-powered tool for assessing and improving software requirements quality."},
+  "scqa": {
+    "situation": "Poor requirements drive project failure, and ISO/IEC/IEEE 29148 defines nine characteristics of a well-formed requirement.",
+    "complication": "Applying the nine characteristics manually does not scale, and existing commercial AI tools detect ambiguity without assessing conformance to the standard.",
+    "question": "How can teams assess and improve requirements against all nine ISO 29148 characteristics at scale?",
+    "answer": "ImReq, an LLM-powered web tool that assesses requirements against all nine ISO 29148 characteristics and rewrites the failures, fills a tool gap, is usable, and produces better requirements while leaving the adoption decision with the user."
+  },
+  "governingThought": "ImReq, an LLM-powered web tool that assesses requirements against all nine ISO 29148 characteristics and rewrites the failures, fills a tool gap, is usable, and produces better requirements while leaving the adoption decision with the user.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "No existing tool assesses and improves requirements against all nine ISO 29148 characteristics.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Commercial AI requirements tools detect ambiguity but do not check ISO 29148 conformance.",
+          "role": "evidence",
+          "support": ["ScopeMaster, Visure AI, reqSuite and QVscribe detect ambiguity and propose rewrites, and two recognize EARS patterns, but none assess the ISO 29148 characteristics."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Research approaches score quality rather than improve it, and few are validated in industry.",
+          "role": "evidence",
+          "support": ["A review of 26 AI-based quality studies found most score quality rather than improve it.", "Only nine of 105 studies validated approaches with practitioners in industry, and only 15 of 41 tools remained publicly available.", "The closest LLM work was performed manually, without any tool."]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "ImReq's design makes the nine characteristics operational while keeping the human in control.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Issuing one request per characteristic keeps prompts short and responses confined to one criterion.",
+          "role": "reason",
+          "support": ["Nine requests run concurrently, each carrying only the rule text for one characteristic, with project context added only for Correct, Feasible and Necessary."],
+          "evidenceGap": "The paper asserts the benefit of per-criterion prompting and reports no comparison against a single combined prompt."
+        },
+        {
+          "id": "K2.2",
+          "claim": "A meaning-preservation check and side-by-side review let users catch rewrites that drift from the original.",
+          "role": "reason",
+          "support": ["Token similarity (Jaccard) and meaning similarity (SBERT) are reported for each rewrite.", "Participants judged that rewrites preserved the original meaning (4.2/5)."],
+          "evidenceGap": "The authors concede that high similarity cannot rule out an inserted negation or altered number, and meaning preservation rests on participants' perception rather than a measured check."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A study with ten practitioners shows ImReq is usable and its rewrites are better.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Practitioners found ImReq usable.",
+          "role": "evidence",
+          "support": ["ImReq scored 73.50 on the SUS, above the 68 acceptability threshold.", "Participants rated it quick to learn (4.3/5.0) and reported high confidence in using it (4.1/5.0)."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "ImReq's improved requirements were preferred over the originals in blind comparison.",
+          "role": "evidence",
+          "support": ["Across 100 blind rankings, ImReq with ChatGPT was ranked best 74 times, ImReq with Gemini 25 times, and the original once.", "The mean rank for ImReq with ChatGPT was 2.62 out of 3."]
+        },
+        {
+          "id": "K3.3",
+          "claim": "ImReq identifies real defects and reduces review time.",
+          "role": "evidence",
+          "support": ["Participants rated defect identification 4.1/5 and time reduction 4.2/5."],
+          "evidenceGap": "These are participants' perceptions after one session, not measured defect detection or timed review against a baseline."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The study has ten participants, mostly from SMEs in one country, and the authors acknowledge limited generalization.",
+    "The LLM is non-deterministic and results come from a single pass, so run-to-run variance is unquantified.",
+    "The authors name over-splitting by the Singular characteristic as a known behavior left for future work."
+  ]
+}

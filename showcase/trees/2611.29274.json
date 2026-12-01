@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.29274, MetaSkill: reusable problem-solving methods for skill orchestration in LLM agents"
+  },
+  "scqa": {
+    "situation": "LLM agents use reusable skills, and the principles that organize skill use could also be reused across tasks and domains.",
+    "complication": "Concrete workflows do not transfer across domains, and abstract reasoning methods are not tied to native skill execution.",
+    "question": "How can agents reuse problem-solving methods to orchestrate skills across tasks and domains?",
+    "answer": "MetaSkill, a two-layer framework that selects curated reusable methods, binds their roles to the task and guides skill execution with repair and method reselection, raises accuracy over the evaluated baselines on SkillsBench and ToolHop."
+  },
+  "governingThought": "MetaSkill, a two-layer framework that selects curated reusable methods, binds their roles to the task and guides skill execution with repair and method reselection, raises accuracy over the evaluated baselines on SkillsBench and ToolHop.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "MetaSkill beats every evaluated baseline in all six configurations.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "On SkillsBench its margin over the strongest baseline is 4.50% to 13.48%.",
+          "role": "evidence",
+          "support": [
+            "Tables 2 and 3 report the highest accuracy for MetaSkill under Claude Code and PI Agent with both DeepSeek-V4.1-Flash and GPT-4.1-mini.",
+            "Full MetaSkill reaches 65.17% with PI Agent and DeepSeek against 60.67% for the strongest baseline."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "On ToolHop its margin over the strongest baseline is 3.51% to 4.72%.",
+          "role": "evidence",
+          "support": [
+            "On 995 examples, MetaSkill scores 51.96% with GPT-4.1-mini and 64.72% with DeepSeek, ahead of BoT at 47.24% and 61.21%."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The ToolHop gain is concentrated in longer dependency chains.",
+          "role": "evidence",
+          "support": [
+            "With at least five sub-tasks, MetaSkill solves 70.09% against 57.01% for BoT.",
+            "That group accounts for 28 of the 35 additional correct answers over BoT.",
+            "MetaSkill delivers a final answer on every example, while CoM leaves 418 unfinished and BoT leaves 69."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Curated, reusable methods give better guidance than methods generated per task.",
+      "role": "reason",
+      "support": [
+        "Replacing the offline library with a method generated for each task lowers accuracy from 65.17% to 53.93%.",
+        "Generic orchestration without the method library reaches 57.30%."
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Applying methods through runtime orchestration matters more than supplying them as text.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Direct injection of method definitions adds little over native skills.",
+          "role": "evidence",
+          "support": [
+            "Direct injection reaches 55.06% against 52.81% for skills alone.",
+            "The full runtime layer raises accuracy by 10.11% over direct injection."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The ability to reselect the method adds gains beyond local repair.",
+          "role": "evidence",
+          "support": [
+            "Disabling method reselection costs 4.50% even with local repair available."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The token cost of the method guidance depends on the executor.",
+      "role": "rebuttal",
+      "support": [
+        "With DeepSeek, MetaSkill uses the most tokens on SkillsBench, particularly with Claude Code.",
+        "With GPT-4.1-mini it beats BoT with fewer tokens under both agents; under Claude Code accuracy rises 5.61% while mean token use falls 12.1%."
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Final-answer verification remains a weakness of the method checks.",
+      "role": "rebuttal",
+      "support": [
+        "In ToolHop example 35 the review passes a supported chain, but the counting tool's output of 6 still fails the benchmark."
+      ],
+      "evidenceGap": "One case study illustrates the failure mode, and the paper does not count how many errors it causes."
+    }
+  ],
+  "notes": [
+    "The ablations run on one configuration, PI Agent with DeepSeek-V4.1-Flash, and the ToolHop analysis uses DeepSeek only, so the component claims are not shown to hold for the other configurations.",
+    "The method library is built from public SkillsBench task descriptions and skills, and SkillsBench is also an evaluation benchmark; the paper does not say how it prevents overlap between library construction and test tasks.",
+    "The paper reports single accuracy figures without variance or repeated runs, and one SkillsBench task is worth about 1.1 points, so some of the smaller margins and ablation gaps may be within noise.",
+    "The comparison to the baselines is not token-matched. MetaSkill uses more tokens than most baselines in several configurations, so some gains may reflect extra compute."
+  ]
+}

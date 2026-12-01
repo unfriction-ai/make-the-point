@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Empirical study of bounded model checking practice in 24 open-source CBMC and Kani projects (2,005 artifacts)."
+  },
+  "scqa": {
+    "situation": "AI-generated code is increasing demand for automated software assurance, and bounded model checking (BMC) can check software directly with little manual proof guidance.",
+    "complication": "BMC guarantees depend on choices about properties, input assumptions, function models, and bounds, and little systematic evidence exists on how practitioners make them.",
+    "question": "What do practitioners actually do when they use BMC, and what should automated verification systems take from it?",
+    "answer": "BMC in open-source practice is cheap and locally thorough, but specification errors and narrow project-level coverage limit its guarantees, so automation should focus on property validation, harness generation, and scaling verification breadth."
+  },
+  "governingThought": "BMC in open-source practice is cheap and locally thorough, but specification errors and narrow project-level coverage limit its guarantees, so automation should focus on property validation, harness generation, and scaling verification breadth.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Practitioners verify diverse properties, and tool defaults strongly shape the built-in checks they use.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Default built-in properties are adopted far more widely than optional checks.",
+          "role": "evidence",
+          "support": [
+            "96.9% of default properties are enabled in CBMC projects and 100% in Kani projects, against 52.8% and 0% of non-default properties.",
+            "No project enables CBMC enum range checking or Kani invalid scalar value checking."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Projects specify many kinds of custom properties beyond built-in safety checks.",
+          "role": "evidence",
+          "support": [
+            "The taxonomy has 12 custom property categories.",
+            "All Kani projects and 83.3% of CBMC projects specify custom properties."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Property specification errors are common enough to undermine the guarantees verification gives.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Specification errors appear in a sizeable set of harnesses and projects.",
+          "role": "evidence",
+          "support": [
+            "The review found errors in 35 harnesses across ten projects.",
+            "34 of the 35 harnesses still completed verification successfully."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Some errors exclude relevant executions or make checks vacuous even when the assertions are correct.",
+          "role": "evidence",
+          "support": [
+            "One error class covers incorrect verification-domain constraints, 8 harnesses with wrong proof-domain predicates and 3 with contradictory or ineffective guards.",
+            "In x86_64, one predicate is always true for distinct A and B, which excludes all inputs from the non-panic proof."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Harnesses are small, yet many of them set preconditions, loop bounds, and function models that fix the verification scope.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Most harnesses are short.",
+          "role": "evidence",
+          "support": [
+            "Median harness size is seven lines (IQR 4-14), and 75% have fewer than 15 lines."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Scope-setting constructs are widespread despite the small harness size.",
+          "role": "evidence",
+          "support": [
+            "63% of artifacts specify input preconditions, 54% configure loop bounds, and 31.2% use function models.",
+            "Loop invariants appear in only three projects."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Most artifacts finish verification quickly and cover most of the code within their own scope.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Almost all artifacts complete quickly within resource limits.",
+          "role": "evidence",
+          "support": [
+            "97.2% (1,948 of 2,005) complete within 15 minutes and 6 GB.",
+            "Median wall-clock verification time is 0.62 s."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Artifact-level line coverage is high.",
+          "role": "evidence",
+          "support": [
+            "Median line coverage is 98% (CBMC 100%, Kani 96%) across 1,781 artifacts with coverage data."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Project-level coverage shrinks as projects grow, so thorough artifacts do not give broad verification.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Function coverage falls steeply with project size.",
+          "role": "evidence",
+          "support": [
+            "Spearman correlation between project size and function coverage is -0.85 across 23 projects.",
+            "Projects have 35 to 12,570 functions, yet their artifacts cover only 1 to 264 functions per project.",
+            "FreeRTOS-Plus-TCP artifacts statically reach 85% of its functions but execute at least one line in only 42%."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The 24 projects were chosen by popularity, maturity, and domain diversity, 12 per tool, from 457 eligible projects, so the results may not represent BMC practice generally.",
+    "Property categories and specification errors come from LLM-assisted coding with author review. Agreement was checked on two projects only and cannot reveal errors the model missed.",
+    "The paper says it is unclear whether practitioners' small harnesses, bounds, and models are sufficient for the intended properties or mainly reduce cost, and that artifact coverage does not establish property adequacy.",
+    "The recommendation that automation should target property validation, harness generation, and breadth follows from the findings as an interpretation. The paper does not test any such technique."
+  ]
+}

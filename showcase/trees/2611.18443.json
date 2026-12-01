@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "HerAgent: A Block-Level Checkpointing Harness for Coding-Agent Environment Setup (arXiv 2611.18443)"},
+  "scqa": {
+    "situation": "Coding agents must build executable environments before testing, debugging, or validating patches, and setup agents track intermediate state for recovery.",
+    "complication": "Command-level harnesses cannot recover from earlier bad decisions or replay cleanly, while whole-script harnesses cannot localize failures and discard progress.",
+    "question": "What unit of progress control gives setup agents both localized repair and clean replay?",
+    "answer": "Controlling environment setup at the granularity of semantic blocks, with validation, checkpointing, local repair, and root-cause rollback, makes setup agents more successful and cheaper than command-level or whole-script harnesses."
+  },
+  "governingThought": "Controlling environment setup at the granularity of semantic blocks, with validation, checkpointing, local repair, and root-cause rollback, makes setup agents more successful and cheaper than command-level or whole-script harnesses.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing harnesses leave a granularity gap between command-level and whole-script control.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Command-level harnesses struggle to recover from earlier decisions and often produce setups that are not cleanly replayable.",
+          "role": "evidence",
+          "support": ["Repo2Run uses per-command Docker snapshots, yet its rollback improves runnability by only 3.1%.", "In the DataHub example, rolling back only command #13 leaves the wrong Node version in place and forces cleanup and repeated local trials."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Whole-script harnesses produce clean trajectories but make failures hard to localize and discard intermediate progress.",
+          "role": "evidence",
+          "support": ["Installamatic recovers by rebuilding with a fresh agent and caps repair at two attempts."],
+          "evidenceGap": "The claim that regeneration introduces hallucinated changes into previously correct commands is asserted, not measured; only Installamatic's design is cited."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Semantic blocks are the right unit because setup proceeds through functional stages that end at natural validation boundaries.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Setup naturally falls into stages such as system dependencies, language runtime, and project dependencies, each a restart point.",
+          "role": "evidence",
+          "support": ["The DataHub trajectory splits into four blocks: system and language dependencies, local stack and Node/Yarn, frontend dependencies, and frontend startup validation.", "System packages, language runtime, project dependencies, and test tooling appear in almost every run across the four datasets."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Block boundaries must align with setup functions; arbitrary chunking or no blocks performs much worse.",
+          "role": "evidence",
+          "support": ["Replacing semantic blocks with eight fixed command chunks drops final success from 90.7% to 48.1%.", "Removing block partitioning entirely gives 46.3% final success."]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Each mechanism of block-level control contributes to success.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "In-block local repair retains correct logic that whole-block regeneration would discard.",
+          "role": "evidence",
+          "support": ["Whole-block regeneration matches forward success at 96.3% but final success falls to 74.1% versus 90.7%."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Patch-back of accepted fixes into the artifact is what makes repaired setups reproducible.",
+          "role": "evidence",
+          "support": ["Without patch-back, repaired containers pass but final success drops to 25.9%."]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Block-level execution and recovery beat command-level variants.",
+          "role": "evidence",
+          "support": ["Command-level execution with live repair and patch-back reaches 77.8% final success against 90.7%.", "Command rollback alone reaches 53.7%."]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Root-cause rollback is crucial when the fault lies in an earlier block.",
+          "role": "evidence",
+          "evidenceGap": "The RQ3 conclusion says rollback is less frequent but crucial; the ablation does not isolate rollback to an earlier block against local repair alone."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "HerAgent achieves higher setup success than prior agents on all four benchmarks, at lower cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Success improves in every matched-model comparison, most on Installamatic-Bench and SetupBench.",
+          "role": "evidence",
+          "support": ["Installamatic-Bench 52.0% to 85.0%; SetupBench 46.3% to 70.4%; ExecutionAgent-Bench 66.0% to 70.0%; Repo2Run-Bench 86.0% to 87.1%.", "With gpt-5.4 HerAgent reaches 80.0%, 94.0%, 90.7%, and 92.5%."],
+          "evidenceGap": "The +1.1 and +4.0 point gains on two benchmarks are small and no significance test or repeated runs are reported; the paper itself notes LLM agents vary across runs."
+        },
+        {
+          "id": "K4.2",
+          "claim": "HerAgent reduces setup cost, by up to 94.5%.",
+          "role": "evidence",
+          "support": ["On SetupBench it costs $0.12 per task versus $2.20 for OpenHands.", "On Repo2Run-Bench it costs $0.42 versus $3.56 and average time falls from 29.0 to 23.9 minutes.", "On ExecutionAgent-Bench it costs $0.08 versus $0.16 and takes 23.1 minutes versus 74."]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The headline numbers pair different models per benchmark, so the best gains are not one uniform comparison.",
+    "The authors state that the four datasets may not represent environments needing credentials, GPUs, or distributed deployment, and that readiness commands do not prove full usability.",
+    "The authors state that some baselines lack released prompts, commits, or model versions, so comparisons may reflect repository-version drift.",
+    "Failure analysis attributes 63.1% of remaining failures to dependency problems, with inter-annotator kappa of 0.601, which is moderate agreement."
+  ]
+}

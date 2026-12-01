@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.25088, BuggyMLE: Scaling Machine Learning Engineering Difficulty with Bug Injection (abstract, method, results RQ1-RQ7)."
+  },
+  "scqa": {
+    "situation": "Autonomous AI research needs agents that do repository-level machine learning engineering, and benchmarks and synthetic task generators exist to measure and train them.",
+    "complication": "Existing MLE benchmarks grade single files, saturate within months, and are costly to curate, while synthetic generators produce tasks at flat or unmeasured difficulty.",
+    "question": "How can repository-level MLE task difficulty be measured and then systematically controlled, so that it yields hard benchmarks and useful training curricula?",
+    "answer": "Measure difficulty with a structural Code Complexity Index and control it by injecting a scalable number of bugs into working ML repositories, which yields a graded benchmark and a curriculum that lifts a 9B model."
+  },
+  "governingThought": "Measure difficulty with a structural Code Complexity Index and control it by injecting a scalable number of bugs into working ML repositories, which yields a graded benchmark and a curriculum that lifts a 9B model.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A structural Code Complexity Index predicts benchmark difficulty without using any model information.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "CCI explains nearly all variance in average solve rates across eight public coding benchmarks.",
+          "role": "evidence",
+          "support": [
+            "R² = 0.951 for the linear fit of average solve rate on CCI.",
+            "Leave-one-benchmark-out predictions have a mean absolute error of 0.048."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Patch size and complexity is the main driver of benchmark difficulty.",
+          "role": "evidence",
+          "support": [
+            "The patch coefficient is the largest of the three groups and about three times that of dependency complexity."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Scaling the number of injected bugs gives direct control over repository-level task difficulty.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Solve rates fall predictably as injected bugs raise CCI.",
+          "role": "evidence",
+          "support": [
+            "Across 14 models on BuggyMLEBench-Lite, the top solve rate drops from 95% to 9% from the easiest to the hardest tier.",
+            "Solve rates decline monotonically across tiers for 13 of the 14 models."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Injected bugs are realistic and individually impactful.",
+          "role": "evidence",
+          "support": [
+            "An LLM judge rates nearly half of the evaluated bugs at 4 or 5 out of 5 for realism.",
+            "A domain expert judged 27 of 30 randomly sampled bugs plausible in production ML codebases.",
+            "The Oracle verifies each bug, and reverting all mutations restores the baseline score on every task in the first three tiers."
+          ],
+          "evidenceGap": "Only about half the bugs score 4 or 5 on the LLM judge, and the human check covers 30 bugs from one expert."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The pipeline scales to thousands of verified tasks.",
+          "role": "evidence",
+          "support": [
+            "BuggyMLE synthesizes 6,674 execution-verified bug-injected variants, about 260K lines of injected code, from 222 source repositories."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A difficulty-graded curriculum from BuggyMLE trains a 9B model to rival frontier models and transfer beyond ML.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Only the full curriculum across difficulties works, and single-difficulty training does not.",
+          "role": "evidence",
+          "support": [
+            "All Difficulties solves 72.7% of 1 Bug tasks, against 50.0% for SFT Only and Easy Only and 22.7% for Hard Only.",
+            "Easy Only solves 0% of the 5 and 10 Bugs tasks.",
+            "Including easy stages doubles the 10 Bugs solve rate relative to Hard Only."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The trained 9B model rivals frontier models on BuggyMLEBench-Lite.",
+          "role": "evidence",
+          "support": [
+            "On the 10 Bugs tier it outperforms Claude Opus 5.5 in end-to-end task solves and trails only Claude Sonnet 5.5.",
+            "At the 50 Bugs tier every episode of the 9B model ends at the turn or context limit, and only Claude Opus 5.5 and Gemini 3.8 Flash complete any task."
+          ],
+          "evidenceGap": "Parity holds on one tier, and the 10 Bugs lead comes from strict per-bug grading, while Opus 5.5 recovers the test metric on most tasks."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Gains transfer to general coding benchmarks.",
+          "role": "evidence",
+          "support": [
+            "SWE-bench Lite resolve rate rises from 24.3% to 33.0%, with a paired difference of +8.7 and a bootstrap interval excluding zero.",
+            "LiveCodeBench v6 pass@1 rises from 69.3% to 71.3%, a difference of +2.0 with an interval excluding zero.",
+            "Transfer is mixed on from-scratch ML solution generation."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "CCI is fitted on only eight benchmarks, each a single point, so the high R² rests on few data points and many features.",
+    "Projecting the bug-injected tiers onto the CCI scale and calling the match to human benchmarks validation relies on the same CCI fit, and the claim of difficulty at any target is extrapolation.",
+    "Most evidence comes from the authors' own benchmark of 22 tasks per tier, with an LLM judge in the grading loop and without independent replication.",
+    "Source text is truncated after the first part of the results, so appendix evidence is not checked."
+  ],
+  "prose": "Measure difficulty with a structural Code Complexity Index and control it by injecting a scalable number of bugs into working ML repositories, which yields a graded benchmark and a curriculum that lifts a 9B model. CCI predicts benchmark difficulty from code structure alone, with patch complexity dominant. Injected bug count controls difficulty, with solve rates falling from 95% to 9% across tiers. A difficulty-graded curriculum trains a 9B model to rival frontier models in part and to transfer to SWE-bench Lite and LiveCodeBench."
+}

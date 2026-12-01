@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Systematic literature review of 27 automated software transplantation approaches (arXiv 2611.21630)."
+  },
+  "scqa": {
+    "situation": "Software reuse relies on libraries, product lines and LLM-generated code, each with known drawbacks; automated transplantation reuses battle-tested code from donor systems.",
+    "complication": "Research on transplantation has been sparse and has not become a mainstream engineering practice.",
+    "question": "What prevents automated software transplantation from becoming mainstream, and how might those barriers be overcome?",
+    "answer": "Automated software transplantation is held back by manual prerequisite steps, a weak and hard-to-reuse evidence base, and a lack of industrial validation, and LLMs should be used to assist the pipeline stages rather than to replace transplantation."
+  },
+  "governingThought": "Automated software transplantation is held back by manual prerequisite steps, a weak and hard-to-reuse evidence base, and a lack of industrial validation, and LLMs should be used to assist the pipeline stages rather than to replace transplantation.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Adaptation is largely automated, but the prerequisite steps of organ location and test-suite augmentation still depend on engineers.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Organ location is mostly manual.",
+          "role": "evidence",
+          "support": [
+            "88% of techniques still require engineers to locate the organ manually.",
+            "Only three of 27 approaches need no upfront location, and even those need a hand-defined specification or fitness function."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Adaptation is automated once the organ is supplied.",
+          "role": "evidence",
+          "support": [
+            "93% of approaches fully automate the adaptation phase.",
+            "Only two approaches (7%) need user help to resolve conflicts."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Validation often relies on external or manual steps.",
+          "role": "evidence",
+          "support": [
+            "48% of approaches rely on external validation, and eight of 27 (30%) require manual validation.",
+            "Only 37% integrate an automated validation step."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "Test-suite augmentation is a manual bottleneck.",
+          "role": "evidence",
+          "support": [
+            "For μScalpel the authors manually augmented the host test suite to raise coverage."
+          ],
+          "evidenceGap": "One tool's manual augmentation is the only support; the review gives no count of approaches that depend on manual test-suite augmentation."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The evidence base is too thin, narrow and hard to reuse to show that transplantation works in industry.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "No approach has been adopted in industry and user studies are few.",
+          "role": "evidence",
+          "support": [
+            "The review found no instance of adoption in practice.",
+            "Seven user studies exist, 39% of participants were SE professionals, and each study covered a single approach."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Tools and benchmarks are often unavailable, which blocks reproduction and comparison.",
+          "role": "evidence",
+          "support": [
+            "Of 26 tools, 50% are available, 31% are no longer available, and only six are fully runnable.",
+            "Of 642 benchmarks, 16% are open source, and 32% are available, 44% conditionally available and 24% unavailable.",
+            "Only three approaches compare themselves with existing ones."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Empirical work concentrates on Java and C, and research interest has declined.",
+          "role": "evidence",
+          "support": [
+            "Java (21%) and C (15%) dominate donor and host languages, and there is little work on JavaScript or Python.",
+            "Publications peaked between 2013 and 2018 and then declined, and only 46 papers were found."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Existing user studies show the techniques are feasible and hold significant potential for real-world use.",
+          "role": "evidence",
+          "support": [
+            "Seven user studies report faster or more successful reuse than manual work, such as Gilligan completing tasks 38% faster."
+          ],
+          "evidenceGap": "The participants were mostly students, each study tested one tool, and none were industrial deployments, so they do not establish real-world potential."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "LLMs cannot replace transplantation but can assist its stages.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "LLM-generated code is not battle-tested, so it cannot offer the same guarantee as production-hardened code.",
+          "role": "reason",
+          "support": [
+            "The authors argue that fitness for purpose can only come from deployment in production.",
+            "They cite LLM output that is inefficient, verbose or subtly incorrect."
+          ],
+          "evidenceGap": "This is a definitional argument from the authors, and the review runs no comparison of transplanted code against LLM code."
+        },
+        {
+          "id": "K3.2",
+          "claim": "LLMs can help with organ location and test-suite augmentation.",
+          "role": "reason",
+          "support": [
+            "Cited work shows LLMs adapting code snippets to new contexts and generating test oracles.",
+            "LLMigrate uses an LLM to migrate tests, with a 97.5% transfer success rate."
+          ],
+          "evidenceGap": "The cited LLM work addresses isolated tasks, often with humans in the loop, and none is shown on organ location or test-suite augmentation in a transplantation pipeline."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The premise that battle-tested code is more reliable than LLM-generated or library code is asserted, and the review does not test it.",
+    "The 88% manual-location figure in the contributions differs slightly from the 90% implied by the RQ1 breakdown.",
+    "Most K2.2 and K2.3 figures come from counting reported artefacts and are not independent measurements."
+  ]
+}

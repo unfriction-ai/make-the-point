@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "GraphScent paper (arXiv 2611.17527): directional relevance signals for stateless code localization with Gemma 4."},
+  "scqa": {
+    "situation": "Local single-GPU agents must replace long multi-turn histories with short stateless code inspections chosen by an external search controller.",
+    "complication": "It is unclear which structural relationships make a frozen LLM's relevance judgment of an unedited entity informative about a nearby repair target, and static graph centrality and symmetric propagation ignore this.",
+    "question": "How should a bounded-context controller use structural relations to localize repair targets?",
+    "answer": "Relevance judgments are informative only along enclosing-scope and upstream-caller relations, so a controller should propagate calibrated log-likelihood ratios only along parent-to-child and caller-to-callee edges, which lifts localization on lexically hard targets."
+  },
+  "governingThought": "Relevance judgments are informative only along enclosing-scope and upstream-caller relations, so a controller should propagate calibrated log-likelihood ratios only along parent-to-child and caller-to-callee edges, which lifts localization on lexically hard targets.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "LLM relevance scores show a directional asymmetry: enclosing scopes and upstream callers are informative, while callees, peers, cochange partners and dense embeddings are near chance.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Parent and called_by scores exceed the distractor baseline at every model scale, while calls stay near 0.50.", "role": "evidence",
+         "support": ["On pooled_211, parent scores 0.643, 0.713 and 0.719 and called_by 0.600, 0.641 and 0.623 for E4B, 12B and 31B.", "calls scores 0.477, 0.483 and 0.487 despite 2.4x higher fan-out.", "Sibling (0.506-0.519), cochange (0.463-0.498) and supplied 256-d embeddings (0.436-0.470) stay near chance."]},
+        {"id": "K1.2", "claim": "The asymmetry reflects functional role, not target leakage or lexical overlap.", "role": "evidence",
+         "support": ["Masking gold child lines in parent views gives 0.654, 0.700 and 0.700, with no degradation.", "Far distractors have 2.1x higher BM25 similarity than callers, yet callers still outscore them.", "Regressions controlling for BM25 and snippet length give positive caller slopes at every scale (+0.471, +0.344, +0.221)."]},
+        {"id": "K1.3", "claim": "Callers expose symptom entrypoints that delegate to defective routines, while downstream helpers look benign alone.", "role": "reason",
+         "support": ["The paper calls the control results consistent with this account."],
+         "evidenceGap": "This mechanism is an interpretation of the scores; no experiment tests it directly, for instance by inspecting what callers and callees contain."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Repository topology alone does not help localization; it helps only when paired with live LLM judgments.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "The supplied call graphs are structurally flawed.", "role": "evidence",
+         "support": ["100.0% of non-self edges are stored reciprocally, erasing caller-callee direction.", "27.3% of candidate entities are isolated (44.3% in fastapi).", "Static PPR lowers MRR from 0.174 for BM25 to 0.083."]},
+        {"id": "K2.2", "claim": "Even on a repaired runtime Typed-AST multigraph, static PageRank trails lexical BM25.", "role": "evidence",
+         "support": ["The rebuilt multigraph connects 100.0% of candidates.", "Undirected and directed PPR reach MRR 0.268 and 0.205 against 0.357 for BM25 on pooled_211."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "GraphScent's calibrated directional propagation improves localization on lexically hard targets.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Forward orientation drives recovery of non-lexical targets.", "role": "evidence",
+         "support": ["Reversing direction lowers Found@24 at every scale, for example 70.6% to 64.0% on E4B.", "BM25-Hard LW@1 falls from 10.6% to 3.2% (E4B), 17.0% to 7.4% (12B) and 23.4% to 14.9% (31B)."]},
+        {"id": "K3.2", "claim": "At 31B, GraphScent lifts exact localization on BM25-Hard targets from 12.8% to 23.4%.", "role": "evidence",
+         "support": ["The paired bootstrap 95% CI is +2.1 to +19.1 pp, p = 0.015, with 14 wins and 4 losses, on 94 tasks."]},
+        {"id": "K3.3", "claim": "Out-of-repository likelihood calibration stabilizes the overconfident E4B model.", "role": "evidence",
+         "support": ["E4B gives S = 3 to 50.9% of public distractors.", "Calibration gives +3.8 pp LW@1 over uncalibrated Fixed-Dir (41.2% vs 37.4%)."]},
+        {"id": "K3.4", "claim": "A single listwise tie-break beats pointwise argmax commitment.", "role": "evidence",
+         "support": ["LW@1 gains over PW@1 are +12.3 pp (E4B), +11.8 pp (12B) and +7.6 pp (31B), with p < 0.001, p < 0.001 and p = 0.004."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "AST Ripple, a roughly 160-token post-edit check, surfaces missed co-edits.",
+      "role": "reason",
+      "support": ["It surfaces a missed reference file in 50.0% (11/22) of unresolved multi-file tasks in both 31B runs and 29.6% (21/71) on E4B.", "Multi-file patches solve far less often than single-file ones (9.4% for 3+ files vs 39.1% for one file)."],
+      "evidenceGap": "The evaluation is retrospective and measures only missed-reference-file recall. It does not show that alerts improve test-suite resolution, which the paper leaves as future work."
+    }
+  ],
+  "notes": [
+    "Overall gains over Flat BM25 on all 211 tasks are modest (+1.9 to +2.4 pp), and the headline gain is on the BM25-Hard subset only.",
+    "At 12B and 31B, uncalibrated Fixed-Dir and the No-Gate ablation match or beat GraphScent overall (for example 44.5% for No-Gate on 31B), so the calibration and gating claim rests mainly on E4B.",
+    "All results cover Python and one model family (Gemma 4), and the held-out panel cannot guarantee pretraining non-exposure.",
+    "The Ripple multi-file drop figure comes from single-trajectory runs and is not controlled for task difficulty."
+  ]
+}

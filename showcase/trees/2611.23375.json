@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Where the Tokens Go: Heat, Entropy and Error in Agentic Coding (arXiv 2611.23375)"},
+  "scqa": {
+    "situation": "Coding agents are billed by the token, yet software engineering has no theory of what a token buys.",
+    "complication": "Correctness, coverage and velocity say nothing about the efficiency of the tokens an agent spends, and the test suite that judges its changes is itself imperfect.",
+    "question": "Where do the tokens of an agentic coding run go, what is the least a change can cost, and how reliably does the test suite judge the result?",
+    "answer": "Viewed as software thermodynamics, most tokens of a successful coding run are heat, the least a change can cost is a small share of its mean cost, and the test suite acting as gate is an imperfect judge."
+  },
+  "governingThought": "Viewed as software thermodynamics, most tokens of a successful coding run are heat, the least a change can cost is a small share of its mean cost, and the test suite acting as gate is an imperfect judge.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Most tokens of a landed run are heat, and the work that remains sets a free energy far below the mean cost.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "About 80 per cent of the tokens of a landed run are generated in turns that leave the requested change where it was.", "role": "evidence",
+         "support": ["Over 1,110 landed runs the heat share was 73 to 85 per cent in every condition and both directions.", "Task A at a Hinton temperature of 0.5: about 2,300 tokens per landed coding run, about 1,900 heat and about 400 work."]},
+        {"id": "K1.2", "claim": "The free energy of a change is 14 to 22 per cent of the mean cost of a successful coding run.", "role": "evidence",
+         "support": ["Five tests of the estimate agreed within 6 per cent on Task A and within 17 per cent on Task B.", "Task A at a Hinton temperature of 0.5: about 350 tokens of free energy against about 2,300 tokens of mean cost."],
+         "evidenceGap": "The estimate uses Jarzynski's equality by analogy, with a temperature fitted from the same runs, and all five tests reuse those runs. The paper itself says it has not shown the free energy to be a state function."}
+      ]
+    },
+    {
+      "id": "K2", "claim": "The coding and uncoding cycle behaves like a hysteresis loop with a software temperature.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Coding costs 1.1 to 1.5 times as much as uncoding.", "role": "evidence",
+         "support": ["The asymmetry was positive in all six conditions, and its 97.5 per cent interval excluded zero in four.", "On Task A a landed coding run cost about 2,300 tokens and a landed uncoding run about 1,700."],
+         "evidenceGap": "The intervals included zero in two conditions, and survivor selection may still contribute at the coldest Hinton temperature."},
+        {"id": "K2.2", "claim": "The software temperature of the cycle rose with the sampling temperature of the model.", "role": "evidence",
+         "support": ["Over landed runs it was 62 to 147 tokens per nat on Task A and 48 to 80 on Task B, higher at the higher Hinton temperatures."],
+         "evidenceGap": "The paper says a run-length null also predicts this rise, so the trend cannot tell a temperature reading from that explanation."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "The test suite that acts as gate is an imperfect judge of changes.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "A noisy whole test suite stops no more planted defects than the tests of the changed file alone.", "role": "evidence",
+         "support": ["Each gate met eight planted defects and each stopped three.", "Of the trees that landed, 29 per cent carried a defect after the file's own tests and 31 per cent after the whole suite.", "Calibrating the threshold on twelve clean runs did not improve the gate."],
+         "evidenceGap": "The paper says sixty trials cannot tell the two gates apart, so equal performance is not established."},
+        {"id": "K3.2", "claim": "A gate that gives wrong verdicts lets broken changes land, and the more often it errs the more land.", "role": "evidence",
+         "support": ["On the repository the share of false landings rose by about one unit per unit of injected error, with a slope of 1.03 and a 90 per cent interval of 0.70 to 1.36.", "On the toy system at an error of 0.30, 14 of 27 landings were false."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Cold agents lose tokens to loops, so a colder agent is not a cheaper or safer one.", "role": "reason",
+      "support": ["At Hinton temperatures of 0.25 and below, 12 to 35 per cent of coding runs ended in a loop; from 0.5 up none did.", "Counted over all runs, a coding landing cost 2 to 14 times more below a Hinton temperature of 0.5 than from 0.5 up."]
+    }
+  ],
+  "notes": [
+    "The theory rests on analogies. The paper says Jarzynski's equality, Crooks' relation and the two-reservoir reading do not hold as theorems for agents, and its temperatures are operational.",
+    "All results come from one model, one repository and two module renamings, so they may not extend to other kinds of change.",
+    "The gate errors were injected by the authors, and the paper did not measure the error or temperature of test suites as they stand."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+ "version":1,"mode":"analyze",
+ "source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.17129, FedBrew: checks for protocol-faithful federated learning experiments"},
+ "scqa":{
+  "situation":"Federated learning experiments often compare methods that differ only modestly in reported performance.",
+  "complication":"A run can finish and be reproducible while its implementation deviates from the intended protocol, for example in configuration, partitioning, aggregation, randomness or recovery.",
+  "question":"How can an FL research codebase stay scientifically precise, reproducible and safely extensible for researchers and AI coding agents?",
+  "answer":"FedBrew makes federated learning experiments protocol-faithful by checking specified software and scientific conditions at the stage where each can be examined, and by keeping run records, within a registry-based structure that researchers and AI coding agents can extend."},
+ "governingThought":"FedBrew makes federated learning experiments protocol-faithful by checking specified software and scientific conditions at the stage where each can be examined, and by keeping run records, within a registry-based structure that researchers and AI coding agents can extend.",
+ "horizontalLogic":"inductive",
+ "keyLine":[
+  {"id":"K1","claim":"Successful execution and computational reproducibility do not establish protocol fidelity, so explicit checks are needed.","role":"reason","children":[
+   {"id":"K1.1","claim":"A run can complete and be rerun identically while using the wrong aggregation rule.","role":"example","support":["Weighting FedAvg by examples processed in one local update instead of full training-split size changes the rule, yet the run completes and rerunning the same code reproduces the deviation."]}]},
+  {"id":"K2","claim":"FedBrew checks software and scientific conditions at the stage where each can be examined.","role":"reason","children":[
+   {"id":"K2.1","claim":"Configuration and preflight checks reject invalid settings before training.","role":"evidence","support":["Closed configuration schemas reject an unknown key; a misspelled learning_rate is rejected instead of silently defaulting.","Preflight also checks manifest files, split counts and stored tensor type and range against the manifest."]},
+   {"id":"K2.2","claim":"Numerical checks reject non-finite client states during aggregation.","role":"evidence","support":["Tests supply NaN or Inf client states and verify aggregation rejects them, the run is recorded as diverged, and no checkpoint is written for that round."]},
+   {"id":"K2.3","claim":"Development-time checks compare scientific conditions with reference calculations and injected faults.","role":"evidence","support":["Table 2 lists seven cases, each with a test module: unknown keys, partition disjointness and exhaustiveness, manifest claims, aggregation weights and weighted mean, non-finite states, resume state restoration, and docs-registry consistency."]},
+   {"id":"K2.4","claim":"Hash-derived seeds avoid reuse of pseudorandom streams across experiments, and checkpoints support consistent resumption.","role":"evidence","support":["Seed plus round collides: seed 42 round 2 and seed 43 round 1 both give 44 and identical client selections.","FedBrew hashes the experiment seed with round, client and phase, and checkpoints keep RNG and algorithm state."]}]},
+  {"id":"K3","claim":"Self-describing run records let reported results be traced and inspected.","role":"reason","support":["run.json stores the resolved configuration, source-code revision when available, runtime metadata and the dataset-manifest hash, and is updated as results are saved."]},
+  {"id":"K4","claim":"Shared registries, interfaces and agent-oriented documentation let researchers and AI coding agents add components with checks.","role":"reason","children":[
+   {"id":"K4.1","claim":"Built-in and external components enter through the same registries, so new components reuse the CLI, configuration checks and run recording.","role":"evidence","support":["Six registries map config names to constructors; extensions load via an explicit register() hook without modifying the core package."]},
+   {"id":"K4.2","claim":"Per-chapter For agents sections and automated docs-consistency checks keep guidance aligned with the code.","role":"evidence","support":["Each docs chapter lists source paths, commands, invariants, tests and failure modes; tests compare documented algorithm names with registries in both directions."]},
+   {"id":"K4.3","claim":"Registering a new component without its declarations makes the checks flag what is missing.","role":"example","support":["Registering new names without declarations made seven development-time test modules fail and identify missing documentation, configuration, aggregation classification and communication accounting."]},
+   {"id":"K4.4","claim":"AI coding agents can use this workflow to extend the codebase safely.","role":"reason","evidenceGap":"The paper reports no trial in which an AI coding agent made a change. The extension probe was a manual registration test."}]}
+ ],
+ "notes":[
+  "The paper states that checks cover only specified conditions and cannot determine which scientific conditions the researcher should have specified.",
+  "The run record's source-code revision does not identify modified or untracked files, and the manifest hash does not cover individual data shards.",
+  "No claim is made of universal bit-for-bit equivalence between interrupted and uninterrupted runs; the paper reports no measure of how many real protocol deviations the checks catch.",
+  "Distributed deployment and secure aggregation are out of scope."]
+}

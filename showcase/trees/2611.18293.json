@@ -1,0 +1,26 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"PrivacyPR paper: dataset of 4,131 merged GitHub PRs and a privacy-aware code review benchmark."},
+"scqa":{
+"situation":"Coding agents increasingly review code, and privacy laws such as the GDPR require software to avoid privacy defects.",
+"complication":"Few datasets link real privacy defects to their accepted fixes and review context, so agents' ability to catch such defects is largely untested.",
+"question":"What dataset closes this gap, and what does it show about coding agents as privacy reviewers?",
+"answer":"PrivacyPR gives researchers a dataset of real privacy fixes with a review harness, and it shows that coding agents catch privacy defects mainly when explicitly asked, at the price of false alarms."},
+"governingThought":"PrivacyPR gives researchers a dataset of real privacy fixes with a review harness, and it shows that coding agents catch privacy defects mainly when explicitly asked, at the price of false alarms.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"PrivacyPR closes three gaps in existing data: traceability, coverage and evaluation.","role":"reason","children":[
+ {"id":"K1.1","claim":"It links each privacy defect to its merged fix and review discussion.","role":"evidence","support":["Each defect, such as personal data written to logs or a missing consent check, is paired with the merged fix and its review discussion."]},
+ {"id":"K1.2","claim":"It is broader than existing privacy benchmarks.","role":"evidence","support":["It holds 1,169 privacy fixes and 1,643 non-fix PRs from 1,048 repositories, while GDPR-Bench-Android covers violations from 15 Android repositories."],"evidenceGap":"The claim that it is the largest cross-project dataset rests on the authors' knowledge, with no systematic survey of other datasets."},
+ {"id":"K1.3","claim":"It supports evaluation of reviewers through a verified test split and a harness.","role":"evidence","support":["Verified is a manually checked split of 250 privacy fixes and 250 non-fix PRs.","The harness reverts each fix to reintroduce the defect, turning real fixes into review tasks."]}]},
+{"id":"K2","claim":"The labels are useful but noisy, so users should rely on human-endorsed subsets.","role":"reason","children":[
+ {"id":"K2.1","claim":"Human annotators endorse most but not all of the LLM's finer labels.","role":"evidence","support":["Both annotators endorse 72% of GDPR-principle labels and 52% of fix types in Verified."],"evidenceGap":"Annotators saw the model's labels, so the paper itself says the endorsement rates may be inflated."},
+ {"id":"K2.2","claim":"The privacy-fix label is very likely correct for the test fixes.","role":"evidence","support":["Annotators A and B judge 299 and 298 of 300 confidence-5 test fixes to be at least partly privacy fixes."],"evidenceGap":"The candidates were screened by GPT-6.1 and larger PRs are not covered, so precision of the full set is likely lower."}]},
+{"id":"K3","claim":"Coding agents detect privacy defects mainly when explicitly asked, and they raise false alarms.","role":"reason","children":[
+ {"id":"K3.1","claim":"A privacy prompt roughly doubles agents' detection of defects.","role":"evidence","support":["On Small, the two agents detect 42–51% of defects under a generic prompt and 88–91% under a privacy prompt.","The prompt effect holds for every reviewer (exact McNemar test, p < 0.001)."]},
+ {"id":"K3.2","claim":"The prompt matters more than the model tier.","role":"evidence","support":["The cheapest single call with the privacy prompt detects 64%, against 23% for the best single call and 42–51% for both agents under the generic prompt."]},
+ {"id":"K3.3","claim":"Agents are more sensitive but less specific than single calls.","role":"evidence","support":["Agents raise privacy issues on 11–15% of non-fix PRs, against 1% for a single call.","With the privacy prompt, agents claim the known defect in 13–21% of original fixes, against 4–10% for single calls."],"evidenceGap":"Some flagged non-fix PRs may be real privacy issues, since they match privacy keywords, so the false-alarm rate is uncertain."},
+ {"id":"K3.4","claim":"Agents react to code that touches personal data rather than reason about the defect.","role":"evidence","support":["Agents claim a defect in correct fixes about as often as they flag non-fix PRs."],"evidenceGap":"The paper offers this as a suggestion and runs no test of the mechanism."}]}
+],
+"notes":["Each agent setting was run once, all reviewers are Gemini models that may have seen the public fixes in training, and GPT-6.1 generates defect descriptions, screens tasks and judges reviews.","Reverting fixes may expose easier cues than naturally occurring defects, so detection rates may not transfer to real review.","The tree omits the dataset-construction pipeline details and the related-work comparison."]
+}

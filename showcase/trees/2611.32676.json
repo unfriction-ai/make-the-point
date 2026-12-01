@@ -1,0 +1,36 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"Empirical study proposing a taxonomy of 87 quality issue types in AI-generated code from commits, conversations and interviews."},
+"scqa":{
+"situation":"AI coding assistants are part of software development, and developers need QA practices suited to the issues in AI-generated code.",
+"complication":"Prior taxonomies come mostly from benchmark runs on simple tasks, which may not reflect real development.",
+"question":"What types of quality issues do practitioners attribute to AI-generated code in real-world development?",
+"answer":"Real-world evidence from fixing commits, developer-AI conversations and interviews yields an 87-type taxonomy of AI-generated code issues that goes beyond functional bugs and is broader than prior taxonomies."},
+"governingThought":"Real-world evidence from fixing commits, developer-AI conversations and interviews yields an 87-type taxonomy of AI-generated code issues that goes beyond functional bugs and is broader than prior taxonomies.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Benchmark-based studies are an inadequate basis for understanding real-world quality issues.","role":"reason","children":[
+ {"id":"K1.1","claim":"Benchmarks focus on relatively simple programming exercises.","role":"evidence","support":["HumanEval has been widely used in prior studies.","A literature review concluded most studies focus on simple code-generation tasks."]},
+ {"id":"K1.2","claim":"Benchmark prompts may not represent real human-AI interactions.","role":"evidence","evidenceGap":"The authors state this as a possibility and show no comparison of benchmark and real prompts."}
+]},
+{"id":"K2","claim":"Three complementary real-world sources give a grounded view of the issues.","role":"reason","children":[
+ {"id":"K2.1","claim":"Fixing commits capture issues that were integrated into projects and later fixed.","role":"evidence","support":["914 GitHub commits attributing a fix to AI-generated code were manually inspected and classified by two assessors each."]},
+ {"id":"K2.2","claim":"Shared conversations capture issues detected before integration.","role":"evidence","support":["299 conversations with 1,863 message exchanges were manually analyzed.","A check of 60 conversations outside the selection filters produced no new issue types."]},
+ {"id":"K2.3","claim":"Interviews validate and extend the taxonomy.","role":"evidence","support":["20 practitioners were interviewed; they added 11 new fault types and confirmed all 8 root categories."]}
+]},
+{"id":"K3","claim":"The resulting taxonomy is broader than prior work.","role":"reason","children":[
+ {"id":"K3.1","claim":"It has 87 leaf issue types, versus 36 in the largest prior taxonomy.","role":"evidence","support":["Existing taxonomies cover on average 25.7% of its types (range 19% to 30%)."]},
+ {"id":"K3.2","claim":"50 of its types are undocumented in existing taxonomies.","role":"evidence","support":["Example: Hard-coded invalid value/placeholder."]}
+]},
+{"id":"K4","claim":"The issues go beyond functional bugs and have practical consequences for developers.","role":"reason","children":[
+ {"id":"K4.1","claim":"Quality issues span maintainability, configuration, performance, testing, UI/UX and documentation as well as functional correctness.","role":"evidence","support":["Maintainability and readability account for 11.8% of instances.","Maintainability was mentioned in 95% of interviews and performance in 65%."]},
+ {"id":"K4.2","claim":"Developers can use the taxonomy to inform code review and testing of AI-generated code.","role":"evidence","evidenceGap":"The study does not test whether using the taxonomy improves review or testing outcomes."}
+]}
+],
+"notes":[
+"Inter-annotator agreement on initial coding was low: identical label sets in 40% to 42% of cases, rising to 65% to 81% at root level.",
+"Commit mining misses silent fixes, conversations are limited to ChatGPT, and interview findings are bounded by 20 self-selected participants.",
+"The authors hedge the most-comprehensive claim as to the best of their knowledge.",
+"Coverage percentages compare taxonomies of very different granularity, so the breadth comparison partly reflects granularity."
+]
+}

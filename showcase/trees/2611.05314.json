@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Asad et al., Noisy Issues, Noisy Results: Mislabeling in Information Retrieval-based Bug Localization (arXiv 2611.05314)"
+  },
+  "scqa": {
+    "situation": "IRBL techniques are evaluated on benchmarks built from issues that issue trackers label as bugs, on the assumption that the labels are correct.",
+    "complication": "Earlier work found that about a third of bug-labeled issues are not bugs, and prior IRBL studies of this were small, covered only traditional techniques, and ignored dataset overlap in their statistics.",
+    "question": "How prevalent are mislabeled issues in IRBL benchmarks, and do they distort the evaluation of IRBL techniques?",
+    "answer": "IRBL evaluation data should be checked for mislabeled issues and cleaned of them, because they are widespread and inflate the measured performance of every technique."
+  },
+  "governingThought": "IRBL evaluation data should be checked for mislabeled issues and cleaned of them, because they are widespread and inflate the measured performance of every technique.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Mislabeled issues are widespread in IRBL benchmark datasets.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Roughly a third of the issues in five benchmarks spanning more than a decade are non-bugs.",
+          "role": "evidence",
+          "support": [
+            "Non-bug shares range from 29.01% to 44.01% across Zhou et al., Ye et al., Bench4BL, GHRB and BeetleBox, averaging 34.82%.",
+            "The five datasets hold more than 55,000 issue reports; the recent GHRB and BeetleBox datasets are also affected."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The GenTag classifier that produced these counts is accurate enough to trust.",
+          "role": "evidence",
+          "support": [
+            "On Herzig et al.'s 5,591 hand-labeled issues GenTag reaches a weighted F1 of 0.90, against 0.78 for the GPT-like baseline and 0.85 for the variant that follows Herzig's guidelines unchanged.",
+            "On 382 issues sampled from the five benchmarks and labeled by two authors (Krippendorff's alpha 0.842), GenTag reaches a weighted F1 of 0.93."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Mislabeled test issues inflate the measured performance of all six IRBL techniques.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Removing non-bug reports from the test set lowers every technique's score.",
+          "role": "evidence",
+          "support": [
+            "MRR falls by 4.68% to 21.74% (VSM -21.74%, DreamLoc -4.68%), with p<0.001 for all six techniques and effect sizes of 0.15 to 0.26.",
+            "Accuracy@1 falls by 5.40% (GenLoc) to 29.26% (VSM)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The drop is robust to random GenTag classification errors.",
+          "role": "evidence",
+          "support": [
+            "In a Monte Carlo test with 25,000 perturbed datasets and false-positive and false-negative rates up to 10%, significance at p<0.05 held in 100% of trials for every technique."
+          ],
+          "evidenceGap": "The reported 95% intervals for VSM, BLUiR and DreamLoc have positive upper bounds (for example VSM -22.17% to 16.52%), which contradicts the text's statement that all bounds stay negative."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Non-bug reports are easier to localize, most of all for the lexical VSM technique.",
+          "role": "evidence",
+          "support": [
+            "Non-bug reports are about a third of the benchmark but make up 53% of VSM's correct top-1 results, against 37% to 41% for the other five techniques.",
+            "One non-bug report asking for a UI label change names a term that appears in the source file, so VSM ranks that file high."
+          ],
+          "evidenceGap": "The lexical-match explanation rests on one illustrated case and an unquantified manual examination."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Cleaning historical and training data should be treated separately, because its effect depends on the technique.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Cleaning historical or training data moves the three history-dependent techniques in different directions.",
+          "role": "evidence",
+          "support": [
+            "MRR changes by -0.96% for BugLocator and +0.30% for BRTracer, but by -6.98% for DreamLoc, whose Accuracy@1 falls 12.10%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Deep learning techniques such as DreamLoc benefit from the extra training data even when some of it is mislabeled.",
+          "role": "evidence",
+          "evidenceGap": "The paper offers this only as a possible explanation, tests it with no experiment, and calls the underlying reasons beyond its scope."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Mislabeling leaves the ranking of techniques intact but changes how large their differences look.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Significance and direction of the pairwise comparisons do not change after cleaning.",
+          "role": "evidence",
+          "support": [
+            "14 of 15 technique pairs differ significantly on both the original and test-cleaned data; BLUiR versus BRTracer is insignificant on both (p=0.060 and p=0.243).",
+            "GenLoc keeps a significant advantage over all other techniques on both datasets."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Effect sizes between techniques shift after cleaning, widening some gaps and narrowing others.",
+          "role": "evidence",
+          "support": [
+            "VSM's gap to DreamLoc grows from 0.89 to 0.91, and DreamLoc's edge over BugLocator grows from 0.22 to 0.26.",
+            "GenLoc's effect size against VSM falls from 0.74 to 0.71 and against DreamLoc from 0.16 to 0.13."
+          ],
+          "evidenceGap": "Most shifts are 0.01 to 0.04, and the paper runs no test that these changes differ from zero, so it does not show they are more than noise."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Inflated localization scores matter in practice, beyond benchmarking.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Even small rank losses raise developers' debugging effort.",
+          "role": "evidence",
+          "support": [
+            "83.01% of practitioners consider a bug localized when the correct file appears in the top five results.",
+            "File-level localization is coarse, so a lower-ranked correct file means more files to inspect."
+          ],
+          "evidenceGap": "The effect sizes in this study are mostly small, and the paper does not measure developer effort."
+        },
+        {
+          "id": "K5.2",
+          "claim": "Automated program repair tools calibrated on noisy localization results may produce invalid patches.",
+          "role": "example",
+          "evidenceGap": "The paper gives a hypothetical case of an APR tool built on GenLoc and runs no experiment on repair."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The impact analysis uses one dataset (Ye et al., Java projects) and six techniques, and the paper says the findings may not generalize to other languages, industrial systems or other techniques.",
+    "GenTag errors may correlate with issue traits that also affect localization difficulty; the Monte Carlo test flips labels at random and does not cover this, as the paper itself acknowledges.",
+    "The paper attributes its larger effects than earlier studies to its larger benchmark, but does not test this explanation.",
+    "The tree maps the paper's own point; the paper states no cleaning procedure beyond removing GenTag-flagged non-bug reports."
+  ]
+}

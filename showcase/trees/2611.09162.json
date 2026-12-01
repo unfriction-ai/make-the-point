@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Rethinking Requirement-to-Code Traceability Through Single-Agent and Multi-Agent Approaches"
+  },
+  "scqa": {
+    "situation": "Requirements-to-code traceability is usually done with a retrieval-and-classification pipeline, and modern LLMs now have much larger context windows.",
+    "complication": "Retrieval caps recall because files it misses cannot be recovered later.",
+    "question": "How should requirement-to-code trace links be recovered now that whole repositories fit in an LLM context?",
+    "answer": "Reason over the whole repository with an LLM instead of retrieving first, and use multi-agent debate to recover precision, which gives the best balance of precision and recall."
+  },
+  "governingThought": "Reason over the whole repository with an LLM instead of retrieving first, and use multi-agent debate to recover precision, which gives the best balance of precision and recall.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Retrieval-and-classification pipelines cap recall because files the retriever misses are never reconsidered.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Retrieval alone caps achievable recall at 59.5% on average on the benchmarks.",
+          "role": "evidence",
+          "support": ["The conclusion reports a 59.5% average recall ceiling for retrieval across the three datasets."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Retrieval misses files whose vocabulary differs from the requirement, and pairwise checks cannot recover them through dependencies.",
+          "role": "evidence",
+          "support": ["In the eTour UC53 example, existing approaches find 2 of 6 files and miss 4 because of the terminology gap."],
+          "evidenceGap": "One use case illustrates the mechanism; the paper does not measure how often it causes misses."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A single agent that reads the whole repository (TRACER) recovers far more true links.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "TRACER with the comprehensive prompt reaches 80.9% average recall, 38.6 pp above the retrieval-based baseline.",
+          "role": "evidence",
+          "support": ["Baseline LiSSA scores P = 43.6%, R = 42.3%, F2 = 41.5%; TRACER (P2) scores P = 17.8%, R = 80.9%, F2 = 46.3%.", "TRACER exceeds the retriever's recall ceiling on every dataset."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The recall gain costs precision and validation effort, which the authors judge acceptable.",
+          "role": "evidence",
+          "support": ["Precision drops 25.8 pp and validation cost rises from 1.5-4.7% to 7.2-17.0% of candidate links.", "Unrecovered true links fall from 49.7% to 19.1% when moving from P1 to P2."],
+          "evidenceGap": "That the extra effort is acceptable is the authors' argument; no analyst study is reported."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Multi-agent debate (DEBATER) gives the best precision-recall balance.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "DEBATER with the comprehensive prompt reaches 24.5% precision and 71.0% recall at 49.5% F2.",
+          "role": "evidence",
+          "support": ["It gains 6.7 pp precision and loses 9.9 pp recall against TRACER with the same prompt.", "It cuts links to validate by about 30% on eTour and iTrust and halves them on Dronology."],
+          "evidenceGap": "The reported F2 gains over the state of the art differ between the abstract (7.5 pp, 2.7 pp) and the conclusion (8.0 pp, 3.2 pp)."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Self-correction (CORRECTOR) is less attractive because it cannot recover links missed in the first pass.",
+          "role": "evidence",
+          "support": ["CORRECTOR gains only 3.1 pp F2 over TRACER (49.4% vs 46.3%), recall falls from 80.9% to 66.5%, and its cost is higher."]
+        },
+        {
+          "id": "K3.3",
+          "claim": "DEBATER is better when evidence is indirect, conflicting or distributed, while TRACER is better when evidence is explicit.",
+          "role": "evidence",
+          "support": ["Manual inspection of 57 eTour use cases, 105 iTrust use cases and 57 Dronology requirements."],
+          "evidenceGap": "The qualitative analysis is the authors' own manual reading, with no rater agreement or pattern counts in the text read."
+        }
+      ]
+    }
+  ],
+  "prose": "Reason over the whole repository with an LLM instead of retrieving first, and use multi-agent debate to recover precision, which gives the best balance of precision and recall. Retrieval caps recall at 59.5% because missed files are never reconsidered. A single agent over the full repository reaches 80.9% recall at a cost in precision. Debate recovers part of the precision and reduces validation effort.",
+  "notes": [
+    "Results rely primarily on GPT-5 and on three Java benchmarks; the authors flag limited generalizability.",
+    "Validation cost assumes equal inspection effort per link, so it only approximates reviewer workload.",
+    "The comparison baseline is the authors' own re-implementation of LiSSA, not the original release.",
+    "The Dronology dataset used differs from the one in the original LiSSA evaluation.",
+    "The paper picks DEBATER with the comprehensive prompt for its recall, although the conservative prompt has the higher F2 (50.8% vs 49.5%)."
+  ]
+}

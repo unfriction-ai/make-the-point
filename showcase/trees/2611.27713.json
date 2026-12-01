@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "MetaRigor (arXiv 2611.27713): LLM workflow framework for verifiable end-to-end meta-analysis; main text read, appendices only partly."},
+  "scqa": {
+    "situation": "LLM agents increasingly automate stages of systematic review and meta-analysis.",
+    "complication": "Reports, studies and target results do not map one-to-one, so a correct number can be attached to the wrong result and the error flows into later stages.",
+    "question": "How can an automated meta-analysis pipeline stay verifiable from evidence acquisition to final manuscript?",
+    "answer": "Keeping explicit result identity, decision boundaries and provenance across every stage, as MetaRigor does, improves the accuracy and verifiability of LLM-driven evidence synthesis."
+  },
+  "governingThought": "Keeping explicit result identity, decision boundaries and provenance across every stage, as MetaRigor does, improves the accuracy and verifiability of LLM-driven evidence synthesis.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Misaligned result identity is the core failure in automated meta-analysis because it propagates downstream.",
+      "children": [
+        {"id": "K1.1", "role": "reason", "claim": "A correct number does not guarantee the right result, since one outcome is reported under many comparisons, populations, time points and analysis conditions.",
+         "support": ["Information from one study can be spread across the primary report, supplements, registry records and later publications.", "The same outcome may be reported under different comparisons, populations, time points and analysis conditions."]},
+        {"id": "K1.2", "role": "example", "claim": "Traced outputs show identity mismatches and numerical errors reaching statistical inputs and final reports.",
+         "support": ["OpenHands CLI assigned in-hospital mortality (42/178 vs. 44/174) to the 90-day mortality target; MetaRigor chose 68/177 vs. 71/171.", "meta-pipe reported 58 events against a reference value of 36 for one trial, and the error carried into statistics and the manuscript."],
+         "evidenceGap": "Two hand-picked cases from the traced reviews illustrate propagation; they do not show how often it happens."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "MetaRigor preserves identity and bounds decisions through three mechanisms.",
+      "children": [
+        {"id": "K2.1", "role": "reason", "claim": "Study × Target units index every result by study, comparison, population, outcome, time point and analysis conditions.",
+         "support": ["Partial, missing and ambiguous results are kept as such rather than merged across time points or populations.", "Unresolved study identities stay unresolved instead of being forced into a packet."]},
+        {"id": "K2.2", "role": "reason", "claim": "Task Contracts and programmatic rules split work between model interpretation and program execution.",
+         "support": ["Models interpret study context; programs enumerate candidates, compute, verify sources and run formalized rules such as RoB 2 aggregation and GRADE imprecision.", "GRADE overall certainty is bounded by a program-computed downgrade interval [L, U] that the model's proposed value must satisfy."]},
+        {"id": "K2.3", "role": "reason", "claim": "Source Anchors bind each output to a retrievable source location.",
+         "support": ["Each anchor stores source identifier, location, retrieved text and hashes; parse, boundary and retrieval failures are logged as issues."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Controlled and end-to-end evaluations show MetaRigor outperforming baselines.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Stage-level results lead on most primary metrics.",
+         "support": ["DE F1 86.29%, recall 87.18%, field accuracy 88.89%.", "RoB high-risk recall 69.23% versus 30.77% (Codex CLI), 46.15% (OpenHands CLI) and 7.69% (meta-pipe).", "EC domain agreement 80.20% with downgrade MAE 0.413."]},
+        {"id": "K3.2", "role": "evidence", "claim": "Generated manuscripts score highest in human evaluation.",
+         "support": ["Human score 86.00 versus 77.50 (OpenHands CLI), 68.13 (meta-pipe) and 57.25 (Codex CLI).", "Luna and DeepSeek judges also ranked MetaRigor first."]},
+        {"id": "K3.3", "role": "evidence", "claim": "A seven-case end-to-end run shows the best factual F1.",
+         "support": ["MetaRigor got 1,539 of 2,133 reference facts right: F1 77.01%, precision 82.56%, recall 72.15%.", "That F1 is 9.78, 25.18 and 28.67 points above Codex CLI, OpenHands CLI and meta-pipe."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "The Task Contract and Code Logic each carry weight, at different stages.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "Removing the Task Contract hurts extraction, RoB and manuscript quality.",
+         "support": ["DE F1 fell from 86.29% to 81.61%.", "RoB domain agreement fell from 71.25% to 48.75%.", "MS composite fell from 89.63 to 71.96."]},
+        {"id": "K4.2", "role": "evidence", "claim": "Removing Code Logic hurts risk-of-bias detection, certainty rating and manuscript quality.",
+         "support": ["RoB high-risk recall fell from 69.23% to 15.38%.", "EC downgrade MAE rose from 0.413 to 0.600.", "MS composite fell to 71.63."]}
+      ]
+    }
+  ],
+  "notes": [
+    "Reference annotations came from two researchers on the authors' own benchmark, and the code is hosted anonymously.",
+    "Sample sizes differ widely by stage: RoB uses 7 cases, the end-to-end test 7 cases, MS 10 manuscripts, EC 100 analyses.",
+    "Wins are not uniform: Codex CLI is close on DE F1 (84.62%), and Manalyzer has higher DE precision (98.44%) with far lower recall.",
+    "The causal link from identity preservation to better scores rests on ablations of the Task Contract and Code Logic, not on isolating Study × Target or Source Anchors.",
+    "The paper lists limits itself: RoB aggregation does not handle multiple Some-concerns domains jointly warranting High risk, and the EC imprecision rule covers only binary RR/OR outcomes.",
+    "Only the main text and the start of the appendices were read; later appendices (G, H) were not."
+  ]
+}

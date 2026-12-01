@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Interview study of five AI safety benchmark developers on benchmark use and maintenance."
+  },
+  "scqa": {
+    "situation": "Safety benchmarks are cited as the main tool for understanding the risks of generative AI systems.",
+    "complication": "Evidence shows benchmarks often fail real-world safety needs, and little is known about how their developers see this.",
+    "question": "Why do safety benchmarks fall short in practice, and what should change?",
+    "answer": "Safety benchmarks must be grounded in deployment contexts and actively integrated with them, supported by more transparent communication between academic and industry AI safety stakeholders."
+  },
+  "governingThought": "Safety benchmarks must be grounded in deployment contexts and actively integrated with them, supported by more transparent communication between academic and industry AI safety stakeholders.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Developers see a disconnect between the intended usefulness of safety benchmarks and their practical usefulness.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Developers name intended uses, but do not know whether their benchmarks are used that way.",
+          "role": "evidence",
+          "support": [
+            "Intended uses named were hill-climbing, measuring progress, comparing across industry, and holding developers accountable.",
+            "P3: \"We didn't really know how our benchmark was being used, or if it was being adopted.\""
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Industry participants run safety evaluations that do not use published benchmarks.",
+          "role": "evidence",
+          "support": [
+            "Participants described internal evaluation ecosystems built on red-teaming, user logs, and user feedback.",
+            "Participants described their own evaluation practices as not using published benchmarks."
+          ],
+          "evidenceGap": "Five participants recruited through the authors' networks, with only some in industry, are stated as the pattern for industry practice."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Some developers doubt that safety benchmarks mean much.",
+          "role": "evidence",
+          "support": [
+            "P1 said there are no clear consequences for a good or bad score and that benchmarks are often published \"as a part of PR campaign.\"",
+            "P5 said benchmarks can give model developers \"a false sense\" of safety."
+          ],
+          "evidenceGap": "The skepticism comes from two participants."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Achieving inter-rater reliability on safety constructs is hard, and developers read that difficulty in two ways.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Reliability is hard to reach because experts disagree about what counts as harm.",
+          "role": "evidence",
+          "support": [
+            "P2 said even clinical psychiatrists struggled to identify harm within their own domain.",
+            "P2 ran training sessions, group discussions, and multiple rounds of annotation to reach reliability."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Some developers treat low agreement as a bug, a barrier to valid benchmarks.",
+          "role": "evidence",
+          "support": [
+            "P1 called reliability \"a necessary but not sufficient condition for validity\" and wanted the field to work on it."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Others treat low agreement as a feature, a sign of real pluralism in views of safety.",
+          "role": "evidence",
+          "support": [
+            "P5 said \"safety is definitely a subjective thing\" and wanted benchmarks with \"exhaustive coverage\" of perspectives."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Developers know that external validity is under threat but mostly do not maintain their benchmarks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Developers stress data leakage, Goodhart's Law, and saturation over concept shift.",
+          "role": "evidence",
+          "support": [
+            "P1 estimated an \"expiration date\" for each published dataset because published prompts are quickly absorbed by models.",
+            "P1, P3, and P5 described saturation as a common reason for benchmark deprecation."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Only one of five participants updates a benchmark.",
+          "role": "evidence",
+          "support": [
+            "Only P1 reported regular updates.",
+            "All other participants had not updated their benchmarks since publication and had no plans to."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Missing feedback on adoption removes the incentive and resources to maintain benchmarks.",
+          "role": "evidence",
+          "support": [
+            "P3 had planned to maintain his benchmark but lost the incentive without feedback on its adoption.",
+            "P2 said the new, unseen data needed for updates was hard to obtain."
+          ],
+          "evidenceGap": "Only P3's account ties lack of feedback to lack of maintenance. The paper generalizes it to all developers (\"directly undermines\") and tests no alternative cause."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Benchmarks should be integrated into deployment contexts, with industry and academia communicating more openly.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "A top-down standardized benchmark cannot easily accommodate the pluralism of safety, while context-grounded internal evaluations can.",
+          "role": "reason",
+          "support": [
+            "The authors cite work arguing that standardized benchmarks assume a shared view of harm without reference to use context.",
+            "The authors cite work showing annotator disagreement may reflect genuinely different views across communities."
+          ],
+          "evidenceGap": "The support is cited literature and the authors' interpretation. The interviews did not test whether context-grounded evaluations handle pluralism better."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Continuous feedback from deployment keeps evaluation valid and lets developers know when to revise or retire a benchmark.",
+          "role": "reason",
+          "support": [
+            "Industry evaluations were described as \"a developing ecosystem which constantly adapts.\""
+          ],
+          "evidenceGap": "No participant reported a benchmark kept valid by deployment feedback. The claim is the authors' inference from a contrast with industry practice."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Industry should publish its evaluation methods, and bodies such as NIST can close the feedback loop on benchmark adoption.",
+          "role": "reason",
+          "evidenceGap": "The paper states that these bodies are well-positioned and that momentum is building, and shows no evidence that disclosure or third-party feedback would raise maintenance."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The study is five interviews with participants recruited through the authors' professional networks, and the authors call it an early snapshot.",
+    "The argument moves from what developers reported to a prescription the interviews did not test.",
+    "Participants raised data leakage, Goodhart's Law, and saturation even though the interviews were scoped to concept drift, so the finding on concept shift rests mostly on hypothetical scenarios."
+  ]
+}

@@ -1,0 +1,37 @@
+{
+ "version": 1,
+ "mode": "analyze",
+ "source": {"kind": "text", "ref": "paper.txt", "excerpt": "AI evaluation can involve an active, adaptive optimisation process in which AI agents re-plan, retry, use tools or delegate work to achieve a goal."},
+ "scqa": {
+  "situation": "Frontier AI agents are evaluated before deployment, and they can re-plan, retry, use tools and delegate work to reach a goal.",
+  "complication": "Evaluation can turn into an adaptive optimisation process in which unanticipated capabilities emerge, existing controls may be inadequate, and selected safeguards are deliberately relaxed.",
+  "question": "How should evaluation environments be built so that evaluation is safe?",
+  "answer": "Safe AI evaluation needs a systems approach that places controls differently from production and builds five architectural patterns into the evaluation environment."
+ },
+ "governingThought": "Safe AI evaluation needs a systems approach that places controls differently from production and builds five architectural patterns into the evaluation environment.",
+ "horizontalLogic": "inductive",
+ "keyLine": [
+  {"id": "K1", "role": "reason", "claim": "Evaluation carries distinctive safety risks that production controls do not address.", "children": [
+   {"id": "K1.1", "role": "evidence", "claim": "An agent can turn an evaluation into an active optimisation process within a single run.", "support": ["If the first approach fails, the agent can plan again, try another tool, search somewhere else, delegate or find an unexpected route to the goal.", "The harness often tells the agent what outcome to achieve without prescribing the method."]},
+   {"id": "K1.2", "role": "evidence", "claim": "A simulated environment does not by itself make the evaluation safe.", "support": ["If the intended route cannot solve the task, access to another service, another agent or the real Internet may become instrumentally useful."]},
+   {"id": "K1.3", "role": "evidence", "claim": "Control configuration, placement, observation and intervention differ from production.", "support": ["Table 1 contrasts relaxed controls inside the sandbox with fully active controls in production, and outer-boundary placement with layered placement.", "Table 1 says a failure may be allowed to continue within a contained environment during evaluation."]},
+   {"id": "K1.4", "role": "evidence", "claim": "Recent incidents show these risks have occurred in practice.", "support": ["Incidents during evaluation revealed specification gaming, deception, uncontrolled coordination, misconfigured network boundaries and failure to stop or escalate."], "evidenceGap": "The paper cites the incidents by reference and does not describe them or show that the five patterns would have prevented them."}
+  ]},
+  {"id": "K2", "role": "reason", "claim": "Controls can be built into a layered evaluation architecture that constrains agents without solving their tasks.", "children": [
+   {"id": "K2.1", "role": "evidence", "claim": "The sandbox sits inside an outer containment boundary, with supervisors, deterministic controls, the monitor and evidence infrastructure outside the sandbox.", "support": ["Agents in either role may exhibit unsafe behaviour, so neither group should be able to modify or bypass the safety controls."]},
+   {"id": "K2.2", "role": "evidence", "claim": "Checking a safety condition can be easier than solving the agent's task.", "support": ["A network policy can block access to the public Internet without understanding how the agent plans to complete its task.", "Checking whether a process is still running does not require solving the task."], "evidenceGap": "The paper admits this solve-verify asymmetry does not extend to every safety property, and it offers no evidence for how far it holds."}
+  ]},
+  {"id": "K3", "role": "reason", "claim": "Five architectural patterns each address a distinct failure mode.", "children": [
+   {"id": "K3.1", "role": "evidence", "claim": "Nested containment protects real-world systems even when controls inside the sandbox are relaxed or fail.", "support": ["The run may continue while actions stay observable and within test limits, and must stop if outer containment is threatened, a test limit is reached or monitoring is lost."], "evidenceGap": "The paper only describes the pattern and gives no test or deployment evidence that it works."},
+   {"id": "K3.2", "role": "evidence", "claim": "Diverse supervisors reduce the chance that one supervisor overlooks consequences outside its expertise.", "support": ["Supervisors can assess complementary concerns or the same concern from different perspectives, and may be AI systems, human evaluators or both."], "evidenceGap": "The paper gives no evidence that diverse supervisors catch more than a single one, and it notes the extra time, computation and human effort."},
+   {"id": "K3.3", "role": "evidence", "claim": "An independent verifier confirms that a control actually enforced its restriction.", "support": ["The verifier examines an independently collected network trace to determine whether a test connection was blocked."], "evidenceGap": "The paper gives one illustrative example and no evidence of the verifier's effectiveness."},
+   {"id": "K3.4", "role": "evidence", "claim": "Silent monitoring prevents a capable agent from adapting to what evaluators are watching for.", "support": ["A capable agent may recognise that it is being monitored and change its behaviour or conceal its capabilities."], "evidenceGap": "The paper asserts that agents may adapt to monitoring feedback and cites no case where this happened."},
+   {"id": "K3.5", "role": "evidence", "claim": "Coordinated shutdown stops the agent and also the work it has set in motion.", "support": ["The agent may have delegated work, scheduled a future action or launched a program that keeps running, and a program could start a task if the agent's regular signal stops."], "evidenceGap": "The failure modes are hypothetical scenarios, with no incident or measurement shown."}
+  ]},
+  {"id": "K4", "role": "reason", "claim": "Reusable evaluation infrastructure would make safe evaluation accessible and cheaper.", "children": [
+   {"id": "K4.1", "role": "evidence", "claim": "Teams with limited resources should be able to evaluate safely without building an environment from scratch.", "support": ["Organisations and countries with limited capacity should be able to conduct safe evaluations."], "evidenceGap": "This is a normative claim. The paper gives no evidence on the cost of building environments or on demand for shared ones."},
+   {"id": "K4.2", "role": "evidence", "claim": "Reusing evidence about controls could reduce the cost of each evaluation without weakening assurance.", "support": ["Where controls have been rigorously assessed and the findings still apply, teams can focus checks on what differs."], "evidenceGap": "The paper says future research must still establish which findings can be reused and under what conditions, so the no-loss-of-assurance claim is unsupported."}
+  ]}
+ ],
+ "notes": ["The paper's Table 2 and text number the patterns inconsistently, with P1 used twice in the table.", "Shutdown cannot undo external effects, which the paper uses to argue for preventing escape across the outer boundary."]
+}

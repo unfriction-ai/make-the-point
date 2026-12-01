@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.05901, Retrieval Supersedes Scale: log level prediction via multiplex socio-technical context (abstract, introduction, RQ summaries)"},
+  "scqa": {
+    "situation": "LLMs predict log levels using in-context examples that are usually sampled at random.",
+    "complication": "Logging conventions vary by component and team, and random examples give median AUCs of only 0.56 to 0.76.",
+    "question": "How should in-context examples be chosen to predict log levels accurately and cheaply?",
+    "answer": "Retrieve in-context examples from clusters that combine code functionality and file ownership, and use small self-hosted frozen LLMs instead of larger or commercial models."
+  },
+  "governingThought": "Retrieve in-context examples from clusters that combine code functionality and file ownership, and use small self-hosted frozen LLMs instead of larger or commercial models.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Random, diversity-first example sampling overlooks that logging conventions differ by component and team.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Files that share owners or functionality share logging conventions.",
+          "role": "example",
+          "support": [
+            "Kubernetes SIG-Auth maintains authentication files in different components that may share conventions because the same people write them.",
+            "Hadoop's RetryInvocationHandler and Yarn's RequestHedgingRMFailoverProxyProvider both log each retry attempt at DEBUG."
+          ],
+          "evidenceGap": "Two hand-picked examples illustrate the idea but do not measure how widely conventions follow ownership or functionality."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Retrieval by functionality and ownership clusters improves AUC over existing approaches.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The combined multiplex approach beats random-example LLM baselines.",
+          "role": "evidence",
+          "support": [
+            "Across four LLMs and ten Java projects, median AUC is 0.83 to 0.97, a median gain of 0.07 over random baselines.",
+            "The gain is statistically significant by Wilcoxon test at alpha 0.01."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Each signal helps on its own, and combining them helps more.",
+          "role": "evidence",
+          "support": [
+            "Ownership-only clusters add a median 0.02 AUC and functionality-only clusters add 0.05, both significant.",
+            "The combination outperforms the stronger single signal on all ten projects."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Frozen LLMs with this retrieval exceed supervised log level predictors.",
+          "role": "evidence",
+          "support": [
+            "Median AUC exceeds DeepLV by 0.12 and ordinal regression by 0.19."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Precise retrieval matters more than model scale, so small self-hosted models are the better choice.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A 7B model with multiplex retrieval outperforms leading commercial models.",
+          "role": "evidence",
+          "support": [
+            "The 7B model reaches an average AUC of 0.89, 0.10 above GPT-4o and 0.16 above DeepSeek-V3.2."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Scaling up to a 34B model gives little accuracy for a large cost.",
+          "role": "evidence",
+          "support": [
+            "The 34B model adds only 0.01 AUC at a 322% increase in operational cost."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Only the abstract, introduction and RQ summaries were read; method details and threats to validity were not checked.",
+    "The paper says its results prove that retrieval supersedes scale. The evidence covers ten Java projects and the models tested, so this is a strong generalization.",
+    "The ownership-only gain of 0.02 is small next to the functionality-only gain of 0.05, so most of the benefit comes from functionality and from combining the signals."
+  ]
+}

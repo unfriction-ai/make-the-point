@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Brucker and Stell, Interval-based Verification of Neural Networks: Formally Verified! (arXiv 2611.37975)"
+  },
+  "scqa": {
+    "situation": "Neural networks are wanted in safety-critical systems, which requires formal verification, and interval-based methods suit properties expressed as output bounds.",
+    "complication": "Existing verifiers rest on informal arguments and hand-written, heavily optimised C code, so a soundness bug could yield a false safety guarantee.",
+    "question": "How can interval-based neural network verification be given formal correctness guarantees?",
+    "answer": "Mechanising interval-based neural network verification in Isabelle/HOL, with proven soundness and a pipeline that does not trust its generated code, gives a formally verified methodology, shown on ACAS Xu."
+  },
+  "governingThought": "Mechanising interval-based neural network verification in Isabelle/HOL, with proven soundness and a pipeline that does not trust its generated code, gives a formally verified methodology, shown on ACAS Xu.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Interval-based verification is proven sound in Isabelle/HOL through three properties of the network prediction function.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Interval extension holds, so the interval network over-approximates the real-valued network.",
+          "role": "evidence",
+          "support": [
+            "Proved by structural induction over layer types, composing input, output, activation and dense layers.",
+            "The theorem interval_predict_correct states the real network's output lies inside the interval network's output."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Inclusion isotonicity holds, so subdividing input intervals gives tighter bounds.",
+          "role": "evidence",
+          "support": [
+            "Proved compositionally per layer and then for whole networks inside a locale.",
+            "Proved for activation functions such as Identity, ReLU, Sigmoid and SoftMax."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Lipschitz continuity holds, so refinement converges.",
+          "role": "evidence",
+          "support": [
+            "ReLU is shown to be 1-Lipschitz and dense layers compose with constant C times D.",
+            "The network constant is bounded by the product of each layer's weight norm and activation constant.",
+            "Excess width after N equal subdivisions is bounded by 2L times w(X) over N, taken from prior work."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The pipeline's soundness does not depend on the generated Haskell code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Isabelle re-checks every computed partition, so an incorrect external computation cannot cause unsoundness.",
+          "role": "evidence",
+          "support": [
+            "The check_intervals predicate proves the splits cover the original input region.",
+            "A second lemma proves the safety property over all sub-intervals; both proofs run by eval."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Unsafe optimisations, including mapping reals to IEEE754 doubles, do not affect the verification results.",
+          "role": "evidence",
+          "support": [
+            "The authors state the double mapping is unsound in general but the splitting is re-checked in Isabelle."
+          ],
+          "evidenceGap": "The re-check covers the partition cover, but the paper does not show that the property check itself is unaffected by the float mapping when it runs in Isabelle."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The ACAS Xu case study shows the methodology is practically applicable.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Most generated goals were verified, producing machine-checked proofs.",
+          "role": "evidence",
+          "support": [
+            "63 of 86 network-property combinations were verified, giving 126 machine-checked proofs.",
+            "104 proofs (52 combinations) finished within 75 minutes of total processing time.",
+            "The remaining 22 proofs (11 combinations) took up to about 9 hours."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Eisbach methods keep proof effort constant per network regardless of scale.",
+          "role": "evidence",
+          "support": [
+            "The same method pattern is applied across all 45 networks for both properties."
+          ],
+          "evidenceGap": "No measurement of proof effort or time is given, and all 45 networks share one architecture, so constant cost at larger scale is asserted."
+        },
+        {
+          "id": "K3.3",
+          "claim": "The framework applies beyond ReLU networks and beyond ACAS Xu.",
+          "role": "evidence",
+          "support": [
+            "Properties are proved for Identity, ReLU and Softplus, and a further case study with nonlinear activations is cited."
+          ],
+          "evidenceGap": "The authors say the end-to-end evaluation exercises only ReLU, and the further case study is mentioned in one sentence with no results."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The remaining limits concern scale and floating point, not the soundness of the methodology.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Performance is limited by the memory use of generated code and the size of the partition, and better splitting strategies would help.",
+          "role": "evidence",
+          "support": [
+            "The authors say the limit appears to be memory inefficiency of the generated Haskell code, driven by the number of splits.",
+            "Required subdivision precision grows multiplicatively with network depth."
+          ],
+          "evidenceGap": "The authors hedge that further investigation is needed, and the proposed splitting strategies are not implemented or tested."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Correctness is shown for mathematical reals, not for IEEE754 floating-point execution.",
+          "role": "evidence",
+          "support": [
+            "IEEE754 operations are not inclusion isotonic and lack associativity.",
+            "The authors call bridging this gap non-trivial future work."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper's own correctness theorem is built from interval extension and inclusion isotonicity; Lipschitz continuity is used only for the convergence bound, which comes from prior work.",
+    "The title claims the verification is formally verified, but the guarantee holds over mathematical reals and the verified tool's output is checked, not the Haskell code itself.",
+    "The method is sound but not complete, and 23 of 86 combinations were not verified; the paper does not say why.",
+    "The comparison with related tools is qualitative; no performance comparison is offered, and the authors disclaim competitive performance."
+  ]
+}

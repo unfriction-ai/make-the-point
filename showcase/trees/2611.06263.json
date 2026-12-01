@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "CLEAR: Structured Specifications for Controllable Long-Horizon ML Research Engineering (arXiv 2611.06263)"
+  },
+  "scqa": {
+    "situation": "LLM agents increasingly automate ML research engineering, from code development to research reproduction.",
+    "complication": "Existing systems couple research interpretation directly with code generation and execution, so errors cascade and repair means costly end-to-end regeneration.",
+    "question": "How can long-horizon ML research engineering be made controllable, reliable and cost-efficient?",
+    "answer": "Inserting an explicit, human-verifiable structured specification layer between research artifacts and code makes long-horizon ML research engineering controllable and gives a favorable performance-cost trade-off."
+  },
+  "governingThought": "Inserting an explicit, human-verifiable structured specification layer between research artifacts and code makes long-horizon ML research engineering controllable and gives a favorable performance-cost trade-off.",
+  "horizontalLogic": "deductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing agents fail because research artifacts are not executable specifications and no explicit intermediate representation exists.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Ambiguities resolved implicitly during generation embed early interpretation errors in downstream code and execution states.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this failure mode and does not measure cascading errors in the baseline systems."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Without localized state, recovery regenerates large portions of the workflow, which raises cost and makes repair unstable.",
+          "role": "reason",
+          "evidenceGap": "The paper states this about existing systems without quantifying how much they regenerate."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "CLEAR supplies the missing layer through three linked mechanisms.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Document-to-specification parsing turns heterogeneous inputs into a machine-oriented specification and a human-readable summary that users can review.",
+          "role": "reason",
+          "support": [
+            "Parsing extracts text, formulas, tables and figures, packages them as traceable evidence units, and has the planning model synthesize the specification.",
+            "An optional checkpoint lets users correct the summary before code generation."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Specification-bounded subtasks let a strong planner direct a variable number of low-cost coding workers.",
+          "role": "reason",
+          "support": [
+            "The planning model decomposes the work into n subtasks, and independent subtasks run in parallel.",
+            "More complex workflows activate more workers; simpler ones use fewer."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "A lifecycle harness localizes failures and repairs only the affected components.",
+          "role": "reason",
+          "support": [
+            "The harness tracks specification, generation, execution, failure and repair states, plus runtime, tokens and cost.",
+            "A persistent queue allows pause, resume and recovery from interruptions."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Experiments show CLEAR achieves a favorable performance-cost trade-off and that the specification layer drives it.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "On PaperBench CLEAR is much cheaper than comparable agents while giving up little score.",
+          "role": "evidence",
+          "support": [
+            "CLEAR scores 29.87 at an average $7.91 per paper.",
+            "Against AiScientist with GLM, cost is down 35.2% and the score is 3.86 points lower.",
+            "Against IterAgent with GLM, cost is $7.91 versus $54.90 with a higher score.",
+            "Against BasicAgent with GLM, the score rises from 22.58 to 29.87 for $3.01 more per task."
+          ],
+          "evidenceGap": "CLEAR uses Claude models while the baselines use Gemini or GLM, so the comparison confounds the framework with the backbone, and the paper calls AiScientist the same model family."
+        },
+        {
+          "id": "K3.2",
+          "claim": "On MLE-Bench Lite CLEAR is competitive and needs fewer repair iterations.",
+          "role": "evidence",
+          "support": [
+            "All 22 tasks gave valid submissions, 86.36% scored above the median, and 77.27% won any medal.",
+            "On Detecting Insults, CLEAR reached validation AUC 0.982 in 35 iterations versus 48 for AiScientist."
+          ],
+          "evidenceGap": "The iteration saving comes from one task. AiScientist with GLM reaches 81.82% Any Medal, above CLEAR's 77.27%."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Removing the structured specifications degrades both effectiveness and efficiency.",
+          "role": "evidence",
+          "support": [
+            "Without specs, the PaperBench score falls 19.18% and cost rises 27.43%.",
+            "On MLE-Bench Lite, Valid Submission, Above Median and Any Medal fall by 9.09%, 10.53% and 17.64%.",
+            "Average tokens per task rise from 564K to 842K, which is 49.1% more."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Heterogeneous model assignment (strong planner, cheaper coders) improves the performance-cost trade-off.",
+          "role": "evidence",
+          "support": [
+            "Replacing both models with GLM-5 lowers the PaperBench score by 11.59% and raises cost by 51.07%.",
+            "The GLM-5 variant uses more than five times the tokens of the Opus-Sonnet configuration."
+          ],
+          "evidenceGap": "The GLM-5 variant changes both the model assignment and the backbone, so the result does not isolate heterogeneous assignment. The authors concede this."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper reports single results per configuration, with no variance or repeated runs.",
+    "PaperBench is scored by an LLM judge, and CLEAR's cost and efficiency advantage rests on its own model choices.",
+    "CLEAR ranked second, not first, on PaperBench and trails the best baseline in average score. The paper acknowledges that effectiveness is task-dependent.",
+    "The experiments skipped the human review checkpoint, so the paper does not test its claimed human-verifiability benefit.",
+    "The repair analysis covers four hand-picked MLE-Bench Lite tasks."
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.07461, The Last Mile to the Real World: abstract, introduction, related work and methodology read; appendices and later experiment sections not read."
+  },
+  "scqa": {
+    "situation": "LLM agents paired with harnesses such as Codex and Claude Code reach tools, code, proofs, documents and other agents, and are judged on whether real tasks succeed.",
+    "complication": "Frontier models in these harnesses still fail many real-world tasks at the step from reaching a resource to applying it, and each harness rebuilds the competence to apply resources.",
+    "question": "How can an agent handle a real-world task end to end?",
+    "answer": "Build each task's harness from a library of agent-native primitives, which are resources equipped with a resident LLM, using the HEELO framework."
+  },
+  "governingThought": "Build each task's harness from a library of agent-native primitives, which are resources equipped with a resident LLM, using the HEELO framework.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Real-world tasks fail at the last mile, the step from reaching a resource to applying it.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Frontier models with their platform harnesses still resolve only a fraction of real-world benchmark tasks.",
+          "role": "evidence",
+          "support": [
+            "On Terminal-Bench 4.0 at maximum reasoning effort, GPT-5.6 Sol with Codex resolves 37.3% and Claude Opus 5 with Claude Code resolves 51.8%.",
+            "On the four stages of DevOps-Gym the same two pairs average 49.9% and 52.1% success.",
+            "In the airline domain of tau2-Bench, Claude-4.6-Sonnet succeeds in all four trials on half of the tasks."
+          ],
+          "evidenceGap": "These are overall failure rates. They do not show that the failures occur at the step of applying a reached resource rather than elsewhere."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Existing approaches keep the resource but leave the competence to apply it with the caller, so every harness rebuilds that competence.",
+          "role": "reason",
+          "support": [
+            "The related-work survey of tool learning, code reuse, retrieval and memory, theorem proving, multi-agent systems and harnesses finds the same pattern: the unit keeps a resource and the caller or a fixed agent design decides how to use it."
+          ],
+          "evidenceGap": "The support is the authors' own reading of the literature. No measurement shows that callers rebuild this competence per task."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Agent-native primitives plus the HEELO framework supply the missing competence.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A resident LLM lets a resource apply itself in context and message other primitives, so the caller need not hold the resource's details.",
+          "role": "reason",
+          "support": [
+            "Definition 3.1 gives a primitive as a resource, a resident LLM and an interface, returning a result plus messages to other primitives.",
+            "Where a domain offers an exact procedure, implemented code replaces the resident LLM."
+          ],
+          "evidenceGap": "The section gives a definition and a design rationale. Benefit from the resident LLM itself is argued through results elsewhere."
+        },
+        {
+          "id": "K2.2",
+          "claim": "HEELO builds, checks and grows the harness through three mechanisms.",
+          "role": "reason",
+          "support": [
+            "Library selection and composition activates only the primitives a task needs and wires them into a task-specific graph.",
+            "Evidence-based execution verifies results against the task's environment and revises only the primitives that a failure implicates.",
+            "Validation and publishing admits a new or improved primitive only after tests, a compiler, source checks or matched runs confirm it."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Theory bounds activation by task demand and says when per-task composition beats the best fixed harness.",
+          "role": "reason",
+          "support": [
+            "Proposition 3.1 bounds the activated set by the smaller of the library size and the routing limit times the number of needs.",
+            "Proposition 3.2 says per-task composition beats the best fixed harness if and only if its selection loss is smaller than a positive gap."
+          ],
+          "evidenceGap": "The proofs sit in the appendix and companion studies, and were not read here. Proposition 3.2 rests on a simplified additive model of primitive gains and penalties."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Across eight primitive families and more than twenty benchmarks, primitives improve on each family's reference baseline.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Dev-Primitives and Harness Primitives beat Codex-based baselines on software and terminal tasks.",
+          "role": "evidence",
+          "support": [
+            "Dev-Primitives raise Terminal-Bench 4.0 resolution from 37.3% under Codex to 55.5%.",
+            "Harness Primitives raise Pass@1 from 73.0% to 80.5% on 100 SWE-bench Verified tasks, against 79.0% for Codex.",
+            "Harness Primitives raise Pass@1 from 60.0% to 72.2% on 45 Terminal-Bench 2.0 tasks, against 56.7% for Codex."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Tool, Code, Agent, Navigation, Knowledge and Math Primitives improve their own task types.",
+          "role": "evidence",
+          "support": [
+            "Tool Primitives raise ToolBench pass rate from 55.8% to 75.1%.",
+            "Code Primitives raise repository delivery from 0.3180 to 0.5134.",
+            "Agent Primitives raise mean accuracy over eight math, code and QA benchmarks from 58.8% to 75.3%.",
+            "Navigation Primitives raise GAIA-Text-103 accuracy from 45.6% to 58.3%.",
+            "Math Primitives place an annotated reference method in the top five for 95.0% of held-out Putnam problems, against 84.2% for the strongest reranker."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The benefit comes from applying each resource inside its primitive, and the task decides which primitives run.",
+          "role": "reason",
+          "support": [
+            "Tool Primitives more than double the ToolBench pass rate of budget-matched self-refinement over raw schemas.",
+            "Active Navigation Primitives grow 1.23 times while distractors grow the information space 16 times around the same evidence."
+          ],
+          "evidenceGap": "Each analysis comes from one family. The text does not show that the same attribution holds across all eight families."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "On real-world actions, connecting agents to HEELO lifts completion and cuts time and cost.",
+      "role": "evidence",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "HEELO more than triples the number of the 46 heelo.dev tasks completed.",
+          "role": "evidence",
+          "support": [
+            "Claude Opus 5.5 with Claude Code and GPT-6.1 Sol with Codex complete 9 tasks each on their own.",
+            "Connected to HEELO through an MCP server they complete 39 and 35, with mean task scores rising from 28% to 90% and from 25% to 83%."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Each completed task takes less time and costs less with HEELO.",
+          "role": "evidence",
+          "support": [
+            "Claude Code with HEELO needs 3.4 minutes and $0.80 per completed task instead of 6.3 minutes and $1.24.",
+            "Codex with HEELO needs 3.5 minutes and $0.42 instead of 8.0 minutes and $0.65."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The Dev-Primitives gain is stated against Codex, at 37.3% to 55.5%. The figure legend shows a gain of only 1.2 points against Claude Code, at 51.8% to 53.0%, so the headline comparison favors the weaker baseline.",
+    "The heelo.dev platform and its 46 tasks are the authors' own, with pass criteria fixed by them before each first run. Per-task time and cost are computed over completed tasks only, and the two setups complete very different task sets.",
+    "Several theoretical and per-family results are restated from companion studies, and the appendices were not read, so their rigor is not assessed here.",
+    "The source reads as a unifying framework paper. Its key line mixes motivation, design, theory and evidence, and the grouping above follows the authors' own order of argument."
+  ]
+}

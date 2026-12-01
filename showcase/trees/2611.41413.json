@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.41413, LLMEGQT: an LLM-based framework for automated game quest testing, read in full through the conclusion."
+  },
+  "scqa": {
+    "situation": "Quests are central to many RPG, simulation and sandbox games, and they are complex and frequently updated.",
+    "complication": "Script-based testing is costly to maintain, and trained agents need retraining per task and generalize poorly.",
+    "question": "How can quest completion be verified quickly and coverage broadened without per-quest scripting or training?",
+    "answer": "Use LLMs to turn quest text into sub-goals and actions, build a state transition graph by repeated sampling, and plan test paths over it, which completes quests more reliably and with far fewer environment interactions than random, GA and CD-PPO baselines."
+  },
+  "governingThought": "Use LLMs to turn quest text into sub-goals and actions, build a state transition graph by repeated sampling, and plan test paths over it, which completes quests more reliably and with far fewer environment interactions than random, GA and CD-PPO baselines.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing approaches to quest testing do not scale to complex, frequently updated quests.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Manual scripting has high labor and maintenance costs.",
+          "role": "reason",
+          "support": [
+            "Testers must read quest documents and encode action sequences as scripts.",
+            "Large commercial games may process hundreds of quest modifications per week."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Trained or evolved agents are task-specific and slow to build.",
+          "role": "reason",
+          "support": [
+            "Imitation, reward-driven and evolutionary agents must be retrained or re-evolved when the task changes.",
+            "Training and evolution are usually time-consuming and inefficient."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "LLMEGQT automates the conversion from quest documents to test paths in a pipeline of three stages.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "An LLM decomposes the quest into sub-goals and then into executable actions.",
+          "role": "reason",
+          "support": [
+            "Goal planning uses chain-of-thought and a generate-reflect-revise loop over n rounds, with a prompt that forbids duplicating earlier sequences.",
+            "Action planning uses path-planning algorithms such as A* or Dijkstra for movement sub-goals, and the LLM removes redundant actions."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Repeated Monte Carlo sampling builds a state-action library and a state transition graph.",
+          "role": "reason",
+          "support": [
+            "Each executed action records a state-action-state tuple, and states are encoded as fixed-length vectors so similar states sit close together.",
+            "In the Hero Game the LLM runs 10 sampling rounds per test, with 5 sub-goal sequences per round and 10 action sequences per sub-goal."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "A k-shortest-path search over the graph yields efficient, deduplicated test paths.",
+          "role": "reason",
+          "support": [
+            "With unit transition costs the first path is the minimum action sequence, and later paths are near-optimal alternatives ranked by new states or edges covered."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Experiments in three games show LLMEGQT beats the baselines on completion, efficiency and deeper-stage coverage.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "LLMEGQT completes hard quests that the baselines fail.",
+          "role": "evidence",
+          "support": [
+            "Kitchen hard task: gpt-5 completes 10/10 while CD-PPO, GA and Random complete 0/10.",
+            "Minecraft 3-stage tasks: gpt-5 completes 10/10 while CD-PPO, GA and Random complete 0/10.",
+            "Hero Game 5-stage quests: gpt-5 and gpt-4.1 complete 10/10, against 3/10 for CD-PPO and 6/10 for GA."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "LLMEGQT uses one to three orders of magnitude fewer environment interactions than training-based baselines.",
+          "role": "evidence",
+          "support": [
+            "Hero Game: LLM variants use 343 to 580 interactions, against 35,000 for CD-PPO and 189,359 to 270,444 for GA.",
+            "Minecraft: LLM variants use roughly 600 to 1,693 interactions, against 32,730 to 100,000 for CD-PPO and 451,878 to 735,811 for GA."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "LLMEGQT reaches more predefined targets as quest depth increases.",
+          "role": "evidence",
+          "support": [
+            "Hero Game 5-stage coverage: gpt-5 0.52 against 0.22 for CD-PPO and 0.15 for GA.",
+            "Minecraft 3-stage coverage: gpt-5 0.56 against 0.07 for CD-PPO and 0.11 for GA."
+          ],
+          "evidenceGap": "Coverage is mixed on easy tasks, where Random matches or beats several LLM variants, and each table row reports one representative task, so the deeper-stage advantage rests on a small number of cases."
+        },
+        {
+          "id": "K3.4",
+          "claim": "The state graph consolidates paths beyond what raw LLM runs find.",
+          "role": "example",
+          "support": [
+            "One difficult Kitchen task: raw deepseek-v3 succeeded in 2 of 10 runs averaging 19 steps, while the graph held five feasible paths including a 16-step shortest."
+          ],
+          "evidenceGap": "The authors say this single case compares different units, has no matched ablation with and without the graph, and does not support a causal claim."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "LLMEGQT is limited by the underlying LLM, by quest length and complexity, and by the scope of testing.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Performance depends on the LLM and falls on very long quests.",
+          "role": "evidence",
+          "support": [
+            "On hard Kitchen tasks deepseek-v3 and qwen3-plus complete 5/10 and 6/10, against 10/10 for gpt-5.",
+            "In a ten-stage Minecraft stress test, gpt-5 completion falls from 1.00 at stage 5 to 0.30 at stage 9 and 0.00 at stage 10."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Generalization beyond the tested games is not yet shown.",
+          "role": "evidence",
+          "support": [
+            "The authors call the three environments initial evidence rather than comprehensive generalizability.",
+            "The Hero Game narratives are simple, multiplayer cooperation and complex-plot games such as detective games are untested, and graph scalability is flagged as limited."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Success counts come from ten runs per task, and the tables report one representative task per difficulty level, so the 1.00 versus 0.00 contrasts are not task-wide averages.",
+    "Interaction counts are not like-for-like in kind: CD-PPO sits at its training cap of 35,000 in the Hero and Kitchen tables, and the text's 'few hundred to around five hundred' for LLMEGQT is exceeded in Minecraft, where it reaches 1,693.",
+    "The paper states that data and code are available only on request, so the numbers cannot be checked from the text alone."
+  ]
+}

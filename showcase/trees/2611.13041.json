@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.13041: SAFE, an IntelliJ plugin that explains SAST findings with a constrained LLM agent, evaluated in a 24-participant crossover study."
+  },
+  "scqa": {
+    "situation": "SAST tools give auditable, rule-based verdicts, but developers dismiss findings they cannot interpret.",
+    "complication": "LLMs can explain findings, but designs that also let the model detect give up auditability, and it is unclear whether grounded explanations help developers decide and fix.",
+    "question": "Does an agent that only explains the analyser's verdict, grounded in the repository and the fired rule, help developers?",
+    "answer": "A redesign that keeps detection with the analyser and has a repository-consulting agent only explain it raised perceived usability and fix quality, but not triage accuracy, speed or trust, and participants want the tool to find and explain while they judge and apply."
+  },
+  "governingThought": "A redesign that keeps detection with the analyser and has a repository-consulting agent only explain it raised perceived usability and fix quality, but not triage accuracy, speed or trust, and participants want the tool to find and explain while they judge and apply.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Keeping detection with the analyser and limiting the model to explaining preserves auditability.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The agent must consult the fired rule and the data-flow endpoints before answering, and cannot detect or patch.",
+          "role": "evidence",
+          "support": [
+            "The system prompt mandates a rule lookup and a read of the flagged span and trace endpoints first.",
+            "The agent can neither modify code nor issue a verdict."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The analyser's own verdict stays visible beside the generated text.",
+          "role": "evidence",
+          "support": [
+            "The rule identifier and message are kept verbatim behind a disclosure.",
+            "The CWE is resolved deterministically outside the LLM.",
+            "Each tool call is streamed, giving an evidence trail of consulted files and rules."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The redesign improved perceived usability and the quality of proposed fixes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Perceived usability rose significantly.",
+          "role": "evidence",
+          "support": [
+            "System Usability Scale scores were 85.0 for SAFE-Red against 77.3 for SAFE-Blue (p = .011)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Actionability of next steps gained most among the explanation-quality items.",
+          "role": "evidence",
+          "support": [
+            "The gain was +0.67 on a five-point scale (raw p = .011)."
+          ],
+          "evidenceGap": "No individual item survives Holm correction across the five items; actionability reaches p = .057."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The odds of a correct remediation were 2.6 times higher.",
+          "role": "evidence",
+          "support": [
+            "Proposals were rated correct for 19 per cent of SAFE-Blue findings and 41 per cent of SAFE-Red findings.",
+            "The cumulative-link model gives an odds ratio of 2.6 (95 percent CI 0.93 to 7.09, p = .069)."
+          ],
+          "evidenceGap": "The interval includes 1 and p = .069 misses the .05 threshold, so the difference is not statistically established."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The redesign did not measurably change triage accuracy, time per finding, or trust.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Triage accuracy is indistinguishable between the builds, and the result is uninformative rather than evidence of equivalence.",
+          "role": "evidence",
+          "support": [
+            "Accuracy was 0.46 with SAFE-Blue and 0.53 with SAFE-Red (p = .59).",
+            "The two finding sets differ more than the tools do, at 0.41 against 0.64.",
+            "Participants recorded only 124 of 240 possible decisions."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Time per finding is indistinguishable between the builds.",
+          "role": "evidence",
+          "support": [
+            "Per-participant median time was 5.1 minutes with SAFE-Blue and 4.7 with SAFE-Red (p = .21).",
+            "At the 3.5-minute median, five findings need more decision time than the fifteen-minute block holds."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Trust did not move because grounding made findings easier to understand rather than easier to believe.",
+          "role": "reason",
+          "support": [
+            "Trust in the assessment changed by only +0.04.",
+            "Six interviewees said navigating the trace raised confidence, and two said annotations made work easier without making the assessment more believable."
+          ],
+          "evidenceGap": "The explanation rests on a few interview comments, and segment-level coder agreement was 46.9 per cent. The paper itself says grounding \"appears\" to serve comprehension, not belief."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Participants want the tool to find and explain while they judge and apply.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Most participants placed the final judgement with the developer.",
+          "role": "evidence",
+          "support": [
+            "The theme came up in 22 of 24 interviews, and 20 of them placed final judgement with the developer.",
+            "Recurring reasons were retaining knowledge, seeing the extent of a change, false positives, and accountability for the code."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "SAFE-Red differs from SAFE-Blue in interface, tiering, content and backend at once, so no effect can be attributed to the agentic backend alone. Interviewees pointed to presentation rather than generation.",
+    "Explanations were pre-generated, so the study says nothing about the latency of an agentic backend in real use.",
+    "The sample is small and skews toward beginners: 14 of 24 had never used a SAST tool, and 12 had under a year of Java experience."
+  ]
+}

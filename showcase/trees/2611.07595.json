@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.07595, Evolver: Turning Agent Exploration into Evolving Capabilities"
+  },
+  "scqa": {
+    "situation": "LLM agents spend heavy computation exploring tasks, and the procedural knowledge gained stays in transient execution traces.",
+    "complication": "Later tasks rediscover strategies, and accumulated experience can also add redundant computation or interfere with successful runs.",
+    "question": "How can past exploration become reusable experience that improves future agent capabilities?",
+    "answer": "Evolver turns agent exploration into persistent, reusable Gene assets that, without updating model parameters, raised task success and cut token use on a selected diagnostic set."
+  },
+  "governingThought": "Evolver turns agent exploration into persistent, reusable Gene assets that, without updating model parameters, raised task success and cut token use on a selected diagnostic set.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Evolver externalizes exploration into persistent, managed strategy assets that existing agent harnesses can reuse.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Reusable procedures are stored as structured Gene objects with Capsule, AntiGene, and provenance records.",
+          "role": "evidence",
+          "support": [
+            "Each Gene holds a summary, procedural steps, applicability conditions, task-matching signals, and optional validation plans.",
+            "Assets are kept in content-addressed, append-only storage with separate review and provenance records."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Stored experience reaches the agent through hooks, MCP interfaces, or host integrations without changing the model or harness.",
+          "role": "evidence",
+          "support": [
+            "Retrieved Genes and Capsule examples are injected into the existing interaction context.",
+            "The host agent keeps its native reasoning, tool-use, and verification."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Feedback-driven lifecycle states govern which experience stays eligible for reuse.",
+          "role": "evidence",
+          "support": [
+            "Drafted and distilled candidates enter quarantine and can be approved or rejected.",
+            "An optional probation mechanism promotes candidates based on recorded successes and failures."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Reusing Gene experience raises task success.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Overall success rose from 83.13% to 87.50% across 320 paired executions.",
+          "role": "evidence",
+          "support": [
+            "The gain is 4.38 percentage points."
+          ],
+          "evidenceGap": "The set was picked partly for observed outcome improvements, so the gain may be overstated. Genes were also drawn first from the same task being tested, and no significance test is reported."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Both agent harnesses improved.",
+          "role": "evidence",
+          "support": [
+            "Claude Code rose from 85.00% to 87.50% (+2.50 points).",
+            "Codex rose from 81.25% to 87.50% (+6.25 points)."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The benefit depends on model, harness, and benchmark.",
+          "role": "evidence",
+          "support": [
+            "Nine of 16 configurations improved and seven were unchanged.",
+            "Terminal-Bench 2.1 rose from 64/80 to 71/80, while SWE-bench Multilingual stayed at 96.25%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Reusing Gene experience reduces token consumption.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Recorded task-execution tokens fell 24.24% overall, and fell in all four harness-model configurations.",
+          "role": "evidence",
+          "support": [
+            "Average usage fell from 1,641.1K to 1,243.3K tokens per task.",
+            "Reductions ranged from 13.55% to 35.96%."
+          ],
+          "evidenceGap": "Token counts exclude experience extraction and other overhead outside the final runs, and the task set was chosen with token usage in view, so net savings are not shown."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Tokens fall even when success is unchanged.",
+          "role": "evidence",
+          "support": [
+            "Among 265 pairs that succeed both ways, average usage fell from 1,278.2K to 1,053.6K, a 17.57% reduction."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Individual cases show large savings with preserved success.",
+          "role": "example",
+          "support": [
+            "A Terminal-Bench token-counting task with Claude Code and GPT cut tokens 86.5% and model calls from 112 to 17.",
+            "An RxJava repair task with Codex and DeepSeek cut tokens 58.2% and model calls from 86 to 52."
+          ],
+          "evidenceGap": "Two cases, shown as representative, illustrate the effect and do not show how typical it is."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The protocol tests reuse of experience extracted from the same tasks, not generalization to unseen tasks or long-term online evolution, as the paper itself states.",
+    "Only the first 20 tasks per benchmark were used, so the evidence is a small, selected sample.",
+    "The paper says trust and admission enforcement vary by retrieval pathway, so the lifecycle controls in K1.3 do not apply uniformly.",
+    "The authors are the developers of the system and no independent replication is reported."
+  ]
+}

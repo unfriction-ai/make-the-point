@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.40353, SheetCraft: fine-tuning code agents for execution-guided spreadsheet construction."
+  },
+  "scqa": {
+    "situation": "Spreadsheets are a main interface for operational data, and users want natural-language requests turned into persistent artifacts of tables, views, dashboards, workflows and permissions.",
+    "complication": "Building such artifacts is stateful, and small errors can invalidate the result even when the code looks plausible, which table question answering and one-shot code generation do not address.",
+    "question": "How can a code agent be trained to construct spreadsheet artifacts reliably?",
+    "answer": "Fine-tuning a code agent on operation QA and multi-turn repair trajectories, then running it in a budgeted compile-execute-judge loop, makes spreadsheet construction reliable."
+  },
+  "governingThought": "Fine-tuning a code agent on operation QA and multi-turn repair trajectories, then running it in a budgeted compile-execute-judge loop, makes spreadsheet construction reliable.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Spreadsheet construction is a stateful task that needs execution-guided agents, not table question answering.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Correctness depends on state transitions and cross-component consistency, so plausible code can still fail.",
+          "role": "reason",
+          "support": [
+            "Small mistakes in schema design, field references, execution order, or formatting logic can invalidate the final artifact even when the generated code looks plausible."
+          ],
+          "evidenceGap": "The paper states this as a premise and reports no measurement of how often plausible code produces an invalid artifact."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "SheetCraft-27B reaches high compile and execute success on real-scenario multi-turn cases.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "It passes nearly all individual turns and most whole cases.",
+          "role": "evidence",
+          "support": [
+            "On 595 held-out cases with 1,750 user turns it scores 96.6/95.0 case-level all-turns compile/execute and 98.9/98.3 turn-level.",
+            "That is 1,720 of 1,750 turns executing and 565 of 595 cases executing across all turns."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "It is competitive with much larger general-purpose models and leads on artifact quality.",
+          "role": "evidence",
+          "support": [
+            "Case-level all-turns execute is 95.0 against 94.8 for GPT-5.5-Pro and 91.6 for GPT-5.5.",
+            "Overall artifact judge pass rate is 63.1 against 62.9 for GPT-5.5-Pro, with the lead on dashboard and permission components.",
+            "At Pass@1 the baselines GPT-5.5-Pro and GLM-5.1 are stronger."
+          ],
+          "evidenceGap": "The margins over GPT-5.5-Pro are a fraction of a point on a single run with no variance reported, and the paper does not state the baselines' sizes."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Trajectory supervision, teacher diversity, and budgeted repair are what make it reliable.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Trajectory supervision is needed beyond operation-level QA.",
+          "role": "evidence",
+          "support": [
+            "The QA-adapter-only variant scores 78.2/72.3 case-level all-turns, against 94.1/91.6 and 91.6/88.2 once trajectories from either teacher are added."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Combining two teachers beats either alone.",
+          "role": "evidence",
+          "support": [
+            "Both teachers give 96.6/95.0 case-level all-turns, against 94.1/91.6 for GPT-5.5-Pro trajectories alone and 91.6/88.2 for GLM-5.1 alone.",
+            "The gain is largest under bigger Pass@K budgets."
+          ],
+          "evidenceGap": "The both-teachers variant also has more trajectory data than either single-teacher variant, so the gain may come from data volume rather than diversity."
+        },
+        {
+          "id": "K3.3",
+          "claim": "The fixed repair budget lets the model fix failures through feedback.",
+          "role": "evidence",
+          "support": [
+            "With more attempts SheetCraft becomes competitive with the baselines and wins several high-budget execution columns.",
+            "Each case shares at most 20 compile/execute repair attempts."
+          ],
+          "evidenceGap": "No ablation removes the budgeted repair loop or varies the budget, so the Pass@K trend does not isolate repair as the cause."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper ties its claims to one 595-case benchmark of business-oriented, apparently single-language cases, and its Limitations section says scale and domain coverage are limited.",
+    "The API cost comparison covers only the baselines and gives no cost figure for SheetCraft-27B, so the tree makes no cost claim.",
+    "Case-level all-turns success equals Pass@10 in Table 3, so Pass@K adds little at high budgets, and the paper does not explain this.",
+    "The privacy and accuracy filtering of training data is described but not evaluated, so the tree leaves it out."
+  ]
+}

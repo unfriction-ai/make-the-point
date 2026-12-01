@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.06967, Call-Level Revision Contracts for LLM-Authored Workflows (text read through the customer-support, authoring, and task-success studies)."
+  },
+  "scqa": {
+    "situation": "Models now write orchestration scripts whose capability calls cost money, and durable execution engines replay a recorded history when such a workflow fails partway.",
+    "complication": "When a model rewrites a failed script, the rewrite either pays again for calls that already succeeded or accepts a recorded result whose payload the rewrite changed, because engines key calls by command position and do not compare payloads.",
+    "question": "How can a model repair a partly failed workflow without paying twice or returning a replaced result?",
+    "answer": "A call-level revision contract that freezes committed calls by structural identity, enforced by a static gate, a runtime payload digest, and an occurrence ledger, lets a model repair a failed workflow without paying twice or returning a stale result."
+  },
+  "governingThought": "A call-level revision contract that freezes committed calls by structural identity, enforced by a static gate, a runtime payload digest, and an occurrence ledger, lets a model repair a failed workflow without paying twice or returning a stale result.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Durable execution engines do not protect a repaired script, because they match calls by position and ignore payloads.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A replay engine returns the old result when a repair edits a committed payload.",
+          "role": "evidence",
+          "support": [
+            "On the constructed probe s1, Temporal returns the recorded result for the old prompt, with a stale first shot, while the digest raises Divergence before dispatch.",
+            "In 20 instructed payload edits, a replay-only engine returns the recorded artifact in all 20 and the digest raises Divergence in all 20."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A reset engine pays again for completed branches when the failure falls inside a fanout.",
+          "role": "evidence",
+          "support": [
+            "On e388 the reset makes seven attempts against five for the contract.",
+            "Measured at N = 4, 8, 16, 32, the contract makes 5, 9, 17, 33 calls against 8, 16, 32, 64 for reset.",
+            "DBOS step-level fork re-executes three steps on a four-way fanout, for seven calls against five."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Structural callsite identity is the right key for a frozen prefix.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "No local identity is both relocation-invariant and free of wrong reuse.",
+          "role": "reason",
+          "support": [
+            "Proposition 4 argues that two callsites with the same local context either share an identity, which gives wrong reuse, or differ by position, which a relocation changes."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Payload, ordinal, and line identities each fail on the same four real repairs.",
+          "role": "evidence",
+          "support": [
+            "Payload identity makes two wrong reuses, ordinal identity makes one duplicate, and line identity stops three of four runs.",
+            "Structural identity with the gate makes 15 executions against 27 for a full rerun, with no duplicate and no wrong reuse.",
+            "On 30 constructed tasks, a payload cache passes 0 of 15 different-role tasks and structural identity passes 15 of 15."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Three mechanisms together give identity-level once for every candidate the gate accepts.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A static gate stops edits to a committed call before any container starts.",
+          "role": "evidence",
+          "support": [
+            "The gate stops every edit to the argument AST of a frozen call and every removal or relocation, and admits edits to surrounding statements.",
+            "Of 136 applied edit-script pairs, 60 are accepted and 76 stop, all as call_changed or removed.",
+            "In E3, a rewrite that edits the committed n=1 payload is stopped before it starts and the handler log stays at three."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A runtime payload digest stops a changed payload at a committed identity.",
+          "role": "evidence",
+          "support": [
+            "The digest catches values computed at run time, which the gate cannot see, and raises Divergence in 20 of 20 instructed edits.",
+            "Inserting a fanout branch shifts later path indices, and the digest raises Divergence after one execution."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "An occurrence ledger names a repeated paid payload at a new identity.",
+          "role": "evidence",
+          "support": [
+            "Widening a fixed-payload loop from three to six iterations passes the gate and would execute three more calls.",
+            "The warn policy records three repeats, and deny, which the default auto resolves to for image.generate, spends nothing."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "The guarantee holds only under three assumptions about mediation, a durable store, and structural identity.",
+          "role": "rebuttal",
+          "support": [
+            "Theorem 1 is stated under Assumptions 1 to 3, and the proof rests on gate acceptance, the durable prefix, and identity stability."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The contract cuts spend, strictly so when a failure falls inside a fanout.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "On live providers, a repair replays committed calls and executes only the failed work.",
+          "role": "evidence",
+          "support": [
+            "A live four-shot image run replays three images byte-identically and makes five calls against eight for a full rerun.",
+            "A six-way fanout with one failure on a second provider makes seven paid calls against twelve."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "On a sequential tail repair, the contract has no spend advantage over a reset.",
+          "role": "rebuttal",
+          "support": [
+            "For 5698 and e5, contract and reset both make five attempts and produce four artifacts."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Models can produce repairs that the gate admits, and the admitted repairs replay cleanly.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "A model repairs every real failing script within two rewrites.",
+          "role": "evidence",
+          "support": [
+            "On eight real failures, gemini-3.5-flash repairs 7 of 8 at one rewrite and 8 of 8 within two.",
+            "With deepseek-v4.1-flash the loop repairs 5 of 8 at one rewrite and 8 of 8 within three."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Gate-passed repairs replay committed identities with no duplicate.",
+          "role": "evidence",
+          "support": [
+            "On a 32-script benchmark, 22 of 26 replay-tested repairs pass the gate and replay 258 committed identities with 22 new calls and none re-executed."
+          ]
+        },
+        {
+          "id": "K5.3",
+          "claim": "Naming the frozen sites in the repair prompt raises the share of admissible repairs.",
+          "role": "evidence",
+          "support": [
+            "Admissible candidates rise from 3 of 12 with the error alone to 8 of 12 with frozen sites listed, at 2.19 mean attempts."
+          ]
+        },
+        {
+          "id": "K5.4",
+          "claim": "The same identity, replay, and gate checks transfer to customer-support workflows.",
+          "role": "evidence",
+          "support": [
+            "All 24 scripts from two models pass the checker, and the four replayed scripts reuse eight committed identities with no duplicate."
+          ],
+          "evidenceGap": "Only four scripts and eight identities are replay-tested, with a tail failure injected at one point, which is thin support for transfer to another domain."
+        }
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "The contract has a bounded, disclosed cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K6.1",
+          "claim": "The gate also stops harmless refactors that move a committed call into a helper.",
+          "role": "evidence",
+          "support": [
+            "The a425 repair is stopped as removed, where Temporal resets through it and completes it.",
+            "Across 40 final candidates from real failures, 23 are accepted and 17 stop, all for a moved or deleted callsite."
+          ]
+        },
+        {
+          "id": "K6.2",
+          "claim": "A crash can repeat at most k effects, and only after an operator abandons an unresolved attempt.",
+          "role": "evidence",
+          "support": [
+            "Proposition 5 sets fail-closed as the default, with AttemptUnresolved raised for an unresolved side-effecting call.",
+            "In E5b, a client timeout re-executes the failed identity because the provider may have completed the request."
+          ],
+          "evidenceGap": "The sections read give a proposition and one timeout case, and report no measured crash study of the bound."
+        },
+        {
+          "id": "K6.3",
+          "claim": "Semantic repeats with a changed payload fall outside the ledger.",
+          "role": "evidence",
+          "support": [
+            "A prompt that embeds a timestamp or a random seed lies outside the ledger's scope by construction."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Only the first 2157 of 2629 lines of the paper were read, so any later sections, such as the crash study, are not reflected.",
+    "The evidence comes from the authors' own prototype, with small samples such as eight real failures and four identity-comparison runs, and Temporal activities are local stand-ins.",
+    "The payload-edit results use instructed edits, which show the model can produce the case and do not measure how often it would do so unprompted.",
+    "The spend advantage over a reset engine depends on the operator's choice of reset point, which the paper fixes before the batch."
+  ],
+  "prose": "A call-level revision contract that freezes committed calls by structural identity, enforced by a static gate, a runtime payload digest, and an occurrence ledger, lets a model repair a failed workflow without paying twice or returning a stale result. Durable engines do not protect a repaired script, because they match calls by position and ignore payloads. Structural callsite identity is the right key, since no local identity is both relocation-invariant and free of wrong reuse. Three mechanisms together give identity-level once, and the contract cuts spend, strictly so inside a fanout. Models can produce admissible repairs, and the contract carries a bounded, disclosed cost."
+}

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.05823, A Hybrid Approach for Automated Security Pattern Recovery; main body read through the start of the conclusion, appendices not read."},
+  "scqa": {
+    "situation": "Security patterns prescribe reusable architectural solutions, and inspecting whether code implements them supports security-by-design.",
+    "complication": "Recovering implementations from code is hard because patterns are abstract, span components, and admit many valid implementations.",
+    "question": "How can security pattern roles and their interactions be recovered automatically from large repositories?",
+    "answer": "SecPatRec, which pairs an LLM agent for role detection and grounding with static code property graph analysis for interaction recovery, recovers security patterns from large repositories with higher aggregate scores and lower estimated cost than a one-shot LLM baseline."
+  },
+  "governingThought": "SecPatRec, which pairs an LLM agent for role detection and grounding with static code property graph analysis for interaction recovery, recovers security patterns from large repositories with higher aggregate scores and lower estimated cost than a one-shot LLM baseline.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Splitting the task between an LLM and static analysis fits what each does well.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Role detection needs semantic interpretation, which the LLM agent supplies.", "role": "reason",
+         "support": ["A role may be realised through different classes, functions or library calls, depending on language, framework and context.", "The ReAct agent uses semantic and lexical code search to locate and inspect relevant code."]},
+        {"id": "K1.2", "claim": "Once roles are mapped exactly, CPG traversal recovers interactions reliably.", "role": "evidence",
+         "support": ["When every role is mapped to exactly the right symbol (80 instances), the CPG analyzer recovers the interaction sequence perfectly on 73, with a mean of 0.93."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "SecPatRec recovers roles well and interactions less well.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Role detection and mapping scores are high.", "role": "evidence",
+         "support": ["Averaged over four LLMs and 100 instances, RDA is 0.84 and MLS is 0.84.", "Per-LLM RDA ranges from 0.79 to 0.86 and MLS from 0.83 to 0.86."]},
+        {"id": "K2.2", "claim": "Interaction recovery is the weakest task.", "role": "evidence",
+         "support": ["Mean IRC is 0.66, with per-LLM averages between 0.61 and 0.72.", "On P4 in Java, IRC is 0.16 to 0.46 because Spring annotations such as @PreAuthorize link enforcers at run time, which the static graph cannot see."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "SecPatRec outperforms the one-shot baseline on recovery.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "It processes repositories the baseline cannot.", "role": "evidence",
+         "support": ["16 of 100 codebases exceed the baseline's input limit, and the baseline scores 0 on them."]},
+        {"id": "K3.2", "claim": "On the 84 codebases both can run, it has a higher IRC for every LLM and similar or higher MLS.", "role": "evidence",
+         "support": ["IRC is higher by 0.02 to 0.12 for every LLM; MLS differs by -0.01 to +0.10.", "The baseline is ahead in 21 of 60 cases, mostly on RDA (9 cases)."]},
+        {"id": "K3.3", "claim": "Its RDA and MLS do not drop as codebases grow, while the baseline's do.", "role": "evidence",
+         "support": ["Figure 5 plots mean scores over five size bins of about 20 instances each; the baseline's drop is attributed to the 16 over-limit codebases."],
+         "evidenceGap": "The baseline's drop comes largely from instances scored 0 because they exceed the input limit, so the trend does not show how well the baseline would do on large codebases it could run."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "SecPatRec costs less than the baseline and its cost barely grows with codebase size.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Token cost grows far more slowly with size than the baseline's.", "role": "evidence",
+         "support": ["Log-log slope is 0.08 to 0.28 for SecPatRec against 0.83 to 1.00 for the baseline.", "A ten times larger codebase costs 1.2 to 1.9 times more tokens in SecPatRec and 7 to 10 times more in the baseline."]},
+        {"id": "K4.2", "claim": "It is cheaper above 9k to 36k tokens and 6 to 60 times cheaper at 1M tokens.", "role": "evidence",
+         "support": ["Mean cost per run is about $0.005 for GLM and $0.04 to $0.05 for GPT-6.1."],
+         "evidenceGap": "Costs for the two open-source models are estimated from published prices, not from the authors' actual hosting costs, and the 1M-token comparison is not shown to be measured rather than extrapolated."}
+      ]
+    },
+    {
+      "id": "K5", "claim": "Keyword search alone is enough for the LLM stage, so the vector database and embedding model can be dropped.", "role": "reason",
+      "support": ["Removing either search tool changes RDA and MLS by less than 0.03 and IRC by -0.04 to +0.09.", "Calls move almost one for one to the remaining tool, and removing semantic search saves 165 to 188 MB of memory."],
+      "evidenceGap": "Each LLM was run once per setting, and the authors say the two ablation settings differ from each other as much as from the full pipeline, so the differences cannot be told apart from run-to-run variability."
+    }
+  ],
+  "notes": [
+    "The ground truth was drafted by Claude Code and verified by two annotators who are not the systems' architects, and the pattern specification was LLM-generated and checked by hand.",
+    "Each LLM was run once per instance at temperature 0.7, so no variance is reported for any headline score.",
+    "Scope is five patterns from one catalogue, two languages, and two frameworks (FastAPI and Spring Security), so the claims may not carry to other patterns or frameworks.",
+    "The authors note the models may have seen the public repositories and catalogue in training.",
+    "The reading covered the body through the related work; the appendices and conclusion were not read, so tables cited from them were taken from the body text."
+  ]
+}

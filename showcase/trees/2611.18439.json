@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.18439, participatory workshop study of translating the EU AI Act into technical requirements."
+  },
+  "scqa": {
+    "situation": "The EU AI Act requires providers and deployers of high-risk AI systems to produce evidence that obligations are met, but it does not specify which properties, metrics or evidence satisfy them.",
+    "complication": "Applying the requirements involves contextual choices, and compliance depends on organizational arrangements and operating conditions that change after deployment.",
+    "question": "Where does translating AI Act obligations into technical requirements and evidence become contested, and what does that mean for establishing compliance?",
+    "answer": "Establishing and maintaining AI Act compliance requires attention not only to technical assessments but also to how AI systems are used, governed, and monitored over time."
+  },
+  "governingThought": "Establishing and maintaining AI Act compliance requires attention not only to technical assessments but also to how AI systems are used, governed, and monitored over time.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Technical measurements do not by themselves show that a system meets a legal obligation or suits its decision.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Bias can emerge from data, design choices, and deployment.",
+          "role": "evidence",
+          "support": [
+            "Hiring participants cited \"bias embedded in 10 years of internal hiring data\" and said competing fairness objectives can give different outcomes.",
+            "Transport participants said accent, appearance, location and incident history can act as discriminatory proxies, and that extra monitoring of some locations can generate more recorded incidents there."
+          ],
+          "evidenceGap": "These are participants' views about hypothetical systems; the study measured no real system's bias."
+        },
+        {
+          "id": "K1.2",
+          "claim": "AI systems can perform well yet fail to support their intended decisions.",
+          "role": "evidence",
+          "support": [
+            "Healthcare participants noted a system could estimate pain accurately while supporting interventions clinicians considered inappropriate, asking whether the goal is \"reducing pain, or is it well-being?\"",
+            "Hiring participants noted an acceptable aggregate fairness score could conceal problematic individual decisions, and that a statistical disparity does not establish unlawful discrimination."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Formal oversight and assigned responsibility do not ensure that people have the capacity to act.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A human in the loop does not ensure effective oversight.",
+          "role": "evidence",
+          "support": [
+            "Participants described real-time transport alerts leaving little time for verification, and labels such as \"assault likely\" conveying more certainty than the evidence warranted.",
+            "Healthcare participants described a chain of deference in which the AI score became the default basis for judgment, so a system formally advisory became functionally determinative."
+          ],
+          "evidenceGap": "The accounts are workshop participants' anticipated failure scenarios; no observed operator behavior is reported."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Responsibility is distributed differently from the capacity to discharge it.",
+          "role": "evidence",
+          "support": [
+            "Hiring participants said employers often procure proprietary systems where \"access is refused to audit\", so the party able to make the system compliant sits outside the accountable organization.",
+            "Healthcare participants described deployer and provider responsibilities as undefined, which complicated incident reconstruction, monitoring and withdrawal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Compliance evidence loses validity as operating conditions and uses change.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Changing conditions can invalidate prior compliance evidence.",
+          "role": "evidence",
+          "support": [
+            "Participants pointed to seasonal changes and special events in transport, new patient populations and sensors in health, and COVID making historical hiring data unsuitable.",
+            "Participants warned that \"the company that built it may be bankrupt by the time monitoring matters\", leaving the deployer responsible without expertise or access."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "AI systems can be repurposed without reassessing their risks.",
+          "role": "evidence",
+          "support": [
+            "Transport participants described a bounded harassment-detection system expanding into broader surveillance or policing.",
+            "Healthcare participants described a pain estimate becoming tied to medication decisions or automated delivery, \"connecting the system to the IV pumps\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Technical, organizational, and evidentiary challenges are interdependent.",
+      "role": "reason",
+      "evidenceGap": "The paper states this as its key contribution but reports no analysis of how the themes interact beyond a few cross-references between sections."
+    }
+  ],
+  "notes": [
+    "All evidence comes from one workshop of 32 participants, mostly academics, working on three hypothetical use cases; the source does not test whether the failure pathways occur in deployed systems.",
+    "The paper's closing recommendation, domain-specific interdisciplinary working groups, is not tied to a tested intervention, so it is not a node in the tree.",
+    "The six workshop themes are grouped into three pairs under K1 to K3; the pairing is the reading of this tree, following the paper's three research questions."
+  ]
+}

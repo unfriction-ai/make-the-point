@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.13395, A Taxonomy of Failing Bug Reproduction Tests on SWT-Bench"
+  },
+  "scqa": {
+    "situation": "Automated program repair needs high-quality bug reproduction tests, and open-source LLM frameworks such as AssertFlip and OpenHands generate them on SWT-Bench Verified.",
+    "complication": "These tools still fail on a large share of issues, and the causes of those failures have not been characterized.",
+    "question": "Why do LLM-based bug reproduction tools fail, and what shapes the failures?",
+    "answer": "A taxonomy of 435 failing bug reproduction tests shows that failures are mostly mechanical or implementation mistakes, shaped by the tool's generation approach and the model's capability, and that taxonomy-guided issue augmentation can fix many of them."
+  },
+  "governingThought": "A taxonomy of 435 failing bug reproduction tests shows that failures are mostly mechanical or implementation mistakes, shaped by the tool's generation approach and the model's capability, and that taxonomy-guided issue augmentation can fix many of them.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Failures are mostly mechanical or implementation mistakes, not deep requirement misunderstandings.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Mechanical Failure and Misimplementations are the most prevalent failure classes.",
+          "role": "evidence",
+          "support": [
+            "Of 435 failing tests, 258 are Mechanical Failure and 158 are Misimplementations.",
+            "The top subclasses are Environment Error (12.1%), Wrong API Call (10.2%), Logical Failure (6.5%) and Incorrect Assertion (5.8%)."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Requirement Misunderstanding is rare, so most tests fail from a lack of logical or contextual clarity rather than high logical complexity.",
+          "role": "reason",
+          "support": [
+            "Only 19 of 435 failures are Requirement Misunderstanding, at 1.3% (edge case logic) and 0.6% (function logic from natural language)."
+          ],
+          "evidenceGap": "Low frequency of one class does not show that complexity is not the cause. The paper gives no test of the contextual-clarity explanation beyond the later augmentation experiment."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The tool's generation approach changes the precision and coverage tradeoff.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "AssertFlip generates fewer tests than OpenHands but with lower failure rates.",
+          "role": "evidence",
+          "support": [
+            "On GPT-5-mini, AssertFlip generated 263 tests and OpenHands 464, with failure rates of 17.1% and 39.2%.",
+            "On GPT-4o-mini, AssertFlip generated 71 tests and OpenHands 196, with failure rates of 39.4% and 91.8%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "OpenHands fails more often because its agentic approach can misconfigure the test environment without verifying implementation details.",
+          "role": "reason",
+          "support": [
+            "Environment Error is 1.9% on AssertFlip GPT-5-mini against 7.3% on OpenHands GPT-5-mini.",
+            "On GPT-4o-mini, Environment Error is 0.0% on AssertFlip against 41.3% on OpenHands."
+          ],
+          "evidenceGap": "The rates show the difference but not its cause. The paper words the mechanism as 'might misconfigure' and runs no experiment that isolates verification from other differences between the tools."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Models with more knowledge and stronger reasoning generate more tests with fewer failures.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "GPT-5-mini generates more tests and has a lower failure rate than GPT-4o-mini on both tools.",
+          "role": "evidence",
+          "support": [
+            "AssertFlip generated 263 tests with GPT-5-mini against 71 with GPT-4o-mini, and failure rates were 17.1% against 39.4%.",
+            "OpenHands generated 464 tests with GPT-5-mini against 196 with GPT-4o-mini, and failure rates were 39.2% against 91.8%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "GPT-5-mini's advantage comes from its larger knowledge base and stronger reasoning, for example in choosing the correct API.",
+          "role": "reason",
+          "support": [
+            "On django-15499, GPT-4o-mini misunderstood Django's reduce logic, while GPT-5-mini used the MigrationOptimizer class to handle the multi-step reduction."
+          ],
+          "evidenceGap": "One worked example plus cited general claims about the models. No experiment isolates knowledge or reasoning from other differences between the two models."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Requirement Misunderstanding rises slightly with GPT-5-mini because stronger models convert mechanical and implementation failures into requirement failures.",
+          "role": "reason",
+          "support": [
+            "The rate goes from 0.0% to 1.5% on AssertFlip and from 2.0% to 2.4% on OpenHands.",
+            "django-15629 hit an Environment Error on OpenHands with GPT-4o-mini and a Requirement Misunderstanding with GPT-5-mini."
+          ],
+          "evidenceGap": "The raw counts are tiny (0 against 4 on AssertFlip), and the conversion explanation rests on a single issue."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Taxonomy-guided issue augmentation can fix many failing tests.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Seven of 11 augmented failing issues produced correct tests.",
+          "role": "evidence",
+          "support": [
+            "All 3 Incorrect Assertion issues and both Incorrect Input/Mock issues were resolved.",
+            "Of the 6 Wrong API Call issues, 2 were resolved."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Augmentation fails where the library needs deep context that a short hint cannot supply.",
+          "role": "reason",
+          "support": [
+            "The four unresolved Wrong API Call issues kept the same failure mode.",
+            "In django-13195 the model could not handle the web framework's cookie configuration."
+          ],
+          "evidenceGap": "This is the author's reading of four failures. The paper does not test whether richer context would fix them."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper says Mechanical Failure and Misimplementations together appear in 30.0% of generated tests. Its own table gives 258 and 158 of 994 generated tests, about 41.9%, so the figure does not match.",
+    "The augmentation experiment has 11 hand-picked issues, one tool-model pair and no control run without augmentation. Because LLM output varies from run to run, the 7 of 11 improvement may be partly noise.",
+    "The study covers only Python issues, two tools and two lightweight GPT models, and the authors acknowledge possible data leakage from SWT-Bench. Generalization to other models and languages is untested.",
+    "Failure rates are shares of tests generated, and the tools generate very different numbers of tests. Comparisons across configurations are therefore partly confounded with how many issues each configuration attempted."
+  ]
+}

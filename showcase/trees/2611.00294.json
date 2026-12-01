@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Systematic literature review of 25 studies on extracting software change requests from mobile app reviews."
+  },
+  "scqa": {
+    "situation": "App store reviews are a rich post-deployment source of change requests, bug reports and improvement suggestions, but manual analysis is costly and slow.",
+    "complication": "Studies differ in datasets, labels, features and evaluation, so results are hard to reproduce or compare, and no complete automated pipeline exists.",
+    "question": "What does the literature show about AI-supported SCR extraction from app reviews, and what is needed to make it reliable?",
+    "answer": "AI can already extract change requests from app reviews in parts, but the evidence is fragmented and not end to end, so reliable AI-supported software evolution needs shared datasets, annotation standards, robust evaluation and workflow integration."
+  },
+  "governingThought": "AI can already extract change requests from app reviews in parts, but the evidence is fragmented and not end to end, so reliable AI-supported software evolution needs shared datasets, annotation standards, robust evaluation and workflow integration.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "App reviews can support automated discovery of defects, feature needs and user concerns.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Rule-based, traditional ML and NLP techniques classify bugs, feature requests and user experiences.",
+          "role": "evidence",
+          "support": [
+            "Naïve Bayes, SVM, Decision Tree, Random Forest and similar classifiers are frequently applied.",
+            "High scores within each study indicate that certain tasks can be learnt well with certain experimental setups."
+          ],
+          "evidenceGap": "The review itself says the scores are not comparable across studies and do not show similar performance in other applications."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Tools such as SURF, ARDoc, ChangeAdvisor, ALERTme, AUREA, DIVER, ACRM and KEFE partially automate stages of the process.",
+          "role": "evidence",
+          "support": [
+            "Recurring capabilities across the tools include review classification, summarization, topic discovery, ranking and recommendation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The literature does not show a complete automated path from review to accepted and verified change.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The tools are fragmented and cover complementary stages rather than the full SCR lifecycle.",
+          "role": "evidence",
+          "support": [
+            "There was no definitive evidence that any of these tools supports a fully automated process from the review to an accepted and verified change.",
+            "There is no fully validated end-to-end solution within the literature reviewed."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Deep learning and contextual models are still thinly evidenced.",
+          "role": "evidence",
+          "support": [
+            "The synthesis identifies one study using CNN-based classification, alongside later work exploring BERT and topic-model approaches.",
+            "Text representations are often shallow, and few studies have used modern contextual models."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Weak data, annotation and evaluation practices limit reliability and comparison across studies.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Datasets are rarely named or released.",
+          "role": "evidence",
+          "support": [
+            "The review identifies six publicly accessible datasets or resources, while many studies give no stable dataset names or links."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Annotation guidelines are almost never reported.",
+          "role": "evidence",
+          "support": [
+            "Only one study was identified as having created annotation guidelines.",
+            "Annotator counts range from one to twelve, and some studies do not report annotator details."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Reported performance cannot be compared across studies.",
+          "role": "evidence",
+          "support": [
+            "Scores differ in task, dataset, labelling, class distribution and experimentation, and some papers did not give full results.",
+            "The paper's own F1 range differs between the conclusion of the source material (0.08-1.00) and its experimental results (0.57-0.97)."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Generalization across app genres, languages and domains is uncertain.",
+          "role": "evidence",
+          "support": [
+            "Some studies focus on specific genres such as books or electronic devices, which makes it difficult to generalize to other application types.",
+            "Models are usually specific to domains and languages."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The authors' taxonomy and lifecycle give a framework for a research agenda toward reliable AI-supported evolution.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "SCR labels should form a hierarchical or multi-label scheme over four orthogonal dimensions rather than a single flat list.",
+          "role": "reason",
+          "support": [
+            "The four dimensions are SCR versus non-SCR, functional versus non-functional, issue type, and corrective, adaptive, perfective or preventive maintenance.",
+            "Hierarchical and multi-label classification gives more accurate results when concerns overlap or are nested."
+          ],
+          "evidenceGap": "The taxonomy is proposed from the reviewed evidence but is not tested, and multi-label work is described as much less common and in need of more thorough evaluation."
+        },
+        {
+          "id": "K4.2",
+          "claim": "A feedback-loop lifecycle with traceability and human review before backlog entry should link review analysis to issue tracking and CI/CD.",
+          "role": "reason",
+          "evidenceGap": "The source presents this lifecycle as a design proposal and cites no study that validated it."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The source has no priority ranking of the eight research directions in its Table 7 beyond numbering, so the tree states the agenda only in the governing thought.",
+    "The review is limited to 25 English-language studies from 2015 to 2022, with a search window to 2024, so its picture of recent deep learning and LLM work is thin.",
+    "The manuscript contains drafting leftovers, such as a note to verify the F1 discrepancy against the original papers and an instruction about the AI-tool declaration, which suggest it is unfinished.",
+    "The selection funnel (3,500 to 25 studies) and the kappa procedure are described but no kappa value or exact record counts are reported."
+  ]
+}

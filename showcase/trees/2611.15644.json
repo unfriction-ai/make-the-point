@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.15644, Memory-TCG / RRR consolidation in Conversation ESAA, synthetic evaluation"},
+  "scqa": {
+    "situation": "Agents share conversational history across sessions, but persistence does not guarantee retrieval of current decisions and their provenance.",
+    "complication": "RRR-inspired consolidation was added to Conversation ESAA, yet it is unclear which components explain the gains, and the output budget can discard what consolidation retains.",
+    "question": "What does RRR consolidation in Memory-TCG explain, and what does it not explain?",
+    "answer": "In this exploratory synthetic evaluation, RRR consolidation keeps current decisions and improves conflict detection before truncation, but the output budget limits what reaches the agent, and the data neither isolate ringing's contribution nor test the selectionist hypothesis."
+  },
+  "governingThought": "In this exploratory synthetic evaluation, RRR consolidation keeps current decisions and improves conflict detection before truncation, but the output budget limits what reaches the agent, and the data neither isolate ringing's contribution nor test the selectionist hypothesis.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Full RRR retains current decisions and recalls far more than chronological retrieval under tight budgets.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Before the output limit, full RRR retained all current decisions at every scale.", "role": "evidence", "support": ["Recall was 1.000 across all seeds for C, CN, B′ and D2, versus 0.40 to 0.56 for D1."]},
+        {"id": "K1.2", "claim": "Under 1,024 tokens at 480 facts, full RRR recalled 0.44 of decisions against 0.06 for chronological retrieval.", "role": "evidence", "support": ["That is roughly 7.3 times the chronological window and about 76% of the 0.58 oracle ceiling; at 4,096 tokens recall reached 1.000."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The decision-recall gains are not attributable to the RRR phases, because simpler variants match them.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "An authority-aware baseline with none of the three phases matches full RRR in decision recall.", "role": "evidence", "support": ["B′ matched C in all nine scale–budget combinations; the fixtures supply explicit keys and supersession relations."]},
+        {"id": "K2.2", "claim": "Removing resonance leaves decision recall unchanged, and the ringing contribution to decisions was not measured.", "role": "evidence", "support": ["D2 matched C in all nine combinations; D1 cuts facts before the graph is built, and the product retains active decisions by rule."]},
+        {"id": "K2.3", "claim": "The ties show that the active decision set is the same, not that the policies are equivalent.", "role": "reason", "support": ["The common adapter orders decisions identically across all arms."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Resonance and sampling affect conflict detection, but the budget discards the conflicts.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Before truncation, full RRR detects conflicts that the variants without resonance or full sampling do not.", "role": "evidence", "support": ["Conflict F1 was 0.615 at all three scales for C and 0.000 for D2; CP at 56% sampling fell to medians of 0.033 and 0.039 at 480 and 1,920 facts."]},
+        {"id": "K3.2", "claim": "The sampling effect on conflicts is only a hypothesis.", "role": "rebuttal", "support": ["The paper says the CP result was not isolated by an ablation in the product path."]},
+        {"id": "K3.3", "claim": "After truncation, conflicts vanish at larger scales because they are serialized last.", "role": "evidence", "support": ["At 480 facts and 1,024 tokens, conflict F1 was 0.000; at 4,096 tokens, active decisions and episodes consumed 4,094 tokens."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Reserving part of the budget for conflicts recovers them, at a cost to decisions under tight budgets.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "A 20% conflict quota lifts conflict F1 without losing decisions at ample budgets.", "role": "evidence", "support": ["At 480 facts and 4,096 tokens, F1 rose from 0.000 to 0.930 with decision recall at 1.000."]},
+        {"id": "K4.2", "claim": "Under tight budgets the quota trades decisions for conflicts.", "role": "evidence", "support": ["At 480 facts and 1,024 tokens, F1 rose to 0.431 while decision recall fell from 0.44 to 0.34; recall fell in five of nine combinations."]}
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The results are exploratory and do not test the selectionist hypothesis or support claims beyond engineering analysis.",
+      "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "The fixtures make an instructionist rule sufficient by construction.", "role": "evidence", "support": ["They supply structured keys and explicit supersession, while the advantage predicted by Haber and Tononi concerns large memories without explicit keys."]},
+        {"id": "K5.2", "claim": "The evaluation design limits generalization.", "role": "evidence", "support": ["Fixtures repeat patterns, comparators are simplified, the five seeds are not independent datasets, the same team designed and reviewed the evaluation, and nothing was independently replicated."]},
+        {"id": "K5.3", "claim": "Real product output and keyless conflicts look weaker than the harness results.", "role": "evidence", "support": ["A 480-fact probe displayed 4 of 50 current decisions under a 3,200-character budget; the six keyless pairs gave recall 0.333 and missed the deadline and TLS conflicts."]}
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "The architecture delivers inspectable, reversible consolidation that preserves provenance.",
+      "role": "reason",
+      "children": [
+        {"id": "K6.1", "claim": "Shadow-mode proposals, watermark checks, promotion and replay-based rollback leave source events intact.", "role": "evidence", "support": ["Node tests exercised shadow mode, stale-proposal rejection, promotion, rollback and replay."], "evidenceGap": "The PowerShell layer for dreaming, acceptance and rollback has no automated tests, and an event-contract repair routine rewrites activity.jsonl without a backup."},
+        {"id": "K6.2", "claim": "Real-usage cross-agent continuity was observed.", "role": "example", "support": ["A handoff decision was retained in an accepted generation, and a second agent reported reading both."], "evidenceGap": "The case is observational, the promotion's authorship cannot be verified, and the three-identity test is synthetic."}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper's own limits are folded into K5 and the evidence gaps rather than treated as a separate argument.",
+    "Conditional provenance was 1.000 wherever defined and does not discriminate between arms, so it supports none of the claims.",
+    "Comparisons across scales mix size changes with policy-regime changes because scale thresholds alter the executed code path."
+  ]
+}

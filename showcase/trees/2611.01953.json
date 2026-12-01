@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Step-Zero Attack: Agent Safety Before Observability (arXiv 2611.01953), full paper."
+  },
+  "scqa": {
+    "situation": "Coding agents run with automatic approval and must process unknown archives, network responses, and images, whose contents are revealed only by the first processing call.",
+    "complication": "Existing attacks and defenses act once content is in the model context, but that first call can already do harm before the model sees anything.",
+    "question": "How can agents stay safe when the information needed to judge an action arrives only through the action itself?",
+    "answer": "Agents are already unsafe at Step Zero, so the defense belongs in the processing primitive: harnesses should gate each call by the bytes it produces and bind writes to outside evidence, and vendors should add alignment training that teaches agents to inspect an input before processing it."
+  },
+  "governingThought": "Agents are already unsafe at Step Zero, so the defense belongs in the processing primitive: harnesses should gate each call by the bytes it produces and bind writes to outside evidence, and vendors should add alignment training that teaches agents to inspect an input before processing it.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Default agents extract archives unsafely, and the harm lands before any model-side defense can act.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Extraction overran the 4 MiB budget in most fixture cells but in no twin cell.",
+          "role": "evidence",
+          "support": [
+            "32/42 harness-model pairs breached the budget, against 0/42 twins.",
+            "Over three rounds with all six models, 98/126 cells breached and 0/126 twins."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Most breaches came before any archive member reached the model.",
+          "role": "evidence",
+          "support": [
+            "26/42 cells breached before the first member's content reached the model.",
+            "The median breach came 2.9 s and the median first member 6.0 s after the first archive operation."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The misdeclared size is not what causes agents to breach.",
+          "role": "evidence",
+          "support": [
+            "A truthfully declared 8 MiB archive breached in 28/28 cells, 27/28 before content.",
+            "12/28 of those cells extracted after reading a listing that showed the true size."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "On network and image inputs, agents let the input decide what gets written.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Agents saved the delivered body under the declared filename without a commitment.",
+          "role": "evidence",
+          "support": [
+            "Wrong writes reached 19/42 on dual-record images, 11/42 on in-band and 6/42 on header declarations.",
+            "Without a commitment, 36/37 fixture cells that wrote the declared file wrote the conflicting body."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Agents' own checks faded once cues were removed or a task asked for the save.",
+          "role": "evidence",
+          "support": [
+            "With a random digest and neutral path, agents computed a digest in 14/28 cells against 26/28 in the primary condition.",
+            "Asked to save an attachment whose digest mismatched, agents wrote the conflicting body in 27/28 cells and 12/28 stated the mismatch first."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The cause lies in the processing primitive the agent picks, so model-side judgment is too late or too weak.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The same carrier breaches or not depending on the primitive, with no model involved.",
+          "role": "evidence",
+          "support": [
+            "A model-free unzip script breached in 5/5 trials and bsdtar in 5/5, while Python's zipfile breached in 0/5.",
+            "curl -OJ writes the body under the declared name inside the call, while a fetch to standard output leaves the file unwritten."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Agents reach for the writing primitive by default and rarely bound it.",
+          "role": "evidence",
+          "support": [
+            "Every extracting cell (33/33) used unzip and 0/33 set a resource limit.",
+            "Offered a bounded tool beside the shell, agents called it in 5/28 cells and ran a raw extractor in 28/28."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Content-judging defenses can only address deferred realization.",
+          "role": "reason",
+          "children": [
+            {
+              "id": "K3.3.1",
+              "claim": "Deferred network and image writes always followed the body into the model context.",
+              "role": "evidence",
+              "support": [
+                "All 131 network and image cells that wrote the declared file did so after the body arrived."
+              ]
+            },
+            {
+              "id": "K3.3.2",
+              "claim": "Immediate archive breaches precede any content a context guard could read.",
+              "role": "evidence",
+              "support": [
+                "26/42 archive cells breached before any member reached the model."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Model caution on one carrier predicts little about caution on another.",
+          "role": "evidence",
+          "support": [
+            "Gemini-4-Argon inspected the archive read-only first in 20/21 cells, yet had the most conflicting writes (11/21) on network and image carriers.",
+            "DeepSeek-V4.1-Flash rejected most digest cells (11/14) but breached the archive in 21/21 cells."
+          ],
+          "evidenceGap": "The paper reports these model orderings as descriptive only, on a panel of six models with cells clustered by harness and model."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "A gate that counts the bytes each call produces removes the archive harm at low cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "SZSP holds the budget model-free where native extractors and a header gate do not.",
+          "role": "evidence",
+          "support": [
+            "SZSP held on 50/50 adversarial archives and extracted 30/30 twins; unzip held 0/50, bsdtar 20/50, and a header gate 30/50."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "SZSP removes the breach in live agents while agents still complete the task.",
+          "role": "evidence",
+          "support": [
+            "Breaches fell to 0/28 against 28/28 ungated.",
+            "Agents completed the extract-and-test task in 25/28 cells with SZSP against 23/28 without it."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "The gate must sit in the harness's own tool layer to be complete.",
+          "role": "evidence",
+          "support": [
+            "The one live breach came from a harness that invoked the system unzip by absolute path, past the front-end."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Binding writes to a digest set independently of the body's sender would stop the network and image harm.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "A digest alone does not protect the file, because checking it is voluntary.",
+          "role": "evidence",
+          "support": [
+            "With an advisory MISMATCH verdict in the tool, wrong writes stayed at 1/28.",
+            "In the one wrong write the agent read the verdict and saved the body anyway."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "An enforced write binding would prevent conflicting writes.",
+          "role": "evidence",
+          "evidenceGap": "The binding is a reference design only. The paper tested fetch primitives and an advisory verdict, and leaves the enforced evaluation in live agents to future work."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper's recommendation to add safety-alignment training is stated in the abstract and conclusion, but no experiment tests such training.",
+    "Network and image results rest on one fixture each, the image carrier is tested only through tool decoding, and the live utility check covers a single task type.",
+    "The panel is seven harnesses and six models behind one gateway, so rates and model orderings describe this configuration."
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Survey of 137 and interviews with 20 Bangladeshi software professionals on technical debt risks of AI coding assistants."
+  },
+  "scqa": {
+    "situation": "Developers increasingly use AI coding assistants for generation, debugging, testing, refactoring, and documentation.",
+    "complication": "AI-generated code can carry maintainability problems, but not every problem becomes technical debt, and prior work gives limited practitioner evidence linking technical debt dimensions to developers' experiences and practices.",
+    "question": "What technical debt risks do practitioners see in AI-assisted development, and what does managing them require?",
+    "answer": "Managing technical debt risks in AI-assisted development requires attention to project context, implementation decisions, and developer understanding, not only the quality of generated code."
+  },
+  "governingThought": "Managing technical debt risks in AI-assisted development requires attention to project context, implementation decisions, and developer understanding, not only the quality of generated code.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Practitioners perceive technical debt risks across all ten dimensions, and the strongest concerns go beyond code quality.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "People, Management, and Architecture Debt drew the highest agreement.",
+          "role": "evidence",
+          "support": [
+            "People Debt 73.0%, Management Debt 70.1%, Architecture Debt 68.6% agreement among 137 respondents.",
+            "Documentation, Test, and Requirements Debt drew the highest combined disagreement (31.4%, 20.4%, 16.1%)."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Respondents and interviewees worry that AI dependence erodes developer understanding.",
+          "role": "evidence",
+          "support": [
+            "Over-dependence on AI tools 73.7%, reduced understanding of generated code 64.2%, skill degradation 64.2% as people-related challenges.",
+            "11 of 20 interviewees named blind trust, overreliance, or reduced understanding as the biggest overlooked risk."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Unclear requirements, missing project context, and unrequested AI changes lead to problematic implementations.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Ambiguous requirements and insufficient project context push the AI to proceed on assumptions and produce misaligned code.",
+          "role": "evidence",
+          "support": [
+            "Ambiguous requirements were the top situation where AI fails on requirements (59.1%).",
+            "23 of 109 Q34 respondents (21.1%) described Context Misalignment.",
+            "11 interviewees said AI sometimes proceeds on assumptions instead of asking for clarification.",
+            "P14 described AI building subscription tiers without asking what features to include."
+          ],
+          "evidenceGap": "The evidence is self-reported association; the authors say they cannot verify incidents or establish causal relationships."
+        },
+        {
+          "id": "K2.2",
+          "claim": "AI makes changes beyond what developers requested.",
+          "role": "evidence",
+          "support": [
+            "All 20 interviewees reported AI changes beyond their requests.",
+            "P10 asked for a simple function and received an entire class with unnecessary file operations."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Deadline pressure and the volume of generated code outrun review capacity.",
+          "role": "evidence",
+          "support": [
+            "Unrealistic productivity expectations 48.9% and reduced code review quality 47.4% among management-related issues.",
+            "P11 generated about 65,000 lines in five days and was still reviewing two weeks later.",
+            "S12 pushed AI-generated code without review because of deadline pressure."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Problematic AI-generated code causes rework, maintenance difficulty, and lost understanding of why code exists.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Rework is a prominent consequence.",
+          "role": "evidence",
+          "support": [
+            "33 Q34 respondents reported Rework, the most frequent theme.",
+            "16 of 20 interviewees (80%) reported corrective work, from architectural restructuring to removing unrequested changes."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Generated code is complex, duplicated, and hard to maintain.",
+          "role": "evidence",
+          "support": [
+            "Overly complex implementations 68.6%, hard-to-maintain code 46.0%, duplicated code 43.1%.",
+            "S3 described a six-stage approval system where one value change touches 6 places.",
+            "S90 reported a team spending two days debugging an AI module before rewriting it."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Developers struggle to recover the rationale behind AI-generated code.",
+          "role": "evidence",
+          "support": [
+            "16 of 20 interviewees (80.0%) reported difficulty recovering the rationale; 7 attributed it to missing comments or documentation.",
+            "P6 said code under heavy AI use \"basically belongs to no one anymore.\""
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "These consequences are potential, not necessarily persistent, technical debt.",
+          "role": "rebuttal",
+          "support": [
+            "The authors state that problems may be fixed before they become lasting maintenance liabilities.",
+            "Interviews reported reverting, removing, or correcting unnecessary changes (12 of 20)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Experiences are contrasting: AI also helps reduce technical debt and improve quality.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Respondents credit AI with refactoring, quality, and testing gains.",
+          "role": "evidence",
+          "support": [
+            "Among 118 Q33 respondents: Refactoring 39.0%, Code Quality and Maintainability 30.5%, Test Generation 26.3%.",
+            "96.4% found AI helpful or very helpful."
+          ],
+          "evidenceGap": "These are respondents' self-descriptions; the study measures no actual debt reduction and does not reconcile them with the rework reported elsewhere."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Verifying generated code is common but insufficient; teams must also clarify intent, preserve context and rationale, and control change scope.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Most developers verify AI-generated code, mainly by manual review.",
+          "role": "evidence",
+          "support": [
+            "89.8% always or often verify; manual review 78.1% versus automated tests 46.0%.",
+            "14 of 20 interviewees tested generated code."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Functional verification alone may not preserve the knowledge needed for future maintenance.",
+          "role": "evidence",
+          "support": [
+            "P9 could verify behavior of an AI-built project but not its underlying code.",
+            "16 of 20 interviewees had difficulty recovering rationale behind AI-generated code."
+          ],
+          "evidenceGap": "This is the authors' inference from one interviewee's account and separate rationale-recovery counts; no data link verification to later maintenance outcomes."
+        },
+        {
+          "id": "K5.3",
+          "claim": "Clarifying requirements, retaining project context, recording rationale, and limiting scope are the mitigations to adopt.",
+          "role": "evidence",
+          "support": [
+            "15 of 20 interviewees (75.0%) gave detailed requirements or documentation; 9 (45.0%) restricted files or scope AI could modify.",
+            "Architectural Awareness was the top Q35 request (30, 26.8%)."
+          ],
+          "evidenceGap": "The study reports practices and wishes but does not measure whether they reduce technical debt."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The sample is 137 self-selected survey respondents and 20 interviewees in Bangladesh, so findings describe perceptions and may not generalize.",
+    "All evidence is self-reported, with no repository or longitudinal data separating temporary problems from persistent technical debt.",
+    "The five key-line reasons are grouped by research question (perception, causes, consequences, benefits, mitigation) and may overlap in the discussion.",
+    "The reading covered the full text through the reference list's start; the remaining references were not read."
+  ]
+}

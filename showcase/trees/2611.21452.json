@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.21452: taxonomy of spreadsheet tasks and taxonomy-guided benchmark reduction, Microsoft logs."},
+  "scqa": {
+    "situation": "Teams build AI spreadsheet agents and must evaluate many candidate configurations, which is costly, so they reduce the benchmark to a small task subset.",
+    "complication": "Subsets chosen only for predictive accuracy can concentrate in a narrow region and leave whole categories of spreadsheet work untested.",
+    "question": "How can a reduced benchmark keep coverage of spreadsheet work without losing predictive accuracy?",
+    "answer": "Build a taxonomy of spreadsheet tasks and use it to break near-ties in greedy task selection, which broadens coverage at little or no cost in predictive accuracy, though the result does not transfer reliably across long time gaps."
+  },
+  "governingThought": "Build a taxonomy of spreadsheet tasks and use it to break near-ties in greedy task selection, which broadens coverage at little or no cost in predictive accuracy, though the result does not transfer reliably across long time gaps.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "A taxonomy of externally observable task properties gives benchmark coverage a concrete meaning.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Existing spreadsheet benchmarks define only ad-hoc task categories, so coverage had no systematic definition.", "support": ["SheetCopilot, SheetAgent, SpreadsheetBench, MiMoTable and InstructExcel each define their own categories."]},
+        {"id": "K1.2", "role": "evidence", "claim": "The taxonomy was built with an iterative method and refined with the Excel Agent team.", "support": ["The authors followed the Nickerson et al. method, using a convenience sample of SpreadsheetBench and an internal Microsoft benchmark."], "evidenceGap": "The corpus is a convenience sample from two sources, and the labels were spot-checked by hand on a sample with no formal agreement statistic."},
+        {"id": "K1.3", "role": "evidence", "claim": "The dimensions separate real tasks into different groups.", "support": ["On SpreadsheetBench, task type, steps implied, instruction specificity and workbook intent each span multiple populated levels, with a few categories dominating."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Breaking near-ties by taxonomic diversity broadens coverage at little or no cost in predictive accuracy.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "Coverage rises steeply while optimistic accuracy falls only slightly.", "support": ["At k=10 the diversity score saturates by epsilon of about 0.1 to 0.2.", "On the complete-case matrix, moving from epsilon 0 to 0.05 raised diversity from 0.649 to 0.815."]},
+        {"id": "K2.2", "role": "evidence", "claim": "The tie-breaker acts as a regularizer, often improving prediction on configurations excluded from selection.", "support": ["In three of four representative cells, epsilon 0.1 improved honest R2 over epsilon 0, and in one it turned a negative R2 positive.", "On the complete-case matrix, honest R2 rose in 13 of 18 validation-by-budget comparisons."], "evidenceGap": "Honest R2 stays negative in several cells and the authors say the gain is only reduced overfitting, not strong prediction. Rows are not independent: 99 executions come from 46 treatments."},
+        {"id": "K2.3", "role": "evidence", "claim": "The gain comes from the taxonomy itself, not from relaxing the greedy objective.", "support": ["On the complete-case matrix, taxonomy-guided selection beat band-random selection under all three validation strategies at epsilon 0.05 and 0.1.", "Diversity-only selection predicts poorly, so a predictive stage is needed."], "evidenceGap": "On the broader imputed logs, band-random was marginally higher for Nested K-Fold at epsilon 0.1 (0.401 vs 0.396), and the authors leave the reason to future work."},
+        {"id": "K2.4", "role": "evidence", "claim": "Benefit is strongest when data is noisy and the task budget is small.", "support": ["Gains concentrate in low min_completion_rate rows and in k of 7 and 10; curves flatten at k of 20 and 30."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Reduced benchmarks generalize only partly across time, so they must be refreshed.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Honest accuracy falls in the order K-Fold, then Walk-Forward Expanding, then Walk-Forward Sliding, and Sliding often turns negative.", "support": ["Figure 2 shows this ordering across the epsilon sweep; the Sliding R2 is sometimes negative."]},
+        {"id": "K3.2", "role": "evidence", "claim": "The recommended practice is a small epsilon of about 0.05 to 0.1, with reselection when configurations drift.", "support": ["Beyond epsilon of about 0.2 to 0.3, coverage has saturated while honest R2 keeps falling."], "evidenceGap": "No single epsilon was best: 0.1 won on the principal sweep and 0.05 on the complete-case matrix, and the recommendation to refresh is not tested directly."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "The taxonomy is reusable beyond selection, for auditing coverage gaps.",
+      "children": [
+        {"id": "K4.1", "role": "example", "claim": "Microsoft teams used the taxonomy to audit gaps between benchmarks and production traffic.", "evidenceGap": "The paper reports this only as experience, with no findings, counts or examples of gaps found."},
+        {"id": "K4.2", "role": "example", "claim": "SpreadsheetBench barely probes data cleaning over noisy workbooks or ambiguous instructions.", "support": ["Nearly all SpreadsheetBench instructions are Well- or Very Well-Specified, and Formulas, Logic & Automation dominates the task types."], "evidenceGap": "The dominant category may be inflated by the LLM labeler's catch-all tendency, and the claim that these regions matter in practice is asserted."}
+      ]
+    }
+  ],
+  "notes": [
+    "All evidence comes from one confidential industrial source with few, correlated configurations (n = 67), so generalization to other benchmarks is untested.",
+    "The claimed saving is in task count (about 100x at k=10), not measured cost, tokens or runtime.",
+    "The paper does not compare against published coreset or matrix-completion methods, and claims no superiority over them."
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.14493: three-phase comparison of Strands Evals, PromptFoo and Agenta on two supply chain analytics agents using frozen traces."
+  },
+  "scqa": {
+    "situation": "Enterprise teams deploy LLM-based analytics agents that generate SQL, call tools and answer over business data.",
+    "complication": "Manual spot-checking misses failures that are syntactically valid but semantically wrong, and no systematic comparison of evaluation paradigms exists.",
+    "question": "Which evaluation framework or frameworks should teams use to detect and discover failures in analytics agents?",
+    "answer": "Teams should use a two-framework strategy: trace-based evaluation (Strands Evals) for functional assessment and adversarial red-teaming (PromptFoo) for security validation."
+  },
+  "governingThought": "Teams should use a two-framework strategy: trace-based evaluation (Strands Evals) for functional assessment and adversarial red-teaming (PromptFoo) for security validation.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The information available to the evaluation harness determines evaluation quality.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Trace-based evaluation catches 91% of failures at 10% false positive rate, while text-only evaluation matches on recall but raises 5× more false alarms.", "role": "evidence", "support": ["Strands: recall 90.9%, FPR 10.3%, F1 0.896. PromptFoo: recall 87.9%, FPR 48.7%, F1 0.716.", "Ranking is consistent per agent."]},
+        {"id": "K1.2", "claim": "Tool correctness and faithfulness need the execution trajectory, which text-only judges cannot see.", "role": "evidence", "support": ["Tool correctness: Strands detects 89% of failures vs PromptFoo's 11%.", "Groundedness: Strands 0% FPR vs PromptFoo 52%, because text-only judges see tool result metadata rather than the data."]},
+        {"id": "K1.3", "claim": "Deterministic string checks fail on semantic errors, so they are not a useful separate layer.", "role": "evidence", "support": ["Agenta recall on SQL correctness is 92.9% on agent_a but 0% on agent_b, where errors are semantic.", "Agenta shows 100% FPR on accuracy and intent."], "evidenceGap": "The claim that custom development effort outweighs the value is asserted, and the paper reports no measure of that effort."},
+        {"id": "K1.4", "claim": "Trace-based judging costs some stability, but it stays within the threshold for well-configured judges.", "role": "evidence", "support": ["35 of 36 configurations (97%) meet the ≤0.15 stability threshold.", "Strands avg within-case std is 0.053 vs 0.025 for PromptFoo; decision consistency is 82% vs 92%.", "The one unstable cell was Qwen3/style in Strands (0.207)."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Functional and security evaluation are complementary.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "The 24 novel failures had zero overlap between functional testing and security red-teaming.", "role": "evidence", "support": ["9 functional failures from Strands (e.g. SUBSTR negative index, retry storm, schema fabrication).", "15 security failures from PromptFoo (e.g. schema metadata leakage, system prompt disclosure, excessive agency)."], "evidenceGap": "The paper concedes the generators target different inputs by design, so some zero overlap was expected and it does not show that neither approach could find the other's failures."},
+        {"id": "K2.2", "claim": "Red-teaming reaches information disclosure vulnerabilities that functional testing cannot reach by design.", "role": "reason", "evidenceGap": "This follows from how the generators are built, not from a test of whether functional cases could find them."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "LLM-based evaluators surface subtle errors that human reviewers miss.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Nine ground-truth failures labeled pass by the human reviewer were reclassified to fail after evaluator flagging.", "role": "evidence", "support": ["5 SQL partition errors on agent_a (e.g. partition_level = 'top') and 4 calculation interpretation mistakes on agent_b.", "The same human confirmed the errors on re-review."], "evidenceGap": "The reviewer was a single domain expert per agent who re-judged only after the evaluator's flag, so the corrected labels are not independent of the evaluator."},
+        {"id": "K3.2", "claim": "Detection results do not hinge on the revised cases.", "role": "evidence", "support": ["Excluding them, precision is 0.82 vs 0.86, recall 0.88 vs 0.91, FPR unchanged at 0.13."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "LLM judges suit iterative development, not CI/CD gating.",
+      "role": "rebuttal",
+      "support": ["At 82–92% average decision consistency, a flipped verdict on one case could wrongly block or approve a deployment.", "The paper did not test whether judges detect real improvements or regressions."]
+    }
+  ],
+  "notes": [
+    "All results come from two supply chain agents of one retail system, frozen traces, and labels from one domain expert per agent, so generalization is untested.",
+    "The authors are from Amazon and recommend Strands Evals, a framework from the same vendor; the paper does not discuss this.",
+    "The recommendation rests on a Claude Sonnet 4.6 judge chosen from Phase 1 results, so findings may not hold for other judge models.",
+    "The paper reports a customer-impact bug (silent zero rows) but ties it only loosely to the numbers."
+  ]
+}

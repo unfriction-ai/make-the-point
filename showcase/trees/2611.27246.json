@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "MSRyzen paper (arXiv 2611.27246): agentic platform for proteomics analysis and visualization."},
+  "scqa": {
+    "situation": "Mass spectrometry proteomics depends on multistep computational workflows across bottom-up and top-down strategies.",
+    "complication": "Existing platforms are isolated ecosystems that need manual tool integration and empirical parameter tuning, which makes results operator-dependent.",
+    "question": "How can proteomics analysis be automated without losing transparency of the evidence?",
+    "answer": "MSRyzen, an agent-driven framework, automates parameter optimization, tool integration and evidence-centric visualization, and so lowers the barrier to proteomics data analysis."
+  },
+  "governingThought": "MSRyzen, an agent-driven framework, automates parameter optimization, tool integration and evidence-centric visualization, and so lowers the barrier to proteomics data analysis.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {"id": "K1", "claim": "Automated parameter optimization increases top-down proteoform identifications at a fixed 1% FDR.", "role": "reason", "children": [
+      {"id": "K1.1", "claim": "Optimized settings beat default settings on every benchmark dataset.", "role": "evidence", "support": ["Across four public top-down datasets, proteoform identifications rose 3.6% to 15.8% at 1% FDR.", "In an E. coli case, optimized parameters identified 955 proteoforms and 260 proteins against 672 and 238 under defaults.", "One optimization trajectory took recoveries from 340 to 518."]},
+      {"id": "K1.2", "claim": "The extra identifications rest on authentic spectral evidence, not relaxed statistical thresholds.", "role": "evidence", "support": ["One proteoform of 50S ribosomal protein L33, found only in the optimized workflow, had 14 proteoform-spectrum matches and a top E-value of 1.92 × 10⁻¹⁷."], "evidenceGap": "A single hand-picked proteoform is offered for the claim about all additional identifications. No systematic check of the other new identifications is reported."}
+    ]},
+    {"id": "K2", "claim": "New third-party tools can be integrated dynamically through standardized callable interfaces.", "role": "reason", "support": ["MaxQuant and Comet were onboarded as unseen tools from help documentation and structured metadata, without hardcoded wrappers.", "The three engines together identified 2,284 proteins, 1,474 of them shared by all three workflows."], "evidenceGap": "Only two tools were onboarded, on one dataset. This does not establish the claim of open-ended integration of arbitrary or future tools, and no onboarding success rate or failure case is reported."},
+    {"id": "K3", "claim": "The platform unifies bottom-up discovery with top-down proteoform validation in one pipeline.", "role": "reason", "support": ["In a cardiomyocyte maturation dataset, bottom-up analysis prioritized 11 candidate biomarkers, and three were detected at the intact-protein level.", "MLC2v showed significant differential abundance (p = 6.8e-05), and an open search recovered the +248 Da shift on ssTnI, matched to Hex + Malonyl with a 0.0288 Da deviation."], "evidenceGap": "This is one public dataset, and the findings are described as putative. The support shows the pipeline recovering known results, not that it beats manual cross-referencing."},
+    {"id": "K4", "claim": "The visualization interface makes identifications inspectable down to peak-level evidence.", "role": "reason", "support": ["The interface links identification records to sequence coverage, precursor isotope envelopes, annotated MS2 spectra and mass-error plots.", "A per-peak table lists observed m/z, intensity, charge, sequence position and mass error for each annotation."]},
+    {"id": "K5", "claim": "End-to-end automation dramatically reduces the operational barrier to mass spectrometry data analysis.", "role": "reason", "evidenceGap": "The paper asserts this in the abstract and conclusions. It reports no user study, time saved or comparison of effort against manual workflows."}
+  ],
+  "notes": [
+    "The abstract says the workflow is fully automated, but the methods require user confirmation of the candidate workflow before dispatch.",
+    "No baseline against other automated tuning approaches is reported, only against default settings."
+  ]
+}

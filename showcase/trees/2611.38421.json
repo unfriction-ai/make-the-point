@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.38421: case analysis of how compaction methods shape a coding agent's continuity of task direction (read through Section 5.2)."},
+  "scqa": {
+    "situation": "Coding agents replace their history with something shorter when the context window fills, and compaction is usually judged by what information survives or by benchmark performance.",
+    "complication": "After compaction agents often drift from settled plans, which a retention probe cannot see. In one natural case an agent that had settled on a solution abandoned it after its first compaction and shipped a workaround.",
+    "question": "Which compaction methods let a coding agent carry on in the direction it was already heading, and what carries that direction across compaction?",
+    "answer": "In this case transparent-compact-pi (TC) kept the agent's pre-compaction direction more often than the alternatives because it carries both the explicit statement of the decision and its implicit consequences, which frames compaction as a metacognitive problem."
+  },
+  "governingThought": "In this case transparent-compact-pi (TC) kept the agent's pre-compaction direction more often than the alternatives because it carries both the explicit statement of the decision and its implicit consequences, which frames compaction as a metacognitive problem.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "TC continued the pre-compaction direction significantly more often than pi-vcc or Pi default.",
+      "role": "evidence",
+      "support": [
+        "TC kept the direction in 24 of 35 runs, against 12 of 35 for pi-vcc (p = 0.0028).",
+        "TC kept it in 24 of 35 runs, against 13 of 35 for Pi default (p = 0.0052).",
+        "The three blind scorers were unanimous."
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The keep measure tracks continuation, so TC's higher keep rate means better continuation.",
+      "role": "reason",
+      "support": [
+        "With compaction switched off the agent kept its direction in all 15 runs.",
+        "No-compaction beat TC (p = 0.0010 for non-inferiority), pi-vcc and Pi default, and TC came closest to it."
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "TC's advantage does not rest on a single feature.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Removing TC's compaction-state guidance did not significantly lower the keep rate.",
+          "role": "evidence",
+          "support": [
+            "TC-noguidance kept the direction in 20 of 35 runs against TC's 24 of 35 (p = 0.18)."
+          ],
+          "evidenceGap": "The test could only have detected a large drop, so the guidance may contribute a moderate amount or nothing."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Removing recovery of the agent's reasoning still left TC ahead of the alternatives.",
+          "role": "evidence",
+          "support": [
+            "TC-noreason kept the direction in 40 of 70 runs against 25 of 70 for pi-vcc and Pi default pooled (p = 0.0061)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "A decision crosses compaction by two carriers: its explicit statement and its implicit consequences.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "When the explicit statement was returned to the agent, it carried the decision.",
+          "role": "evidence",
+          "support": [
+            "Six TC runs that asked about the design got the plan back from recorded reasoning, and five took it up at once and were kept."
+          ],
+          "evidenceGap": "This rests on five runs in one arm."
+        },
+        {
+          "id": "K4.2",
+          "claim": "A verbatim record of what followed the decision can carry it without the statement.",
+          "role": "evidence",
+          "support": [
+            "34 of the 40 kept TC-noreason runs stated the hook with no recovery call before it.",
+            "Of 28 TC-noreason runs that quoted the sentence about the extension context being wired to the TUI instance, 21 were kept, against 19 of the other 42."
+          ],
+          "evidenceGap": "The quoting comparison is exploratory and correlational, and it does not show that the quoted sentence caused the keeping."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Arriving at Pi's copy-path code with the plan already in mind is what separates kept from not-kept runs.",
+          "role": "evidence",
+          "support": [
+            "Runs that stated the hook before re-reading the code kept it in 65 of 76 cases (86%), against 38 of 86 (44%) for runs that read it without the hook in mind.",
+            "Full TC brought the plan to the code in 70% of its re-reads, against 33% for pi-vcc and 23% for Pi default."
+          ],
+          "evidenceGap": "The authors call this analysis exploratory and say re-reading is confounded with run length and diligence."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The advantage carried over to a second model.",
+      "role": "evidence",
+      "support": [
+        "On GPT-6.1 Terra, TC-noreason kept the direction in 14 of 20 runs and Pi default in 0 of 20 (p = 4.2 × 10^-7).",
+        "Every Pi default summary on Terra recast the pre-fork session as a finished investigation, and 16 of 20 concluded there was no supported hook."
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "Pi default's summary lost the direction by restating the agent's open enquiry as a negative finding that the agent then treated as its own.",
+      "role": "reason",
+      "support": [
+        "Every Pi default summary made a negative statement about hooking Pi's copy path, and 26 of 35 stated flatly that it could not be done.",
+        "Agents wrote lines such as \"the extension has no access to the TUI instance. Confirmed.\" and cited the summary as their own earlier finding."
+      ],
+      "evidenceGap": "In the Qwen runs the summary's claim about the question showed no clear link to the outcome, and several runs reversed a strongly negative summary."
+    }
+  ],
+  "notes": [
+    "The study rests on one natural case, one task and one pre-compaction decision, so the results may not generalise to other tasks or compaction points.",
+    "The two-carrier account is described by the authors as an interpretation consistent with the results, not a tested claim, and no experiment isolates the effect of reasoning access within full TC.",
+    "TC is the authors' own design, and the Experiment 5 comparison dropped pi-vcc after a pilot suggested it was unfairly disadvantaged on that model.",
+    "The no-compaction reference ran in a different model configuration (512k window, weaker quantisation) from the compaction arms.",
+    "Experiment 5 on Terra could not repeat the reasoning-level analyses because that model's reasoning is not visible."
+  ]
+}

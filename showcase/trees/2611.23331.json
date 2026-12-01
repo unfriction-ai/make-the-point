@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.23331, What Should an LLM Know? Knowledge-Guided Warm Starts for Software Optimization (Srinivasan and Menzies)"},
+  "scqa": {
+    "situation": "Configuring complex software needs costly labels, so LLMs are used to propose warm-start configurations from a few labeled examples.",
+    "complication": "Prior LLM warm-start work was fully automatic and needed dozens of labels per trial, which is impractical for human or slow-evaluation settings.",
+    "question": "With about 24 labels, what domain knowledge should an LLM have before it proposes its first configurations?",
+    "answer": "Domain knowledge improves LLM warm starts only when it is checked, by the LLM itself (AMP-4) or by a human expert (H-DKP), and the checking is cheap."
+  },
+  "governingThought": "Domain knowledge improves LLM warm starts only when it is checked, by the LLM itself (AMP-4) or by a human expert (H-DKP), and the checking is cheap.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Unchecked knowledge does no better than simple baselines.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Analysis and constraint listing without validation add nothing over few-shot prompting.", "role": "evidence",
+         "support": ["BS-LLM, AMP-2 and AMP-3 each entered the best group on 36 of 49 datasets.", "Mean Chebyshev distance was 0.1959 for BS-LLM, 0.1965 for AMP-2 and 0.1987 for AMP-3."]},
+        {"id": "K1.2", "claim": "Scouted data and retrieved documents add nothing either.", "role": "evidence",
+         "support": ["All three HKMA variants entered the best group on 33 of 49 datasets, trailing BS-LLM at 36.", "HKMA-combined had a mean of 0.1963, with no additive gain over either source alone."]},
+        {"id": "K1.3", "claim": "The model-free EZR learner matches most unchecked LLM prompting at zero cost.", "role": "evidence",
+         "support": ["EZR entered the best group on 34 of 49 datasets with mean 0.1953, lower than BS-LLM, AMP-2, AMP-3 and all HKMA variants."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Having the LLM check each candidate against its own rules (AMP-4) gives the best results.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "AMP-4 is best overall.", "role": "evidence",
+         "support": ["It entered the best Scott-Knott group on 44 of 49 datasets (89.8%).", "It had the lowest mean Chebyshev distance, 0.1862."]},
+        {"id": "K2.2", "claim": "AMP-4's advantage is largest in high-dimensional spaces.", "role": "evidence",
+         "support": ["It was best on 13 of 15 low, 15 of 17 medium and 16 of 17 high-dimensional datasets.", "HKMA-rag fell from 12 of 15 (low) to 9 of 17 (high)."]},
+        {"id": "K2.3", "claim": "Checking works because LLMs can state constraints in text yet violate them when generating vectors in one pass.", "role": "reason",
+         "evidenceGap": "The paper asserts this instruction-following gap as the mechanism. It runs no test that isolates it; the AMP-3 versus AMP-4 contrast is the only indirect evidence."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Having human experts check the LLM's rules (H-DKP) also helps.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "H-DKP ranks in the best group on 7 of 8 expert datasets.", "role": "evidence",
+         "support": ["EZR also entered the best group on 7 of 8, ahead of BS-LLM (6/8) and AMP-4 (5/8)."],
+         "evidenceGap": "H-DKP only ties zero-cost EZR on best-group count, and eight datasets is a small sample, so this does not show human checking adds value."},
+        {"id": "K3.2", "claim": "H-DKP lowers median shortfall relative to unguided prompting and EZR.", "role": "evidence",
+         "support": ["Its 20-trial median Chebyshev distance beat BS-LLM and EZR on all seven non-tied datasets.", "On XOMO Flight, two confirmed rules gave a median of 0.1138 against 0.1239 for BS-LLM and 0.1231 for EZR."]},
+        {"id": "K3.3", "claim": "Experts actively filtered flawed LLM claims rather than rubber-stamping them.", "role": "evidence",
+         "support": ["Of 61 initial claims, experts marked 47 valid, 8 modify, 1 invalid and 5 unsure.", "Expert E4 rejected a PostgreSQL fsync and full-page-writes rule."],
+         "evidenceGap": "77% of claims were accepted unchanged and only one was rejected. The logs show no link between the filtering and the better medians."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Checking is cheap.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "AMP-4's LLM cost is about half a cent per trial.", "role": "evidence",
+         "support": ["AMP-4 averages 25,567 tokens over 7 calls, costing 0.54 cents and 209.80 seconds per trial."]},
+        {"id": "K4.2", "claim": "H-DKP's human cost is 6 to 10 short expert emails.", "role": "evidence",
+         "support": ["Follow-up replies took 1-3 lines over 5-17 calendar days.", "Offline preparation also used an estimated 6-48 nominal benchmark accesses per track."],
+         "evidenceGap": "Effort logs record email counts and calendar days, not working minutes. The ten participants were uncompensated volunteers, so the real cost of expert time is not measured."},
+        {"id": "K4.3", "claim": "Spending more labels on a multi-session ensemble is worse than a checked warm start.", "role": "evidence",
+         "support": ["Budget-matched SynthCore-28 entered the best group on 23 of 49 datasets, against 39 for AMP-4, 34 for BS-LLM and 32 for EZR.", "SynthCore-28 had mean 0.2063 against 0.1862 for AMP-4."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper picked AMP-4 as the best of ten optimizers on the same 49 datasets it reports, so its win rate is selected on the evaluation data.",
+    "All LLM methods use one model, GPT-OSS-120B, and benchmarks are tabular lookups rather than live systems, so generality is untested.",
+    "AMP-4 is the only unchecked-versus-checked contrast on the 49 datasets, and H-DKP is tested on only 8, so the claim that checking in general helps rests on two methods."
+  ]
+}

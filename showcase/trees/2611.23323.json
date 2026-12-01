@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "HydroMind paper (arXiv 2611.23323): three agent harnesses compared on four hydrology questions."},
+  "scqa": {
+    "situation": "General-purpose coding agents write hydrological model code, but researchers have so far fixed how results are evaluated.",
+    "complication": "When the agent makes the research decisions itself, no study has tested how many of its claims hold or whether readers can check them.",
+    "question": "Does the agent's harness change how many claims hold and how checkable they are?",
+    "answer": "With the language model held fixed, the harness decides how many of an agent's hydrology claims hold and how checkable they are, and tools alone are not enough: the agent must also be required to fix acceptance criteria before seeing results."
+  },
+  "governingThought": "With the language model held fixed, the harness decides how many of an agent's hydrology claims hold and how checkable they are, and tools alone are not enough: the agent must also be required to fix acceptance criteria before seeing results.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Changing only the harness reduced the share of claims that do not hold.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Claims that failed recheck fell from 30% to 20% to 5% across the three harnesses.", "role": "evidence",
+         "support": ["7 of 23, 4 of 20, and 2 of 41 claims did not hold.", "The 12 experiments produced 84 claims in total."]},
+        {"id": "K1.2", "claim": "The failures were mostly differences not shown to exceed random variation, not coding errors.", "role": "evidence",
+         "support": ["All 13 failing claims stated a difference indistinguishable from random variation.", "Only 1 of the 13 also compared groups other than those it named.", "10 of the 13 had no statistical test, interval, or decision rule of their own."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Changing only the harness increased how checkable the claims are.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "The modeling tools put the code and settings behind every claim on record.", "role": "evidence",
+         "support": ["Setup on record rose from 89% under the general harness to 100% and 100%.", "Under the general harness a training script changed mid-run, leaving five claims unconfirmable."]},
+        {"id": "K2.2", "claim": "The research procedure raised the share of claims with the experiment's own statistical support.", "role": "evidence",
+         "support": ["Support was reported for 48%, 53%, and 83% of claims.", "The modeling tools alone moved it from 10 of 21 to 10 of 19; the procedure raised it to 34 of 41."]},
+        {"id": "K2.3", "claim": "Only the research procedure led the agent to write acceptance criteria and design changes down at the time.", "role": "evidence",
+         "support": ["All four procedure experiments wrote acceptance criteria before seeing final results; none of the other eight did.", "Every design change in those four experiments was recorded when it was made."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Tools alone are not enough; a procedure that fixes the acceptance criteria before results is needed.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Fixed commands and automatic run storage make runs traceable but do not decide whether a difference is large or certain enough to claim.", "role": "reason",
+         "support": ["With the tools added, statistical support barely changed (48% to 53%).", "All four failing claims under that harness were unsupported-difference claims, three with no statistical support."]},
+        {"id": "K3.2", "claim": "Setting how large a difference must be and how it is tested before results exist is what cut the unsupported claims.", "role": "reason",
+         "support": ["With the procedure added, failing claims fell from 20% to 5% and statistical support rose from 53% to 83%."],
+         "evidenceGap": "The comparison bundles the procedure's several parts and never isolates pre-set criteria, and the failing counts are small (4 and 2), so the mechanism is inferred from the before-and-after shares."}
+      ]
+    }
+  ],
+  "notes": [
+    "The authors built HydroMind, the system under test, and checked the claims themselves.",
+    "Only one language model, four hydrological model-development questions, and 12 experiments were used; the paper says generality is untested.",
+    "The failing claims concentrate in two of the four questions, and the other two had none under any harness."
+  ]
+}

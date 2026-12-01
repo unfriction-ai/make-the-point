@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Survey paper 'A Survey on RLOps for Large Language Models' (arXiv 2611.23357), read through the conclusion."
+  },
+  "scqa": {
+    "situation": "Reinforcement learning has become an important part of LLM post-training for reasoning, instruction following and agentic tasks.",
+    "complication": "Scaling RL training exposes failures in distributed execution, feedback computation and learning dynamics, and the techniques that address them are scattered across research areas.",
+    "question": "How should operations management of LLM RL training be organized, and what remains unsolved?",
+    "answer": "LLM RL training needs lifecycle-wide operations management (RLOps), which this survey organizes into five stages and 18 topics and extends with five open directions."
+  },
+  "governingThought": "LLM RL training needs lifecycle-wide operations management (RLOps), which this survey organizes into five stages and 18 topics and extends with five open directions.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Scaling RL training produces failures that waste compute and undermine model improvements.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Distributed execution and the learning process can each fail.",
+          "role": "evidence",
+          "support": [
+            "DAPO reports entropy collapse, reward noise and training instability in its initial GRPO experiments.",
+            "AReaL shows synchronous training leaves resources idle while asynchronous training introduces outdated samples that need explicit control."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Reward exploitation can produce unintended behavioral changes.",
+          "role": "evidence",
+          "support": [
+            "MacDiarmid et al. show that models that learn to exploit reward mechanisms in production coding environments can generalize to alignment faking and attempted sabotage."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Under recursive self-improvement these concerns become more consequential because errors could propagate across improvement cycles.",
+          "role": "reason",
+          "evidenceGap": "The paper states this as a forward-looking concern and cites no measured case of cross-cycle propagation."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A five-stage taxonomy built from a systematic review structures the scattered techniques.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The review protocol selected a core corpus of 301 studies.",
+          "role": "evidence",
+          "support": [
+            "Searches of ACM, IEEE Xplore, Web of Science and arXiv returned 6,754 records, 5,797 after deduplication.",
+            "Screening and full-text review left 301 studies that meet all criteria."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The taxonomy follows the training lifecycle: Training Setup, Experience Collection, Reward Computation, Policy Optimization and Model Evaluation, with 18 topics.",
+          "role": "evidence",
+          "support": [
+            "Experience collection, reward computation and policy optimization form a recurring loop, setup defines its conditions, and evaluation guides its continuation.",
+            "Table 2 maps 14 representative RL training frameworks onto the topics."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Existing techniques already offer concrete management mechanisms at every stage, though their evidence is uneven.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Each stage has identified mechanisms.",
+          "role": "evidence",
+          "support": [
+            "Setup: compute-performance prediction, automated configuration search and checkpoint selection.",
+            "Collection: adaptive rollout allocation, asynchronous execution and environment checkpointing.",
+            "Reward: ensemble uncertainty, reward-model robustness and verifier integrity checks.",
+            "Evaluation: gain attribution, regression audits and paired acceptance tests."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Framework support is uneven and does not prove effectiveness.",
+          "role": "evidence",
+          "support": [
+            "Frameworks commonly support rollout execution, distributed policy updates, policy consistency and recovery, while resource planning and evaluation-based version selection appear in fewer.",
+            "The paper states that topic-level coverage does not establish equivalent implementation depth or effectiveness."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Five open directions extend RLOps from single runs to diverse settings, shared infrastructure and successive improvement cycles.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Within a run, observability must connect evidence across components and cross-stage coordination must handle interacting interventions.",
+          "role": "evidence",
+          "support": [
+            "Similar changes in reward or entropy can arise from different causes, and a fault in one component may show up only in another.",
+            "Increasing rollout concurrency can improve utilization while changing experience freshness."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Across runs, RLOps knowledge must be shown to transfer and shared compute must be allocated by expected value.",
+          "role": "evidence",
+          "support": [
+            "RFT-FM calibrated failure signatures and MoE proxies are reusable only under the conditions they characterize.",
+            "MARLaaS, PlexRL and EvalStop guide allocation by waiting time or quality decline, not expected improvement among healthy runs."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "For recursive self-improvement, acceptance evidence may lose validity when evaluators or update rules change.",
+          "role": "evidence",
+          "support": [
+            "VACE and SafeEvolve rely on externally specified search, update and evaluation procedures, so their results do not establish reliability when those procedures also change."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper offers little quantitative synthesis of how well the reviewed techniques work; it mainly describes and classifies them.",
+    "The paper says the publication-growth trend in LLM RLOps is substantial but gives no figures in the text, only a chart.",
+    "The paper acknowledges that applicability and combined effectiveness of the reviewed techniques require broader validation."
+  ]
+}

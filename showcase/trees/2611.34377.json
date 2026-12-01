@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.34377, SmartLens: an IntelliJ plugin that attributes pending changes to agent or developer and builds Learn, Understand and Risk views."
+  },
+  "scqa": {
+    "situation": "Developers increasingly delegate tasks to AI coding agents and must then understand, verify, ship and learn from the results.",
+    "complication": "IDEs and recent tools attribute only committed lines and use attribution for blame or dashboards, not to help the developer review, learn or judge risk.",
+    "question": "What should an IDE do to help developers manage the cognitive debt that agent delegation creates?",
+    "answer": "IDEs should make change attribution a core concept and build Learn, Understand and Risk views on it, as SmartLens does."
+  },
+  "governingThought": "IDEs should make change attribution a core concept and build Learn, Understand and Risk views on it, as SmartLens does.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Current tools leave pending agent changes unattributed and unused for review.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Existing attribution covers only committed code.",
+          "role": "evidence",
+          "support": [
+            "Before a commit, the IDE shows an agent's line the same way as a line the developer typed.",
+            "JetBrains analytics cover only AI tools inside the IDE, and Git AI records lines at commit time."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Delegation creates cognitive debt that attribution could help pay back.",
+          "role": "reason",
+          "support": [
+            "A recent experiment found that developers who delegated to AI learned less about a new library."
+          ],
+          "evidenceGap": "The paper cites one experiment on library learning and offers no evidence that attribution reduces the debt."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "SmartLens attributes changes well in common workflows and fails in predictable blind spots.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "It attributed 8 of 12 scripted IDE scenarios correctly.",
+          "role": "evidence",
+          "support": [
+            "All four failures were expected blind spots: typing within the reload window after an agent edit, in-IDE assistants, and external formatters.",
+            "Without the 5 s Git quiet period, a checkout is taken for an agent edit."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Combining several signals is necessary because no single one is reliable.",
+          "role": "reason",
+          "support": [
+            "The signals are disk changes, editor edits, an agent hook log and commit trailers, each with a stated caveat."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Learn turns delegated work into a personal list of skills to study.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Agents introduce many skills absent from the developer's own commits.",
+          "role": "evidence",
+          "support": [
+            "On 8 OSS repositories, agents introduced up to 253 new skills.",
+            "Examples include JSpecify annotations, records and arrow-form switch in lifx-client, and coroutines in wisp."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Showing these skills helps the developer learn from the agent.",
+          "role": "reason",
+          "support": [
+            "The paper says it encourages engagement with new material, which supports learning."
+          ],
+          "evidenceGap": "Learn reports features but not whether developers learn from them. The paper says this needs a user study."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Understand ranks pending changes so the developer reviews the riskiest first.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Review priority built from origin, size and unfamiliarity directs attention where it is most needed.",
+          "role": "reason",
+          "support": [
+            "The paper calls the formula its own heuristic and ties each term to prior work."
+          ],
+          "evidenceGap": "The ranking is not evaluated. No scenario or study tests whether it improves review."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Agent authorship is a useful risk signal for hotspots, though partly confounded with recency.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "The Risk ranking predicted later bug fixes as well as or better than plain churn.",
+          "role": "evidence",
+          "support": [
+            "It was never worse than churn and better on three of six repositories.",
+            "In wisp, all top-10 files are more than half written by AI."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Part of the gain over plain churn is due to recency.",
+          "role": "rebuttal",
+          "support": [
+            "Against recent churn the results are mixed: better on two repositories and worse on two."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The evaluation is preliminary: scenarios are synthetic and the eight repositories are a convenience sample found through one trailer convention.",
+    "Risk results rest on one to 20 fix commits per repository, which the paper calls only indicative, and fix commits are identified by keywords.",
+    "The conclusion that IDEs should adopt attribution as a core concept rests on a tool the authors built and evaluated themselves, with no user study.",
+    "The paper's own weights and scoring formulas were not tuned on the data, so the ranking quality depends on untested choices."
+  ]
+}

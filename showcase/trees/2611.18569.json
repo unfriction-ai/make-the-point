@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Survey of 133 automated issue resolution studies with a three-layer knowledge taxonomy; abstract, introduction, method, RQ1 and part of RQ2 read."
+  },
+  "scqa": {
+    "situation": "Automated issue resolution by LLM-based agents is a central benchmark task for autonomous software engineering, and agents must work over large, evolving repositories.",
+    "complication": "Existing surveys organize the field by benchmarks, architectures and training paradigms, so the knowledge systems rely on is not understood, and it is unclear which knowledge types remain underexplored.",
+    "question": "What knowledge do issue-resolution systems use, and where should future systems go?",
+    "answer": "Future issue-resolution systems should move beyond temporary context construction toward reusable, traceable, and evolvable software knowledge infrastructures, because current systems rest on code and tool knowledge while history, experience, architecture and background knowledge are under-used."
+  },
+  "governingThought": "Future issue-resolution systems should move beyond temporary context construction toward reusable, traceable, and evolvable software knowledge infrastructures, because current systems rest on code and tool knowledge while history, experience, architecture and background knowledge are under-used.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Issue resolution is knowledge-intensive, and a knowledge-centric view fills a gap that existing surveys leave open.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A model's parametric knowledge is incomplete, stale, or mismatched with the target repository.",
+          "role": "reason",
+          "support": [
+            "Constraints are spread across code structures, dependency graphs, tests, documentation, issue discussions, pull requests, execution traces and development histories.",
+            "Without grounding in them, agents can misidentify the faulty location, overlook architectural intent, or violate interface contracts."
+          ],
+          "evidenceGap": "The introduction asserts these failure modes and cites other work, but this survey presents no measurement of how often they occur."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Existing surveys do not explain the field from a knowledge-centric perspective.",
+          "role": "reason",
+          "support": [
+            "Existing surveys organize the area around benchmarks, workflow phases, agent architectures, training paradigms and empirical findings."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A three-layer taxonomy of Background, Repository and Procedural Knowledge, coded along six dimensions, organizes the field.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The taxonomy is grounded in the literature rather than imposed in advance.",
+          "role": "evidence",
+          "support": [
+            "The authors built it by open, axial and selective coding over 133 studies.",
+            "The 133 studies came from 849 papers citing SWE-bench, 82 papers kept after screening, and snowballing to 133."
+          ],
+          "evidenceGap": "The paper describes the coding stages but reports no inter-coder agreement or independent validation of the labels."
+        },
+        {
+          "id": "K2.2",
+          "claim": "The three layers and their types are distinguished by functional role.",
+          "role": "evidence",
+          "support": [
+            "Background Knowledge is project-independent, Repository Knowledge is project-specific, and Procedural Knowledge covers tool use and experience.",
+            "The paper states explicit boundaries between neighbouring types, for example Existing Code Knowledge versus Development Tool Knowledge."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Current systems primarily rely on Existing Code Knowledge and Development Tool Knowledge.",
+      "role": "reason",
+      "support": [
+        "Finding 1 states that these two types constitute the dominant basis of current systems.",
+        "Existing Code Knowledge is attributed to nearly all of the 133 surveyed studies."
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Repository Evolution Knowledge and Experiential Knowledge are increasingly adopted, signalling a shift toward history-informed, feedback-aware, experience-oriented resolution.",
+      "role": "reason",
+      "support": [
+        "Finding 1 reports increasing use of both types, and notes systems beginning to move beyond static repository snapshots."
+      ],
+      "evidenceGap": "In the sections read, the trend is stated qualitatively; the temporal-evolution figures behind it were not seen."
+    },
+    {
+      "id": "K5",
+      "claim": "Design Architecture Knowledge and explicitly modeled Background Knowledge remain comparatively underexplored.",
+      "role": "reason",
+      "support": [
+        "Domain-Specific Knowledge appears in only a small portion of the surveyed studies, for example the DomainFix task in BeyondSWE.",
+        "Design Architecture Knowledge is attributed to only a handful of studies in the source-mapping figure."
+      ]
+    }
+  ],
+  "notes": [
+    "Only the abstract, introduction, method, RQ1 and the start of RQ2 were read. RQ3 to RQ6, the SWE-bench Verified analysis and the conclusion were not mapped.",
+    "The governing thought combines a descriptive survey result with a recommendation; the recommendation follows from the gaps in K3 to K5 but is not tested by the survey."
+  ]
+}

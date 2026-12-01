@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Research paper on Causal Signal Credit Assignment (CSCA) for Verilog generation via counterfactual hardware verification."},
+  "scqa": {
+    "situation": "LLM Verilog generation is trained with simulation feedback that returns a module-level pass/fail outcome.",
+    "complication": "That outcome discards evidence from partially correct modules and cannot say which statement is responsible for an output behavior.",
+    "question": "How can simulation evidence be turned into a better training signal for Verilog generation?",
+    "answer": "Statement-level credit that combines signal-level behavioral verification with counterfactual interventions improves Verilog generation, leads the evaluated 7B models, and costs little extra training."
+  },
+  "governingThought": "Statement-level credit that combines signal-level behavioral verification with counterfactual interventions improves Verilog generation, leads the evaluated 7B models, and costs little extra training.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Module-level pass/fail feedback is too coarse a training signal.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "It treats a partially correct module the same as a wholly incorrect one, discarding useful evidence.",
+          "role": "reason",
+          "support": ["A candidate that gets output s1 right and s2 wrong receives the same failed outcome as one that gets neither right."],
+          "evidenceGap": "The paper says generated RTL is frequently partially correct but gives no measured rate of partially correct candidates."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Even an output-level score does not say which statement deserves credit.",
+          "role": "reason",
+          "support": ["In the example of assign mid = a & b and assign out = mid | c, both statements are statically related to out, yet static association cannot show whether either changes out under the traces."]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "CSCA fixes both problems by localizing supervision to statements with simulation-grounded credit.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Continuous per-signal verification keeps the correct parts of failing modules.",
+          "role": "reason",
+          "support": ["Each output signal gets a correctness score of one minus its mismatch count over the test vectors, so a module with one correct output keeps that evidence."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Five local interventions on an output-driving statement measure whether it is functionally responsible for the signal.",
+          "role": "reason",
+          "support": [
+            "The Zero, One, Hold, Invert and Delete variants each change only the target assignment and re-run the same testbench.",
+            "Of 893,225 intervention samples, 53.2% produced no behavioral change, 36.1% positive gain and 10.7% negative gain."
+          ],
+          "evidenceGap": "No experiment compares this attribution against a static or co-occurrence baseline, and over half of interventions had no effect, so the data do not show that the credit tracks responsibility rather than correlation."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The interventions run reliably enough to operate at scale.",
+          "role": "evidence",
+          "support": [
+            "Four of five intervention types succeed more than 99.7% of the time.",
+            "Delete, the least stable, still succeeds 97.76% of the time."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Weighted DPO maps statement credit to response tokens, so only supported statements are reinforced.",
+          "role": "reason",
+          "support": ["Tokens inside a credited statement span get that statement's credit as weight, and tokens outside credited spans get zero weight in the strict setting."]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "CSCA outperforms prior Verilog-specific 7B models and the Qwen2.5-Coder base.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "It beats the strongest Verilog-specific baseline, QiMeng-SALV, on all three benchmarks.",
+          "role": "evidence",
+          "support": [
+            "Greedy Pass@1 relative gains are 3.5%, 6.7% and 8.7% on code completion, specification-to-RTL and RTLLM v2.0.",
+            "Under sampling at T=0.8, Pass@1/Pass@5 gains are 12.2%/2.0%, 8.5%/4.4% and 14.6%/3.4%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "It improves greatly on the Qwen2.5-Coder-7B base model.",
+          "role": "evidence",
+          "support": ["Greedy Pass@1 rises by 72.5%, 114.3% and 38.9% relative on the three tasks."]
+        },
+        {
+          "id": "K3.3",
+          "claim": "It stays comparable to much larger general models such as GPT-5.4-mini and DeepSeek-V3.",
+          "role": "evidence",
+          "support": [
+            "On VerilogEval completion greedy Pass@1, CSCA scores 56.4 against 52.6 for GPT-5.4-mini.",
+            "On RTLLM greedy Pass@1, CSCA scores 50.0 against 58.0 for GPT-5.4-mini."
+          ],
+          "evidenceGap": "The table shows mixed results against GPT-5.4-mini and a large deficit to DeepSeek-V3 (56.4 against 68.0 on completion greedy), so comparable on most metrics is not established."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Behavioral and counterfactual evidence are complementary, and the gain comes from combining them.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Either signal alone beats plain SFT but falls short of full CSCA.",
+          "role": "evidence",
+          "support": [
+            "On specification-to-RTL Pass@1, counterfactual-only scores 43.2 and behavioral-only 42.8, against 47.4 for full CSCA and 31.0 for SFT.",
+            "On RTLLM Pass@1, the two single-signal variants score 41.0 and 41.2, against 47.2 for full CSCA."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "A mixing weight of 0.7 is best, and pure counterfactual or pure behavioral weighting is worst.",
+          "role": "evidence",
+          "support": [
+            "Pure counterfactual (alpha 0) gets 48.7/64.3, 41.7/57.9 and 40.6/53.6 Pass@1/Pass@5 on the three benchmarks.",
+            "Pure behavioral (alpha 1) gets 48.3/63.9, 41.1/57.3 and 39.9/52.9, against 55.1/66.0, 47.4/62.2 and 47.2/60.0 at alpha 0.7."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The added training cost is small.",
+      "role": "reason",
+      "support": [
+        "The CSCA preference stage trained 0.264% of parameters (20.19M LoRA) in 14.2 GPU-hours.",
+        "That adds about 8.8% to the 162.4 GPU-hours of the SFT run."
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "The credit is test-dependent empirical evidence, not formal causality, and has limited scope.",
+      "role": "rebuttal",
+      "support": [
+        "The authors state that interventions give evidence only under finite testbench traces and cannot guarantee formal equivalence.",
+        "Interventions are limited to combinational output-driving assignments, and only one base model and one training corpus were used."
+      ]
+    }
+  ],
+  "notes": [
+    "The temperature and mixing weight were chosen on the same benchmarks used for the headline results, which risks optimistic reporting.",
+    "The paper reports no variance, seeds or significance tests, and some gains over QiMeng-SALV are small (3.5% greedy on completion).",
+    "The paper calls the interventions causal throughout but concedes they are not formal causality, so the title overstates the claim."
+  ]
+}

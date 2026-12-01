@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.08931: LLM-augmented Discovery pipeline with TLM-based task complexity scoring, single fintech case study."
+  },
+  "scqa": {
+    "situation": "Software Discovery produces requirement documents (PRD, BRD, FSD) and effort estimates, which are slow to write and, for story points, biased by human social dynamics.",
+    "complication": "LLMs could draft these artefacts and score task complexity, but it is unknown whether the output is usable and what it costs.",
+    "question": "Can an LLM-driven pipeline built on the TLM framework do most of the Discovery phase?",
+    "answer": "An LLM-augmented pipeline can cheaply draft Discovery artefacts and score task complexity, but in this single feasibility run the FSD was rated unusable, so human oversight must stay and the scores remain unvalidated."
+  },
+  "governingThought": "An LLM-augmented pipeline can cheaply draft Discovery artefacts and score task complexity, but in this single feasibility run the FSD was rated unusable, so human oversight must stay and the scores remain unvalidated.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The pipeline drafts Discovery artefacts quickly and at low monetary cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A full run took about an hour and cost about $24.",
+          "role": "evidence",
+          "support": [
+            "Aggregate execution time was 61:45 across seven skills.",
+            "Total cost was $24.26 for 22,034,426 tokens."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Manual production of comparable documentation typically takes considerably longer.",
+          "role": "evidence",
+          "support": [
+            "The authors say that in the team's experience such documentation has typically taken considerably longer."
+          ],
+          "evidenceGap": "No controlled baseline was recorded, and the authors warn the contrast is not a measure of time saved."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The generated artefacts are not yet good enough to remove human review.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "All four reviewers rated the FSD Bad, although it consumed the most time, tokens and cost.",
+          "role": "evidence",
+          "support": [
+            "The two FSD steps took the greatest share of time, tokens and cost.",
+            "The FSD update step alone recorded 79 LLM entries."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Other artefacts were rated more favourably but not excellent.",
+          "role": "evidence",
+          "support": [
+            "The BRD and task composition were rated Good or Acceptable.",
+            "Whiteboard tasks drew two Acceptable and two Bad ratings."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The FSD failed because the model lacked guidance on which context sources are authoritative.",
+          "role": "reason",
+          "support": [
+            "This was the reviewers' view of the underlying cause."
+          ],
+          "evidenceGap": "It is the reviewers' opinion; no test of the proposed remedies or of the cause was run."
+        },
+        {
+          "id": "K2.4",
+          "claim": "Drafting speed displaces clarification to the review stage rather than removing it.",
+          "role": "reason",
+          "support": [
+            "Manual drafting includes questioning between BA, PO and tech leads that single-pass generation does not reproduce.",
+            "Review and rework effort was left unmeasured."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The complexity scores are the instrument's output, not validated estimates of effort.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "No development effort was recorded, so scores cannot be checked against realised effort.",
+          "role": "evidence",
+          "support": [
+            "The team's task system logs no hours and no per-task estimates were assigned.",
+            "No retrospective reconstruction was attempted because recall is biased."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The score ordering looked broadly plausible to the committee.",
+          "role": "evidence",
+          "support": [
+            "The highest-ranked task was the one the team regarded as most demanding, and the lowest-ranked were trivial changes."
+          ],
+          "evidenceGap": "It is an informal post hoc impression that the authors say carries retrospective bias and is not evidence of validity."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Delegating scoring to an LLM gives consistency and auditability, not accuracy or freedom from bias.",
+          "role": "reason",
+          "support": [
+            "Criteria are explicit in files and arithmetic is done by Python scripts.",
+            "Reference examples were rough initial estimates and little calibration was done."
+          ],
+          "evidenceGap": "The same-spec-same-score property was designed for but not measured in the study."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The evidence base is a single unreplicated run on a single project.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Table 4 figures are point estimates with no variance, so cost comparisons between skills are tentative.",
+          "role": "evidence",
+          "support": [
+            "LLM inference is stochastic and rework depends on the reviewer.",
+            "Cost tracking did not separate cached from uncached tokens."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Human ratings came from committee discussion, so they may not be independent.",
+          "role": "evidence",
+          "support": [
+            "No inter-rater agreement was computed, and unanimity on the FSD may reflect the discussion."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper frames itself as a feasibility study and explicitly disclaims accuracy and delivery-time claims, so the governing thought is stated at that narrow scope.",
+    "K4 is a rebuttal-style limit on K1 to K3 rather than a parallel reason, so the key line mixes reasons with a qualifier."
+  ]
+}

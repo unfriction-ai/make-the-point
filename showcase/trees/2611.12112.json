@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.12112, LiveWorkspace: Shared Visual State for Screenshot-to-Code agents."
+  },
+  "scqa": {
+    "situation": "Screenshot-to-Code agents must generate, execute and revise code so that its rendering matches a target design.",
+    "complication": "Target-side structure and execution-side screenshot feedback lack a common persistent state, so the model must infer visual correspondences from images.",
+    "question": "How should coding agents sustain visual understanding across generation, execution and modification?",
+    "answer": "Externalizing visual understanding as a persistent Shared Visual State, with Target retained and Current recovered after each execution, improves Screenshot-to-Code generation, repair and editing."
+  },
+  "governingThought": "Externalizing visual understanding as a persistent Shared Visual State, with Target retained and Current recovered after each execution, improves Screenshot-to-Code generation, repair and editing.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Shared VS is a sufficient and reusable representation of visual intent.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Recovered Shared VS retains more visual information for code generation than screenshot-inferred DOM.",
+          "role": "evidence",
+          "support": [
+            "Without the screenshot, GPT-5.2 reaches 87.3 Avg from DOM, 92.3 from Recovered Shared VS and 97.1 from Reference Shared VS on Design2Code."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The constructed state transfers across coding models.",
+          "role": "evidence",
+          "support": [
+            "DeepSeek-V4 improves from 89.6 to 92.7 Avg on Design2Code and from 79.7 to 83.0 on ScreenBench versus Raw Visual Observations."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The full harness improves end-to-end reconstruction over a matched-budget control.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "LiveWorkspace beats the GPT-5.2 control on Design2Code and ScreenBench.",
+          "role": "evidence",
+          "support": [
+            "Avg rises from 91.8 to 93.6 on Design2Code and from 81.2 to 83.2 on ScreenBench, under matched model-call counts and stagewise budget limits."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Structured Shared VS beats free-text analysis for initial generation.",
+          "role": "evidence",
+          "support": [
+            "On a 50-page Design2Code subset with two GPT-5.2 calls, Shared VS scores 94.53 Avg against 91.13 for free-text analysis."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Persistent Target, Structured Diff and source binding make iterative repair more effective.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Structured Diff turns state differences into explicit repair targets.",
+          "role": "evidence",
+          "support": [
+            "Adding Diff to Target and Current feedback raises Final Fidelity from 90.0 to 91.9 and Repair Rate from 11.8% to 46.3%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Source binding adds implementation-location cues that further improve repair.",
+          "role": "evidence",
+          "support": [
+            "Binding raises Final Fidelity from 91.9 to 93.1 and Repair Rate from 46.3% to 53.8%.",
+            "A manual audit of 250 nodes finds 73.2% actionable source localization."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Retaining Target is better than rebuilding it each round.",
+          "role": "evidence",
+          "support": [
+            "Over five repair rounds LiveWorkspace holds about 92.2 fidelity while Rebuild finishes at 91.2.",
+            "Retaining Target uses 42.7% fewer input tokens and 15.7% fewer output tokens."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The same state interface supports localized user edits.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Updating Target and reusing the alignment loop yields reliable edits that preserve other content.",
+          "role": "evidence",
+          "support": [
+            "Across 100 controlled cases, Edit Success rises from 41.0% to 93.0%, Instance Preservation from 76.5% to 97.5% and Global Preservation from 93.9% to 99.2%."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All end-to-end and ablation comparisons use GPT-5.2 as the coder; transfer is shown only for DeepSeek-V4 and only for initial generation.",
+    "The editing cases are 100 synthetic, author-built pages with repeated instances, so they may not reflect real user edits.",
+    "The paper's own limitations say recovery of hierarchy, geometry and layout is imperfect (hierarchy accuracy 50.6%, size within tolerance 41.2%) and that text-and-IoU alignment can mismatch.",
+    "Interactive behavior, multi-page sites and responsive adaptation are not evaluated.",
+    "Gains of 1.8 and 2.0 Avg points are modest and no variance across runs is reported."
+  ]
+}

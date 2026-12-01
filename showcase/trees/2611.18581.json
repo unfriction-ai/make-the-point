@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Systematic mapping study of 28 primary studies on automatic identification of security bug reports (Laiq and Nasir)."
+  },
+  "scqa": {
+    "situation": "Bug trackers receive many reports, and missing security-related ones in time exposes software to exploitation, so researchers have proposed automated techniques to identify them.",
+    "complication": "There is no comprehensive overview of this body of work, and it is unclear how well the techniques really perform.",
+    "question": "Which automatic techniques have been proposed for identifying security bug reports, and what does the literature tell us about them?",
+    "answer": "The literature on automated security bug report identification is fragmented and too weakly evaluated to support reliable conclusions, so future work should run rigorous comparative evaluations, address data imbalance and scarcity, and test techniques in industrial settings."
+  },
+  "governingThought": "The literature on automated security bug report identification is fragmented and too weakly evaluated to support reliable conclusions, so future work should run rigorous comparative evaluations, address data imbalance and scarcity, and test techniques in industrial settings.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Many techniques have been evaluated, but studies cannot be compared with each other.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Studies span traditional ML, deep learning and LLMs, with traditional ML dominant.",
+          "role": "evidence",
+          "support": [
+            "Naive Bayes appears in 15 studies, Random Forest in 14 and Logistic Regression in 12.",
+            "BERT-based models appear in 2 studies and GPT-based models in 1."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Studies use different settings, datasets and technique sets, so no consistent comparison of GPT/BERT models, traditional ML and SetFit exists.",
+          "role": "evidence",
+          "support": [
+            "PS23 uses only traditional ML techniques and SetFit, whereas PS3 is limited to GPT-based models and traditional ML techniques."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Data problems, class imbalance and scarce labeled data, make accurate identification hard.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The most widely used datasets are severely imbalanced.",
+          "role": "evidence",
+          "support": [
+            "Security reports are 7.4% of Camel, 5.6% of Ambari, 4.7% of Wicket and 1.92% of Chromium (808 of 41,940)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Labeled security bug report data is scarce.",
+          "role": "evidence",
+          "evidenceGap": "The paper states this as a main challenge but reports no measurement of labeled data availability beyond the class proportions."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Evaluation methods in the primary studies are not robust.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Metrics robust to imbalance are rarely used.",
+          "role": "evidence",
+          "support": [
+            "Only 9 of 28 studies used AUC and only 3 used MCC."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Most studies rely on a single fixed test set rather than cross-validation.",
+          "role": "evidence",
+          "support": [
+            "20 of 28 studies use only a fixed test set; 7 use cross-validation approaches."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Techniques lack validation in realistic industrial settings.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Studies rely mostly on archived open-source data.",
+          "role": "evidence",
+          "support": [
+            "Only 3 of 28 studies (PS18, PS20, PS27) used closed-source data from proprietary companies.",
+            "Ambari and Camel are each used 20 times, Derby and Wicket 19 times and Chromium 15 times."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Aspects beyond prediction accuracy, such as generalizability, concept drift and explainability, have not been studied.",
+          "role": "evidence",
+          "evidenceGap": "This is the authors' observation; the paper gives no count or list of studies checked for these aspects."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Cross-project prediction is underused but promising for scarce, imbalanced data.",
+      "role": "reason",
+      "support": [
+        "Only 6 of 28 studies investigated cross-project prediction, and they reported performance improvements."
+      ]
+    }
+  ],
+  "notes": [
+    "The authors did not assess the quality of the primary studies, so the conclusion on weak evaluation rests on counts of methods used, not on the rigor of each study.",
+    "The search combined broad terms (predict, determine, identify) with the phrase security bug report and returned only 60 results, so coverage may be incomplete.",
+    "The paper's proposed future work (comparative evaluations, imbalance handling, industrial trials) is placed in the governing thought, with the key line serving as the evidence for it."
+  ]
+}

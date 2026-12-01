@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.37465: Merged, but Did It Fix the Issue? Using LLMs to Link GitHub Issues to Their Fixes"
+  },
+  "scqa": {
+    "situation": "Coding-agent benchmarks build tasks from GitHub issues and the PRs linked to them, so each task needs the PR that fixed the issue, or the knowledge that none did.",
+    "complication": "An issue can link to several PRs, and even a merged PR may not fix it, so closing keywords and merge status can select the wrong reference fix.",
+    "question": "How should benchmark builders pick the fix among linked PRs, and what separates the methods that do it?",
+    "answer": "Keywords and merge status cannot decide the fix alone: models differ mainly in noticing when merged PRs fixed nothing, so builders should enforce the merge rule in code, pick a model by which mistakes they can accept, and report accuracy separately by issue group."
+  },
+  "governingThought": "Keywords and merge status cannot decide the fix alone: models differ mainly in noticing when merged PRs fixed nothing, so builders should enforce the merge rule in code, pick a model by which mistakes they can accept, and report accuracy separately by issue group.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Simple signals fail in both directions.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Closing keywords are precise but miss about a third of fixes.",
+          "role": "evidence",
+          "support": [
+            "On 1,051 labeled issues the strict keyword rule was correct on 84.3% of its picks and found 41.2% of fixes.",
+            "Weighted to all mined issues it was correct on 96.1% of picks and found 64.7% of fixes.",
+            "41 of its 57 wrong picks were helper PRs that claimed a fix but made only related changes."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Picking any merged PR never recognizes that no PR was the fix.",
+          "role": "evidence",
+          "support": [
+            "The merge-first rule found 83.4% of merged fixes on the test set.",
+            "It answered \"no fix\" correctly on none of the 60 issues whose merged PRs did not fix the problem."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A prompt is a weak way to enforce a rule, so the merge rule belongs in code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Several models over-applied a prompt exception that only 1.2% of fixes needed.",
+          "role": "evidence",
+          "support": [
+            "The exception was needed for 6 of 482 test fixes.",
+            "Unmerged picks rose from 13 to 83 for Qwen3-4B, from 1 to 56 for Qwen3-14B, and from 39 to 109 for Qwen3-8B.",
+            "Gemini 3 Flash rose from 0 to 27 and gpt-oss-120b from 0 to 3."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Applying the merged-only rule after the model answers absorbs the failure.",
+          "role": "evidence",
+          "support": [
+            "After the rule, Qwen3-4B's accuracy stayed between 90.7% and 92.1% across prompt changes.",
+            "Prompt changes affected the kind of mistakes more than final accuracy."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Models with near-identical overall accuracy differ widely in noticing that no merged PR is the fix.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The strongest models find merged fixes at similar rates.",
+          "role": "evidence",
+          "support": [
+            "The five top setups found 93.1–96.0% of merged fixes.",
+            "On the 147 issues with several merged PRs, Qwen3-4B was correct on 83.0% and the hosted models on 83.7–84.4%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Claude Sonnet 5 notices merged-no-fix issues far more often than Qwen3-4B.",
+          "role": "evidence",
+          "support": [
+            "Sonnet answered \"no fix\" correctly on 88.3% of the 60 issues (95% CI: 80.0–96.7) and Qwen3-4B on 53.3% (40.0–66.7).",
+            "The paired difference was significant (24 vs. 3 discordant issues, p < 0.001).",
+            "A second Sonnet run was correct on 86.7%.",
+            "Under either additional annotator's labels, or majority labels, Sonnet was correct on 88–96% and Qwen3-4B on 51–57%."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Moving an open model's \"no fix\" cut-off does not reach the strongest model.",
+          "role": "evidence",
+          "support": [
+            "At the cut-off matching Sonnet's 88.3% on merged-no-fix issues, Qwen3-4B found 48.1% (reason first) or 85.5% (answer first) of merged fixes, against Sonnet's 93.1%.",
+            "With tuned cut-offs the balanced-accuracy gap was 11.0 points (4.2–18.2) reason first and 4.3 points (−1.5–9.9) answer first."
+          ],
+          "evidenceGap": "With answer-first probabilities the remaining difference was not statistically significant for either open model, so the claim holds firmly only for reason-first cut-offs."
+        },
+        {
+          "id": "K3.4",
+          "claim": "Within one model family, this ability grows with model size.",
+          "role": "evidence",
+          "support": [
+            "Qwen accuracy on merged-no-fix issues was 28.3% (1.7B), 53.3–58.3% (4B), 58.3% (8B), and 65.0% (14B), while finding merged fixes did not grow."
+          ],
+          "evidenceGap": "The trend rests on one family with four sizes and no significance test, and the sizes differ in other ways."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Choosing a model changes the kind of mistakes more than their number.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "A model that says \"no fix\" more often keeps fewer wrong fixes but drops more real ones.",
+          "role": "evidence",
+          "support": [
+            "On the 476 merged-fix issues Sonnet wrongly answered \"no fix\" 16 times and Qwen3-4B three times (14 vs. 1 discordant issues, p = 0.001).",
+            "Per 1,000 issues with a merged PR, Sonnet keeps 40 wrong fixes against 55 for Qwen3-4B, but misses 32 real fixes against 6.",
+            "95.7% of the fixes Sonnet keeps would be correct, against 94.3% for Qwen3-4B."
+          ],
+          "evidenceGap": "The per-1,000 figures are illustrative projections that assume the observed error rates and an estimated 5.0% merged-no-fix rate, not measured pipeline outcomes."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Overall accuracy hides this difference because the case is uncommon.",
+          "role": "evidence",
+          "support": [
+            "Weighted by sampling group, merged-no-fix issues are an estimated 3.9% (2.7–5.2) of mined issues and 5.0% (3.4–6.7) of those with a merged PR.",
+            "All five top setups scored 92–93% overall."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "One author labeled every issue, labels rely on saved records rather than code diffs or executed tests, and agreement was lower on the merged-no-fix sample.",
+    "The merged-no-fix test group has only 60 issues, and weighted estimates apply to the mined issues rather than all GitHub issues.",
+    "Findings are limited to the tested models, one wording of the exception, and mostly single runs at temperature 0.",
+    "Public test issues may have appeared in model training data, though the issue-age check found no clear pattern.",
+    "The paper's advice to report accuracy separately by group is a recommendation drawn from the results, not a tested claim, and the tree gives it no separate evidence branch."
+  ]
+}

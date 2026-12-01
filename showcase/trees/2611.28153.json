@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Doctoral symposium paper proposing mechanistic interpretability of LLM-generated code to drive principled agentic repair."},
+  "scqa": {
+    "situation": "Completed studies of LLM-generated code cover production stability, real-world benchmark performance and detection.",
+    "complication": "Each study reports solid empirical facts but none explains why LLM code has these properties.",
+    "question": "How can the causes of LLM code defects be found and used to repair them?",
+    "answer": "Causal token-level circuit tracing in transformers can explain the defects, detectability and fragility of LLM-generated code, and so enable targeted agentic repair."
+  },
+  "governingThought": "Causal token-level circuit tracing in transformers can explain the defects, detectability and fragility of LLM-generated code, and so enable targeted agentic repair.",
+  "horizontalLogic": "deductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Empirical studies of LLM-generated code reveal robust phenomena that they cannot explain.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Autonomous-agent code is no more stable than human code and attracts more corrective modifications.", "role": "evidence",
+         "support": ["Semantic HR = 1.019 (p = 0.490) against the human baseline.", "49.1% corrective modifications versus 37.9% for human code.", "Developer avoidance was ruled out: agent-orphaned files are modified more (61.3% vs 56.7%)."]},
+        {"id": "K1.2", "claim": "Real-world performance is far below what synthetic benchmarks suggest.", "role": "evidence",
+         "support": ["Models scoring 84-89% on ClassEval reach only 24-35% on RealClassEval.", "Seen and unseen repositories perform alike, so memorization does not explain the gap.", "AttributeError, TypeError and AssertionError make up 84% of failures."]},
+        {"id": "K1.3", "claim": "Detectability of LLM code shows puzzling asymmetries.", "role": "evidence",
+         "support": ["GPT-3.5 is 27 points more detectable than modern models (AUC 0.96).", "Feature overlap is Jaccard 0.69-0.855 within a granularity but 0.099 across granularities.", "GPTZero recall is only 15-64%."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Mechanistic interpretability can trace these phenomena to specific generation circuits.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Four concrete phenomena are tractable targets for circuit analysis.", "role": "reason",
+         "support": ["The GPT-3.5 anomaly, the AttributeError paradox, the token decision problem and the autonomous-agent quality gap are named."]},
+        {"id": "K2.2", "claim": "Four complementary techniques can establish causal circuits.", "role": "reason",
+         "support": ["Logit lens, activation patching, attention head attribution and linear probing are planned via TransformerLens."]},
+        {"id": "K2.3", "claim": "Preliminary results show the approach is tractable.", "role": "evidence",
+         "support": ["In two 1-2B code models, library aliasing was mediated by context-dependent retrieval circuits, not knowledge gaps."],
+         "evidenceGap": "A single preliminary finding on two small models; the abstract's anomalies were produced by large proprietary models and are not yet traced."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Circuit knowledge enables repair at the causal source rather than at surface symptoms.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Existing repair tools treat the model as a black box with no link to the generation decision.", "role": "reason",
+         "support": ["RepairAgent, VulRepair and SelfAPR depend on test suites and sample candidates."]},
+        {"id": "K3.2", "claim": "Circuit-informed interventions will reduce targeted defects without hurting correctness.", "role": "reason",
+         "evidenceGap": "The repair framework is planned; the paper reports no results or experiments for it (RQ9 is open)."}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper is a doctoral proposal, so the mechanistic and repair claims are plans rather than findings.",
+    "Circuit findings on 1.5B-7B open-weight models may not transfer to the proprietary models behind the anomalies; the paper names this threat and proposes triangulation.",
+    "The causal link from the stability and detection findings to transformer circuits is assumed, not shown."
+  ]
+}

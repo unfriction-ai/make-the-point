@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.23876, SWE-growth: Teacher-Guided Adaptive Self-Play for Software Engineering Agents"
+  },
+  "scqa": {
+    "situation": "Self-play trains software engineering agents by generating repository-level repair tasks.",
+    "complication": "With binary repair rewards, all-fail and all-pass groups give zero group-relative advantage, so most generated tasks teach nothing.",
+    "question": "How can self-play turn generated tasks into learning signal for the current Student?",
+    "answer": "Using task-level gaps between a frozen Teacher and the current Student to route SFT, GRPO and Injector updates turns silent self-play tasks into learning signal and improves Student repair performance."
+  },
+  "governingThought": "Using task-level gaps between a frozen Teacher and the current Student to route SFT, GRPO and Injector updates turns silent self-play tasks into learning signal and improves Student repair performance.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Student-only self-play leaves most generated tasks without a learning signal, though a Teacher can supply one.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Most Student groups are silent.",
+          "role": "evidence",
+          "support": [
+            "Only 13 of 63 Student groups (20.6%) contain both successes and failures.",
+            "The other 47 all-fail and 3 all-pass groups (79.4%) have zero group-relative advantage."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A frozen Teacher solves many tasks the Student always fails.",
+          "role": "evidence",
+          "support": [
+            "The Teacher succeeds at least once in four attempts on 17 of the 47 all-fail tasks (36.2%).",
+            "It succeeds at least twice on 9 of them."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Routing by Teacher–current Student gap makes silent tasks useful, first for SFT and then for GRPO.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "After SFT on Teacher demonstrations, previously all-fail tasks yield mixed Student outcomes.",
+          "role": "evidence",
+          "support": [
+            "After 12 SFT steps, three of five previously all-fail tasks in the Teacher-selected subset yield mixed outcomes."
+          ],
+          "evidenceGap": "Five tasks is too small a sample to show that SFT reliably produces GRPO-usable groups."
+        },
+        {
+          "id": "K2.2",
+          "claim": "The SFT step transfers beyond the injected tasks.",
+          "role": "evidence",
+          "support": [
+            "Student successes rise from 195 to 204 on 722 paired SWE-bench Pro issues."
+          ],
+          "evidenceGap": "A nine-task rise on one run is offered as transfer, and the paper itself says only 'suggesting'. It reports no variance for it."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "SWE-Growth beats the baselines on SWE-bench Pro and on held-out TerminalBench 2.1 from only 101 seed issues.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "It improves steadily over the base model across rounds.",
+          "role": "evidence",
+          "support": [
+            "SWE-bench Pro rises from 27.7% to 28.5%, 30.2% and 31.7% across Rounds 0 to 2.",
+            "TerminalBench rises from 11.0% to 13.8%, 16.0% and 17.2%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "It outperforms both Student-only and Teacher-augmented self-play under approximately matched budgets.",
+          "role": "evidence",
+          "support": [
+            "It exceeds Student-only self-play by 2.6 and 4.1 points on the two benchmarks.",
+            "It exceeds Self-Play SWE-RL + Teacher by 1.8 and 2.5 points, and the gap widens across rounds.",
+            "Round-2 results are marked significant over the Teacher-augmented baseline by a paired t-test across three evaluation seeds (p < 0.05)."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The gains do not come from demonstration learning alone.",
+          "role": "evidence",
+          "support": [
+            "Teacher Distillation reaches 30.8% on SWE-bench Pro but its TerminalBench score falls from 11.0% to 9.8%."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "It matches a baseline trained on thousands of source problems.",
+          "role": "evidence",
+          "support": [
+            "SWE-Growth reaches 31.7% on SWE-bench Pro against 31.1% for SWE-MeM SFT+RL."
+          ],
+          "evidenceGap": "A 0.6-point difference sits inside the reported standard deviations of about 1.1, so it shows parity at most."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The Student grows beyond the Teacher's coverage, and the Teacher need not be stronger overall.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "With the strong Teacher, the trained Student solves tasks that neither the initial Student nor the Teacher solves.",
+          "role": "evidence",
+          "support": [
+            "On 688 common tasks the Round-1 Student solves 20 tasks neither model solves.",
+            "On 721 paired tasks it gains 65 successes and loses 44, with gains exceeding losses in all four languages."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "A weaker Teacher still helps.",
+          "role": "evidence",
+          "support": [
+            "The weak Teacher Qwen3.5-9B solves 192 of 731 tasks against 199 for the initial Student.",
+            "On the 688 common tasks the trained Student solves 208, against 195 for the initial Student and 192 for the Teacher.",
+            "It solves 25 tasks missed by both original models."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Each component of the design contributes: SFT, GRPO, and task selection refreshed against the current Student.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "SFT and GRPO play complementary roles.",
+          "role": "evidence",
+          "support": [
+            "The full method scores highest on both benchmarks in both rounds.",
+            "In Round 2 TerminalBench, SFT only reaches 13.7% and GRPO only 16.5%, against 17.2% for the full method."
+          ],
+          "evidenceGap": "GRPO only is within the reported standard deviations of the full method in Round 2, so its marginal loss is not established."
+        },
+        {
+          "id": "K5.2",
+          "claim": "Refreshing task selection against the current Student matters, and frozen-model gaps do not track Student needs.",
+          "role": "evidence",
+          "support": [
+            "Eligibility coverage in Round 2 is 78.5% for No refresh and 44.3% for Fixed-pair gap, against 100% for the full method.",
+            "In Round 2 SWE-bench Pro, No refresh scores 31.0% and Fixed-pair gap 30.8%, against 31.7% for the full method."
+          ],
+          "evidenceGap": "The benchmark differences of 0.7 to 0.9 points are smaller than the standard deviations of 1.1 to 1.6, and the ablations are single-round."
+        }
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "Scaling the source-task pool improves in-domain repair but not cross-domain results.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K6.1",
+          "claim": "More source tasks raise SWE-bench Pro but TerminalBench is not monotonic.",
+          "role": "evidence",
+          "support": [
+            "SWE-bench Pro reaches 32.0%, 32.6% and 33.3% with 101, 400 and 1000 tasks.",
+            "TerminalBench reaches 17.5%, 17.7% and 16.1%."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper evaluates a single Student backbone, Qwen3-Coder-30B-A3B-Instruct, so the claim of general benefit rests on one model family.",
+    "Most headline gaps over the baselines are one to four points with standard deviations around one to two points over three evaluation seeds.",
+    "Baselines marked as the authors' own implementation (Self-Play SWE-RL, Teacher Distillation) are not independent reproductions."
+  ]
+}

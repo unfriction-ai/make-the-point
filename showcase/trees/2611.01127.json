@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Farinha, 'What Must Be Done Here? Using a Bounded Application-Security Ontology at the Point of Change' (arXiv 2611.01127), a use-case paper on AppSec Core."},
+  "scqa": {
+    "situation": "Security guidance for code is scattered across frameworks, standards, catalogues and regulations, and engineers or AI assistants at a point of change cannot read it all.",
+    "complication": "Existing cybersecurity ontologies model attacks and risk, not the engineering actions a change requires, and an LLM that has read the corpus gives a plausible subset rather than a complete, traceable one.",
+    "question": "How can an application-security ontology be used to tell an engineer or assistant what must be done at a point of change or to comply with a regulation?",
+    "answer": "A bounded, functionally typed application-security ontology answers both \"what must be done here?\" and \"what must be done to comply?\" by returning the same closed, typed, source-traceable working set."
+  },
+  "governingThought": "A bounded, functionally typed application-security ontology answers both \"what must be done here?\" and \"what must be done to comply?\" by returning the same closed, typed, source-traceable working set.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Bounded scope makes the answer closed and finite.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "A slice-scoped query returns only the governing slice's objectives.", "support": ["Scoped to slice ASC-02, the first query returns seven control objectives, ACO-IAT-001 to ACO-IAT-007."]},
+        {"id": "K1.2", "role": "evidence", "claim": "The slice partition itself bounds the query, not the engineer's choice of where to stop.", "support": ["Across all ten slices every objective resolves to a practice and a mechanism within its own slice, and no relation crosses a slice boundary."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Functional typing makes the working set read as tasks to discharge rather than topics to read.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "Each returned item carries its kind of action: practice, mechanism or artifact.", "support": ["Expanding ACO-IAT-006 returns one practice, two mechanisms and three evidence artifacts: Log Stream, Policy Report and Alert Policy."]},
+        {"id": "K2.2", "role": "evidence", "claim": "Typing makes shared dependencies explicit, so one artifact can discharge several obligations.", "support": ["The Log Stream artifact is expected by six of the IAT slice's seven objectives."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Per-identifier provenance makes each obligation followable to its sources.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Each returned element links to the deposited source items it was distilled from.", "support": ["The substrate records which public authorities converge on an obligation, shown for ACO-SCBI-001 against OWASP DSOMM, OWASP ASVS, CIS Controls v8 and NIST SP 800-53."], "evidenceGap": "Provenance is shown for a single obligation in a figure, and the paper reports no check of provenance across the full working set."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Two entry points, a code change and a regulation, reach the same kind of working set.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "Forward from a code change, an authentication middleware change resolves to the identity, access and session slice's typed obligations.", "support": ["The change maps to slice ASC-02 and yields seven objectives with practices, mechanisms and artifacts."]},
+        {"id": "K4.2", "role": "evidence", "claim": "Inverse from a regulation, the NIS2 duty resolves into engineering obligations across slices.", "support": ["NIS2 Articles 20 to 23 decompose into 70 claims landing across ten slices, with the most on Threat Modeling and Risk (13) and Identity, Access and Session (10).", "Scoped to Identity, Access and Session Trust, NIS2 reaches the same objectives, practices and mechanisms as the middleware change."], "evidenceGap": "The author says the mapping is relevance triage that surfaces candidates for a human to confirm, not a validated legal reading of each article."}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper reports illustrative use cases only and no comparative baseline or outcome metrics, so it does not show the working set improves engineering or agent outcomes.",
+    "The claim that an LLM gives a plausible subset rather than a complete, traceable one is asserted in the introduction and not tested.",
+    "Slices are closed by design, so changes spanning domains and obligations that arise from several provisions read together stay with the engineer.",
+    "Whether the approach carries to other heterogeneously regulated domains is left open by the author."
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.32668, The Elephant-Goldfish Model for software design review: what a fresh reviewer can see"
+  },
+  "scqa": {
+    "situation": "Google's Elephant-Goldfish Model has fresh agents review a software design without the conversation that produced it.",
+    "complication": "A design can be easy to understand and still specify the wrong system, so a cold read may miss decisions that were agreed but not recorded.",
+    "question": "What should a fresh design reviewer be allowed to see, and does the plugin's multi-stage review pay off?",
+    "answer": "Whether a fresh reviewer should get the drafting conversation depends on the review goal: a cold read tests whether the design can be understood, while access to the recorded decisions is needed to check that the design keeps what was agreed, and the five-stage plugin review did not beat one directed fresh review."
+  },
+  "governingThought": "Whether a fresh reviewer should get the drafting conversation depends on the review goal: a cold read tests whether the design can be understood, while access to the recorded decisions is needed to check that the design keeps what was agreed, and the five-stage plugin review did not beat one directed fresh review.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Giving the reviewer the conversation recovers agreed decisions that the document does not show.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The reviewer with the conversation detected far more omitted decisions.",
+          "role": "evidence",
+          "support": [
+            "Detection was 94.8% with the conversation against 62.4% for the document alone, an adjusted difference of 32.6 points.",
+            "The direction held in 36 of 47 documents, ten tied and one favoured the document alone."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The reviewer with the conversation detected nearly all violations of conversation-only requirements.",
+          "role": "evidence",
+          "support": [
+            "It detected 416 of 423 such conflicts, against 1 of 423 without the conversation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Access to the conversation costs little on defects visible in the document itself.",
+      "role": "reason",
+      "support": [
+        "Recall on document-visible defects was 87.5% with the conversation and 88.4% without it.",
+        "The two conditions were equivalent within the prespecified 15-point margin."
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The five-stage EGM review showed no recall advantage over one directed fresh reviewer, and took much longer.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "EGM took about five times the machine time.",
+          "role": "evidence",
+          "support": [
+            "Geometric mean elapsed time was 9.03 minutes for EGM with Opus against 1.81 for the directed single reviewer."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "EGM's recall was lower than the single reviewer's.",
+          "role": "evidence",
+          "support": [
+            "EGM with Opus detected 44.9% against 50.4%, an adjusted difference of 7.8 points that excluded zero."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "A generic single reviewer without a defect list stayed competitive with EGM.",
+          "role": "evidence",
+          "support": [
+            "EGM was 6.4 adjusted points lower under the newer judging procedure and 1.5 lower, with an interval spanning zero, under the older one."
+          ],
+          "evidenceGap": "The generic reviewer ran about a week later on a newer Claude Code release, and EGM was not rerun alongside it."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "A recall score understates what the EGM report gives the developer.",
+      "role": "reason",
+      "support": [
+        "In one traced pair, the comprehension reviewer's question about where the support table lives survived consolidation as an actionable item."
+      ],
+      "evidenceGap": "The claim rests on one post hoc selected document, and the paper says the trace shows only one observed path."
+    }
+  ],
+  "notes": [
+    "The 98.3% against 0.2% conflict contrast is partly by design, because seeds that document-only probes flagged were rejected, so the paper itself calls the low document-only rate a manipulation check.",
+    "The conversations were scripted by a model, stated each agreement explicitly, and were framed to the reviewer as its own earlier exchange, so real sessions may show a smaller benefit.",
+    "Detection was scored by model judges calibrated on constructed controls, with no independent human labels, and the same model family prepared materials and supplied three of four primary reviewers.",
+    "The EGM comparison covers one release in unattended review with no repository code, no human resolution step and one run per document, and it excludes developer time and implementation quality.",
+    "The recommendation to match reviewer input to the review goal is the author's reading of the results, not something the experiment tested directly."
+  ]
+}

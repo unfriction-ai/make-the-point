@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "EASE '26 paper on fine-tuning CodeBERT, GraphCodeBERT and UniXCoder on PrimeVul, with a dataset quality analysis."
+  },
+  "scqa": {
+    "situation": "Supervised fine-tuning of pre-trained code encoders is reported to work for vulnerability detection on benchmarks such as PrimeVul.",
+    "complication": "Reported gains rest on F1 and ROC-AUC, single seeds and tuned thresholds, and may reflect dataset artifacts rather than real learning.",
+    "question": "Does standard encoder fine-tuning on PrimeVul give reliable vulnerability detection, and if not, why?",
+    "answer": "Standard encoder fine-tuning on PrimeVul yields no reliable vulnerability detection, and structural flaws in the dataset plausibly explain this, so dataset design, supervision and evaluation practice need rethinking."
+  },
+  "governingThought": "Standard encoder fine-tuning on PrimeVul yields no reliable vulnerability detection, and structural flaws in the dataset plausibly explain this, so dataset design, supervision and evaluation practice need rethinking.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Across models and training variants, fine-tuned encoders show no security-relevant discriminative signal.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "MCC stays near zero while F1 looks moderate, so standard metrics mislead.",
+          "role": "evidence",
+          "support": [
+            "Table 1 reports test MCC between -0.005 and 0.035 for every model and strategy, while F1 is about 0.665 to 0.667.",
+            "ROC-AUC peaks at 0.549 for UniXCoder and is near or below 0.52 for CodeBERT and GraphCodeBERT."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Post-hoc calibration and threshold optimization do not recover a useful signal.",
+          "role": "evidence",
+          "support": [
+            "Temperature scaling slightly reduces ECE, but predicted probabilities stay concentrated around 0.5.",
+            "Threshold optimization raises validation F1 but does not improve test ROC-AUC, MCC or VD-S.",
+            "VD-S false negative rates under the strict false-positive limit are 0.990 to 0.997 in Table 1."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "None of the five imbalance-handling strategies gives a systematic benefit.",
+          "role": "evidence",
+          "support": [
+            "No strategy consistently beats the unmodified baseline across architectures.",
+            "Observed differences are small and model-dependent."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The negative result is not an artifact of insufficient tuning.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The sweep was extensive and followed standard fine-tuning practice.",
+          "role": "evidence",
+          "support": [
+            "The authors report over 770 training runs varying model, seed, imbalance strategy, learning rate, sequence length and batch size.",
+            "The hyperparameter ranges follow the standard BERT-style regime."
+          ],
+          "evidenceGap": "The authors also say the grid is not exhaustive, fix epochs at five, use no early stopping, and did not test which hyperparameters are best. Their claim that wider search would only overfit is asserted without evidence."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "PrimeVul has structural flaws that plausibly explain the failure to learn.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Vulnerable and fixed function pairs are nearly identical, so changed code is swamped by unchanged context.",
+          "role": "evidence",
+          "support": [
+            "Across 4,416 pairs, median TF-IDF character n-gram cosine similarity is 0.992 (IQR 0.967 to 0.999).",
+            "89.4% of pairs exceed 0.90 similarity and 81.2% exceed 0.95."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Commit-level labeling adds annotation noise and weak supervision.",
+          "role": "evidence",
+          "evidenceGap": "The paper argues this from how PrimeVul builds labels and cites prior analyses. It measures no label error rate itself."
+        },
+        {
+          "id": "K3.3",
+          "claim": "These dataset traits, not the modeling pipeline, are what limit performance.",
+          "role": "reason",
+          "support": [
+            "The authors call the similarity result one plausible structural explanation for the near-zero MCC."
+          ],
+          "evidenceGap": "No experiment links the dataset traits to the results, such as training on a cleaned or re-annotated set or on another benchmark. The paper itself says the failure fits both modeling and data causes."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper's scope is whole-function binary classification on PrimeVul with three encoder models and standard fine-tuning. The negative result may not transfer to other models, datasets or formulations.",
+    "The run count is inconsistent: the introduction says more than one hundred configurations, while the results and conclusion say 770.",
+    "The recommendations on dataset design and evaluation practice follow from the argument as stated, but the paper gives no evidence that they would fix the problem.",
+    "The claim that models rely on shallow lexical cues is stated in the results without a test, so it is left out of the tree."
+  ]
+}

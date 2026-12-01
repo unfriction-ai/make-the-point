@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.25066, DVBench: an end-to-end UVM design verification agent benchmark (first 1415 of 5757 lines read: abstract through the start of the case study)."
+  },
+  "scqa": {
+    "situation": "Design verification with UVM is labor-intensive, and LLM agents are seen as a way to automate it.",
+    "complication": "Existing benchmarks test decoupled subtasks and do not reflect the iterative, dependent real-world workflow.",
+    "question": "How well can current LLM agents complete the full UVM verification workflow, and where do they fail?",
+    "answer": "DVBench is the first end-to-end UVM verification benchmark, and it shows frontier agents are far from solving the task (best overall success 21.05%), with failures tied to weak early-stage planning, non-discriminating tests, and imprecise reference models."
+  },
+  "governingThought": "DVBench is the first end-to-end UVM verification benchmark, and it shows frontier agents are far from solving the task (best overall success 21.05%), with failures tied to weak early-stage planning, non-discriminating tests, and imprecise reference models.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A new benchmark is needed because existing ones test decoupled subtasks rather than the real verification workflow.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Existing benchmarks evaluate individual capabilities through mutually decoupled subtasks and overlook dependencies between verification stages.",
+          "role": "evidence",
+          "support": [
+            "One prior benchmark covers the workflow through five mutually decoupled task subsets.",
+            "Another evaluates UVM component generation within predefined harnesses.",
+            "In practice, requirement analysis and planning shape later modeling, and simulation results force earlier decisions to be revisited."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "DVBench is the first end-to-end benchmark for real-world UVM verification agents.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts priority and supports it only by describing a handful of related benchmarks; it reports no systematic survey."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "DVBench measures the full workflow with broad tasks and layered, expert-validated evaluation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The tasks are diverse in domain, difficulty, and scale.",
+          "role": "evidence",
+          "support": [
+            "95 tasks across 9 functional domains and 5 difficulty levels.",
+            "RTL bundles range from 142 to 22,722 SLOC and contain 1 to 64 module definitions.",
+            "Tasks were mined from about 51k GitHub repositories, built by 19 experts over 3 months."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Final testbenches face strict, multi-part success criteria.",
+          "role": "evidence",
+          "support": [
+            "Success requires compilation, zero errors on golden RTL, detection of all 10 mutants, at least 90% on all four coverage metrics, and an exactly correct reference model.",
+            "Ten expert-reviewed mutants per task target specification requirements.",
+            "Agents get no metric feedback during the rollout, so they cannot optimize against scores."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Intermediate artifacts are assessed with an LLM judge whose rubrics were validated by experts.",
+          "role": "evidence",
+          "support": [
+            "Experts wrote oracle feature lists, test plans, and rubrics for all 95 tasks.",
+            "Experts tested the judge with positive and negative examples and refined rubrics until it reliably separated correct from incorrect submissions."
+          ],
+          "evidenceGap": "No judge accuracy or agreement figures are reported, so the reliability of the judge is asserted rather than measured."
+        },
+        {
+          "id": "K2.4",
+          "claim": "Data contamination risk is low.",
+          "role": "evidence",
+          "support": [
+            "Experts newly developed a substantial portion of each task.",
+            "A masked-span probe on 60 tasks recovered 0% to 5.0% of specification spans across four models."
+          ],
+          "evidenceGap": "The probe tests exact-match recovery of specification wording only, not exposure to RTL sources or testbench patterns, and exact match is a strict bar for detecting familiarity."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Current frontier agents are far from solving end-to-end UVM verification.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The best configuration reaches only 21.05% overall success.",
+          "role": "evidence",
+          "support": [
+            "Codex with GPT-6 Astra completes 20 of 95 tasks, followed by Codex with GPT-6.1 Sol at 20.00% and Claude Code with GPT-6 Astra at 18.95%.",
+            "Claude Code with Claude Opus 5.5 reaches 16.84%.",
+            "Across 13 agent-model configurations, success ranges from 2.11% to 21.05%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Compiling and passing golden RTL does not mean the testbench verifies effectively.",
+          "role": "evidence",
+          "support": [
+            "Codex with GPT-6 Astra compiles on all 95 tasks and passes golden RTL on 90, yet only 20 meet the full contract."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "High coverage does not translate into effective bug detection.",
+          "role": "evidence",
+          "support": [
+            "For Codex with GPT-6 Astra, mean mutant detection is 85.79%, but all ten mutants are detected on only 55.79% of tasks.",
+            "Of the 35 tasks meeting all coverage thresholds, 25 detect all ten mutants, 29 have exact reference models, and 20 satisfy the full contract."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Failures come from tests that do not discriminate faults and from imprecise reference models.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Insufficient testing is the largest failure category, at 70% of analyzed traces.",
+          "role": "evidence",
+          "support": [
+            "Boundary testing accounts for 13 of 50 traces, interaction scenarios for 11, and timing and reset for 11.",
+            "Examples: dv-016 negative EtherType tests miss a least-significant-bit change; dv-009 perturbs inputs only in the low clock phase and masks a transparent-write mutant."
+          ],
+          "evidenceGap": "The 50 traces were selected from one configuration (Codex with GPT-6 Astra) and an earlier evaluation snapshot, and the paper does not say how they were selected, so the percentages may not generalize."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Reference-model defects cause 26% of analyzed failures.",
+          "role": "evidence",
+          "support": [
+            "Thirteen cases: seven concern initialization or four-state semantics, six concern functional or cycle behavior.",
+            "Among 90 golden-passing Codex with GPT-6 Astra tasks, 26 lack exact reference-model predictions.",
+            "In dv-017 the model uses an all-ones default SRAM write mask, yet the same submission detects all ten mutants."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Simulation-budget overruns cause the remaining 4% of failures.",
+          "role": "evidence",
+          "support": [
+            "Two cases; in dv-079 one test phase spans more than 94 million clock cycles and all three golden seeds time out."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Early-stage planning quality drives end-to-end success.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Feature-list and test-plan quality correlate strongly with overall success.",
+          "role": "evidence",
+          "support": [
+            "Across 13 configuration means, Pearson correlations with overall success are 0.856 for feature-list F1 and 0.887 for test-plan F1.",
+            "GPT-based configurations have feature-list F1 above 92% and the strongest overall results within each framework."
+          ],
+          "evidenceGap": "A correlation across 13 configuration means shows association, not that planning quality causes success, and model strength could drive both."
+        },
+        {
+          "id": "K5.2",
+          "claim": "Shortcomings in feature analysis and test planning at the initial stages propagate to later verification stages.",
+          "role": "reason",
+          "evidenceGap": "The paper states this in the introduction. The failure analysis reports testbench and reference-model defects and does not trace any failure back to an early-stage document."
+        }
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "Agent framework and model jointly determine both performance and cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K6.1",
+          "claim": "Claude Code is the strongest framework on a matched set of four models.",
+          "role": "evidence",
+          "support": [
+            "Claude Code completes 53 of 380 task-configuration pairs (13.95%), Codex 51 (13.42%), and OpenCode 48 (12.63%)."
+          ],
+          "evidenceGap": "The gap is two to five tasks out of 380 with no significance test or repeated runs, which is too small to rank frameworks."
+        },
+        {
+          "id": "K6.2",
+          "claim": "GPT-6 Astra beats GPT-6.1 Sol on success while using fewer resources.",
+          "role": "evidence",
+          "support": [
+            "In Codex, Astra completes one more task while cutting mean tokens from 2.94M to 1.48M and runtime from 30.96 to 16.48 minutes.",
+            "Astra has shorter runtime than Sol in all three frameworks."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Only the first 1415 of 5757 lines of the source were read, through the start of the case study. The conclusion, any limitations section, and the appendices were not read and may add or qualify claims.",
+    "Table 1 extracted as garbled text, so the tree uses only figures that the prose states.",
+    "All results come from single-run evaluations of 95 tasks. The paper does not report variance across runs.",
+    "The title and framing present the benchmark as the contribution, so the diagnostic claims in K4 and K5 rest on one configuration's traces and on configuration-level correlations."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"VeriLadder (arXiv 2611.28617): multi-agent, tool-verified specification refinement for Verilog datasets; first half of the paper read."},
+"scqa":{
+"situation":"LLMs that write Verilog need training data, but public RTL code is scarce and existing datasets check code mostly for syntax.",
+"complication":"Datasets leave synthesizability unchecked, specification quality unmeasured and failing specifications unrepaired, so models learn from code that is not hardware and from instructions that do not determine the circuit.",
+"question":"How can a Verilog training dataset be made trustworthy about both its code and its specifications?",
+"answer":"Build the dataset as a ladder in which LLM agents write and revise specifications and EDA tools alone decide acceptance, because this fixes the gaps and improves fine-tuned models."},
+"governingThought":"Build the dataset as a ladder in which LLM agents write and revise specifications and EDA tools alone decide acceptance, because this fixes the gaps and improves fine-tuned models.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Existing Verilog datasets check neither whether code becomes hardware nor whether the specification determines the circuit.","role":"reason","children":[
+ {"id":"K1.1","claim":"Synthesis is not checked, and a large share of public RTL fails it or yields no circuit.","role":"evidence","support":["28% of RTLCoder and 43% of PyraNet designs fail synthesis.","16% and 19% of the synthesizable ones produce no circuit.","PyraNet's LLM quality rating correlates 0.08 with synthesizability."]},
+ {"id":"K1.2","claim":"Original instructions are imprecise specifications.","role":"evidence","support":["73% of RTLCoder instructions get a completeness grade of 3 or less.","Only 26.1% of designs can be rebuilt as an equivalent circuit from the original instruction."]},
+ {"id":"K1.3","claim":"Prior datasets discard, label or ignore failing specifications and offer one wording and no functional hard negatives.","role":"reason","evidenceGap":"The paper states these gaps and compares datasets in a table, but the table marks are the authors' own judgment and the cost to models of each gap is not measured."}
+]},
+{"id":"K2","claim":"A five-level ladder in which tools, not LLMs, make every accept or reject decision closes these gaps.","role":"reason","children":[
+ {"id":"K2.1","claim":"Level 1 labels synthesizability, failure cause, critical warnings and post-synthesis metrics, keeping failures as negatives.","role":"evidence","support":["It labels 716,627 designs, with 55 failure categories in nine families.","16.3% of effectively synthesizable RTLCoder designs carry a critical warning."]},
+ {"id":"K2.2","claim":"Level 2 grades specifications on four rubric qualities, and the grades predict whether a circuit can be rebuilt.","role":"evidence","support":["The average grade gives an AUC of 0.89 for rebuildability.","Designs graded below 3 are rebuilt in under 5% of cases, and designs graded 4 or more in 69.3%.","gpt-6-luna and Claude Haiku 5.5 grades correlate at 0.91."]},
+ {"id":"K2.3","claim":"Level 3 rewrites specifications and accepts one only if an independent LLM builds a formally equivalent circuit from it alone.","role":"evidence","support":["The share of rebuildable designs rises from 26.1% to 78.2%.","With an open-source builder it rises from 28% to 71%.","11,247 refined specifications are released, with every failed attempt and its counterexample."]},
+ {"id":"K2.4","claim":"Levels 4 and 5 add verified paraphrases and one-fact variants that serve as hard negatives.","role":"evidence","support":["32,393 paraphrases and 8,397 one-fact variants are released.","Each paraphrase is verified by the same round trip, and each variant has a counterexample."],"evidenceGap":"The pages read give counts and verification, but no experiment showing that paraphrases improve robustness or variants help preference or contrastive learning."}
+]},
+{"id":"K3","claim":"Fine-tuning on VeriLadder improves functional correctness of a code model.","role":"evidence","support":["Qwen2.5-Coder-7B-Instruct pass@1 rises from 31.7% to 50.0% on VerilogEval v2.","On RTLLM v2 it rises from 35.0% to 45.2%."],"evidenceGap":"The before-and-after gain does not show which levels or which verification step cause it, and the pages read give no ablation or comparison against other datasets."}
+],
+"notes":["Only the first half of the paper was read, so fine-tuning details and any ablations may exist that are not reflected here.","Both the refiner and the builder are LLMs from two providers, and the benchmark decontamination uses Rouge-L thresholds, so some leakage risk remains.","The prompts and the pipeline are to be released only upon acceptance."]
+}

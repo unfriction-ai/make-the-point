@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.20455, Embeddings vs. Grep: Rethinking the Dense Advantage in Code Search (RepoPremium benchmark); body read through the conclusion, references skipped."
+  },
+  "scqa": {
+    "situation": "Code-search benchmarks show dense encoders well ahead of BM25, yet coding agents do well with grep.",
+    "complication": "Existing benchmarks use curated queries, old code and a handicapped BM25, so they cannot say what the dense advantage measures.",
+    "question": "What does the dense advantage buy, and where does it come from?",
+    "answer": "Most of the dense advantage in code search comes from evaluation choices and from queries that lack the code's rare identifiers, so measure dense gains against a fair BM25, fuse dense retrieval with BM25, and add the code's words to queries that lack them."
+  },
+  "governingThought": "Most of the dense advantage in code search comes from evaluation choices and from queries that lack the code's rare identifiers, so measure dense gains against a fair BM25, fuse dense retrieval with BM25, and add the code's words to queries that lack them.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Evaluation choices inflate the dense advantage, and only a smaller lead survives on raw queries.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Splitting files into chunks for BM25 handicaps it.",
+          "role": "evidence",
+          "support": [
+            "Indexing whole files for BM25 cuts the curated premium from +0.121 to +0.034.",
+            "Against whole-file BM25 the raw premiums fall to +0.059 to +0.125, and the curated interval covers zero.",
+            "On django, chunking flips the dense-minus-BM25 gap from -0.153 to +0.119."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Counting edited test files as relevant inflates the premium.",
+          "role": "evidence",
+          "support": [
+            "Dense retrievers rank a test file first for 59% of curated queries, against 34% for BM25.",
+            "Adding edited tests raises the tuned premium from +0.034 to +0.165 on the curated pool and from +0.059 to +0.136 on Raw-Post."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Pool origin and date show no consistent effect once labels match, so contamination does not explain the premium.",
+          "role": "evidence",
+          "support": [
+            "The 2022, 2023 and 2026 raw pools lie within 0.063 of each other, with no ordering by date.",
+            "Mixing label rules widens the Raw-Post-minus-curated gap from +0.025 to +0.102."
+          ],
+          "evidenceGap": "The pools describe different changes, so the comparison is descriptive, and the authors say modest wording or date effects cannot be excluded with so few repositories."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "What remains of the premium sits on queries that lack the code's rare identifiers, and supplying those identifiers closes it.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The premium shrinks as the query shares rarer tokens with the code.",
+          "role": "evidence",
+          "support": [
+            "On 604 queries the premium falls from +0.217 in the lowest distinctiveness quartile to +0.050 in the highest.",
+            "Against whole-file BM25 it falls from +0.125 to -0.046.",
+            "The slope is negative in 37 of 38 slices."
+          ],
+          "evidenceGap": "The per-query correlation is weak (r = -0.124), the authors chose the statistic on those slices, and a preregistered test on 29 held-out repositories had the same sign with an interval covering zero."
+        },
+        {
+          "id": "K2.2",
+          "claim": "LLM-written identifiers (generate-then-grep) help BM25 far more than dense retrieval.",
+          "role": "evidence",
+          "support": [
+            "Expansion adds +0.12 to +0.21 nDCG@10 for BM25 against +0.03 to +0.07 for the encoder, and the difference excludes zero in every pool.",
+            "Identifiers, APIs and error terms alone close the premium; prose search phrases do not."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "With expansion, BM25 matches or beats dense retrieval in every Python pool, even on pull requests newer than the LLM.",
+          "role": "evidence",
+          "support": [
+            "Generate-then-grep is never behind the canonical encoder in point estimate and leads significantly on the curated pool, by 0.081.",
+            "On held-out PRs opened after the generator's release it still beats dense retrieval by 0.094."
+          ],
+          "evidenceGap": "On the raw pools the lead is 0.054 to 0.062 with intervals covering zero, and the generator may know the repositories, so this replaces the premium without showing where it comes from."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The two retrievers win different queries and nothing predicts which, so a fixed fusion is the robust choice.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "BM25 wins a real share of queries, but no method identifies which ones.",
+          "role": "evidence",
+          "support": [
+            "BM25 strictly beats dense retrieval on 24% of curated and 21% of Raw-Post queries.",
+            "Classifiers and two zero-shot LLM judges reach AUROC 0.47 to 0.54, with every interval covering 0.5.",
+            "A frozen router gained +0.005 over fusion on the lockbox, against +0.077 for the oracle, and missed its preregistered criterion."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A fixed rank fusion of dense retrieval and BM25 beats either retriever alone and held on a preregistered lockbox.",
+          "role": "evidence",
+          "support": [
+            "Fusion raises nDCG@10 by +0.060 over dense alone on the development pool.",
+            "On the 539-query lockbox the two fixed fusions beat dense retrieval by +0.019 and +0.045 on released labels."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper also reports that in agents the LLM matters far more than the search tool (96 tasks, about 0.04 exact-match spread across tools); this supports a guideline but sits outside the three reasons above.",
+    "Core results rest on ten Python repositories and one repository per other language, and BM25 settings were tuned on the evaluation queries, so the fair-baseline numbers are lower bounds for dense retrieval.",
+    "Generate-then-grep costs one LLM call per query, so the paper recommends it for repositories searched rarely and a dense index for those searched often."
+  ]
+}

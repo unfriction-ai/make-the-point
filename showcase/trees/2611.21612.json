@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Survey of 405 decompilation studies (1973-2026); 394 primary studies mapped to a pipeline taxonomy; 116 ML-based studies reviewed for design and evaluation evidence."
+  },
+  "scqa": {
+    "situation": "Decompilers recover source-level code from binaries, and analysts depend on them; many recent studies now apply machine learning to parts of the task.",
+    "complication": "From the primary literature alone it is hard to tell where ML methods sit in the classical pipeline and how well their claims are supported.",
+    "question": "Where do classical and ML approaches sit in the decompilation pipeline, and what evidence supports ML claims?",
+    "answer": "ML has not displaced the classical decompilation pipeline; it has been taken up where a recovered artifact can be posed as a prediction, translation, or refinement problem, so reported gains must be read against pipeline position and the evidence used."
+  },
+  "governingThought": "ML has not displaced the classical decompilation pipeline; it has been taken up where a recovered artifact can be posed as a prediction, translation, or refinement problem, so reported gains must be read against pipeline position and the evidence used.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Classical techniques still dominate the structural and upstream stages of the pipeline.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Most primary studies are classical.", "role": "evidence", "support": ["277 of 394 primary studies are classical."]},
+        {"id": "K1.2", "claim": "Front-end recovery, IR lifting, and control-flow structuring remain dominated by classical methods.", "role": "evidence", "support": ["The stage-level mapping finds these three stages dominated by methods grounded in compiler theory, static analysis, and formal reasoning."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "ML work concentrates where the output must recover or generate source-level information no longer present in the binary.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "ML-based studies cluster in symbol and name recovery, output refinement, and end-to-end translation.", "role": "evidence", "support": ["117 ML-based studies were identified, clustering around these three areas."]},
+        {"id": "K2.2", "claim": "Type recovery is the clearest mixed region of classical and learned work.", "role": "evidence", "support": ["Classical constraints and learned prediction both have substantial presence in type recovery."]},
+        {"id": "K2.3", "claim": "Upstream stages stay classical because they supply the constrained artifacts and invariants that learned components depend on.", "role": "reason", "evidenceGap": "The paper offers this as an interpretation of the map and presents no study testing that learned components depend on classical stages."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Evidence for ML improvement claims is task-specific and uneven, so gains are not comparable across studies.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Most ML studies rely on item-level matching against references.", "role": "evidence", "support": ["89 of 116 ML-based studies support claims with item-level matching against references.", "Execution-based tests, human or LLM judgment, and downstream-task evidence are much rarer."]},
+        {"id": "K3.2", "claim": "The evidence base is centered on native binaries.", "role": "evidence", "support": ["97 of 116 ML-based studies target native binaries; EVM, WebAssembly, CUDA/PTX and other VM targets are smaller lines."]},
+        {"id": "K3.3", "claim": "Reported gains are claims under each study's own settings, not estimates of typical performance.", "role": "reason", "support": ["The threats section notes publication bias, 27 unreviewed preprints, and partial reporting of prompts, datasets, and failed attempts."]}
+      ]
+    }
+  ],
+  "notes": [
+    "Classification and extraction beyond the initial screen were done by a single reviewer, and inter-rater agreement was not quantified.",
+    "The survey is mapping evidence, not a performance ranking; a stage with many studies is not necessarily more solved.",
+    "Single-round citation tracing and a search cutoff in early 2026 mean the corpus is a snapshot, not a saturated bibliography.",
+    "The paper gives 116 and 117 as the ML-based counts, because one evaluation-centered study is outside the 116-study pipeline-stage subset."
+  ]
+}

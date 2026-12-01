@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "CSBench paper (arXiv 2611.39717): benchmark of 100 project-level system construction tasks, 9 LLMs evaluated."
+  },
+  "scqa": {
+    "situation": "LLM coding agents have moved from single-function snippets to repository-scale engineering, and benchmarks such as SWE-bench evaluate them on real repositories.",
+    "complication": "Those benchmarks mostly test maintenance and adaptation of existing code, and overlook building a system from a specification.",
+    "question": "How can system construction be evaluated, and how well do current agents do at it?",
+    "answer": "CSBench fills the gap left by maintenance-centric benchmarks by testing project-level system construction, and it shows that frontier agents are still far from mastering it."
+  },
+  "governingThought": "CSBench fills the gap left by maintenance-centric benchmarks by testing project-level system construction, and it shows that frontier agents are still far from mastering it.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing repository-level benchmarks test maintenance, not system construction.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "SWE-bench and similar benchmarks ask agents to adapt existing codebases.",
+          "role": "evidence",
+          "support": [
+            "SWE-bench assesses resolving GitHub issues, and SWE-Dev adds features to existing projects."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "CSBench solutions require far larger changes than maintenance tasks.",
+          "role": "evidence",
+          "support": [
+            "The average CSBench reference solution modifies 902.3 lines across 10.6 files, against 32.8 lines across 1.7 files for SWE-Bench."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "CSBench is a broad and rigorously verified construction benchmark.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The task set spans many domains and languages.",
+          "role": "evidence",
+          "support": [
+            "100 tasks cover 19 sub-topics, 43 courses and 9 programming languages."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A three-stage quality pipeline makes the tasks executable, unambiguous and trustworthy.",
+          "role": "evidence",
+          "support": [
+            "Tasks pass automated checks, LLM-assisted auditing and human verification, and the test suite must fail on the scaffold and pass 100% with the golden patch."
+          ],
+          "evidenceGap": "The paper describes the process but reports no measured defect rate, leakage rate or inter-reviewer agreement to show it achieves these properties."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The tests demand new functionality rather than reuse of existing code.",
+          "role": "evidence",
+          "support": [
+            "CSBench averages 13.7 Fail-to-Pass tests out of 17.1 total, a much higher proportion than SWE-Bench or Multi-SWE-Bench."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Frontier agents are far from mastering system construction.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Overall success is low even for the best model.",
+          "role": "evidence",
+          "support": [
+            "GPT-5.2 scores 55.50% overall, and the other eight models score between 8.50% and 45.50%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Systems tasks are much harder than ML and application tasks.",
+          "role": "evidence",
+          "support": [
+            "GPT-5.2 scores 34.78% on System against 77.63% on Application and 70.00% on AI, and 94.44% on Machine Learning (N = 9).",
+            "Claude-Sonnet-4.5 scores 33.70% on System against 60.53% on Application and 46.67% on AI."
+          ],
+          "evidenceGap": "The comparison is across task sets that differ in subject and possibly in difficulty, so the gap may reflect task difficulty rather than model knowledge of systems."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Failures stem mainly from requirement tracking and feedback-driven debugging.",
+          "role": "evidence",
+          "support": [
+            "Strategic & Planning and Debugging & Iteration account for 68.83% of 2,573 annotated failures.",
+            "Stopped Too Early and Failed to Locate Root Cause rank among the top failure patterns for most models."
+          ],
+          "evidenceGap": "The failure labels are AI-annotated with no reported validation, and the authors say the distribution reflects the evaluated scaffold rather than model traits."
+        },
+        {
+          "id": "K3.4",
+          "claim": "Repeated sampling does not close the gap.",
+          "role": "evidence",
+          "support": [
+            "System performance remains far from saturated at k = 8 in the Pass@k analysis."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Several topic-level results rest on very few tasks: Machine Learning has 9 and Parallel & Distributed Systems has 5, and the paper marks topics with fewer than five tasks as diagnostic only.",
+    "All results use one minimalist scaffold with a 50-round limit, and there is no human baseline, so low scores may partly reflect the setup.",
+    "Tasks come from public courses and may appear in model training data. The paper reports an overlap audit in an appendix that this text does not include.",
+    "Grading is binary pass/fail on unit tests, so partial progress is not measured."
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Onagh and Nayebi, controlled experiment (72 participants, three specification levels) on how specification explicitness shapes failure in LLM-generated code."
+  },
+  "scqa": {
+    "situation": "LLMs turn natural-language requirements into code, so every underspecified constraint becomes behavior the model must decide during generation.",
+    "complication": "It is unknown whether LLMs fill missing details correctly or turn ambiguity into wrong implementation choices, and whether lightweight structure is enough to prevent that.",
+    "question": "When does specification explicitness control the behavior of LLM-generated code?",
+    "answer": "Lightweight structure barely helps, but explicit behavioral obligations nearly halve failures, make regressions shallower, and improve developer calibration."
+  },
+  "governingThought": "Lightweight structure barely helps, but explicit behavioral obligations nearly halve failures, make regressions shallower, and improve developer calibration.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Lightweight structure barely reduces failures.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Structured specifications cut mean hidden-test failures only slightly against the unstructured baseline.",
+          "role": "evidence",
+          "support": [
+            "Mean failures fell from 21.54 of 33 (G1) to 19.67 (G2), a drop of 8.7%.",
+            "The adjusted model found G2 no different from G1: IRR 0.95, 95% CI [0.50, 1.82], p = 0.884."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Explicit behavioral obligations nearly halve failures and reduce the ways solutions fail.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Constraint-complete specifications cut mean hidden-test failures by about half.",
+          "role": "evidence",
+          "support": [
+            "Mean failures fell from 21.54 of 33 (G1) to 11.38 (G3), a drop of 47.2%.",
+            "Failure counts differed across the three groups: F(2, 69) = 26.77, p < 0.001, partial eta squared = 0.44."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Constraint-complete specifications reduce the number of distinct failure modes.",
+          "role": "evidence",
+          "support": [
+            "Mean failure-mode diversity was 4.04 in G1 and 4.00 in G2, against 3.21 in G3, a drop of 20.5%.",
+            "The difference was significant: F(2, 69) = 10.46, p < 0.001."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The largest drops are in failures tied to implicit obligations.",
+          "role": "evidence",
+          "support": [
+            "Invariant violations fell from 92.71% to 31.46% and unsupported assumptions from 58.33% to 23.61%.",
+            "Constraint omissions fell from 76.49% to 51.36% and edge-case failures from 48.15% to 31.02%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "After a requirement change, explicit obligations make regressions shallower but not rarer.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "More G3 submissions regress, but each loses less previously correct behavior than in G2.",
+          "role": "evidence",
+          "support": [
+            "Regression occurred in 4/24 G3 submissions against 2/24 in G1 and in G2.",
+            "G3 averaged 0.17 pass-to-fail transitions and a 0.70% regression rate, against 0.38 and 2.38% for G2."
+          ],
+          "evidenceGap": "Only eight of 72 submissions regressed and no contrast is statistically significant, so the severity difference rests on very few events."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Explicit obligations improve developer calibration.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Without explicit obligations, developers overestimate the correctness of generated code.",
+          "role": "evidence",
+          "support": [
+            "G1 participants overestimated hidden-test performance by 22.78 percentage points after initial development and 22.73 after the change."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "With explicit obligations, developers produce better code but judge it more cautiously.",
+          "role": "evidence",
+          "support": [
+            "G3 calibration gaps were -22.20 and -18.22 points, against positive gaps for G1.",
+            "In the mixed model, G3 reduced overconfidence by 45.33 points against G1, 95% CI [-60.87, -29.80], pBH < 0.001."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The adjusted failure-count effect for G3 (IRR 0.48, p = 0.029) was not significant after Holm correction (pHolm = 0.205).",
+    "The study used one-hour Python tasks, 72 convenience-sampled participants who had taken requirements coursework, and ChatGPT-4o, so generalization to industrial teams and agentic tools is limited.",
+    "The treatment bundled writing the specification with having it, so the effect may include planning and reflection, not specification content alone.",
+    "The paper also argues that specifications help only when obligations reach the prompt, but this adherence analysis is exploratory and its failure effect was not significant (p = 0.543), so the tree leaves it out.",
+    "The paper treats the requirement-element results (functional requirements, invariants, negative requirements) as associative, not causal, and the tree leaves them out."
+  ]
+}

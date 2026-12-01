@@ -1,0 +1,36 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.10058: survey of 203 AI coding-agent users on autonomy, action approval and supervision workload."},
+"scqa":{
+"situation":"Developers now hand software tasks to AI coding agents that write code and take actions such as running shell commands or reading files.",
+"complication":"Some agent actions have effects that never appear in the resulting code, yet it is unclear how developers decide what to delegate and which actions to approve, or what this costs them.",
+"question":"How do developers collaborate with coding agents, and where does that collaboration need support?",
+"answer":"Careful code review does not carry over to action approval and supervision stays mentally demanding, so as agents take on more coding, the challenge shifts toward supporting the developers who supervise them."},
+"governingThought":"Careful code review does not carry over to action approval and supervision stays mentally demanding, so as agents take on more coding, the challenge shifts toward supporting the developers who supervise them.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Autonomy varies more between developers than between development activities.","role":"reason","children":[
+ {"id":"K1.1","claim":"Activity type explains little of the variation in reported autonomy.","role":"evidence","support":["Between-activity differences explained 2.1% of variance (95% CI 0.4–4.8%), against 27.6% for differences between developers (95% CI 22.7–32.7%).","An ordinal mixed model gave the same result (29% vs. 2%)."]},
+ {"id":"K1.2","claim":"Developers intervene mainly when agents deviate from intent, scope, or direction.","role":"evidence","support":["The top reasons for intervening were a misunderstood task or wrong direction (65%), a wrong or overcomplicated approach (54%), and changes beyond the request (51%).","Fewer intervened for risky or destructive commands (34%)."]}
+]},
+{"id":"K2","claim":"Careful code review does not necessarily extend to careful action approval.","role":"reason","children":[
+ {"id":"K2.1","claim":"Careful code reviewers still often approve agent actions without close review.","role":"evidence","support":["64% (130/203) often approved at least one of seven action types without close review.","Among those who carefully reviewed most or all code, 61% (64/105) did so, against 67% (65/97) of other developers (OR 0.77, 95% CI 0.41–1.42, p = .383)."]},
+ {"id":"K2.2","claim":"Higher autonomy goes with less scrutiny of approvals, with no compensating safeguards.","role":"evidence","support":["Higher autonomy went with more frequent approval without close review in 48 of 77 activity–action pairs (ρ = .16–.43, q < .05).","None of 110 activity–safeguard pairs was significant."],"evidenceGap":"The data are cross-sectional self-reports and the paper treats all associations as exploratory and non-causal, so they do not show that autonomy lowers scrutiny."},
+ {"id":"K2.3","claim":"Awareness of security or privacy incidents does not bring more careful approval.","role":"evidence","support":["70% (103/147) of developers aware of an incident or concerning practice often approved at least one action type without close review, against 43% (20/46) of the unaware (OR 3.02, 95% CI 1.46–6.38).","The association held after adjusting for usage frequency, duration and recruitment channel (adjusted OR 2.76)."]}
+]},
+{"id":"K3","claim":"Supervising agents stays mentally demanding even though developers report a lighter workload.","role":"reason","children":[
+ {"id":"K3.1","claim":"Most developers report benefits from agents.","role":"evidence","support":["83% said agents reduced their workload and 72% said they reduced mental effort.","76% said agents justified their monetary cost."]},
+ {"id":"K3.2","claim":"Many developers still find supervision mentally demanding.","role":"evidence","support":["63% (128/203) rated at least five of 10 supervision activities as very or extremely demanding.","Half (101/203) both agreed agents reduced workload and rated at least five activities as highly demanding.","Understanding code not written by them was rated demanding by 59%."]},
+ {"id":"K3.3","claim":"Supervision demand may lead developers to approve code they do not fully understand.","role":"evidence","support":["50% agreed they sometimes approved agent-generated code they did not fully understand because rewriting it would take too long.","Monitoring while doing other tasks (ρ = .236) and approval interruptions (ρ = .224) were linked to such approval."],"evidenceGap":"The links are weak correlations (only two of ten activities were significant, q = .040 and .043) and do not establish that demand causes the approval."}
+]},
+{"id":"K4","claim":"Beyond reliability, developers want agents that are bounded, observable, and reversible before granting more autonomy.","role":"reason","children":[
+ {"id":"K4.1","claim":"Reliability is the most common requirement for more autonomy.","role":"evidence","support":["115 of 175 coded responses (66%) asked for reliability."]},
+ {"id":"K4.2","claim":"More than half of responses call for bounded, observable, or reversible agents.","role":"evidence","support":["Observable: 61/175 (35%). Bounded: 60/175 (34%). Reversible: 34/175 (19%).","104 responses (59%) raised at least one of the three."]}
+]}
+],
+"notes":[
+"The key line mixes findings on autonomy, assurance, workload and wants. They are parallel survey findings (RQ1–RQ3), not a strict MECE split of the governing thought.",
+"The sample is non-probability (124 community channel, 79 Prolific, 63.8% US) and self-reported, so the percentages describe respondents' perceptions, not observed behavior or developers in general.",
+"The paper's recommendation for tools, that agents be bounded, observable and reversible, is the authors' reading of what respondents asked for, not a tested intervention."
+]
+}

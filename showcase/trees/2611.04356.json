@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.04356, CloakFEM: agentic FEM code generation for red-teaming computational resource exhaustion"},
+  "scqa": {
+    "situation": "FEM solvers underpin scientific and engineering simulation and increasingly run in shared, automated computing environments.",
+    "complication": "Valid, runnable FEM programs can force excessive solver work, but finding them is hard: heterogeneous input formats, strict validity constraints, and no gradients under black-box access.",
+    "question": "Can an adversary systematically generate valid, runnable FEM programs that exhaust solver resources?",
+    "answer": "Domain-guided LLM-agent search (CloakFEM) can systematically find valid FEM programs that greatly amplify solver work, exposing an underexplored efficiency-attack surface that simple runtime limits do not fully contain."
+  },
+  "governingThought": "Domain-guided LLM-agent search (CloakFEM) can systematically find valid FEM programs that greatly amplify solver work, exposing an underexplored efficiency-attack surface that simple runtime limits do not fully contain.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Valid, solvable FEM inputs can force very large increases in solver work.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "The strongest case amplifies solver work by more than five thousand times, and the maximum is not an artifact of a tiny baseline.",
+         "support": ["The largest GPT case raises linear iterations from 43 to 247,367 (5,752.72x).", "Requiring a baseline count of at least three still gives P90 138.33x and a maximum of 5,752.72x for GPT."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Amplification is common but long-tailed across all three dataset sources.",
+         "support": ["Both configurations find high-cost inputs in every dataset source, with the strongest upper tail on PDE-Agent.", "Table 1 reports Pr(rho* > 3) of 52.3% for DeepSeek and 61.3% for GPT on PDE-Agent."]},
+        {"id": "K1.3", "role": "reason", "claim": "Such inputs could enable computational denial of service in shared clusters or simulation services.",
+         "support": ["The threat model describes an input holding a worker and delaying benign jobs when deployment controls do not contain its cost."],
+         "evidenceGap": "The authors state the experiments establish controlled work amplification, not production-service resource exhaustion, so the DoS impact is argued, not measured."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "CloakFEM's design makes search over a vast, constrained program space tractable.",
+      "children": [
+        {"id": "K2.1", "role": "reason", "claim": "A solver-independent IR with a deterministic validity gate keeps candidates runnable across heterogeneous solver stacks.",
+         "support": ["The IR exposes materials, conditions, geometry and mesh-node edits while omitting solver configuration.", "Deterministic checks reject malformed or invalid candidates before solver execution.", "The valid-candidate rate is 74.9% for the full pipeline."]},
+        {"id": "K2.2", "role": "evidence", "claim": "FEM domain knowledge in the Generation Agent is the most important component.",
+         "support": ["Removing it drops geometric-mean amplification from 4.91 to 1.24, P90 from 188.13 to 1.46, and Pr(rho* > 100) from 12.0% to 1.1%."]},
+        {"id": "K2.3", "role": "evidence", "claim": "Solver feedback and learned selection also drive the search, and validity alone does not find costly inputs.",
+         "support": ["Removing solver feedback or learned selection lowers the geometric mean to 3.52 and 2.70.", "Without learned selection the valid-candidate rate is higher (85.1% versus 74.9%) yet amplification is lower."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "CloakFEM finds costlier inputs than generic black-box search under the same query budget.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "In the unrestricted setting it beats evolutionary search on amplification and on how fast it reaches 2x.",
+         "support": ["CloakFEM (GPT) reaches median 2.62x, P90 156.0x and 67.9% above 1.5x, against 1.14x, 6.47x and 29.9% for evolutionary search.", "It reaches rho > 2 after a median of four queries, against twelve."],
+         "evidenceGap": "Evolutionary search ran with one framework seed in the main comparison, and the unrestricted action space is not matched between methods, so the gap may partly reflect larger edits."},
+        {"id": "K3.2", "role": "evidence", "claim": "A smaller but statistically significant advantage remains under a matched bounded action space.",
+         "support": ["On 411 finite PDE-Agent pairs the geometric mean of paired ratios is 1.147 (95% CI 1.114 to 1.183).", "The success rate above 1.5x is 9.5 percentage points higher (95% CI +6.6 to +12.7).", "Both paired tests give p < 10^-9."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Amplification stems from both problem-intrinsic numerical difficulty and solver-specific sensitivity.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "Elasticity attacks transfer across independent implementations because of a problem-intrinsic mechanism, volumetric locking.",
+         "support": ["42 of 45 attacks reproduce in both canonical implementations and production ElmerSolver, including all 41 native attacks above 2x.", "Median amplification stays near 10 to 11x across four implementations.", "Every edit that moves Poisson's ratio toward the incompressible limit reproduces."]},
+        {"id": "K4.2", "role": "evidence", "claim": "Poisson and convection-diffusion attacks transfer only partly, which indicates discretization- or implementation-specific sensitivity.",
+         "support": ["Seven of ten Poisson attacks reproduce across the two canonical assemblies, and production Elmer keeps the strongest effect for a smaller subset.", "Four of eight convection-diffusion attacks preserve native-scale amplification under GMRES."],
+         "evidenceGap": "The sample is small (ten Poisson and eight convection-diffusion cases), and the paper infers the mechanism from partial replay rather than testing it directly."}
+      ]
+    },
+    {
+      "id": "K5", "role": "reason",
+      "claim": "Simple runtime limits and single solver-side defenses do not contain these inputs.",
+      "children": [
+        {"id": "K5.1", "role": "evidence", "claim": "Adversarial inputs are hard to separate from legitimate expensive jobs by an iteration threshold.",
+         "support": ["Across 171 CG seeds the benign and adversarial iteration distributions have an overlap coefficient of 0.62.", "At a 1% false-positive rate the threshold detects only 34.5% of adversarial inputs."]},
+        {"id": "K5.2", "role": "evidence", "claim": "No tested solver configuration gives low residual amplification, low benign overhead and full completion together.",
+         "support": ["AMG costs 5.01x on benign inputs and leaves 2.12x time amplification.", "GMRES-ILU cuts residual amplification to 1.26x at 10.31x benign overhead.", "Direct LU is clean at the tested scale, but its factors store a median 11x the original nonzeros and fill grows superlinearly."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The text reports different medians and P90 values for the same cohorts in different places (for example 1.89x and 31.41x for DeepSeek in prose against Table 1 medians of 3.01x, 1.54x and 8.72x by dataset), because cohorts and aggregation differ; the reader cannot reconcile them from the main text.",
+    "Seeds are public benchmark specifications, and the 1,068-seed cohort is mostly Elmer and PDE-Agent with only six NAFEMS cases, so generality to production FEM workloads is not shown.",
+    "The cost measure is iteration count where available and wall time otherwise (383 of 1,068 seeds); Table 1 covers only count-based cases, so headline amplification is not shown to be a wall-clock or resource cost.",
+    "The key line mixes attack evidence (K1, K3), method rationale (K2), mechanism (K4) and defense (K5); the paper's own single claim is only loosely tied to the mitigation result."
+  ]
+}

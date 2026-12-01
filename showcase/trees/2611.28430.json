@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Lean Census (arXiv 2611.28430): distributional comparison of two human-written and four AI-generated Lean libraries against Mathlib."},
+  "scqa": {
+    "situation": "AI systems now write large Lean libraries with little human review, and a library is useful only if others can build on it.",
+    "complication": "Audits of such libraries have relied on judgment, and none reads distributions of statements, proofs and dependencies against the variation within human-written code.",
+    "question": "Does AI-generated Lean code have the same distributional structure as human-written Lean code?",
+    "answer": "AI-generated Lean libraries differ from human-written ones in proof structure, reuse and design choices, and simple distributions show it, though purpose may explain part of the proof-structure gap but not the design-choice gap."
+  },
+  "governingThought": "AI-generated Lean libraries differ from human-written ones in proof structure, reuse and design choices, and simple distributions show it, though purpose may explain part of the proof-structure gap but not the design-choice gap.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "AI-generated proofs state more intermediate facts inline and run longer.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "AI-generated libraries have far more inline claims per theorem.", "support": ["They average 0.81 to 3.22 inline claims per theorem against 0.21 to 0.64 in the human-written libraries.", "Mathlib's own areas range from 0.03 to 0.52."]},
+        {"id": "K1.2", "role": "evidence", "claim": "AI-generated median proofs are longer.", "support": ["Median proofs are 22 to 49 tokens against 10 to 17 for human-written libraries."]},
+        {"id": "K1.3", "role": "evidence", "claim": "The gap runs through the whole distribution, not a few long proofs.", "support": ["A quarter to a half of theorems in each AI-generated library state at least one inline claim, against 10 to 21% in the human-written ones.", "In Atlas nearly one theorem in five has five or more inline claims, against fewer than one in a hundred in Mathlib."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "AI-generated libraries put more of their text into declarations used only once.",
+      "support": ["Atlas and CSLib Frontier put half or more of their text into declarations used exactly once, against a third in Mathlib.", "Text used once is 37% in FormalFrontier, 42% in Tau Ceti, 51% in CSLib Frontier and 61% in Atlas, against 36% in CSLib and 43% in PhysLib."],
+      "evidenceGap": "FormalFrontier (37%) and Tau Ceti (42%) fall within the human-written range of 36 to 43%, so only two of the four AI-generated libraries separate from the human-written ones."
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "AI-generated libraries make different design choices when declaring things.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "AI-generated libraries register fewer declarations as instances.", "support": ["They register 0.8 to 3.2% of declarations as instances against 5.4 to 10.7% in the human-written libraries."], "evidenceGap": "Mathlib's areas range from 0.0 to 6.9% on instances, which contains all four AI-generated values, so the claim that they lie outside the human range rests on the whole-library comparison only."},
+        {"id": "K3.2", "role": "evidence", "claim": "AI-generated libraries mark far more declarations private.", "support": ["They mark 14 to 37% of declarations private against at most 4% in the human-written libraries.", "Every AI-generated library lies outside the range of Mathlib's areas."]},
+        {"id": "K3.3", "role": "evidence", "claim": "AI-generated libraries give more theorems many explicit arguments.", "support": ["About half of their theorems have three or more explicit arguments against a quarter to a third in the human-written libraries.", "Every AI-generated library lies outside the range of Mathlib's areas."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "rebuttal",
+      "claim": "Purpose may explain part of the proof-structure gap but not the design-choice gap.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "Mathlib's one-off proofs share the proof structure of the AI-generated libraries.", "support": ["Mathlib's Archive and Counterexamples have 0.89 inline claims per theorem against Mathlib's 0.21.", "31% of their theorems state at least one claim against 10%."]},
+        {"id": "K4.2", "role": "evidence", "claim": "The same one-off proofs match Mathlib on design choices.", "support": ["They have 6.4% instances, 3.3% private declarations and 19% of theorems with three or more explicit arguments."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The sample is two human-written and four AI-generated libraries, and the authors say the results describe these libraries and do not estimate an effect of authorship.",
+    "The authors name uncontrolled alternatives: subject, library age and maintenance, library boundaries, and that every have counts as an inline claim.",
+    "CSLib and CSLib Frontier differ in size and aim as well as authorship, so the pair does not isolate authorship.",
+    "The authors chose the reported statistics from several dozen candidates as the most illustrative, and they have not validated that the statistics respond to refactoring or track reviewer-perceived quality.",
+    "The introduction speaks of three human-written libraries, which counts Mathlib, while the evidence tables use two human-written libraries plus Mathlib as reference."
+  ]
+}

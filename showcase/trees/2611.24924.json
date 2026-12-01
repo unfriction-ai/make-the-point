@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.24924, Agentic Harness Engineering Beta: abstract, method, experiments, conclusion and limitations."
+  },
+  "scqa": {
+    "situation": "Coding-agent performance depends on the harness around a fixed model, and recent methods evolve harnesses automatically using benchmark outcomes.",
+    "complication": "Benchmark-driven evolution overlooks implicit user requirements and can produce narrow patches that settle in benchmark-specific local optima.",
+    "question": "How should harness evolution be run so that it meets real user requirements and generalizes?",
+    "answer": "Evolve agent harnesses around user requirements, not benchmark scores: simulated users raise issues, a team turns them into general changes, and only changes that resolve a verified requirement and pass review are merged."
+  },
+  "governingThought": "Evolve agent harnesses around user requirements, not benchmark scores: simulated users raise issues, a team turns them into general changes, and only changes that resolve a verified requirement and pass review are merged.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Benchmark-driven evolution misses implicit requirements and favors task-specific patches.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Task verifiers cannot see whether results actually reach the user.",
+          "role": "evidence",
+          "support": [
+            "Of 137 passed sessions, 34 delivered no completed reply and received the minimum user rating of 1.",
+            "AHE-Beta (N=16) had six such sessions, so its user rating stayed below Base Harness despite higher pass@1."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Score-based selection cannot tell general fixes from task-specific patches, so it reinforces overfitting.",
+          "role": "reason",
+          "support": [
+            "The paper cites prior work reporting that score-selected harnesses overfit evolution tasks and fail to accumulate gains."
+          ],
+          "evidenceGap": "The paper offers no experiment of its own that selects changes by score within the same loop. It relies on citations to other work."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Simulated multi-turn user interaction during evolution exposes requirements that produce better harnesses.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Evolving with interaction beats evolving with only a final review.",
+          "role": "evidence",
+          "support": [
+            "AHE-Beta (N=8) reaches 28.9% pass@1 against 23.7% without interaction, with 45.7% fewer tokens."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The evolved harness's advantage does not come from user assistance at evaluation time.",
+          "role": "evidence",
+          "support": [
+            "Without interaction, AHE-Beta still has the highest pass@1 (26.3%) against Claude Code (23.7%) and Meta-Harness (13.2%), at the lowest token use."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Requirement-centered evolution outperforms verifier-driven and human-engineered harnesses on held-out tasks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "It gives higher pass@1 with fewer tokens.",
+          "role": "evidence",
+          "support": [
+            "Pass@1 rises from 21.9% to 33.3%, above Claude Code (27.2%), AHE (23.7%) and Meta-Harness (21.1%).",
+            "Tokens fall 40.8%, from 2.40M to 1.42M per task."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "It raises user rating while the other evolved and human-engineered harnesses lower it.",
+          "role": "evidence",
+          "support": [
+            "User rating rises from 2.59 to 3.04, while Meta-Harness, AHE and Claude Code fall to 1.69, 2.53 and 2.46."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Real users prefer it.",
+          "role": "evidence",
+          "support": [
+            "In a blind A/B test, users preferred AHE-Beta in 31 of 48 valid pairs, with 10 equal and 7 lower.",
+            "It scored higher on all five dimensions, with process understandability rising from 4.13 to 5.33."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The gains generalize beyond the evolution tasks and the evolution model.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Pass@1 and user rating improve in all four held-out task domains, using fewer tokens in each.",
+          "role": "evidence",
+          "support": [
+            "Tool Use pass@1 rises from 0.0% to 26.7% and Optimization from 19.4% to 38.9%."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The Flash-evolved harness improves other execution models without further evolution.",
+          "role": "evidence",
+          "support": [
+            "Pass@1 rises 15.8 points on GLM-5.3 and 5.3 points on DeepSeek-V4.1-Flash.",
+            "User rating rises from 1.70 to 3.03 and from 3.33 to 3.39."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Each evolution setting contributes one run, and the paper reports no variance across evolution runs.",
+    "GLM-5.3-Flash plays the user simulator in both evolution and the user-rating evaluation, so the rating may favor what the harness was evolved on. The human A/B test covers only six coding tasks.",
+    "Gains are not uniform. Pass@1 is lower than Base Harness on 3 of 38 tasks, and the N=16 variant has a lower user rating than Base Harness.",
+    "The paper states its scale limits: up to 32 scenarios, six rounds, one simulator model, and a selected persona set."
+  ]
+}

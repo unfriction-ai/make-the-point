@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.26311, SWE-Recreation: a benchmark of agents exploring and rebuilding apps through pixels only."},
+  "scqa": {
+    "situation": "Agents increasingly operate and write software, but are almost always told what to achieve through a goal, mock-up, or demonstration.",
+    "complication": "Whether an agent can understand an unfamiliar product by using it and then rebuild it remains largely untested.",
+    "question": "Can coding agents explore an unfamiliar application through a human-like interface and faithfully recreate it?",
+    "answer": "Active black-box recreation is far from solved: the best of five frontier agent systems reaches only 0.530 weighted fidelity on SWE-Recreation, a benchmark that also separates exploration gaps from implementation shortfalls."
+  },
+  "governingThought": "Active black-box recreation is far from solved: the best of five frontier agent systems reaches only 0.530 weighted fidelity on SWE-Recreation, a benchmark that also separates exploration gaps from implementation shortfalls.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Active black-box reconstruction is a new task that tests autonomy in a way prior work does not.",
+      "children": [
+        {"id": "K1.1", "role": "evidence",
+         "claim": "Prior work either supplies the observations or gives the agent privileged access to internals.",
+         "support": ["Interactive-reconstruction benchmarks use recorded videos or annotated transitions, so someone else chose what to show.", "RecreationWorld lets the agent probe a running reference, but through code- and tool-level access."]},
+        {"id": "K1.2", "role": "evidence",
+         "claim": "The agent sees only pixels and acts only through pointer and keyboard, and the runtime enforces this.",
+         "support": ["The agent receives no DOM, accessibility tree, source, network traffic, storage, URLs, or selectors, and the boundary is enforced by the runtime rather than by instruction."]},
+        {"id": "K1.3", "role": "reason",
+         "claim": "Pixels and pointer input work wherever a person can operate, so an agent that does without structured hooks is more general.",
+         "evidenceGap": "The paper asserts this as a design rationale and tests no agent against hook-based access."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "The benchmark and its adaptive judge measure the task with auditable grades.",
+      "children": [
+        {"id": "K2.1", "role": "evidence",
+         "claim": "The benchmark covers real, stateful applications with human-verified hidden requirements.",
+         "support": ["It has 54 applications (28 websites, 26 Android apps) and 1,446 requirements, with roughly one in five requiring persistence.", "One annotator records 20-40 screenshots, a model drafts the checklist, and a second annotator verifies it against the live application."]},
+        {"id": "K2.2", "role": "evidence",
+         "claim": "A single fixed judge grades replicas adaptively with cited pixel evidence, and its grades are reliable.",
+         "support": ["The judge navigates each replica itself rather than replaying scripts, and a code layer enforces cited frames and a closed grade vocabulary.", "Four experts reviewed 20 samples and deemed more than 95% of judgments correct."],
+         "evidenceGap": "Validation rests on 20 reviewed samples, and the paper admits one fixed judge does not eliminate judge bias."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Results show frontier systems fall well short, and the metrics locate where they fail.",
+      "children": [
+        {"id": "K3.1", "role": "evidence",
+         "claim": "The strongest system reproduces only about half the functionality and under a quarter of requirements in full.",
+         "support": ["Kimi Code with Kimi K3 reaches 0.530 WFS and 22.9% full credit; DeepSeek follows at 0.472 and Opus is lowest at 0.277.", "Partial grades are the largest share for the two leaders."]},
+        {"id": "K3.2", "role": "evidence",
+         "claim": "Separating exploration coverage from implementation credit distinguishes undiscovered behavior from implementation shortfalls.",
+         "support": ["Mathematical dependencies score 0.232 despite 31.7% coverage and D2I 0.333, while automation has no reached pairs.", "WFS correlates with ECov at r=0.53 and with D2I at r=0.79."],
+         "evidenceGap": "The authors state that D2I shares grades with WFS and that these metrics do not attribute failures causally, so the diagnostic claim is illustrated rather than shown."},
+        {"id": "K3.3", "role": "evidence",
+         "claim": "Difficulty depends on the type of workflow tested.",
+         "support": ["Web micro credit is lowest for automation and recurrence (0.058) and highest for browsing and navigation (0.487)."],
+         "evidenceGap": "The functional types are AI-assisted with no independent human validation, and the paper notes checklist composition limits difficulty claims."}
+      ]
+    }
+  ],
+  "notes": [
+    "Each system was run once per target, and the paper itself calls for repeated runs, independent annotation, and controlled interventions before explaining the patterns.",
+    "The combined study covers 42 of the 54 applications (16 websites and 26 Android apps), weighted 16:26, so headline scores do not cover the full benchmark.",
+    "Rankings below the top two depend on the application mix."
+  ]
+}

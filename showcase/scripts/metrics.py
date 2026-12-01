@@ -65,6 +65,7 @@ def main(root: Path) -> int:
             })
         n_leaves = sum(counts.values())
         paper_words = words(paper_text)
+        capped = json.loads((root / "data/papers" / pid / "meta.json").read_text())["truncated"]
         papers.append({
             "paper": pid, "title": corpus[pid]["title"], "primary": corpus[pid]["primary"],
             "logic": tree["horizontalLogic"], "key_line": len(tree["keyLine"]), "nodes": len(nodes), "leaves": n_leaves,
@@ -75,7 +76,7 @@ def main(root: Path) -> int:
             "paper_minutes": round(paper_words / WPM, 2), "tree_minutes": round(tree_words / WPM, 2),
             "compression": round(paper_words / tree_words, 2),
             "support_numbers": support_numbers, "support_numbers_in_paper": grounded,
-            "governing_thought": tree["governingThought"],
+            "capped": int(capped), "governing_thought": tree["governingThought"],
         })
     for name, rows in (("papers.csv", papers), ("leaves.csv", leaves)):
         with (root / "data" / name).open("w", newline="", encoding="utf-8") as fh:

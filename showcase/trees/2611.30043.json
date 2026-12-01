@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.30043: QlayBench benchmark and QlayBot multimodal harness for 2D quantum-device layout design."
+  },
+  "scqa": {
+    "situation": "Two-dimensional quantum devices are built from exfoliated crystals with irregular shapes, so each lithographic layout is drawn by hand around the specimen, even though crystal search and stacking are increasingly automated.",
+    "complication": "Language-model agents with conventional tools can build devices when material outlines are supplied but fail to identify those outlines from microscope images.",
+    "question": "What lets an agent design a device layout around a real specimen?",
+    "answer": "A multimodal harness that connects scientific interpretation of the specimen to geometric design, as QlayBot does, lets agents pass far more layout tasks than conventional tools, so harness engineering rather than model capability alone decides success."
+  },
+  "governingThought": "A multimodal harness that connects scientific interpretation of the specimen to geometric design, as QlayBot does, lets agents pass far more layout tasks than conventional tools, so harness engineering rather than model capability alone decides success.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Conventional agents are bottlenecked at turning microscope images into material geometry, not at building the device.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Conventional agents do well when aligned contours are supplied but fail when they must infer them.",
+          "role": "evidence",
+          "support": [
+            "GPT-5.5 designs 14 of 18 devices when aligned contours are supplied, but passes no flake-detection or end-to-end tasks.",
+            "Five of the six conventional combinations pass no flake-detection tasks.",
+            "Conventional combinations pass between 6 and 23 of 54 tasks."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Visual grounding is the largest failure class for conventional agents.",
+          "role": "evidence",
+          "support": [
+            "Visual grounding accounts for 193 of the 250 conventional failures and is the largest class for every conventional combination."
+          ],
+          "evidenceGap": "The authors assigned the failure categories themselves by reading recorded actions, with one principal category per failure and no stated second rater."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "QlayBot removes the bottleneck by letting the agent choose regions and outlines while tools do the precise spatial work.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Selecting among tool-proposed outlines is more reliable for models than producing boundaries themselves.",
+          "role": "reason",
+          "support": [
+            "The agent marks points on a gridded image, a segmentation tool proposes candidate masks, and the agent picks the outlines matching the intended layers."
+          ],
+          "evidenceGap": "The reliability of selection over generation rests on cited prior work, and the paper says isolating individual tool contributions needs separate experiments."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Registration carries the selected contours into layout coordinates so later design steps and checks use the same geometry.",
+          "role": "reason",
+          "support": [
+            "Source images are aligned to the assembled stack, then chip markers place the contours in the layout, where they guide contact placement and routing."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "With QlayBot, the same model passes far more tasks than under a conventional interface.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "QlayBot lifts GPT-5.6-sol from 13 to 44 of 54 tasks and beats the best conventional combination.",
+          "role": "evidence",
+          "support": [
+            "GPT-5.6-sol passes 44 of 54 tasks (81.5%) with QlayBot versus 13 of 54 (24.1%) with Codex.",
+            "Family totals rise from 0 to 11 of 18 for flake detection, 12 to 17 for device design and 1 to 16 for end-to-end design.",
+            "The best conventional combination reaches 42.6%."
+          ],
+          "evidenceGap": "The QlayBot record combines recovery runs while the conventional record is a single run. QlayBot costs about five times the time and seven times the cost, and only one model uses QlayBot."
+        },
+        {
+          "id": "K3.2",
+          "claim": "The gains come mainly from fixing visual grounding failures.",
+          "role": "evidence",
+          "support": [
+            "31 failures become passes and all 13 earlier passes are kept.",
+            "25 of the 34 conventional visual-grounding failures become passes with QlayBot."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "A passing score certifies only the requirement it measures, so whole-layout correctness needs an independent reference to the specimen.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "An agent can pass design checks while failing flake detection.",
+          "role": "example",
+          "support": [
+            "In QH06, an oversized graphene contour (intersection-over-union 0.1873) still gave a device score of 0.9625 while the flake-detection metric on the same contours was 0.6667."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "An agent's own checks can pass a layout built on wrong contours.",
+          "role": "example",
+          "support": [
+            "In ml14, all eight contacts passed the agent's checks against its own contours, yet the evaluator found all eight outside both reference materials and scored 0.250135.",
+            "Three of the four residual QlayBot verification failures were layouts the internal checks passed and the evaluator rejected."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The benchmark has 18 specimens from one group, with one scored submission per task and combination, so the 81.5% and 24.1% rates carry wide uncertainty.",
+    "The domain advantage is measured for the complete harness only, and the paper says it does not isolate which tools matter or compare equal computational expense.",
+    "The broader claim that the design rule applies to other scientific design tasks is stated without testing outside this benchmark.",
+    "The authors built both the benchmark and the harness, and the pass thresholds and reference annotations were set by the authors and specimen providers."
+  ]
+}

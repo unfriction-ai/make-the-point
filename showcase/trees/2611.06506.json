@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Trace2Eval (arXiv 2611.06506): abstract, introduction, method, and RQ1-RQ3 results; appendices not read."
+  },
+  "scqa": {
+    "situation": "Coding agents are used in real workflows, and benchmarks moved from function-level tests to repository-level issue resolution.",
+    "complication": "Static public tasks with reference patches or hidden tests are open to contamination, cover only part of delegated work, and ignore the user's original context and artifact quality.",
+    "question": "How can coding agents be evaluated on real user workflows in a way that stays current and measures artifact quality?",
+    "answer": "Build benchmarks from real-world traces with Trace2Eval, a dynamic pipeline that recovers each task's original context and scores delivered artifacts with human-grounded rubrics, whose feedback also helps models improve those artifacts."
+  },
+  "governingThought": "Build benchmarks from real-world traces with Trace2Eval, a dynamic pipeline that recovers each task's original context and scores delivered artifacts with human-grounded rubrics, whose feedback also helps models improve those artifacts.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing static benchmarks leave gaps between benchmark settings and real user workflows.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Public tasks and reference solutions are retrievable, so static collections are vulnerable to contamination and benchmark hacking.",
+          "role": "evidence",
+          "support": ["The paper cites other work on contamination and benchmark hacking."],
+          "evidenceGap": "The paper offers no measurement of contamination on the benchmarks it criticizes."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Competition problems and issue-to-patch repair cover only part of the work users delegate to coding agents.",
+          "role": "evidence",
+          "support": ["Task-type distributions show SWE-bench concentrating on programming and bug fixing, while online traces have a broader mix."]
+        },
+        {
+          "id": "K1.3",
+          "claim": "A benchmark's prescribed repository snapshot may differ from the user's initial files and dependencies, and correctness tests can miss whether a delivered artifact completes the user's workflow.",
+          "role": "evidence",
+          "evidenceGap": "The paper states this as an observation and gives no example or measurement."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Real traces can be turned into executable evaluation instances that keep the user's original task and context.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Tasks come from real online traffic and are selected to match its distribution.",
+          "role": "evidence",
+          "support": [
+            "20,000 anonymized traces were sampled between June and July 2026, and 14,603 were identified as code-related.",
+            "A two-stage greedy selection picked 300 candidates and then the final 129 tasks."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Workspace and environment recovery is faithful enough for executable evaluation.",
+          "role": "evidence",
+          "support": [
+            "Workspace acceptance rate is 82.6%.",
+            "Mean replay score is 0.9175, with replay refinement run until discrepancies are resolved or the budget is reached."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Human-grounded rubrics scored by calibrated judge agents measure artifact quality without a reference patch.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The rubric reflects user-perceived quality.",
+          "role": "evidence",
+          "support": [
+            "Experts confirmed 11 dimensions across accuracy, code quality, and user experience.",
+            "Final weights of 22.5% for requirement implementation and 20.0% for code execution preserve the experts' relative priorities."
+          ],
+          "evidenceGap": "The weights come from expert judgments of human preference rationales, not from measuring what users perceive."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Judge agents agree with adjudicated human ground truth well enough to partly substitute for human assessment.",
+          "role": "evidence",
+          "support": [
+            "Overall usability agreement is 93.0% for the judge agent versus 92.9% for humans.",
+            "The judge matches or beats human exact agreement on selected dimensions such as architecture."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Rubric feedback is actionable guidance that improves artifacts.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Revision guided by rubric feedback raises scores across models and harnesses.",
+          "role": "evidence",
+          "support": [
+            "Mean Total gain is 10.05 pp across 19 model-harness configurations.",
+            "The largest gain is 19.28 pp, for DeepSeek-V4-Pro with Claude Code."
+          ],
+          "evidenceGap": "Revised artifacts are re-scored by the same rubric and judge pipeline that produced the feedback, so gains may reflect optimizing to the rubric rather than user-perceived quality."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Targeted rubric diagnoses give benefit beyond simply having another development pass.",
+          "role": "evidence",
+          "support": ["In the ablation, unguided gains from repeating the original prompt are smaller than guided gains."]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper claims no existing benchmark meets all four properties (authenticity, contamination resistance, dynamism, measurability) but compares against none of them on those properties.",
+    "Replay fidelity is itself scored by an LLM replay agent, so the recovery check is not independent of model judgment.",
+    "The traces come from one online coding-agent service, so how well the selection represents users generally is not shown.",
+    "The appendices, including the ablation numbers, were not read in this analysis."
+  ]
+}

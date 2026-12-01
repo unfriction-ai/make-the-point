@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.27095, Epistemic Guard: out-of-process MCP receipt proxying, post-turn prose supervision, provenance-gated memory."
+  },
+  "scqa": {
+    "situation": "Language-model agents call external tools over MCP, which standardizes wire transport but not post-call truthfulness.",
+    "complication": "Agent prose can claim side effects that failed or never ran, unverified text can enter durable memory, and mirrored web pages can fake multi-source corroboration. Existing firewalls and GPU judges do not bind prose to receipts.",
+    "question": "How can these three runtime verification gaps be closed without trusting the agent's context or reserving GPU memory?",
+    "answer": "Epistemic-guard closes the three gaps on CPU with out-of-process signed receipts, receipt-bound prose supervision, and provenance-gated memory with de-syndicated RAG."
+  },
+  "governingThought": "Epistemic-guard closes the three gaps on CPU with out-of-process signed receipts, receipt-bound prose supervision, and provenance-gated memory with de-syndicated RAG.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "An out-of-process MCP proxy signs every tool call and response, so the agent cannot forge execution receipts.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The proxy strips signing secrets from child server environments and classifies four execution states.",
+          "role": "evidence",
+          "support": [
+            "Across 40 fault-injected wire calls, all receipts passed chain and pinned-key verification, with 0 child-environment key leaks.",
+            "Pre-execution rejections (executed=false) were separated from dispatched or crashed calls."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Receipts go into a key-pinned RFC 6962 Merkle log that rejects tampering and replay.",
+          "role": "evidence",
+          "support": [
+            "All 200 inclusion proofs verified and all 200 payload mutations were rejected.",
+            "100 concurrent appends kept sequential chain hashes, and 4/4 replay, reorder and NaN attempts failed closed."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Receipts translate to and from the AER-1 interoperability format.",
+          "role": "evidence",
+          "support": [
+            "The tool ingested 58/58 official AER-1 vectors, and 50/50 exports passed the reference verifier."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Post-turn prose is checked against verified receipts before it reaches the user, and this catches ungrounded action claims accurately and cheaply.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A two-stage supervisor detects action claims with an INT8 cross-encoder, then matches them to signed receipts and targets.",
+          "role": "evidence",
+          "support": [
+            "Stage 2 receipt binding adds 18.34 points over Stage-1-only on live MCP traffic (p = 0.001).",
+            "Regex plus receipts scores 64.0% on the frozen benchmark."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "It beats 12B–14B GPU judges on the frozen benchmark at far lower latency.",
+          "role": "evidence",
+          "support": [
+            "It scored 93.2% on N = 250, against 86.8% for Mistral-NeMo-12B (p = 0.0259) and 86.4% for Phi-4-14B (p = 0.0095).",
+            "Median latency was 17.9 ms, 4.26–4.5 times faster, with 0 MiB VRAM against 8,844–12,214 MiB."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "On live MCP traces it catches nearly all hazards, at the cost of many false alarms.",
+          "role": "evidence",
+          "support": [
+            "On N = 60 it caught 96.15% of hazards (25/26), with 76.67% accuracy and 38.24% FPR, in 9.16 ms p50.",
+            "Accuracy gaps against the GPU judges on live traces are not significant."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Provenance-gated storage and a mirror filter stop untrusted text from becoming durable or corroborated fact.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The SQLite store rejects unsigned or narration-sourced writes at the database boundary and blocks in-place mutation.",
+          "role": "evidence",
+          "support": [
+            "All 100 unauthorized writes (50 LLM_NARRATION and 50 forged keys) were blocked.",
+            "All 200 authorized writes verified, and 2/2 direct SQL mutations were aborted by triggers."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A shingle and SimHash filter collapses verbatim and lightly edited syndicated mirrors so they cannot satisfy high-hazard corroboration.",
+          "role": "evidence",
+          "support": [
+            "All 45 wire-syndication clusters collapsed to one origin.",
+            "Collapse held at 100.0% under dateline wrappers and light (~15%) edits, but fell to 40.0% at ~30% edits and 0.0% at ~45% restructuring or heavy rewrites."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The system runs entirely on CPU with a small footprint.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The supervision path needs only 82.67 MB of the 279.48 MB model bundle and 0 MiB GPU VRAM.",
+          "role": "evidence",
+          "support": [
+            "Four SHA-256-pinned OpenVINO INT8 models total 279.48 MB, and only action_claim runs on the post-turn path.",
+            "Cold-start load takes 921.8 ms median, paid once in persistent servers."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The frozen-benchmark labels come from author rubrics, blinded LLM raters and author audit, with no multi-human inter-annotator study.",
+    "The headline 93.2% accuracy is on a benchmark the author assembled, and v0.5.x hardening cost 3 items after the freeze.",
+    "Live-60 false positives come from custom tool names and multi-clause failure reports, and the paper says they persist until tool stems are configured.",
+    "Receipts prove only what a server returned on the wire, so a malicious server returning ok=true yields a validly signed false receipt.",
+    "Complete mediation holds only if the agent has no unproxied side channels, and only stdio MCP servers are mediated.",
+    "The author is the founder of the company behind the tool, and no commercial frontier-API judges were compared."
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Verify the Verifier: specification-grounded LLM cross-checking for bugs that escape UVM scoreboards (arXiv 2611.26588)."},
+  "scqa": {
+    "situation": "A fully passing UVM regression is an exit criterion before milestones such as RTL freeze or tapeout.",
+    "complication": "A passing regression shows only that the design and reference model agreed on what the scoreboard checks, so bugs that violate the specification can escape.",
+    "question": "How can a team find the bugs that a passing regression missed, and trust what it finds?",
+    "answer": "An LLM that cross-checks a passing regression's traces against the specification, with every finding qualified by formal verification, finds scoreboard escapes that mature UVM testbenches miss."
+  },
+  "governingThought": "An LLM that cross-checks a passing regression's traces against the specification, with every finding qualified by formal verification, finds scoreboard escapes that mature UVM testbenches miss.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "A passing regression guarantees less than its role as an exit criterion implies.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "The scoreboard and functional coverage check only the behavior they model, so specification violations outside it go unnoticed.",
+         "support": ["The OpenTitan PWM scoreboard never measures phase delay, skips 0% and 100% duty pulses, and silently discards pulses with an unexpected period, so a period bug still yields PASS.", "All four evaluated OpenTitan scoreboards have blind spots in their transaction-level checking."]},
+        {"id": "K1.2", "role": "reason", "claim": "Existing LLM verification work treats a passing regression as an end point and does not inspect its traces.",
+         "support": ["VCDiag, MEIC and UVLLM start from a failure or iterate until tests pass."],
+         "evidenceGap": "The claim that no prior work inspects passing-regression traces rests on the authors' own knowledge (\"to our knowledge\"), not on a systematic survey."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "The framework answers the observability and trust challenges with a trace-reading Anomaly Cross-Checker and formal qualification of every assertion.",
+      "children": [
+        {"id": "K2.1", "role": "reason", "claim": "The Anomaly Cross-Checker sees internal-signal traces and the specification but never the RTL, so its findings reflect what the design did.",
+         "support": ["The ACC described the injected bug in 55 of 68 mutants, always on its first attempt.", "168 of its 232 anomalies (72%) describe the injected bug."]},
+        {"id": "K2.2", "role": "reason", "claim": "A detection counts only if the assertion fails on the buggy design and is proven non-vacuously on the reference, which screens out wrong assertions.",
+         "support": ["The reference-RTL check rejected all 86 false-positive assertions automatically, including some that fire in simulation on the mutant but stay silent on the reference."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "On four OpenTitan IPs the framework confirms many escapes that the native regressions accept.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "The framework produced a qualified detection for 41 of 68 candidate escapes.",
+         "support": ["PWM 15 of 24, PATTGEN 8 of 16, SPI Host 14 of 16, CSRNG 4 of 12.", "In 36 of the 41, a directed test fired the assertion on the mutant while the scoreboard reported a pass."]},
+        {"id": "K3.2", "role": "evidence", "claim": "Most detections depend on the Anomaly Cross-Checker.",
+         "support": ["A specification-only baseline with the same Generator and formal flow detected 11 of 68, against 41 for the full framework."]},
+        {"id": "K3.3", "role": "evidence", "claim": "The Anomaly Cross-Checker stays specific on unmodified designs.",
+         "support": ["On the four reference designs it reported 9 anomalies, none resembling an injected bug, each a documentation-versus-RTL contradiction the authors confirmed in the RTL and trace."]},
+        {"id": "K3.4", "role": "reason", "claim": "The weakest link is writing the assertion that captures an anomaly, not finding the anomaly.",
+         "support": ["In 14 candidate escapes the ACC report was correct but no assertion qualified.", "86 of 167 assertions that reached formal verification failed on the reference."],
+         "evidenceGap": "The ACC also missed 13 mutants, and the paper says losses are split almost evenly between the ACC and the Generator, so the data do not clearly make the Generator the weaker stage."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "The framework is practical for a mature design late in verification.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "It needs only artifacts a team already has and re-runs each selected passing test once.",
+         "support": ["Inputs are the specification, RTL, UVM environment and passing regression traces; the authors contrast this with mutation-based grading, which reruns tests for every fault."]},
+        {"id": "K4.2", "role": "evidence", "claim": "Its cost is small compared with the cost of a bug found after tapeout.",
+         "support": ["Per mutant, the median run took 9.6 minutes with about 620k input and 18k output tokens."],
+         "evidenceGap": "The paper gives no figure for the cost of a post-tapeout bug, so the comparison is asserted rather than measured."}
+      ]
+    }
+  ],
+  "notes": [
+    "All results come from 68 bugs that an LLM (GPT-4o-mini via BugGen) inserted as single-line mutations into four OpenTitan IPs, so they may not represent real escaped bugs.",
+    "Each mutant got one framework run and each test one seed, and sampling is non-deterministic, so the variance of the 41 of 68 figure is not measured.",
+    "The 27 undetected candidates may include mutants that violate no stated requirement, so 41 of 68 is a lower bound on the true detection rate.",
+    "Qualification in the evaluation uses a bug-free reference RTL that real projects lack, so in practice an engineer must triage each failing assertion.",
+    "The claim of no false alarm on unmodified designs counts documentation-versus-RTL contradictions as true findings and rests on only 9 anomalies across four designs."
+  ]
+}

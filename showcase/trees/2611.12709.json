@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.12709, DeidSharp: local LLM layered with rule-based and NER detectors for clinical text de-identification"},
+  "scqa": {
+    "situation": "Clinical notes must be de-identified before research sharing, and hosted LLMs are often barred by data use agreements.",
+    "complication": "Trained de-identifiers generalize unevenly across corpora, and it is unclear whether a local LLM can beat open tools.",
+    "question": "Does a local LLM stacked with deterministic and clinical NER detectors find more PHI than open tools, and at what precision?",
+    "answer": "A local LLM layered with deterministic detectors, optionally plus clinical NER, offers recall-first and precision-first operating points that find as much or more PHI than the strongest open clinical de-identifier without sending text off-site."
+  },
+  "governingThought": "A local LLM layered with deterministic detectors, optionally plus clinical NER, offers recall-first and precision-first operating points that find as much or more PHI than the strongest open clinical de-identifier without sending text off-site.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "The recall-first stack found more PHI than Stanford/Penn on both reporting halves.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "On nursing notes the recall-first stack gained recall at a precision cost.", "role": "evidence",
+         "support": ["Recall 98.9%, a paired gain of 2.81 points (1.38 to 4.37); it missed 10 of 889 spans against 35.", "Precision was 9.3 points lower (-12.6 to -5.5)."]},
+        {"id": "K1.2", "claim": "On discharge summaries the lead of more than 20 points comes from generated untyped names.", "role": "evidence",
+         "support": ["Recall 95.3%, a paired gain of 21.49 points (20.53 to 22.44).", "Untyped names are 44% of gold; Stanford/Penn found 40.7% and the recall-first stack 89.2%.", "On typed labels all three found more than 99%."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "The precision-first stack, without NER, matched Stanford/Penn's recall at higher precision.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "On nursing notes recall matched and precision was much higher.", "role": "evidence",
+         "support": ["Recall difference +0.45 (-1.45 to 2.54), inside the -2 margin.", "Precision 83.2%, 19.6 points higher (14.40 to 24.14)."]},
+        {"id": "K2.2", "claim": "On discharge summaries it exceeded Stanford/Penn in recall with slightly higher precision.", "role": "evidence",
+         "support": ["Recall difference +20.21 (19.23 to 21.20); precision difference +0.96 (0.73 to 1.19)."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "The LLM does the main detection work, and the way it is combined matters.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "The LLM was the main detector.", "role": "evidence",
+         "support": ["In the ablation the LLM alone found 95.6% of PHI at 87.6% precision, against 87.0% at 58.3% for the clinical NER model."]},
+        {"id": "K3.2", "claim": "Clinical NER added mainly place names, at a large precision cost.", "role": "evidence",
+         "support": ["NER recovered 19 of the 23 places the LLM missed; the union reached 98.7%."]},
+        {"id": "K3.3", "claim": "Asked to verify its own findings, the LLM discarded a quarter of true PHI.", "role": "evidence",
+         "support": ["Self-check lost 24.6 points of recall (-29.5 to -19.8) for +3.3 points of precision."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Text stays on site because every model ran locally on modest hardware.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "All corpus text was processed on one local workstation with a 16 GB GPU.", "role": "evidence",
+         "support": ["The LLM took 0.4 s per nursing note and 7.5 s per discharge summary."]}
+      ]
+    },
+    {
+      "id": "K5", "claim": "Rule-based tools remain competitive where they are at home.", "role": "rebuttal",
+      "children": [
+        {"id": "K5.1", "claim": "No stack significantly beat deid on its home corpus.", "role": "evidence",
+         "support": ["Recall-first lead over deid with its lists was +1.57 points (0.00 to 3.27)."]},
+        {"id": "K5.2", "claim": "Philter found more discharge-summary spans than the recall-first stack at far lower precision.", "role": "evidence",
+         "support": ["Philter touched 99.4% of gold spans, with 23 to 27 points lower precision."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The protocol was self-attested and written after earlier reporting-half results were known, so the prespecified statements guard against regression more than they test a new effect.",
+    "Discharge-summary gold is semi-synthetic, and the untyped-name label rests on a sample of 100 placeholders.",
+    "Baselines ran untuned and out of domain, while the prompt examples were written after reading the tuning half's misses.",
+    "Both corpora come from one hospital; the paper says local validation remains necessary."
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.01377, SE2: a self-exploring and self-evolving paradigm for adaptive edge AI development (IEEE TMC preprint)."
+  },
+  "scqa": {
+    "situation": "LLM-based agents automate edge AI application development by turning user requirements into executable programs through handcrafted, predefined workflows.",
+    "complication": "Fixed workflows struggle with heterogeneous devices, modalities and evolving tasks, and need constant manual maintenance.",
+    "question": "Can LLM reasoning be used to let agents construct adaptive workflows themselves for edge AI development?",
+    "answer": "Let LLM agents choose their own workflow from four atomic operations (retrieve, reason, code, test) and evolve through runtime feedback and tuning, because this outperforms fixed handcrafted workflows for edge AI development."
+  },
+  "governingThought": "Let LLM agents choose their own workflow from four atomic operations (retrieve, reason, code, test) and evolve through runtime feedback and tuning, because this outperforms fixed handcrafted workflows for edge AI development.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Fixed handcrafted workflows fail to handle diverse and unforeseen edge AI tasks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Existing fixed-workflow agents rarely produce working edge AI code.",
+          "role": "evidence",
+          "support": [
+            "In a study reproducing AutoIOT, AutoEmbed and IoTPilot on multimodal HAR over 100 runs, only 32% of programs executed and only 8% matched a handcrafted SOTA program.",
+            "68% of the programs failed when certain data streams were absent, for lack of elastic models."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The root cause is that workflows are bound by designers' assumptions and experience, with LLMs used only as code generators.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this cause and reports no experiment that isolates designer assumptions as the factor behind the failures."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Maintaining crafted workflow rules for unseen scenarios is time-consuming and error-prone.",
+          "role": "reason",
+          "evidenceGap": "The paper states this without measuring maintenance effort or citing any developer account."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Self-exploration over four atomic operations lets agents build adaptive workflows.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Four atomic operations (retrieve, reason, code, test) cover edge AI development workflows.",
+          "role": "reason",
+          "support": [
+            "The authors analyzed over 30 agent-based code generation systems and found nearly all edge AI development workflows are composed of these four operations."
+          ],
+          "evidenceGap": "The 30 systems are not named or listed, so the analysis cannot be checked."
+        },
+        {
+          "id": "K2.2",
+          "claim": "A coordinator-actor architecture overcomes the limits of long-context reasoning in a single agent.",
+          "role": "reason",
+          "support": [
+            "A single agent building its workflow succeeded in only 8 of 100 runs, and 16 agents repeated the same action and failed to terminate.",
+            "The authors attribute this to LLMs attending mostly to the earliest and latest tokens of a long context."
+          ],
+          "evidenceGap": "The single-agent failures show the problem, but no ablation isolates the coordinator-actor split as the fix. The paper cites the earlier study as proof."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The agent selects each next operation from accumulated context, repeating stages as needed, such as exploring for missing data dimensions and adjusting for missing modalities.",
+          "role": "example",
+          "support": [
+            "On HAR, SE2 first wrote a script to get the unspecified data dimension.",
+            "On ODAD, SE2 found during testing that its model could not take elastic inputs, then revised the model to handle varying input sizes."
+          ],
+          "evidenceGap": "These are single workflow traces chosen by the authors, with no count of how often such adaptation occurs."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Self-evolution through runtime feedback and continuous tuning grounds agents in real devices and lets them adapt to new tasks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Probe-synthesized runtime feedback fixes the lack of device understanding that causes unexecutable code.",
+          "role": "reason",
+          "support": [
+            "In the feasibility study, 18 agents produced code with incompatible runtimes or excess resource use even with retrieved device specifications.",
+            "Ablation on HAR: without full feedback, success rate fell 66% and generation took twice as long; replacing the probe with psutil raised synthesis time 1.5x.",
+            "On VLU, baselines kept deploying x86 models on the ARM Jetson Nano, while SE2 used probe output to convert to ONNX and use TensorRT."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Continuous RFT tuning with an ensemble mutual-actor-critic and a self-reflective grader improves agents' edge AI reasoning over time.",
+          "role": "reason",
+          "support": [
+            "The ablation reports that removing the mutual-actor-critic strategy, the self-reflective grader, or continuous tuning each lowers success rate and raises generation time.",
+            "In a long-term study with expert users, generation efficiency and satisfaction scores rose as usage grew."
+          ],
+          "evidenceGap": "The ablation text gives no numbers for these removals. The long-term study covers only the 10 experts and has no control without tuning, so growth cannot be tied to tuning rather than to the retriever's stored knowledge or user familiarity."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "SE2 outperforms state-of-the-art baselines on accuracy and resources while generalizing to unforeseen tasks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "On the IoTBench benchmark, SE2 generates more correct, higher-quality edge AI code than baselines.",
+          "role": "evidence",
+          "support": [
+            "Averaged over baselines, SE2 gets 11% higher code similarity, 17% higher pass@1 and a 10% pass@5 gain.",
+            "SE2 beats baselines on code quality by an average of 1.6 points.",
+            "AgentSquare reaches comparable pass@5 but needs much more time."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "On three real multimodal applications, SE2 beats baselines on execution success and accuracy.",
+          "role": "evidence",
+          "support": [
+            "HAR on Raspberry Pi: success rate up 39% and accuracy up 26.5%.",
+            "VLU on Jetson Nano: success rate up 52.8% and answer correct rate up 23.9%.",
+            "ODAD: success rate up 50%."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "SE2 generalizes to improvisational requirements from users, including unseen applications.",
+          "role": "evidence",
+          "support": [
+            "In a user study of 20 participants (10 experts, 10 non-experts) who proposed their own tasks, both groups scored OCP, CR, CM and US above 4.7 out of 5."
+          ],
+          "evidenceGap": "The sample is 20 mostly young doctoral-level participants who rated SE2 alone, with no baseline condition, so high scores do not show SE2 generalizes better than alternatives."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The abstract's 28% lower resource consumption is not matched by a figure in the body text, which gives memory only qualitatively (moderate, 2GB for AutoIOT and GPIoT).",
+    "The 26% accuracy and 28% resource gains are stated as \"up to\" maxima, so typical gains are smaller.",
+    "SE2 spends 43 minutes on HAR code generation, only slightly faster than fixed-workflow agents, which weakens any efficiency claim.",
+    "The 200-task IoTBench was augmented by the authors and 20% was used to tune SE2, so the benchmark gain may partly reflect tuning on similar data. The authors say the tasks differ.",
+    "SE2 is built on o4-mini and baselines may use different LLMs, so part of the gap may come from the model rather than the paradigm.",
+    "The authors name hallucination and robustness as limits and defer stronger self-reflection (ReAct) to future work."
+  ]
+}

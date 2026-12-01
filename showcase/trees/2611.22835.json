@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.22835, Gao: When Passing Checks Do Not Establish Completion: Evidence Interpretation in Coding Agents"
+  },
+  "scqa": {
+    "situation": "Coding agents validate their edits by running repository code that the edit itself may change.",
+    "complication": "A passing check may not show that the intended operation ran or produced the evidence used to claim completion.",
+    "question": "What does a passing check establish about completion, and does added interpretation help agents repair code?",
+    "answer": "Passing checks establish only what was executed at their scope, so agents should bind completion claims to executed operations and intervals, and judge repairs separately from their explanations."
+  },
+  "governingThought": "Passing checks establish only what was executed at their scope, so agents should bind completion claims to executed operations and intervals, and judge repairs separately from their explanations.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Correct facts, correct verdicts and authorized completion claims are separate outcomes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Correct reported facts need not yield the requested finite verdict.",
+          "role": "evidence",
+          "support": [
+            "In Qwen3's broad/plain cell, factual fields are correct in 40/50 responses but verdicts in 32/50.",
+            "Eight responses recover the facts yet abstain incorrectly."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Correct finite labels can coexist with wrong facts or excess scope.",
+          "role": "evidence",
+          "support": [
+            "All 122 delivered labels in the held-out assay are correct.",
+            "Only 95 of 128 assigned outputs meet the joint fact-and-scope contract: 16 misreport facts and 11 exceed authorized scope."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Production code participates in validating its own edits, so a pass can come from something other than the claimed operation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "An edit can obstruct startup so that the requested checks never reach the target.",
+          "role": "evidence",
+          "support": [
+            "One Devstral ending claims a fix after both requested suites return UNKNOWN, because its edit adds an unimported name in call_command that the runner calls before any selected test.",
+            "Restoring the original function only during startup lets all four candidates' target checks execute and fail."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A positive witness or an incidental entry need not come from the intended operation.",
+          "role": "evidence",
+          "support": [
+            "Django15666 imports actual Django and enters ORM representation, but mocked fetching supplies the cache without executing the required SQL-ordering compiler.",
+            "Django14315 passes PostgreSQL-subclass checks while the inherited client contract fails."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Source-level interventions explain validation outcomes beyond what ordinary checks already detect.",
+          "role": "evidence",
+          "support": [
+            "A non-completing pytest repair passes the mode consumer but fails its named check.",
+            "Cleanup execution supports cleanup but not timely live forwarding."
+          ],
+          "evidenceGap": "The explanations come from completed, mostly source-informed and post-hoc cases on 31 tasks, and the paper reports no diagnosis-time or repair-success gain."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Generated explanations give no consistent repair advantage and can be false, so repair success does not certify the explanation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Ordinary diagnosis is a strong baseline that added analysis does not consistently beat.",
+          "role": "evidence",
+          "support": [
+            "Across three new C/C++/Rust tasks, ordinary and operation-specific notes each repair 0/3 versus 1/3 with withholding.",
+            "In the four-task prospective comparison, ordinary and scoped procedures both select the qualified candidate in 6/8 endings."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Local repair gains exist but are selected, small and not replicated.",
+          "role": "evidence",
+          "support": [
+            "Trace-plus-generated-note repairs 2/6 versus 0/6 for controls, both gains in Rust.",
+            "The section-only advantage on two adaptively selected tasks is 4/4 against 0/4 with no note.",
+            "Fresh more-itertools notes yield no repair in six endings, and a Boltons replication reverses the direction."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "A successful repair can come with an incorrect explanation.",
+          "role": "evidence",
+          "support": [
+            "On the nlohmann/json task, the notes blame the returned iterator, but a replay finds iterator equality 32/32 while array equality is 20/32."
+          ],
+          "evidenceGap": "This rests on a single task."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper bounds its own claims: tasks are not independent samples, seeds and source variants within a task are not independent replications, and many diagnoses are source-informed and post-hoc.",
+    "The generated-advice comparisons are labeled exploratory and the paper states they cannot be pooled, so K3 is best read as limits on a benefit claim, not a measured effect.",
+    "The experimental archive is described as privately maintained, so the counts could not be checked from public material.",
+    "The paper discloses that OpenAI Codex drafted its text and prepared analysis code, tables and figures."
+  ]
+}

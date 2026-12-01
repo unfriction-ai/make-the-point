@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.37342: LLM-assisted development of Taki game strategies with Scenario-Based Programming."
+  },
+  "scqa": {
+    "situation": "LLMs increasingly assist code generation, but reactive systems are hard because correctness depends on how components compose at runtime.",
+    "complication": "A generated component can look correct alone yet break system-level assumptions when added to existing code, and SBP's fit with LLM-assisted extension has had little empirical evaluation.",
+    "question": "Can Scenario-Based Programming help an LLM both receive domain knowledge and produce extensions that compose with an existing reactive system?",
+    "answer": "Scenario-Based Programming can serve both as a medium for communicating domain knowledge to an LLM and as a composable target for LLM-generated reactive-system extensions."
+  },
+  "governingThought": "Scenario-Based Programming can serve both as a medium for communicating domain knowledge to an LLM and as a composable target for LLM-generated reactive-system extensions.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "LLM-generated strategies execute and integrate without observed failures.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "All generated Python strategies and the SBP-native strategy complete their runs cleanly.",
+          "role": "evidence",
+          "support": [
+            "All three generated Python strategies and SBP-NATIVE finish their simulations without observed runtime errors, deadlocks, or draws."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The SBP-native strategy composes with an additional hand-authored b-thread.",
+          "role": "evidence",
+          "support": [
+            "Four self-play configurations placed the extra Super TAKI-blocking b-thread on neither player, either player, or both.",
+            "All 40,000 games completed without observed runtime errors, deadlocks, or draws."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A directly generated SBP strategy is competitive with generated Python strategies.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "SBP-native edges out each generated Python strategy head-to-head.",
+          "role": "evidence",
+          "support": [
+            "Its overall win rate is 51.2% to 52.3% over 10,000 games per pairing.",
+            "All three differences from 50% are significant (p < 0.001 for two, p = 0.021 for the third)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "SBP-native beats the random SBP baseline by a wider margin than any generated Python strategy.",
+          "role": "evidence",
+          "support": [
+            "SBP-NATIVE wins 64.9% against SBP-RANDOM, against 59.4% to 62.5% for the Python strategies."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Richer SBP-cast domain knowledge is associated with stronger generated Python strategies.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Win rate against the random SBP baseline rises as context grows richer.",
+          "role": "evidence",
+          "support": [
+            "Win rates are 59.4% for PY-BASE, 59.8% for PY-SBP-CORE, and 62.5% for PY-SBP-STRATEGIES.",
+            "PY-SBP-STRATEGIES differs significantly from both others (p < 0.001)."
+          ],
+          "evidenceGap": "Each configuration yields one generated artifact from one model and prompt set, so the gap may reflect that single generation rather than the context."
+        },
+        {
+          "id": "K3.2",
+          "claim": "The gain comes mainly from example strategy b-threads, not from the SBP implementation alone.",
+          "role": "evidence",
+          "support": [
+            "Adding the SBP implementation moved the win rate only from 59.4% to 59.8% (p = 0.42).",
+            "Adding example strategy b-threads brought it to 62.5%."
+          ],
+          "evidenceGap": "The authors did not test why the examples helped and say they cannot isolate the effect of each context component."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The head-to-head margins are only 1.2 to 2.3 percentage points, and the authors state they do not support a claim that SBP strategies are superior to Python ones.",
+    "The study covers one domain (two-player, turn-based Taki, a subset of rules), one SBP framework, and one target LLM, with no asynchronous interrupts.",
+    "Absence of observed failures in simulation is not a formal correctness guarantee.",
+    "Whether engineers can write, understand, and review b-threads was not studied, so the human side of the knowledge-communication claim is untested.",
+    "The 64.9% SBP-native result against SBP-RANDOM is a single-configuration reference point, not a step in the Python progression."
+  ]
+}

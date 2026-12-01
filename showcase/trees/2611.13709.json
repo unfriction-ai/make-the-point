@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Empirical study of 621 ACF snapshots and 6,541 agent commits measuring instruction-level compliance."
+  },
+  "scqa": {
+    "situation": "Developers use agent context files such as AGENTS.md to steer autonomous coding agents without renegotiating expectations each time.",
+    "complication": "This governance mechanism assumes instructions are actually carried out, and no study has measured whether individual instructions are followed.",
+    "question": "Do coding agents follow the explicit instructions in their context files, and where does that guidance work or fail?",
+    "answer": "Coding agents follow explicit, observable ACF instructions more often than not, but adherence splits sharply between instructions always followed and never respected, varies by category and agent, and so some guidance needs rewriting or enforcement beyond the ACF."
+  },
+  "governingThought": "Coding agents follow explicit, observable ACF instructions more often than not, but adherence splits sharply between instructions always followed and never respected, varies by category and agent, and so some guidance needs rewriting or enforcement beyond the ACF.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Most explicit, actionable, observable instructions can be turned into executable measurement scripts.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A majority of the instructions reach an accepted script.",
+          "role": "evidence",
+          "support": [
+            "4,123 of 6,552 instructions (62.9%) reached an accepted measurement script.",
+            "The rate was 63.5% for Copilot, 62.1% for Claude Code and 63.1% for OpenAI Codex."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Accepted scripts are usable proxies for the instructions they measure.",
+          "role": "evidence",
+          "support": [
+            "A manual spot-check found 67 of 94 sampled accepted scripts (71.3%) correctly implement their instruction."
+          ],
+          "evidenceGap": "About three in ten sampled scripts do not implement their specification, and the errors are systematic, not random, so the measure is noisy."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Where compliance can be measured, agents follow ACF guidance more often than not.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Mean per-instruction compliance exceeds half.",
+          "role": "evidence",
+          "support": [
+            "Across 2,053 evaluated instructions, mean compliance was 59.8% and the median was 100.0%.",
+            "The evaluated instructions were checked against 18,594 instruction-commit pairs."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Adherence is bimodal: instructions are either always followed or essentially never respected.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Most instructions sit at one of the two extremes.",
+          "role": "evidence",
+          "support": [
+            "54.4% of instructions were followed in every applicable commit, 37.3% in none, and 8.3% in between.",
+            "The share at an extreme was 87.3% with at least 3 applicable commits and 86.2% with at least 5."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Adherence differs across instruction categories.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Implementation Details instructions are followed more often than Testing instructions.",
+          "role": "evidence",
+          "support": [
+            "Kruskal-Wallis across 18 categories gave H = 59.13, p < .001.",
+            "Implementation Details beat Testing (Bonferroni p = .002, Cliff's delta = 0.15), and this held at every evidence threshold.",
+            "Mean compliance was 63.6% for Implementation Details and 49.2% for Testing."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Development Process instructions are the least followed.",
+          "role": "evidence",
+          "support": [
+            "Mean compliance was 34.0% and median 0.0%.",
+            "In the full sample the category was significantly lower than Build and Run, Documentation and Implementation Details."
+          ],
+          "evidenceGap": "None of the three significant comparisons survives Bonferroni correction at the 3-commit or 5-commit thresholds, where the category shrinks to 14 and 7 instructions."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Adherence differs across coding agents.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Copilot commits follow their context file more often than Claude Code commits.",
+          "role": "evidence",
+          "support": [
+            "Copilot's mean compliance was 66.0% against 52.2% for Claude Code (Bonferroni p < .001, delta = 0.15).",
+            "The gap stayed significant at every evidence threshold."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Copilot commits also follow their context file more often than OpenAI Codex commits.",
+          "role": "evidence",
+          "support": [
+            "Copilot's mean was 66.0% against 51.2% for OpenAI Codex (Bonferroni p = .018, delta = 0.13)."
+          ],
+          "evidenceGap": "The gap is significant only in the full sample, and is not significant at 3 commits (p = .165) or 5 commits (p = .102), with only 117 Codex instructions evaluated."
+        }
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "Some ACF guidance needs rewriting or enforcement outside the ACF.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K6.1",
+          "claim": "Much ACF content is written more like documentation for humans than instruction for an agent.",
+          "role": "evidence",
+          "support": [
+            "Of 14,902 candidate instructions, 69.3% were explicit and 58.6% were also actionable."
+          ]
+        },
+        {
+          "id": "K6.2",
+          "claim": "Process-oriented instructions often leave no trace in artifacts, so they cannot be audited.",
+          "role": "evidence",
+          "support": [
+            "Build and Run fell from 8.8% of explicit-and-actionable instructions to 2.9% of the observable dataset.",
+            "Only 2,053 of 14,902 candidate instructions (13.8%) ended up as an artifact-grounded compliance observation."
+          ]
+        },
+        {
+          "id": "K6.3",
+          "claim": "Workflow conventions would be better encoded in project tooling such as commit hooks, branch protection or CI.",
+          "role": "evidence",
+          "evidenceGap": "The authors offer this as a tentative direction, and the only supporting result, the Development Process gap, fails the sensitivity check. No comparison of tooling against prose enforcement was run."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The compliance rates are optimistic: 62.3% of accepted scripts return True with no evidence on irrelevant commits, so reported non-compliance is a floor.",
+    "Hardcoded examples make some scripts stricter than their instruction, which biases some compliance rates downward, so the two errors do not clearly cancel.",
+    "Only 2,053 of 6,552 observable instructions (31.3%) produced an observation, so the findings describe a subset skewed away from Security and Management.",
+    "The observable-stage counts are upper bounds, since the LLM annotator was only 85.0% accurate on observability and erred toward over-inclusion.",
+    "The agent comparison does not control for each agent's category mix, so the Copilot gap is an association and not evidence of a cause."
+  ]
+}

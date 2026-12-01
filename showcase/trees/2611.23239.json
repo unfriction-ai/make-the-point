@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.23239, ETA: Exit on Tool Arrival in Speculative Agent Loops"
+  },
+  "scqa": {
+    "situation": "Tool-using agents in thinking mode run serial turns of long reasoning followed by tool execution, and speculative tool dispatch overlaps the tool with reasoning.",
+    "complication": "When reasoning dominates latency, overlapping tool execution offers little benefit.",
+    "question": "How can agent loops cut latency once tool wait is already hidden?",
+    "answer": "Use the speculative fork as a sensor of the model's decision state to truncate post-observation reasoning once the tool result has arrived, which speeds up agent loops by 1.13x to 1.33x without a resolvable loss in action quality."
+  },
+  "governingThought": "Use the speculative fork as a sensor of the model's decision state to truncate post-observation reasoning once the tool result has arrived, which speeds up agent loops by 1.13x to 1.33x without a resolvable loss in action quality.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Reasoning that continues after the tool result is ready, not tool wait, is the dominant remaining cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Tool execution is too small a share of runtime for overlap alone to help much.",
+          "role": "evidence",
+          "support": [
+            "On tau2-bench with Qwen3-32B in thinking mode, tool execution is 4.1% of wall-clock time, capping overlap-only speedup at 1.043x."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Post-observation reasoning slack is a far larger budget.",
+          "role": "evidence",
+          "support": [
+            "Slack is 38.9% of wall-clock time, a speedup ceiling of 1.64x and nine times the tool-overlap budget.",
+            "Median slack is 21.9 s per accepted turn, 86% of that turn's decode."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A guarded exit rule built on the fork can truncate reasoning safely.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A free one-token probe tells whether a tool call will be emitted at all, which the forced probe's confidence cannot.",
+          "role": "evidence",
+          "support": [
+            "Across 7133 probes, the forced-probe confidence has AUC 0.643 for separating action turns from non-action turns, and the free probe has AUC 0.862.",
+            "In the worked example, the free probe blocks an exit on turn 4, where the model sends a message with no tool call."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Truncating only when the tool result has arrived bounds per-turn regret by the remaining decode cost.",
+          "role": "reason",
+          "support": [
+            "Stopping earlier only trades decode time for tool wait, and the result is polled rather than estimated."
+          ],
+          "evidenceGap": "The bound is argued, not measured, and the paper says truncation can add turns and no-tool rollbacks can add latency; 37 of 155 tasks were slower."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The model still derives its own action, and the unchanged acceptance gate still checks it.",
+          "role": "reason",
+          "support": [
+            "Only </think> is appended, the predicted call is never injected, and a mismatched final call discards the speculative result.",
+            "State-mutating tools are handled by snapshot and restore, so state commits only on acceptance."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The speedup holds across three workloads and comes from decoding fewer tokens.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "ETA is faster on every workload tested.",
+          "role": "evidence",
+          "support": [
+            "Against baseline, speedup is 1.334x on tau2 airline and retail (155 tasks), 1.258x on tau2 telecom-solo (40 tasks) and 1.134x on BFCL v4 multi-turn (200 tasks), and every 95% interval excludes 1.",
+            "118 of 155 tau2 airline and retail tasks (76%) are faster, with a median of 1.28x."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The gain comes from fewer decoded tokens, not better tool overlap.",
+          "role": "evidence",
+          "support": [
+            "Versus serial, wall time falls 24.6% and decoded tokens 24.4%, while wall time per token changes by only -0.2%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Action quality is preserved.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Action match is non-inferior to every comparator.",
+          "role": "evidence",
+          "support": [
+            "Against the strongest baseline, action match changes by +2.02 pp, within the calibrated margin delta of 3.18 pp, and all treatment lower bounds exceed -delta.",
+            "The lower bound against SPORK(retry) is -2.22 pp."
+          ],
+          "evidenceGap": "The margin is the largest noise difference among calibrators, so the paper concedes any quality loss smaller than the experiment can resolve; non-inferiority is shown only relative to that wide margin."
+        },
+        {
+          "id": "K4.2",
+          "claim": "State-tracking errors fall on stateful BFCL tasks.",
+          "role": "example",
+          "support": [
+            "BFCL wrong-state failures decrease from 47 to 37."
+          ],
+          "evidenceGap": "A single count on one benchmark, with no interval or significance test."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All results use one model, Qwen3-32B, with a fixed 2.0 s tool-latency floor, so the 4.1% tool share and the speedups may not transfer to slower tools or other models.",
+    "The paper's own limitations say gains shrink on conversational workloads with few tool calls, and 14.9% of dispatches are still rejected for no-call outcomes.",
+    "The abstract's claim of no drop in action quality is stronger than the non-inferiority result supports."
+  ]
+}

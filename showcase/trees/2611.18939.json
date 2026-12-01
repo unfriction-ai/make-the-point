@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Newman et al., Level Up! AI-Driven Challenges and Adaptations to Code Review Practices: interviews (n=24) and survey (n=2,590) at a large software company."
+  },
+  "scqa": {
+    "situation": "AI can write code faster than humans can review it, creating a review bottleneck, and two extreme futures are debated: humans stay entrenched, or AI agents merge PRs alone.",
+    "complication": "Both futures rest on folk wisdom rather than evidence from practice.",
+    "question": "What AI-driven code review challenges arise, and which strategies do developers find effective against them?",
+    "answer": "AI shifts human review toward high-level concerns while raising reviewer burden, and AI review alone does not fix this, so organizations should resource review, push burden upstream to authors and tools, and focus reviewer attention on what matters most."
+  },
+  "governingThought": "AI shifts human review toward high-level concerns while raising reviewer burden, and AI review alone does not fix this, so organizations should resource review, push burden upstream to authors and tools, and focus reviewer attention on what matters most.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "AI enables, necessitates, and complicates a shift in the human reviewer's role toward high-level concerns such as design and intent.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "AI automating low-level review enables richer high-level review.",
+          "role": "reason",
+          "support": ["One interviewee said automated lower-level review enables much richer higher-level review.", "Interviewees who trusted AI review to clear defects reviewed at a high level with less concern."],
+          "evidenceGap": "Rests on interviewee testimony; no measure shows review depth or value actually improved."
+        },
+        {
+          "id": "K1.2",
+          "claim": "AI-assisted authoring necessitates and complicates high-level review.",
+          "role": "reason",
+          "support": ["56% agreed they spend more effort verifying that PRs solve the right problem, versus 15% disagreeing.", "56% agreed authors discuss design less before PR submission, versus 15% disagreeing."]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "AI-assisted authoring increases reviewer burden through lost author stewardship and larger PR volume and size, potentially leading to downstream debt.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "AI lets authors submit PRs they do not fully understand, which weakens stewardship and leaves intent uncertain.",
+          "role": "reason",
+          "support": ["Interviewees reported more recurring mistakes, less respect from authors, and more ignored revisions.", "Interviewees were senior developers chosen for high review load."],
+          "evidenceGap": "The randomly sampled survey showed significantly the opposite on these stewardship items, so the claim holds mainly for high-load reviewers."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Burden leads to reviewer fatigue and to technical, cognitive, and intent debt.",
+          "role": "reason",
+          "support": ["Survey items on mentoring, mental drain, patience, and codebase understanding appear in the debt and fatigue table (n=322)."],
+          "evidenceGap": "Debt is described as a potential downstream consequence; the paper offers no measurement of debt itself."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Using AI for review alone is not sufficient to solve AI-driven review challenges.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "AI review adoption was not correlated with less difficulty keeping up with PR volume.",
+          "role": "evidence",
+          "support": ["No adoption measure correlated with decreased current difficulty or a perceived change in difficulty.", "Personally using AI for review correlated with increased difficulty (p = .006, r = .16, small effect).", "Adoption is high: 82% have personally used AI for review, and 93% have seen an AI review bot comment."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Higher volume likely drives AI review adoption, not the reverse.",
+          "role": "rebuttal",
+          "support": ["An interviewee said they wrote a review agent because incoming PRs were so many and so big."],
+          "evidenceGap": "The correlations cannot establish causation, and the causal direction rests on interview evidence."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Developers found the most useful strategies to be organizational support for review, pushing burden upstream, and prioritizing reviewer attention.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Organizations should resource and incentivize code review.",
+          "role": "reason",
+          "support": ["Participants reported spending more time on review and wanted organizations to allocate more resources to it."]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Requiring authors or AI to pre-review PRs before human review pushes burden upstream.",
+          "role": "reason",
+          "support": ["Pre-review was the most helpful strategy in the survey (41% for organization and workflow strategies, 69% for AI review strategies).", "An interviewee said self-review should be mandatory before asking for reviewer time."]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Tools should direct reviewer attention between and within PRs and surface author intent and provenance.",
+          "role": "reason",
+          "support": ["Developers prioritized attention by importance or ease of understanding.", "Current review tools were not built for today's PR volume, so some interviewees built their own."],
+          "evidenceGap": "The tool features proposed, such as heatmaps and intent as a primary artifact, are suggestions the study did not test."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Strategy helpfulness is reported perception, not demonstrated effectiveness, so K4 shows what developers prefer and not what works.",
+    "The study captures an uncertain transition, and AI-native reviewers (8% of respondents) are largely unknown.",
+    "One company's developers were studied, so findings may not generalize."
+  ]
+}

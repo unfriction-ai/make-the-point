@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.23273, torchtest2: one-call sanity checks for PyTorch models, evaluated by mutation analysis on real and unseen architectures."
+  },
+  "scqa": {
+    "situation": "Many deep learning bugs are silent: the code runs and the loss decreases, and the defect surfaces, if ever, after days of GPU time.",
+    "complication": "Existing unit-test libraries cover few checks and modify the model, and training monitors and TrainCheck need a training run, which is missing while a new architecture is being written.",
+    "question": "Can a one-call, pre-training tester on a single batch catch silent bugs better than existing practice, and where does it stop?",
+    "answer": "torchtest2 is an effective one-call pre-training sanity check, because it catches far more injected silent bugs than existing checks, finds real bugs, and runs in seconds, though most real silent bugs lie outside its reach."
+  },
+  "governingThought": "torchtest2 is an effective one-call pre-training sanity check, because it catches far more injected silent bugs than existing checks, finds real bugs, and runs in seconds, though most real silent bugs lie outside its reach.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "One call runs 18 checks on a single batch without disturbing the user's PyTorch state.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The call snapshots and restores the state it touches.",
+          "role": "evidence",
+          "support": [
+            "It restores parameters, buffers, optimizer state, gradients, train/eval flags and random generators, and copies the inputs.",
+            "No run left a side effect visible to the benchmark's fingerprint (0 runs with a difference).",
+            "Repeated runs gave identical reports (100/101), and property-based tests on 400 random models found no counterexample."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Plugins adapt the checks to model families not trained through model(inputs).",
+          "role": "evidence",
+          "support": [
+            "Shipped plugins cover torchvision detection models, Hugging Face models and common Lightning patterns.",
+            "A plugin changes how the model is run, never what is checked."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "It catches far more injected silent bugs than the checks it replaces, once alarms the healthy model already raises are discounted.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "On 191 unseen model families it detects 78% of mutants, against 40% for the original torchtest checks and 48% for the training monitor.",
+          "role": "evidence",
+          "support": [
+            "The 95% CI for torchtest2 is 75–80, over 2561 mutants, with no equivalent mutant detected (0/190).",
+            "Advantage over torchtest is 37 points (CI 34–41) and over the monitor 29 points (CI 26–33)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "On the 103-model zoo and on 600 random architectures the advantage holds.",
+          "role": "evidence",
+          "support": [
+            "Zoo: 78% report-level detection (CI 74–80) against 44% for torchtest and 43% for the monitor.",
+            "Random architectures: 81% strict detection against 52% for torchtest and 27% for overfitting one batch."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "It flags all 20 hand-written realistic bugs and none of their fixed versions.",
+          "role": "evidence",
+          "support": [
+            "18 of the 20 get a FAIL, against 8 for torchtest, 6 for overfitting one batch and 1 for the smoke test."
+          ],
+          "evidenceGap": "The author of the tool selected and wrote these bugs, and the paper itself says this biases the result."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "It finds real defects in widely used model code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "timm's GCViT makes predictions depend on the other images in the batch.",
+          "role": "example",
+          "support": [
+            "Logits differ by up to 1.0e-2 between an image alone and in a batch of four, against at most 1e-7 for a ViT.",
+            "Replacing repeat with repeat_interleave in WindowAttentionGlobal restores independence (difference 3e-7)."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Several Hugging Face models ignore their attention mask.",
+          "role": "example",
+          "support": [
+            "Held-out models YOSO, MRA and CPM-Ant have outputs that do not depend on the attention mask, so padding changes predictions; FNet does so by design."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "It is cheap enough to run as a unit test.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "A full check takes seconds on typical models.",
+          "role": "evidence",
+          "support": [
+            "The median is 1.0 s (maximum 10 s) on the zoo, about 9 times the first training step.",
+            "On a 91.4M-parameter GPT-2 it takes 6 s (2.5 s without overfitting), against 0.12 s for a training step."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Cost at larger model scale is unknown.",
+          "role": "evidence",
+          "support": [
+            "Models of 210M parameters and more did not fit the 8 GB GPU of the test machine."
+          ],
+          "evidenceGap": "No measurement exists beyond 91.4M parameters, so the cost claim for larger models is untested."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Validating on real models was essential to make the tool trustworthy.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Real models exposed false alarms and robustness defects that its own tests and random architectures had not.",
+          "role": "evidence",
+          "support": [
+            "The first zoo run gave a FAIL in 63 of 306 runs on 21 models and exposed seven problems, all fixed; synthetic architectures showed none of these patterns.",
+            "After the fixes 12 of 308 runs on 4 models still had a FAIL."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Unseen models still produce some false alarms after tuning.",
+          "role": "evidence",
+          "support": [
+            "11 of 191 held-out models (6%) received a FAIL, of which five were false alarms and one a configuration artefact."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "Most real silent bugs lie outside what a pre-training model tester can see.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K6.1",
+          "claim": "Few Stack Overflow bugs are within reach.",
+          "role": "evidence",
+          "support": [
+            "Of 28 reproduced PyTorch bugs, 13 raise exceptions, 6 are questions, 6 are silent but out of scope and 3 are within scope; torchtest2 flags all 3."
+          ]
+        },
+        {
+          "id": "K6.2",
+          "claim": "Few TrainCheck silent errors are within reach.",
+          "role": "evidence",
+          "support": [
+            "Of 18 public silent training errors, 15 are out of reach (distributed training, compilers, data loading, a missing zero_grad) and 3 are within reach.",
+            "torchtest2 flags both of the 2 it ported, and none of the baselines flag either."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Mutation operators are proxies for real bugs, and the paper concedes their distribution differs from real bug distributions.",
+    "Only V3 on the held-out zoo is a strict held-out measurement. Later versions were tuned after seeing held-out results, so their numbers are no longer unbiased.",
+    "The benchmark was written by the tool's author, on one machine, mostly with randomly initialised and reduced models.",
+    "The training monitor baseline is a re-implementation with the author's own thresholds, and TrainCheck was not run as a baseline.",
+    "The claim that the tool is effective on real-world bugs rests on very small numbers: 3 of 28 and 3 of 18 in-scope bugs.",
+    "Raw FAIL or WARN rates on healthy held-out models are high (23%), which the paper handles by reading reports as differences."
+  ]
+}

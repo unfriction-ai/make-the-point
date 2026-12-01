@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.14671, Where Should the Code Go? Locating foundation-model errors in bitemporal inventory simulation."
+  },
+  "scqa": {
+    "situation": "Foundation-model components maintain operational state from reports that carry event time and received time, and exact code can solve the same task.",
+    "complication": "Code can go before the model, after it or inside the call, or the model can be asked to reason harder, and it is unclear which remedy removes which error for which models.",
+    "question": "Where should a pipeline designer put exact code, and does asking for more reasoning substitute for it?",
+    "answer": "Place exact code to remove the specific error each weak model makes, because reconstruction and rollout fail separately, while asking for more reasoning is no substitute and can measure the tool-calling interface rather than the model."
+  },
+  "governingThought": "Place exact code to remove the specific error each weak model makes, because reconstruction and rollout fail separately, while asking for more reasoning is no substitute and can measure the tool-calling interface rather than the model.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Weak models fail in separable ways, and code before or after the model removes only one error each.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Code before the model, canonical input, removes report-selection error.",
+          "role": "evidence",
+          "support": [
+            "Canonical input raises future-joint accuracy by mini +29.7 [+20.8, +38.5], Haiku +33.3 [+24.0, +43.2], gpt-oss-20b +27.1 [+19.8, +34.4] and gpt-oss-120b +24.0 [+16.1, +31.8].",
+            "Haiku with thinking gains +8.3 [+3.1, +14.1]."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Exact state does not make weak models exact, because rollout error remains.",
+          "role": "evidence",
+          "support": [
+            "With only the 12-event rollout left, every weak model stays below 100% on snapshot input.",
+            "gpt-oss-20b gains +31.8 [+21.4, +42.2] more from exact state after canonical input."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Code after the model removes rollout error but cannot repair a wrong state.",
+          "role": "evidence",
+          "support": [
+            "The state-only hybrid's gain over the model's own rollout on canonical input is mini +8.3 [+3.6, +13.5], gpt-oss-20b +20.3 [+12.0, +28.6] and GLM +22.9 [+15.1, +30.7].",
+            "On raw input the hybrid never exceeds 78% for a weak model."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "Which error dominates differs by model.",
+          "role": "evidence",
+          "support": [
+            "For GLM, exact state adds nothing over canonical input (-5.2 [-14.6, +4.7]) yet code after the model adds +22.9 [+15.1, +30.7], so its error is almost entirely rollout.",
+            "For gpt-oss-20b both stages fail."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Code inside the call is the most effective single placement at fixed input, though not error-free.",
+      "role": "reason",
+      "support": [
+        "With a hosted code tool, mini's raw-input future-joint accuracy rises by +54.2 [+45.3, +62.5] points on synthetic histories and +77.1 [+68.8, +84.4] on profiles.",
+        "GPT-5.4 reaches 100% on raw input in both cohorts.",
+        "Mini ran code in 469 of 576 calls and was exact in 453 of them, versus 93 of the 107 calls it answered without code."
+      ],
+      "evidenceGap": "Only the OpenAI configurations had a code tool, so the claim that it beats the other placements rests on mini and GPT-5.4 alone."
+    },
+    {
+      "id": "K3",
+      "claim": "For strong models the placement is moot, because they are at ceiling on raw reports.",
+      "role": "reason",
+      "support": [
+        "6 of 12 configurations start below 90% on raw reports and the rest are near ceiling there.",
+        "On raw input DeepSeek V4 Pro scores 99.0, Sonnet 4.6 99.0 and GPT-5.4 98.4."
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Asking for more reasoning is no substitute for code, and the effect can depend on the tool-calling interface.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "On its provider, the forced answer call effectively disables reasoning for DeepSeek V4 Flash.",
+          "role": "evidence",
+          "support": [
+            "Forced canonical calls averaged 32 reasoning tokens against 1695 under automatic choice.",
+            "Accuracy is 2.1% against 99.0%, and effort changes nothing under either interface."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "For GPT-5.4 mini and DeepSeek V4 Pro, high effort under a forced call collapses accuracy, while automatic choice gains or holds.",
+          "role": "evidence",
+          "support": [
+            "Mini's high-minus-low effect on canonical input is -41.1 [-51.0, -31.2] under the forced call and +6.8 [+0.5, +13.5] under automatic choice.",
+            "DeepSeek V4 Pro falls from 98.4 to 82.3% under the forced call at high effort, with 32 of 192 calls unanswered, while staying at 97.4% under automatic choice."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "At high effort gpt-oss exhausts its output budget.",
+          "role": "evidence",
+          "support": [
+            "gpt-oss-120b spent the whole 16,384-token limit on reasoning in 65 of 192 forced canonical calls.",
+            "gpt-oss-20b did so in 97 of 192 automatic raw calls, each a missing answer."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The task is solved exactly by code, so the results say where to place code around a model, not whether a model should replace code.",
+    "The authors say differences under nine points, including GLM's canonical gain and Haiku's hybrid gain, are not resolved.",
+    "Synthetic histories, artificial corrections, two repetitions, one retail source and 96 histories limit coverage, and re-running one identical cell several days later moved it by 8.9 points.",
+    "Each open-weight model is served by one upstream provider, so interface effects are claims about the model and provider pair, and gpt-oss-20b cells partly measure refusal and completion.",
+    "GPT-5.4 under automatic choice scored lower on the snapshot and hybrid arms than in the forced-call baseline, by -6.8 and -15.1 points against the contemporaneous baseline."
+  ]
+}

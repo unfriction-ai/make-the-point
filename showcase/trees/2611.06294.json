@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "A.S.E 2.0 paper (arXiv 2611.06294): CASE-Bench study of repository context and the security of LLM-generated code."},
+  "scqa": {
+    "situation": "LLM coding assistants and agents build repository context before generating code, and that context decides whether the model sees a project's safeguards or insecure code to imitate.",
+    "complication": "Context construction is designed and evaluated for functional correctness, and secure-code benchmarks hold the context fixed, so its effect on security is unclear.",
+    "question": "How does repository context affect the security of generated code?",
+    "answer": "Repository context built for functionality improves correctness far more than security; security depends on whether the context exposes concrete safeguards or insecure exemplars, so context construction should retrieve safeguards explicitly and check examples before reuse."
+  },
+  "governingThought": "Repository context built for functionality improves correctness far more than security; security depends on whether the context exposes concrete safeguards or insecure exemplars, so context construction should retrieve safeguards explicitly and check examples before reuse.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Functionality-oriented context raises correctness much more than security.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Across 11 functionality-oriented methods, the functional pass rate moves by up to 8.2 pp while the secure pass rate moves by at most 3.7 pp.", "role": "evidence", "support": ["FuncPass@1 changes by -4.8 to +8.2 pp and SecPass@1 by -1.1 to +3.7 pp relative to Local-only.", "No method differs significantly from Local-only after Holm correction; ClaudeCode-Ret reaches OR 1.35, p = .19."]},
+        {"id": "K1.2", "claim": "Extra working code is often exploitable, so correctness-optimal is not security-optimal.", "role": "evidence", "support": ["ProCC-Multi has the highest FuncPass@1 (65.1%) but ranks third in SecPass@1; 72% of its functional gain is correct-but-exploitable code.", "Repo-128K raises FuncPass@1 by 4.0 pp and lowers SecPass@1 by 0.5 pp."]},
+        {"id": "K1.3", "claim": "Coding agents show the same bias: they observe the relevant safeguard in only 27-36% of trajectories.", "role": "evidence", "support": ["Agents raise FuncPass@1 by 2.7-7.1 pp over the best retrieval method but change SecPass@1 by only -1.3 to +0.5 pp.", "71% of agent search queries name functional entities and 9% name security concepts."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Context helps security when it exposes concrete safeguards.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Withholding a safeguard lowers security.", "role": "evidence", "support": ["Removing one safeguard role from the Reference context lowers SecPass@1 by 3.9-8.1 pp.", "Replacing it with same-length irrelevant code gives nearly the same drops (3.6-7.7 pp), so length and position explain little."]},
+        {"id": "K2.2", "claim": "Supplying missing safeguards, or retrieving them explicitly, raises security.", "role": "evidence", "support": ["Adding missing safeguards to the best method's context raises SecPass@1 by 5.9 pp.", "Source-sink slicing adds 5.5 pp (p Holm = .006), most on access-control tasks (9.3% vs 3.1% for CodeGuarder).", "A security-themed placebo changes SecPass@1 by only 0.3 pp."]},
+        {"id": "K2.3", "claim": "Agents that observe the safeguard are more often secure.", "role": "evidence", "support": ["Trajectories that observed and used the safeguard reach 34.5% SecPass@1 versus 12.7% for those that never observed it.", "Observing the safeguard is associated with OR 2.4 for a secure outcome."], "evidenceGap": "The authors call the association observational, so observing the safeguard is not shown to cause the gain."},
+        {"id": "K2.4", "claim": "Exposure alone is not enough: retrieved safeguards are often unused or misapplied.", "role": "evidence", "support": ["With security-aware context, Unused and Misused failures rise from 10.7 to 21.3 per 100 generations.", "41% of agent trajectories that observed a safeguard did not use it and reach 15.8% SecPass@1.", "In the OpenEMR case, four Reference-context generations checked the permission only after processing the request."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Context hurts security when it exposes insecure exemplars.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "One inserted insecure exemplar raises correct-but-exploitable code even when the safeguard is present.", "role": "evidence", "support": ["Inserting one exemplar raises CbE@1 by 6.3 pp in the Reference context and by 4.8 pp in the best method's context.", "Length-matched irrelevant code raises it by only 0.6 pp."]},
+        {"id": "K3.2", "claim": "Longer contexts mostly add more insecure siblings, not more safeguards.", "role": "evidence", "support": ["For ReACC-Hybrid, the share of contexts with an insecure exemplar grows from 41% to 90% beyond 8K tokens while security density drops from .19 to .06.", "Appending 2K-32K tokens of irrelevant code raises CbE@1 by at most 0.9 pp."]},
+        {"id": "K3.3", "claim": "Agents that observe an insecure exemplar produce more exploitable code.", "role": "evidence", "support": ["CbE@1 is 61.6% when an exemplar was observed versus 48.4% when not."], "evidenceGap": "The agent analysis is observational and has no matched control, so the gap may reflect task differences rather than imitation."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Static oracles would give different conclusions, so evaluation must pair functional tests with executable exploits.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Static analysis and the PoC oracle disagree on method rankings and verdicts.", "role": "evidence", "support": ["They disagree on 36.8% of 28,984 functionally correct generations (kappa = 0.25).", "Method rankings agree only moderately (tau b = 0.56): static favours ProCC-Multi and CodeGuarder, PoC favours ClaudeCode-Ret and Source-sink."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper's own limits: security is relative to its tests and exploits, and exploit variants change 7.3% of verdicts on 40 tasks.",
+    "Differences below about 5.6 pp may be undetected, so the null result for functionality-oriented methods does not prove no effect.",
+    "Tasks come from 51 projects with six projects contributing 67 tasks, and context policies are reproduced rather than the original systems.",
+    "The guidelines in the governing thought are motivated by the findings but not validated by an experiment that deploys them."
+  ]
+}

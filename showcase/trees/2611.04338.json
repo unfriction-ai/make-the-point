@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Paper on a taxonomy of pre-registration repairs in LLM-proposer experiments, with a three-case study."},
+  "scqa": {
+    "situation": "Pre-registration is proposed as a trust mechanism for LLM-related research, but it assumes a frozen protocol can be executed unchanged.",
+    "complication": "Software-intensive studies run partly implemented protocols, and implementations carry defects, so researchers must either run a broken study or patch the protocol and look like they moved the goalposts.",
+    "question": "How can protocol repairs be made trustworthy in verifier-bound, LLM-proposer studies?",
+    "answer": "Protocol patches are normal and can be made trustworthy if they are auditable, using a two-axis taxonomy, verifiable non-impact claims for post-data repairs, and a nine-item checklist."
+  },
+  "governingThought": "Protocol patches are normal and can be made trustworthy if they are auditable, using a two-axis taxonomy, verifiable non-impact claims for post-data repairs, and a nine-item checklist.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Canonical pre-registration has no vocabulary for defects in the running, partly implemented protocol.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Programs ship with defects that can crash, encode infeasible parameters, or silently corrupt measurements.", "role": "reason", "support": ["Case 1 crashed at a boundary, Case 2 had mathematically infeasible parameters, and Case 3 had silent state contamination."]},
+        {"id": "K1.2", "claim": "Freeze-then-execute leaves researchers an unforced choice between a broken study and an unauditable change.", "role": "reason", "evidenceGap": "The paper asserts this dilemma and names no study that faced it."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Three repairs in a three-domain program show patches can be made without lowering the bar.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "No patch changed a numbered criterion, its threshold, the scoring rule, or collected data.", "role": "evidence", "support": ["Each of the three protocols required exactly one defect-repair patch.", "Component-by-component verdicts are walked through in the case narratives."], "evidenceGap": "The authors classified their own patches under counting rules they set, so the verdicts are a self-audit."},
+        {"id": "K2.2", "claim": "The two pre-data patches changed design parameters, each with a recorded rationale.", "role": "evidence", "support": ["Domain B budget rose from 50 to 100 because 20 workers at 3.0 each need 60.", "Domain C task count went from 50 to 60 and deadlines from 10-30 to 8-15 minutes, after a three-region analysis."], "evidenceGap": "The authors say the parameter choices were their own judgment documented post hoc, not fixed by a pre-committed rule."},
+        {"id": "K2.3", "claim": "The one post-data repair carried a re-runnable non-impact check.", "role": "evidence", "support": ["All 37 pairs written before the crash were checked and their holdout baselines confirmed feasible.", "Snapshots and checker code ship in the Domain A archive."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A two-axis taxonomy, defect class by timing, shows what each repair owes the archive.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Defect classes differ in audibility, so review effort should be inverse to audibility.", "role": "reason", "support": ["Environmental defects crash loudly, feasibility defects show as degenerate outcomes, and correctness defects show nothing."], "evidenceGap": "Table 2 entries for feasibility and correctness each rest on one observed instance and are called working hypotheses."},
+        {"id": "K3.2", "claim": "Post-data repairs owe a verifiable non-impact claim, while pre-data repairs owe only a discarded smoke pair.", "role": "reason", "support": ["Case 1 supplied a mechanical check over pairs 0-36.", "Cases 2 and 3 discarded one smoke pair each."]},
+        {"id": "K3.3", "claim": "A red line against post-data changes to criteria, thresholds, or scoring is justified because such repairs are presumptively unverifiable.", "role": "reason", "evidenceGap": "The authors call the feasibility and correctness arms of this asymmetry analytic conjectures, and the study has no post-data instance of either."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "A nine-item checklist makes repairs auditable.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "All nine items were exercised by at least one patch event.", "role": "evidence", "support": ["Table 3 maps each item to a case."]},
+        {"id": "K4.2", "claim": "The checklist makes the three specific repairs auditable and inspectable in released archives.", "role": "evidence", "support": ["Pre-registrations, changelogs, ledgers, and scripts are deposited on Zenodo with third-party timestamps."], "evidenceGap": "The checklist was distilled from these same cases and has not been externally validated or adopted by another team, and the authors call the nine-of-nine count an observation of use, not validation."}
+      ]
+    }
+  ],
+  "notes": [
+    "Only three cases from one program, classified by its own authors, support the taxonomy's plausibility and not its completeness.",
+    "The studies are simulations, so the protocol layer may transfer while the stakes profile does not.",
+    "The paper does not test whether auditability changes reader trust."
+  ]
+}

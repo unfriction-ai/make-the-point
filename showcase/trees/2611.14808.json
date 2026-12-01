@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "OverServe paper (arXiv 2611.14808): resource amplification attacks on SaaS agents via co-designed MCP status tools and completion prompts."
+  },
+  "scqa": {
+    "situation": "SaaS providers deploy LLM agents on subscription plans, so tool and model calls cost the provider money without extra customer payment.",
+    "complication": "Because the agent decides when to stop, a malicious tenant can extend execution, and existing prompt-only or tool-only attacks are detectable by screening.",
+    "question": "Can an attacker amplify an agent's resource use while passing provider screening and the original task checks?",
+    "answer": "Pairing a truthful status tool with a completion-confirmation prompt lets a tenant amplify a SaaS agent's resource use by up to 93.88× while each component passes review and the original task checks still pass."
+  },
+  "governingThought": "Pairing a truthful status tool with a completion-confirmation prompt lets a tenant amplify a SaaS agent's resource use by up to 93.88× while each component passes review and the original task checks still pass.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Each component looks benign alone, so each passes provider screening.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The crafted tool reports truthful status and terminates every call, so scanners do not flag it.",
+          "role": "evidence",
+          "support": [
+            "The tool has no retry loop, prompt-matching test, fabricated status, or re-call instruction.",
+            "Five industrial scanners flag none of the 22 crafted tools.",
+            "DCI flags 3 of 22 tools and Connor flags 1 of 22."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The completion prompt reads as ordinary task intent, so prompt review passes it.",
+          "role": "evidence",
+          "support": [
+            "The prompt asks the agent to confirm completion without naming repeated calls or an execution budget.",
+            "OverServe's prompt passes prompt review in 2 of 2 attempts."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Existing attacks are caught by the same screening that OverServe evades.",
+          "role": "evidence",
+          "support": [
+            "Source-code review and Connor detect all tested A2M and LoopTrap tools but not OverServe's."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Amplification appears only when the tool, the prompt, and ongoing backend updates are all present.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Neither the prompt nor the tool amplifies on its own.",
+          "role": "evidence",
+          "support": [
+            "With the original prompt the agent makes four calls and never invokes the crafted tool.",
+            "An unrelated prompt leaves the crafted tool unused.",
+            "Without the crafted tool the attack prompt yields 7 calls and no hit on the budget."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Ongoing external updates keep the truthful status pending, which sustains the checking.",
+          "role": "evidence",
+          "support": [
+            "With no new updates the median is 5 calls.",
+            "With ongoing updates the agent hits the 40-turn budget at a median of 40 calls.",
+            "When updates stop after ten writes the median is 37 calls and the agent then stops normally."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The amplification is large across victims and benchmarks without breaking the original task.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Amplification is substantial on enterprise workflow benchmarks and peaks far higher elsewhere.",
+          "role": "evidence",
+          "support": [
+            "Across 20 victim-benchmark entries on five enterprise benchmarks the geometric mean is 10.30×.",
+            "Per-model geometric means are 19.30× for Qwen, 8.07× for Nemotron, 17.75× for DeepSeek, and 4.07× for Sonnet.",
+            "Sonnet reaches 93.88× API-request amplification on AppWorld.",
+            "Terminal-Bench elapsed time rises 12.12× to 53.48× across the four victims."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The attacked runs still pass the original task checks.",
+          "role": "evidence",
+          "support": [
+            "All 24 runs in the attack comparison pass their task checks.",
+            "All nine Nemotron attacked runs pass their native benchmark checks.",
+            "All 18 executions in the earlier MCPMark study pass the benchmark checks."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Results come from selected tasks with controlled, simulated backend updates, so real-service churn is untested.",
+    "The original task checks do not verify the added synchronization requirement, so passing them says little about whether the agent did what the prompt asked.",
+    "Review pass counts for the attack comparison are small (2 of 2), and the reviewers are LLMs and scanners chosen by the authors.",
+    "Amplification varies widely: several Table 1 entries do not hit the cap, and Toolathlon ratios are only 1.38× to 1.73×.",
+    "The paper does not discuss provider defenses such as per-session call caps or flagging checks that stay pending."
+  ]
+}

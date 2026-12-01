@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Audit and noise-aware reanalysis of SkillsBench skill lift (8,769 trials, 1,531 paired cells)."
+  },
+  "scqa": {
+    "situation": "SkillsBench reports that human-curated skills raise agent pass rates by 16.6 pp on average, and recent work gates or retires skills using per-task gains and drops.",
+    "complication": "Nobody had checked what the largest gains measure, whether the per-task drops are real, or whether gating on baseline scores works.",
+    "question": "What does skill lift actually measure, and can per-task gains and losses guide skill gating?",
+    "answer": "Skill lift is partly inflated by benchmark artifacts, the apparent per-task losses are mostly noise, and baseline-conditioned gates show no real held-out benefit, so per-task gains and drops should not drive gating without noise-aware validation."
+  },
+  "governingThought": "Skill lift is partly inflated by benchmark artifacts, the apparent per-task losses are mostly noise, and baseline-conditioned gates show no real held-out benefit, so per-task gains and drops should not drive gating without noise-aware validation.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Part of the measured lift reflects benchmark artifacts rather than procedural help from skills.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Three tasks have grader-enforced rules that appear only in the skill, and they account for 17% of the summed lift.",
+          "role": "evidence",
+          "support": [
+            "Only the EPSG:4087 projection passed all eight assertions in earthquake-plate-calculation; the other two projections scored 0.",
+            "The protein workbook with cached values passed six of six tests and the identical-formula version without them passed three of six.",
+            "Removing the three tasks lowers the cell-weighted mean lift from 17.6 to 15.3 pp."
+          ],
+          "evidenceGap": "flood-risk-analysis rests on source inspection only, and no agent run separates rule disclosure from broader procedural guidance, so the 17% is descriptive rather than causal."
+        },
+        {
+          "id": "K1.2",
+          "claim": "OpenHands injects built-in skills, so its no-skill condition is not a clean baseline.",
+          "role": "evidence",
+          "support": [
+            "48 built-in skills were listed in 155 of 184 audited with-skill trajectories.",
+            "The same 48 built-in skills appeared in 4 of the 6 audited no-skill trials.",
+            "Mean lift is 20.9 pp for native CLI and 15.3 pp for OpenHands."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Raw loss counts cannot identify which tasks are harmed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "After multiple-testing correction, 30 tasks show significant gains and none shows a significant loss.",
+          "role": "evidence",
+          "support": [
+            "Within-cell permutation tests at 10% FDR cover all 83 observable tasks.",
+            "The smallest two-sided p-value among the 13 negative-lift tasks is 0.14."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Losses are arithmetically impossible in most cells.",
+          "role": "evidence",
+          "support": [
+            "In 921 of 1,531 cells all no-skill trials fail, so no loss can occur.",
+            "Only the 610 cells with a positive baseline can show a loss, and 206 of them (34%) do."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Cells selected for high baselines or apparent losses regress toward the mean on held-out trials.",
+          "role": "evidence",
+          "support": [
+            "Cells with r0 of at least 0.8 average −20.8 pp on decision trials and −0.1 pp on held-out pairs.",
+            "Apparent-loss cells average −55.6 pp on decision trials and −6.9 pp on held-out pairs."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "With at most three trials per condition, per-task tests cannot detect any but very large losses.",
+          "role": "evidence",
+          "support": [
+            "Three trials per condition give a task-lift standard error near 10 pp.",
+            "Detecting a loss with 80% power requires roughly 24 pp uncorrected, or 28–39 pp under two-sided 10% FDR."
+          ]
+        },
+        {
+          "id": "K2.5",
+          "claim": "Some real negative effects exist, but their size is unknown.",
+          "role": "rebuttal",
+          "support": [
+            "Apparent-loss cells stay negative on held-out trials at −6.9 pp (95% CI −12.9 to −0.7).",
+            "The 206 observed loss cells are below the 367.9 expected under zero effect."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Baseline-conditioned gates show no real held-out benefit.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Offline replay gains vanish once labels are permuted or trials are held out.",
+          "role": "evidence",
+          "support": [
+            "Replay shows gains of 1.7–2.8 pp for the cutoff and two full-feature forests.",
+            "The same policies gain 3.5–6.1 pp after permuting condition labels.",
+            "Held-out gains have upper confidence bounds below 1 pp, and the baseline-only forest and Best of two lose significantly (−1.43 and −1.65 pp)."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Replay inflates gains because the same noisy baseline score drives the decision, the training target, and the fallback outcome.",
+          "role": "evidence",
+          "support": [
+            "A cell with true pass probability 0.7 under both conditions has a 0.34 chance that all three no-skill trials pass, so the cutoff rule skips skills and credits a score of 1.0.",
+            "That produces about +10 pp of gain on such a cell from pure noise."
+          ],
+          "evidenceGap": "The mechanism is shown by a worked calculation and the permutation null, not by a direct decomposition of the replay gain."
+        },
+        {
+          "id": "K3.3",
+          "claim": "The loss detector mostly detects zero-baseline cells, not harmful skills.",
+          "role": "evidence",
+          "support": [
+            "The binary indicator r0 above 0 alone gives AUC 0.848, against 0.884 for the 17-feature forest.",
+            "Among cells with r0 above 0, the 17-feature forest reaches 0.62 with cell-level folds and 0.55 with task-level folds.",
+            "The full forest scores AUC 0.858 on label-shuffled data."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper reports no evidence that four placeholder skill directories or two license directories harm performance, and this does not bear on the three key-line reasons.",
+    "The findings apply to a frozen snapshot and fixed policies; the paper says they neither show skills are harmless nor rule out principled gating.",
+    "The held-out protocol is retrospective: forest hyperparameters and gate thresholds were fixed after viewing all trials.",
+    "Excluding the unscored timeouts shifts 20 tasks' lifts by over 5 pp, though the paper says all qualitative conclusions hold under both conventions."
+  ]
+}

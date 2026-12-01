@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.35056, Capturing Design Intent Before The Code: the Sdlicit framework and its evaluation."},
+  "scqa": {
+    "situation": "Generative AI speeds up coding, but design rationale from early stakeholder talks rarely survives as structured artifacts.",
+    "complication": "Developers and AI agents in brownfield projects must reconstruct intent, and AI tools can even cut productivity.",
+    "question": "How can an AI system help engineers create high-quality architectural artifacts, and how can its effectiveness be evaluated?",
+    "answer": "A knowledge-grounded, traceability-centric multi-agent pipeline like Sdlicit can strengthen pre-implementation engineering and reduce documentation drift."
+  },
+  "governingThought": "A knowledge-grounded, traceability-centric multi-agent pipeline like Sdlicit can strengthen pre-implementation engineering and reduce documentation drift.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Graph-based retrieval over engineering standards grounds generation reliably.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "LightRAG retrieval reaches a RAGAS faithfulness of 0.974, against 0.007 without retrieval.", "role": "evidence",
+         "support": ["Scores on 84 generated questions: faithfulness 0.974, answer relevancy 0.754, context recall 0.744, context precision 0.773.", "Standard deviation across questions is about 0.05."],
+         "evidenceGap": "The questions were generated from the knowledge-base documents themselves, and the paper says this cannot show the effect on retrieval within the full system."},
+        {"id": "K1.2", "claim": "Retrieval is doing real work in the system.", "role": "reason",
+         "support": ["The no-retrieval baseline answers from model weights alone and scores near zero on faithfulness."],
+         "evidenceGap": "In the full-pipeline ablation, retrieval showed no benefit on semantic coverage (no-RAG 58.0 vs lean 54.3, p = 1.0), which cuts against this claim."}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Building artifact links by construction yields far denser and fully valid traceability.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Sdlicit produces dependency networks 5.4 times denser than a single-prompt baseline.", "role": "evidence",
+         "support": ["About 86 to 87 links per workspace versus about 16 for the baseline.", "Distinct requirement IDs referenced: 46.9 versus 7.5."],
+         "evidenceGap": "The baseline has only 4 runs, one failed schema validation, and the pipeline takes about 1938 s against 68 s, so link density may reflect extra compute rather than design."},
+        {"id": "K2.2", "claim": "Refinement loops guarantee valid references and Gherkin syntax.", "role": "evidence",
+         "support": ["Structural trace coverage and Gherkin validity are 100% with zero broken links.", "The baseline also reaches 100% structural coverage and Gherkin validity, by post-filtering broken links."],
+         "evidenceGap": "The baseline matches the pipeline on these metrics, so the data show no advantage on them."},
+        {"id": "K2.3", "claim": "Traceability by construction halts documentation drift.", "role": "reason",
+         "evidenceGap": "Drift over time was never measured. The paper itself defers user studies to future work."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Generated architecture decision records show reasonable agreement with real project decisions.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "An LLM judge rated the generated decisions as matching or justifiably different in all ten cases.", "role": "evidence",
+         "support": ["On ten Semantic Kernel ADRs, 4 matched and 6 were different-justifiable, with none incoherent."],
+         "evidenceGap": "The judge is from the same provider family as the generator, and ten hand-selected ADRs from one repository is a small sample."},
+        {"id": "K3.2", "claim": "The generated alternatives diverge from the reference ones.", "role": "rebuttal",
+         "support": ["Fuzzy Jaccard on alternatives is 0.00 in all ten cases.", "The judge rated 8 alternative sets divergent and 2 partial."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "The approach works only with sufficiently capable models.", "role": "rebuttal",
+      "children": [
+        {"id": "K4.1", "claim": "Small models break the pipeline.", "role": "evidence",
+         "support": ["Much smaller models give lowered or zero Gherkin validity and trace coverage.", "A 4B-parameter model is roughly the minimum for decent results.", "A mistral-small model reached only 60% Gherkin validity."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The abstract and conclusion state the benefits more strongly than the results support: the semantic coverage differences are not statistically significant and the replay alternatives diverge.",
+    "All experiments disable the Socratic agent, so the human-elicitation part of the framework is not evaluated.",
+    "The conclusion's claim that the framework eliminates broken references rests on the 100% structural coverage that the baseline also reaches."
+  ]
+}

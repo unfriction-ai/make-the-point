@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.18952, RAFiC: semantic-role-guided LLM model completion across DSLs, with ablation study on 3 DSLs and 6 scenarios."
+  },
+  "scqa": {
+    "situation": "Modelers want LLM help completing partial domain models in DSLs, where suggestions must stay valid for the DSL and fit the evolving model.",
+    "complication": "LLMs rarely see DSLs in pretraining, so they produce suggestions that are plausible for the domain but wrong for the language or its intended use.",
+    "question": "How can an LLM complete domain models across DSLs it may not know?",
+    "answer": "RAFiC, which feeds the LLM metamodel constraints and semantic-role annotations afresh at each step of an iterative loop, improves model completion across DSLs, most for DSLs less represented in training data."
+  },
+  "governingThought": "RAFiC, which feeds the LLM metamodel constraints and semantic-role annotations afresh at each step of an iterative loop, improves model completion across DSLs, most for DSLs less represented in training data.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Semantic role guidance improves completion quality.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Semantic role guidance raises contribution rate in all six scenarios.",
+          "role": "evidence",
+          "support": [
+            "Contribution rises from 58% to 74% in Aircraft maintenance.",
+            "Contribution rises from 38% to 57% in Flashlight.",
+            "Gains are modest for UML-CD and larger for SCM and SysML-v2."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The gain costs more redundant suggestions.",
+          "role": "rebuttal",
+          "support": [
+            "Redundancy rises from 13% to 37% in SysML-v2 Flashlight.",
+            "Redundancy rises from 23% to 42% in UML-CD Food delivery."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Iterative, context-aware guidance beats minimal or one-shot prompting, mainly in complex scenarios.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "RAFiC beats minimal prompting (C-Min) on contribution in 4 of 6 scenarios.",
+          "role": "evidence",
+          "support": [
+            "Contribution rises from 29% to 74% in Aircraft maintenance.",
+            "Contribution rises from 16% to 57% in Flashlight.",
+            "C-Min stays competitive in both UML-CD scenarios."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "RAFiC beats upfront one-shot guidance (C-Full) in only some scenarios.",
+          "role": "evidence",
+          "support": [
+            "RAFiC is higher in 3 of 6 scenarios, equal in 1 and lower in 2.",
+            "Contribution rises from 22% to 57% in Flashlight and from 61% to 74% in Aircraft maintenance."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Iterative guidance works because it supplies the right information at the right time, as the initial context drifts from the evolving model.",
+          "role": "reason",
+          "support": [
+            "The authors say upfront context drifts and the LLM cannot prioritize among valid but irrelevant completions."
+          ],
+          "evidenceGap": "This is the authors' interpretation of the curves. No experiment tests context drift or prioritization directly."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Gains are largest for DSLs less represented in LLM training data.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The minimally prompted baseline already does well on familiar UML class diagrams.",
+          "role": "evidence",
+          "support": [
+            "C-Min remains competitive in the two UML-CD scenarios.",
+            "Benefit of iterative guidance is limited for UML-CD, mixed for SCM and strongest for SysML-v2."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "SCM and SysML-v2 are less represented in pretraining, so explicit guidance fills a real knowledge gap.",
+          "role": "reason",
+          "support": [
+            "The authors cite prior work showing LLM knowledge varies with training-data representation."
+          ],
+          "evidenceGap": "The paper never measures how well each DSL is represented in pretraining. It infers familiarity from the results themselves."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Useful assistance is achievable with an open-source LLM.",
+      "role": "reason",
+      "support": [
+        "All results use LLaMA 3.1-70B."
+      ],
+      "evidenceGap": "No commercial model is tested, so the claim that guidance compensates for the open model's narrower prior knowledge is untested."
+    },
+    {
+      "id": "K5",
+      "claim": "The approach generalizes across DSLs without the LLM being trained on each one.",
+      "role": "reason",
+      "support": [
+        "Only the metamodel and a role-metamodel mapping are needed per DSL.",
+        "It was evaluated on UML-CD, SCM and SysML-v2, which span distinct modeling paradigms."
+      ],
+      "evidenceGap": "Three DSLs with two scenarios each is a small sample. The role scheme was derived from a limited set of languages and the authors list further DSLs as future work."
+    }
+  ],
+  "notes": [
+    "Each configuration was run once per scenario, with no variance or significance testing.",
+    "One author ran the simulation and checked suggestions against the ground truth, with no inter-rater agreement reported.",
+    "The conclusion says RAFiC matches or beats upfront guidance in 4 of 6 scenarios, though RAFiC is lower than C-Full in 2 of the 6.",
+    "Preparing the role-metamodel mapping takes manual effort that the evaluation does not quantify.",
+    "No user study shows that coverage gains become productivity gains for real modelers."
+  ]
+}

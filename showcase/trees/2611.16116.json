@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Robo-SWE dataset paper (arXiv 2611.16116): 236 executable issue-resolution tasks from 28 robotics repositories, with baseline agent results."
+  },
+  "scqa": {
+    "situation": "Coding agents are evaluated mostly by resolving GitHub issues in general-purpose repositories.",
+    "complication": "Robot software has its own toolchains, simulators, and timing- and hardware-dependent behavior, and no existing benchmark targets its existing codebases.",
+    "question": "How can coding agents be evaluated on repairing real robot software?",
+    "answer": "Robo-SWE supplies 236 execution-validated issue-resolution tasks mined from 28 robotics repositories, and its baseline resolve rates are provisional until human reviewers verify the tasks."
+  },
+  "governingThought": "Robo-SWE supplies 236 execution-validated issue-resolution tasks mined from 28 robotics repositories, and its baseline resolve rates are provisional until human reviewers verify the tasks.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Robot software needs its own evaluation, and existing benchmarks do not provide it.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Robot software is hard to reproduce and test.",
+          "role": "evidence",
+          "support": [
+            "ROS 2 packages have their own build tools, and simulators and learning frameworks sit on physics engines.",
+            "Behavior depends on timing, concurrency, and hardware, and practitioners still rely heavily on field testing.",
+            "Without the domain toolchain, scores may measure environment mismatch rather than repair ability."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "General issue-resolution and robotics benchmarks leave existing robot codebases uncovered.",
+          "role": "evidence",
+          "support": [
+            "SWE-bench and its successors target general-purpose repositories, and none targets robot software or its build systems.",
+            "Robotics benchmarks have agents write new programs, complete single functions, or repair a small curated defect set in one stack."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The tasks are validated by execution and their provenance is recorded.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A task is admitted only if its developer tests fail before the fix and pass after it, stably.",
+          "role": "evidence",
+          "support": [
+            "Each admission state is repeated two or three times, and flaky verdicts are never admitted.",
+            "Tasks run in containers without network access and are never edited to pass.",
+            "262 of 1,567 candidates were admitted, and 26 more were withheld at release checks, each with a recorded reason."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A ledger records every rejected candidate and the reason.",
+          "role": "evidence",
+          "support": [
+            "The ledger covers all 1,567 candidate pull requests, with the stage each reached and the reason for every rejection."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Baseline runs show the tasks are hard and separate outcomes across tasks and runs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Five coding-agent setups resolve only about half of the tasks.",
+          "role": "evidence",
+          "support": [
+            "Across three runs per primary setup, resolve rates range from 45.8% (Sonnet 5.5) to 56.5% (Opus 5.5).",
+            "GLM-5.3 resolves 46.2% in one run and Kimi K3.1 Pro 43.9% in two runs."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Outcomes vary by task and by run.",
+          "role": "evidence",
+          "support": [
+            "Of the 236 tasks, 83 are always resolved, 81 never, and 72 vary by setup or run.",
+            "Opus resolves 60.2% of tasks at least once and 51.7% in all three runs."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The resolve rates are provisional because human verification has not been done.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Execution shows reproducibility, not that issues and tests agree.",
+          "role": "evidence",
+          "support": [
+            "An automated audit flags 26 tasks whose tests use a name absent from the issue, and a valid patch can fail such a test.",
+            "The two-reviewer human verification has not started."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Passing developer tests does not guarantee a correct patch.",
+          "role": "evidence",
+          "support": [
+            "Resolved patches have not been systematically audited."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Selection and concentration limit what domain-level results show.",
+          "role": "evidence",
+          "support": [
+            "Five repositories hold 133 tasks (56%), mjlab provides 34 of the 38 robot-learning tasks, and 9 repositories contribute one task each.",
+            "The LLM screening has not been audited against human labels."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The dataset supports further research on oracle adequacy, build reproducibility, issue quality, agent behavior, and training.",
+      "role": "reason",
+      "evidenceGap": "The paper lists these opportunities as possibilities and reports no study that uses the dataset this way."
+    }
+  ],
+  "notes": [
+    "The paper says the primary intervals overlap, so the ranking of setups is not established, and the setups combine a model with a harness.",
+    "Environments were built for only 489 of 928 queued candidates, and many unbuilt candidates were postponed for disk space, so the 236 tasks may not represent all admissible candidates."
+  ]
+}

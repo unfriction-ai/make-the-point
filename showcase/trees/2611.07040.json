@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.07040, NetFlow-DSR: an LLM-orchestrated neuro-symbolic framework for verifying diagnostic signal reachability."
+  },
+  "scqa": {
+    "situation": "Datacenter fleets deploy one board design at very large scale, and field diagnosability depends on board-level health signals being observable by management controllers such as BMCs and CPLDs.",
+    "complication": "Verifying diagnostic signal reachability is done by hand across schematic sheets, renamed nets and monitoring devices, while LLMs are unreliable at structural connectivity and can silently over-claim coverage.",
+    "question": "How can diagnostic signal reachability be verified automatically without over-claiming coverage?",
+    "answer": "Split the work: let an LLM orchestrate and supply device semantics, and let deterministic graph engines over the authoritative netlist compute reachability and emit a proof path for every monitored verdict."
+  },
+  "governingThought": "Split the work: let an LLM orchestrate and supply device semantics, and let deterministic graph engines over the authoritative netlist compute reachability and emit a proof path for every monitored verdict.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Automating DSR verification matters because manual tracing is slow and a missed gap is replicated across a fleet.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Manual DSR verification can take several weeks per complex board and is hard to audit.",
+          "role": "evidence",
+          "evidenceGap": "The paper asserts the weeks-per-board figure and the error-proneness without citing a measurement or a named team."
+        },
+        {
+          "id": "K1.2",
+          "claim": "A coverage gap found after deployment can require a board respin or fleet-wide workaround, while one found in design review costs only a design change.",
+          "role": "evidence",
+          "evidenceGap": "The paper states this cost asymmetry as a premise and gives no case or cost data."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Structural connectivity should be computed from the netlist, not perceived or inferred by a learned model.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Learned and vision-based models read graph structure unreliably.",
+          "role": "evidence",
+          "support": [
+            "Neural executors of classical graph algorithms degrade out of distribution.",
+            "In system-map extraction, the best mean edge-with-polarity F1 is 0.54 to 0.60 versus 0.99 for nodes.",
+            "LLMs over linearized graphs have been reported to assert or deny edges that are explicitly in the input, termed structural hallucination."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Schematic-capture tools already emit an exact electrical graph, so re-deriving connectivity only reintroduces errors.",
+          "role": "evidence",
+          "support": [
+            "Pinout extraction parses OrCAD expanded netlists with exact rules, so every graph edge traces to a specific pin record.",
+            "Pin directionality is read from the design's own EDA library file rather than inferred."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A DSR-specific admissibility model over standard graph algorithms makes every monitored verdict carry a verifiable witness path.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Union-Find merges net fragments renamed across series passives into canonical signals.",
+          "role": "evidence",
+          "support": [
+            "On the Motherboard, 6,196 raw nets (5,903 signal nets) reduce to 4,803 canonical signals through 1,100 fragment merges, including 710 multi-fragment signals."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Controller-seeded, power-aware BFS over admissible pass-through and sense-to-I2C edges decides reachability, and its parent tree is the proof path.",
+          "role": "evidence",
+          "support": [
+            "Power rails are sinks that can be reached but never traversed.",
+            "Proposition 1 states that any cov(s, m) = 1 verdict has a parent-tree path of admissible edges from a seed signal."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The LLM supplies only the semantics a netlist cannot encode and never computes the structural path.",
+          "role": "evidence",
+          "support": [
+            "Most device classes come from part-name families and library pin names, with datasheets consulted only for ambiguous parts.",
+            "Signal selection is a fixed deterministic keyword rule, and pin directionality comes from the library."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "On five production boards the method recovers most monitored signals with no false positives.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Each added stage raises recall and F1 over the direct-node baseline.",
+          "role": "evidence",
+          "support": [
+            "Across 421 expert-graded signals, pooled recall rises from 40.7% to 64.2% to 89.4%.",
+            "Pooled F1 rises from 0.578 to 0.782 to 0.944, and MCC from 0.279 to 0.426 to 0.715."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "No stage on any board over-claims a genuinely unmonitored signal.",
+          "role": "evidence",
+          "support": [
+            "False positives are zero for every board at every stage, against 52 expert-labeled negatives.",
+            "Labels were assigned by two engineers from schematics, netlists and IC pinouts, independently of the method's output, and frozen before scoring."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Precision comes from the netlist-grounded verifier rather than from any single LLM.",
+          "role": "evidence",
+          "support": [
+            "On the SCM board, three models run five times each kept 100% precision in every run.",
+            "Accuracy varied across models (88.52%, 88.08%, 80.43%), tracking how many device-mediated signals each extracted."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Per-signal trace cards make verdicts auditable and focus review on a small unmonitored set.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Because no false positives occur, the review set contains every genuinely unmonitored signal and is much smaller than the full signal set.",
+          "role": "evidence",
+          "support": [
+            "S3 flags 91 of 421 signals, giving a review reduction of 78.4% and an enrichment of 4.63.",
+            "All 52 genuinely unmonitored signals remained in the flagged set."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Trace cards can be joined across boards at connector pins for system-level review.",
+          "role": "evidence",
+          "evidenceGap": "The paper describes this capability and lists it as future work, and reports no cross-board experiment."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The zero false positives and 100% precision are in-sample: 52 negatives from one platform, with an approximate 95% upper bound on the false-positive rate of 5.8%.",
+    "Soundness holds only relative to the admissibility model. A wrong device class or admissible edge can still produce a false positive, so the trust question moves to device semantics.",
+    "The cross-model study covers one board (47 signals, 14 negatives) and three anonymized models.",
+    "Recall is incomplete: 39 signals at S3 are not credited, including power rails monitored indirectly and signals behind active buffers.",
+    "The benchmark boards are anonymized production boards, so the results cannot be independently reproduced from the paper.",
+    "Whether an unmonitored signal is a real design gap remains an engineering judgment, and the metrics are verification-level rather than functional-safety diagnostic coverage."
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.16886, LLM-Assisted Verification in Dafny, full paper text."
+  },
+  "scqa": {
+    "situation": "Formal verification of complex algorithms needs expertise in specification, invariants, proofs and solver management, and LLMs can generate code and proof fragments.",
+    "complication": "Reliably building complete machine-checked verifications is hard: it needs iterative validation of specifications and invariants, solver diagnosis and performance optimisation.",
+    "question": "Can a systematic workflow make LLM-assisted verification of complex algorithms in Dafny work?",
+    "answer": "A structured ten-step LLM-assisted workflow, with human oversight, can produce machine-checked Dafny verifications of complex algorithms and shifts the human role from proof construction to supervision."
+  },
+  "governingThought": "A structured ten-step LLM-assisted workflow, with human oversight, can produce machine-checked Dafny verifications of complex algorithms and shifts the human role from proof construction to supervision.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Human review and tool-enforced guardrails keep the verified target trustworthy.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A human approves the pseudocode and contract, which are then locked.",
+          "role": "evidence",
+          "support": [
+            "In Steps 1–2 the human reviews the pseudocode, the recorded interpretations and the contract.",
+            "Once approved, the contract cannot change without explicit human approval."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Static guardrails stop edits from weakening the specification or adding unsound assumptions.",
+          "role": "evidence",
+          "support": [
+            "Guardrails check that generated code and its contract are unchanged, that all added code is ghost code, and that no axioms or assume statements are used."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Empirical invariant validation and resource-guided proof engineering overcome the main difficulty, which is proof engineering rather than mathematics.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Testing claims before proving them exposes statements that no solver tactic could prove.",
+          "role": "evidence",
+          "support": [
+            "In the seven failures examined after all performance techniques had been tried, the statements were false."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Making contract predicates opaque and proving facts in lemmas removes timeouts in large methods.",
+          "role": "evidence",
+          "support": [
+            "In Lengauer–Tarjan, a partially opaque main method still had 36 timeouts at 2,098M resource units; the complete design eliminated them and cut the cost to 144M.",
+            "All 11 documented applications ended in a verified method."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Assertion isolation, chosen per declaration by measurement, cuts verification cost.",
+          "role": "evidence",
+          "support": [
+            "bron_kerbosch2 dropped from 113.2M resource units batched to 5.2M isolated.",
+            "Isolation made the main method of Borůvka's algorithm run out of memory until part of its context was hidden."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Resource-guided diagnosis and optimisation were essential to overcome these difficulties.",
+          "role": "reason",
+          "support": [
+            "Several algorithms, including boruvka, bridges and biconnected-components, stalled for weeks until diagnostic and optimisation capabilities were added."
+          ],
+          "evidenceGap": "The paper states that the evaluation does not isolate the contribution of each workflow component, so the stalls ending after tooling was added does not show the tooling was essential."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The evaluation shows the workflow produces substantial verifications across algorithm families.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The workflow verified a corpus of 37 algorithms from graph theory, labelled transition systems and geometry.",
+          "role": "evidence",
+          "support": [
+            "The standalone files contain 74,539 lines of Dafny, 2,371 lemmas and 4,922 declarations.",
+            "Runs used Dafny 4.10.0 on a desktop PC, limited to six cores and 12 GB."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The corpus includes very hard targets, including the Hopcroft–Tarjan triconnectivity test.",
+          "role": "example",
+          "support": [
+            "Edmonds' blossom algorithm and Lengauer–Tarjan dominators are also verified.",
+            "To the authors' knowledge no earlier machine-checked verification of the triconnectivity test or n-dimensional Quickhull has been reported.",
+            "Quickhull is verified only for input points in general position."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The proof-engineering techniques transfer beyond graph algorithms.",
+          "role": "evidence",
+          "support": [
+            "Groote–Jansen and JGKW, both LTS algorithms, were resolved with context restructuring, lemmas and assertion isolation.",
+            "A context-reduction technique from Lengauer–Tarjan was reused in branching bisimulation proofs."
+          ],
+          "evidenceGap": "The authors say two examples are not sufficient to establish general transferability."
+        },
+        {
+          "id": "K3.4",
+          "claim": "Many verifications were obtained within hours to a few days of interactive development.",
+          "role": "evidence",
+          "support": [
+            "The Days column of Table 2 shows 1 day for many algorithms."
+          ],
+          "evidenceGap": "The same column shows other algorithms taking 13 to 123 days, and the paper calls the values only a rough calendar measure that may include stalled periods, not working time."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "As the workflow matured, the human role shifted from detailed proof construction to supervision.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "In the mature workflow the agent carries out most reasoning autonomously and the human monitors and intervenes.",
+          "role": "evidence",
+          "support": [
+            "In the Edmonds' blossom verification the human role was limited to selecting the problem and monitoring progress.",
+            "In the triconnected-components effort, a human-suggested proof dependency graph unstuck a looping conjecture step."
+          ],
+          "evidenceGap": "The evidence is two cases described by the authors, with no controlled comparison against human-led verification or measure of human effort over time."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Correctness claims depend on the human-reviewed pseudocode and contract matching the intended algorithm, and on the soundness of Dafny and Z3.",
+    "All algorithms were well-known published ones that are likely in LLM training data, so generalisation to unseen algorithms or arbitrary source code is not established.",
+    "The abstract speaks of verifying the triconnectivity test, while the discussion says the triconnected-components verification is still ongoing.",
+    "The figures on technique effectiveness are described as indicative, since analysis of the full corpus is still ongoing."
+  ]
+}

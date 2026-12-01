@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.38501, a 20-day study of a bounded, human-gated self-improving LLM software factory across 6 repositories."
+  },
+  "scqa": {
+    "situation": "Teams run coding agents that write failures down as rules and propose changes to their own scripts, with a human approving each change.",
+    "complication": "Nobody has measured what happens to a rule carried to another project, or whether the gates guarding such a loop are sound.",
+    "question": "What does a bounded, human-gated self-improvement loop actually deliver across projects?",
+    "answer": "In this one factory, bounded human-gated self-improvement shows only weak support for rule transfer, needed independent verification of its own gates, and did not reduce the load on its human operator."
+  },
+  "governingThought": "In this one factory, bounded human-gated self-improvement shows only weak support for rule transfer, needed independent verification of its own gates, and did not reduce the load on its human operator.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Ported rules show weak, self-reported support for transfer.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "None of the 123 ported copies recorded a recurrence in its receiving repository.",
+          "role": "evidence",
+          "support": [
+            "Zero of 123 ported copies recorded a recurrence where they were received.",
+            "The before-and-after comparison per failure class was planned but not performed."
+          ],
+          "evidenceGap": "Recurrence is self-reported, receiving repositories are younger, and rules are usually ported after proving useful, so zero recurrences may reflect these rather than transfer."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Recurrences happened only in the repositories where the rules were written.",
+          "role": "evidence",
+          "support": [
+            "5 of 104 unique rules recorded a recurrence, all in their origin repository."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Check-backed rules recurred more often than prose rules, a result that frequency confounding may explain.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "All 5 recorded recurrences concern rules that named a mechanical check.",
+          "role": "evidence",
+          "support": [
+            "5 of 55 check-backed rules recurred (9.1%) against 0 of 49 prose-only rules."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Checks may have been attached preferentially to frequent failure classes, which would make better rules look worse.",
+          "role": "reason",
+          "support": [
+            "The two classes holding most recurrences, platform and shell and tests and gates, have the highest check-backed shares.",
+            "A Poisson model shows a better rule can show more recurrences if its failure class occurs more often."
+          ],
+          "evidenceGap": "The model is illustrative and the data have no class-matched rates and only a handful of recurrences per class, so the confounding is suggested rather than shown."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The deterministic gates guarding the loop had defects that their own harness missed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Of 10 gate defects, the harness found 0 and an independent second agent found 8.",
+          "role": "evidence",
+          "support": [
+            "A production run exposed 1 defect and an earlier acceptance test of the template found 1.",
+            "The harness's unit and end-to-end suites had passed on the commits where the second agent found its defects."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The defects follow a recurring pattern of untested input shapes.",
+          "role": "example",
+          "support": [
+            "A gate tested only on single-item lists.",
+            "A gate whose input normalisation differed from that of its test.",
+            "A gate that accepted a test identifier occurring in a comment."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Human load, proxied by proposals per delivered task, did not fall as rules accumulated.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Proposals per delivered task rose from 0.40 to 1.50 across four project-to-project steps.",
+          "role": "evidence",
+          "support": [
+            "The ratio increased in 3 of 4 steps, from 0.40 for stock_game to 1.50 for learning_agent.",
+            "36 of 88 proposals were applied, 0 were rejected, and the rest were open."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Smaller later projects and the paper pipeline changing the factory may explain the rise.",
+          "role": "rebuttal",
+          "evidenceGap": "The paper offers this as an explanation and does not test it."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The same loop built a non-software pipeline, a first step from a software factory to a solution factory.",
+      "role": "reason",
+      "support": [
+        "paper_agent holds a pipeline that writes research papers, built from use cases, test cases and tasks through the same gates.",
+        "This paper was produced by that pipeline."
+      ],
+      "evidenceGap": "It is one instance, the authors claim no generality, and the paper's author designed the factory that built the pipeline."
+    }
+  ],
+  "notes": [
+    "The study is one operator, 20 days and 6 related repositories that are not independent samples.",
+    "Who found each gate defect was coded by hand with no second rater.",
+    "No ungated factory exists for comparison, so the human-load result is descriptive and not causal.",
+    "The paper states that a pipeline built by the factory wrote it, which is a disclosed conflict of interest."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.22613: Python code generation backend for Isabelle/HOL"},
+"scqa":{
+"situation":"Isabelle's code generator translates verified HOL functions into functional languages and Go, but not into Python, a dominant language of scientific computing, data science and education.",
+"complication":"Python lacks tail-call elimination, closures capture variables, and match and if are statements, and HOL semantics differ from Python's built-in operations.",
+"question":"Can Isabelle/HOL code be generated into Python so that verified algorithms are usable there?",
+"answer":"The new Python backend for Isabelle's code generator produces valid, behaviourally matching Python, and its slow generated code suits use as a verified reference for differential testing rather than performance-critical applications."},
+"governingThought":"The new Python backend for Isabelle's code generator produces valid, behaviourally matching Python, and its slow generated code suits use as a verified reference for differential testing rather than performance-critical applications.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"The backend translates HOL constructs into Python while working around Python's obstacles and preserving HOL semantics.","role":"reason","children":[
+{"id":"K1.1","claim":"Datatypes, pattern matching and type classes map onto frozen dataclasses, match statements and explicit dictionaries.","role":"evidence","support":["Each constructor becomes a frozen dataclass, multi-equation functions compile to a match over the argument tuple, and each type class becomes a dictionary dataclass."]},
+{"id":"K1.2","claim":"Python's statement/expression split and short-circuiting are handled by hoisting cases out of expressions.","role":"evidence","support":["A case inside a list constructor is hoisted into a match with a temporary variable; a connective whose right operand contains a case becomes nested matches."]},
+{"id":"K1.3","claim":"The library setup preserves HOL semantics where Python's built-ins differ.","role":"evidence","support":["Division and modulo by zero get custom printers, and natural-number subtraction is printed as max(0, a - b)."]},
+{"id":"K1.4","claim":"Optional translation of self tail calls into loops avoids CPython's recursion limit for simple cases.","role":"evidence","support":["Direct self tail calls become while True loops with simultaneous reassignment; mutual recursion, non-tail recursion and closure-creating calls stay recursive."]}
+]},
+{"id":"K2","claim":"The generated code is valid and behaves like established Python libraries on tested inputs.","role":"reason","children":[
+{"id":"K2.1","claim":"The backend produces syntactically valid Python for a large part of the HOL library.","role":"evidence","support":["About 200 modules per setup, roughly 50,000 lines in total, compile with py_compile for both the basic and full setups."]},
+{"id":"K2.2","claim":"Generated code agrees with Standard ML output and with six established library implementations.","role":"evidence","support":["Over 200 small examples pass against Standard ML, assuming that backend is correct.","Six harnesses ran 300 random sequences of up to 60 operations each against SortedDict, heapq and SymPy; no mismatch was found."]},
+{"id":"K2.3","claim":"The agreement gives a strong indication that the translation is correct.","role":"evidence","evidenceGap":"The paper itself says differential testing cannot prove the absence of disagreements, covers only functional data structures and integer linear algebra, and leaves the serialiser in the trusted code base."}
+]},
+{"id":"K3","claim":"The generated code is slower than hand-written libraries, so it suits verified-reference testing better than performance-critical use.","role":"reason","children":[
+{"id":"K3.1","claim":"Slowdowns are large on CPython and smaller on PyPy.","role":"evidence","support":["The four data structures are 62–142× slower on CPython and 6.5–27× slower on PyPy; Smith normal form is 5,045× and 184×."]},
+{"id":"K3.2","claim":"Call overhead, immutability, type-class dictionaries and native library code explain the slowdown.","role":"evidence","support":["Generated code makes 11–447× the function calls of the libraries, and allocation makes up over 40% of calls for splay_tree and rbt_map.","heapq and SortedDict are implemented in C or built-in lists on CPython."],"evidenceGap":"The authors say they 'believe' these are the four causes; no experiment isolates each cause, and the library's C implementation is confounded with generated-code overhead."},
+{"id":"K3.3","claim":"Planned optimisations and PyPy could narrow the gap for application use.","role":"evidence","evidenceGap":"The paper lists shared nullary constructors, specialised dictionaries and persistent lists as opportunities but reports no measurement of any of them."}
+]}
+],
+"notes":["The paper does not demonstrate adoption of generated code in a real Python application; the usability claim rests on the design and tests.","All performance measurements come from a single machine.","Parts of the code generator were produced with help from an AI assistant, as the acknowledgements state."]
+}

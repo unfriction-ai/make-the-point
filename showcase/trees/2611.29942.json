@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Survey of LLM-assisted software migration (arXiv 2611.29942): abstract, introduction, background, methodology, SE perspective, evaluation summary and open problems."
+  },
+  "scqa": {
+    "situation": "LLMs migrate individual functions and modules well, and industry reports encouraging results.",
+    "complication": "That success does not readily carry over to whole repositories and deployable applications, and the evidence offered for repository-level success is thin.",
+    "question": "Where does LLM-assisted migration actually stand at repository and application level, and what is missing?",
+    "answer": "LLM-assisted migration succeeds at module level but has not been shown to deliver complete, working applications, because repository-level results rest on weak acceptance evidence, thin specification and design support, uncontrolled agent comparisons, and a narrow evidence base."
+  },
+  "governingThought": "LLM-assisted migration succeeds at module level but has not been shown to deliver complete, working applications, because repository-level results rest on weak acceptance evidence, thin specification and design support, uncontrolled agent comparisons, and a narrow evidence base.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Success on functions and modules does not scale to whole repositories and deployable applications.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "LLMs already do well on bounded migration work.", "role": "evidence", "support": ["In a year-long program at Google, an LLM generated 74.45% of the submitted migration changes."]},
+        {"id": "K1.2", "claim": "Success rates fall sharply once the scope grows to a repository.", "role": "evidence", "support": ["The best configuration reported on RepoTransBench succeeds on only 32.8% of repository-level tasks.", "Practitioners find LLMs acceptable for single-file migrations far more often than for entire projects (62.3% versus 4.9%)."]},
+        {"id": "K1.3", "claim": "The gap stems fundamentally from the criteria for correctness, not only from codebase scale.", "role": "reason", "support": ["An isolated function can be checked against input-output pairs, while a migrated application must build cleanly, execute reliably, and preserve runtime behavior on the target platform.", "Android-to-iOS migration breaks at method, file, and package granularities even with retrieved project context."], "evidenceGap": "No cited study separates the effect of scale from the effect of the correctness criteria; the claim is the authors' interpretation of the contrast."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Acceptance evidence for repository-level migration is weak and cannot be reduced to one success rate.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Most repository-level acceptance evidence rests on build success, supplied tests, or static and model-based proxies.", "role": "evidence", "support": ["30 of the 46 direct migration studies target repositories, yet verified runtime execution on target platforms is rare.", "Only four of the 30 repository-level studies carry a deployed-application requirement."]},
+        {"id": "K2.2", "claim": "Compilation, visual similarity, test outcomes, and runtime behavior capture distinct properties with scope-bounded evidence.", "role": "reason", "support": ["Repository-level test suites verify only behaviors they explicitly exercise.", "Page-level checks confirm only that UI code compiles and visually resembles the source.", "Structural or model-based scores are weak proxies for functional correctness."]},
+        {"id": "K2.3", "claim": "Independent execution-based acceptance of a migrated mobile application against a specified behavior contract is absent from the corpus.", "role": "evidence", "support": ["ECAT's emulator probes feed repair rather than acceptance."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Specification and design support for migration is thin where an application needs it most.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Requirements engineering is the least supported lifecycle activity.", "role": "evidence", "support": ["Most approaches treat legacy source code and pre-existing tests as the de facto specification.", "None of the reviewed studies declares in advance an executable contract of which platform differences are acceptable."]},
+        {"id": "K3.2", "claim": "Repair loops cannot recognize failures that need escalation to design or requirements.", "role": "evidence", "support": ["Among the systems reviewed, none detects and escalates failures such as a missing target capability, a wrong mapping, or a bad decomposition.", "Repair is effective for unit-local errors and only partly effective for cross-unit errors."]},
+        {"id": "K3.3", "claim": "Build files, configuration, and resources are rarely transformed by the migration systems themselves.", "role": "evidence", "support": ["Very few studies treat configuration artifacts as primary objects of transformation; they are typically bypassed via predefined templates or manual preparation."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Claims about agent architectures are not tested under controlled comparisons.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Most multi-agent systems are simple linear pipelines, yet few are benchmarked against single-agent baselines under matched compute budgets.", "role": "evidence", "support": ["RepoTransAgent's baseline strips away both the role decomposition and the iterative refinement loop, so gains cannot be attributed to its multi-agent design.", "ECAT and ReCodeAgent report structural comparisons, but roles, contexts, and prompts change together and matched total cost is not shown."]}
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The evidence base is narrow in migration directions and in the properties measured.",
+      "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "Published evidence is concentrated in a few migration directions and relies on small samples.", "role": "evidence", "support": ["C-to-Rust accounts for 14 of the 46 direct migration studies and version and API upgrades for 17, while platform migration has five.", "ECAT covers a single direction across a limited set of repositories."]},
+        {"id": "K5.2", "claim": "Non-functional properties of migrated systems are almost never measured.", "role": "evidence", "support": ["Only the share of unsafe Rust code addresses a non-functional property, and only as a static proxy for memory safety.", "No benchmark in the survey's table measures latency, memory, energy, binary size, security, or accessibility."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The survey is a structured review, not an exhaustive one, so its statements that no study does something mean none appeared in its corpus.",
+    "The proposed research agenda in the survey is generated by the authors and is not itself evidence.",
+    "This tree maps the abstract, introduction, background, methodology, the SE perspective, the evaluation summary, and the open problems; the sections on roles, workflows, and techniques were not read in full."
+  ]
+}

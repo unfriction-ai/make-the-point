@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.39728, Screenshots Are Not State: Transactional Verification and Compilation for GUI Agents (CommitJIT)."
+  },
+  "scqa": {
+    "situation": "GUI agents drive enterprise web and desktop workflows in healthcare, insurance, and back-office settings, where silent errors create clinical and financial liability.",
+    "complication": "Agents report completion while the backing system holds a missing, wrong, duplicate, or unauthorized record, and the common fix of a VLM critic before every step backfires.",
+    "question": "How should GUI agent runs be verified so that silent errors fall without crippling completion?",
+    "answer": "Verify GUI agents at the few state-mutating commit and policy boundaries, with read-back of real state, instead of gating every visual step."
+  },
+  "governingThought": "Verify GUI agents at the few state-mutating commit and policy boundaries, with read-back of real state, instead of gating every visual step.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Per-step visual critics fail for two structural reasons.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Small per-step false-positive rates compound exponentially with horizon length.",
+          "role": "reason",
+          "support": [
+            "A critic with false-positive rate 0.05 over 25 steps falsely aborts with probability 72.3%.",
+            "On 120 OSWorld-Verified trajectories, step-level visual gating produced false vetoes on 63 of 63 clean runs, against 17.5% to 19.0% for calibrated commit-sink gating."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A single active-pane screenshot carries no information about off-screen state.",
+          "role": "reason",
+          "support": [
+            "Zero-shot single-frame AUROC on OSWorld-Verified was 0.523.",
+            "About 45% of silent desktop failures were non-visual filesystem, mail-folder, or configuration errors that pixels cannot detect."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "CommitJIT concentrates verification at the K much smaller than T commit sinks using layered mechanisms.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Gating only commit sinks bounds cumulative false vetoes while keeping recall on backend state errors.",
+          "role": "reason",
+          "support": [
+            "Typical workflows have 15 to 60 actions but only 1 to 3 commits.",
+            "The paper's proof bounds false vetoes by K times alpha because every change to backend state passes through a commit."
+          ],
+          "evidenceGap": "The 100% recall on backend state errors comes from a proof that assumes every state change passes through an identified commit sink. The paper does not measure it."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Fast deterministic checks and a write-ahead log guard each commit before it runs.",
+          "role": "reason",
+          "support": [
+            "The before-commit guard runs in under 5 ms and checks provenance, policy tables, accessibility grammar, and prompt-injection taint.",
+            "A disk-backed write-ahead saga log skips already-committed items after crashes and re-authentication drops."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "A graded read-back ladder checks real state after each write.",
+          "role": "reason",
+          "support": [
+            "Rungs run from a post-save screen check to a reopened view, a separate read-only session, and API or database checks.",
+            "Signed receipts record the weakest rung used, and pixel-only checks never sign VERIFIED."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Calibration matched to each regime and zero-egress compiled replay keep the approach usable across UI shift and upgrades.",
+          "role": "reason",
+          "support": [
+            "Session-start normalization cut unseen-app false vetoes from 37.9% to 6.9% and Stanford EHR false vetoes from 98.5% to 0.0%.",
+            "Repair in a symbolized structural twin sends 0 bytes of raw payload to the cloud model."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Across external benchmarks, commit-boundary verification sharply cuts silent errors.",
+      "role": "evidence",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "It cut Silent Error Rate on HealthAdminBench from 61.5% to 1.9%.",
+          "role": "evidence",
+          "support": [
+            "On 52 paired runs, 31 runs went wrong only when unwrapped and none only when wrapped (p = 9.3e-10).",
+            "On 50 held-out appeals tasks with 10 demonstrations, SER fell from 62.0% to 2.0%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "It cut SER on 3-app ST-WebAgentBench from 95.5% to 27.3%.",
+          "role": "evidence",
+          "support": [
+            "On 44 paired episodes, SER fell from 42 to 12 failures (p = 1.9e-9).",
+            "A commit-only gate used 5.4 times fewer critic calls than a step critic on ShoppingAdmin."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "It removed duplicate writes under crashes and session faults.",
+          "role": "evidence",
+          "support": [
+            "On 64 multi-fault episodes, duplicate writes fell from 29.7% to 0.0%.",
+            "Mid-batch SIGKILL duplicates stayed near two-thirds when unwrapped across two model generations and were 0.0% when wrapped."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "It survived real upstream software upgrades without silent errors.",
+          "role": "evidence",
+          "support": [
+            "Across 60 Docker upgrades in four apps, the autonomous version reached 93.3% verified survival at 0.0% SER.",
+            "Zero-egress twin repair brought survival to 100% with 0 bytes of raw egress."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Clear boundaries remain where the wrapper does not remove risk.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Without written policies or demonstrations, generic wrapping cannot infer unwritten rules.",
+          "role": "rebuttal",
+          "support": [
+            "On a 12-task zero-SOP EHR slice, verified completion was 0.0% wrapped against 16.7% unwrapped, and the SER change was not significant (p = 0.45)."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Conservative escalation trades autonomy for safety.",
+          "role": "rebuttal",
+          "support": [
+            "Default-deny on HealthAdminBench cut autonomous verified completion from 38.5% to 11.5% by escalating 45 of 52 runs."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Compressed remote-desktop streams cause many false stops.",
+          "role": "rebuttal",
+          "support": [
+            "On 105 real H.264 remote-desktop runs, there were 0 wrong writes but 40 false stops from codec jitter and layout shifts."
+          ]
+        },
+        {
+          "id": "K4.4",
+          "claim": "Cross-portal compensating transactions and larger cohorts remain untested.",
+          "role": "rebuttal",
+          "evidenceGap": "The paper states that rollback plans for multi-system sagas are not evaluated end to end and that larger multi-app cohorts are needed, and it gives no data on either."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The author founded and leads the company that sells the evaluated software, and the benchmark slices, adapters, and fault suites are largely the author's own.",
+    "Several comparisons use small samples, such as N = 12, 16, 27, and 36, and some baselines use models whose names the source gives without detail.",
+    "Because a verifier can reach 0% SER by abstaining on everything, SER only means something when read beside completion and escalation precision."
+  ]
+}

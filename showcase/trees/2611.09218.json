@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "BoxBox paper (arXiv 2611.09218): main body, abstract through conclusion; appendix read only in part."},
+  "scqa": {
+    "situation": "LLM agents run through harnesses, and automated harness optimization has mostly been done offline, using reference answers to build harnesses reused on held-out tasks.",
+    "complication": "Real-world tasks are open-ended and long-running, so offline-optimized harnesses may not address difficulties that appear mid-run, and externally controlled online methods cannot let the agent decide when to revise.",
+    "question": "Can an agent improve its own harness during an ongoing long-running task, and does that beat frozen, offline and externally controlled harnesses?",
+    "answer": "Let the task-solving agent trigger full-harness revisions during a long task, with a kernel that hot-reloads the harness and preserves execution context (BoxBox), because it outperforms frozen, offline and externally controlled harnesses on PerfRace."
+  },
+  "governingThought": "Let the task-solving agent trigger full-harness revisions during a long task, with a kernel that hot-reloads the harness and preserves execution context (BoxBox), because it outperforms frozen, offline and externally controlled harnesses on PerfRace.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Offline harness evolution does not reliably help on long-running open-ended tasks.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "The offline-evolved harness underperforms the frozen harness on test tasks.", "role": "evidence",
+         "support": ["Harness Evolution reaches 1.281x Speedup@4h against 1.442x for Frozen Harness on 50 test tasks.", "Harness Evolution costs $24.56 per test run before offline training and validation costs, and at least $33.73 with them."]},
+        {"id": "K1.2", "claim": "Offline training shows no consistent improvement.", "role": "evidence",
+         "support": ["Aggregate training speedup goes from 1.086x in epoch 1 to 1.062x in epoch 2 and 1.069x in epoch 3.", "Validation does not improve consistently across checkpoints h8, h16 and h24."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Task-specific harness optimization during the task supports continued progress at lower cost.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Task-specific methods keep improving in the second half of the budget while the frozen harness levels off.", "role": "evidence",
+         "support": ["Frozen Harness rises from 1.410x to 1.442x, Harness Scaling from 1.431x to 1.539x, and BoxBox from 1.530x to 1.702x."]},
+        {"id": "K2.2", "claim": "Task-specific methods cost less per run than the frozen harness.", "role": "evidence",
+         "support": ["Mean model cost is $12.98 for Harness Scaling and $16.43 for BoxBox, against $23.22 for Frozen Harness."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Agent-controlled triggering with full-harness editing beats external control and its restricted variants.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "BoxBox achieves higher speedup than Harness Scaling at matched elapsed time and matched cost.", "role": "evidence",
+         "support": ["Speedup@4h is 1.702x for BoxBox and 1.539x for Harness Scaling.", "Speedup per dollar is 0.4886 for BoxBox and 0.2872 for Harness Scaling, though Harness Scaling has the lower total model cost."]},
+        {"id": "K3.2", "claim": "Removing agent triggering or full editing lowers speedup.", "role": "evidence",
+         "support": ["On 14 sampled tasks, full BoxBox reaches 1.584x, w/o Agent Triggering 1.508x and w/o Full Editing 1.349x.", "Scheduled reviews cost $21.58 per run against $15.07 for full BoxBox."]},
+        {"id": "K3.3", "claim": "Scheduled reviews interrupt code-change work and spend model calls even when no revision is needed.", "role": "evidence",
+         "evidenceGap": "The paper asserts this mechanism and reports no measurement of interruptions or of reviews that ended with no revision."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Agents balance task execution and harness revision within a shared budget.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Reviews take a small share of time and a modest share of cost.", "role": "evidence",
+         "support": ["BoxBox runs a median of five reviews per run, with 92% of runs containing three to six.", "Reviews take a median of 2.1% of the time budget and 13.8% of model cost per run."]},
+        {"id": "K4.2", "claim": "Agents use full editing to change both capabilities and execution process.", "role": "evidence",
+         "support": ["Across 620 applied harness updates, modifications span prompt rules, skills, tools, execution logic and fault handling."],
+         "evidenceGap": "The counts show what was edited, not that the edits caused the speedup gains."}
+      ]
+    },
+    {
+      "id": "K5", "claim": "Kernel-managed validation and rollback make runtime self-modification safe to attempt.", "role": "reason",
+      "evidenceGap": "The paper describes the kernel's validate, retain and restore design but reports no rate of failed updates or rollbacks, and says it is not a complete security boundary."
+    }
+  ],
+  "notes": [
+    "The ablations use only 14 sampled test tasks, and no confidence intervals are reported for the table results.",
+    "All results use one model (GPT-5.6 Luna) and one initial harness, so generality across models and harnesses is untested.",
+    "BoxBox differs from Harness Scaling in both control (agent versus external) and granularity (within-run versus between attempts), so the gain cannot be assigned to agent control alone.",
+    "The Harness Evolution and Harness Scaling baselines are the authors' adaptations of another work to PerfRace.",
+    "Speedup per dollar is the authors' own task-level metric and favors BoxBox more than raw cost does, since Harness Scaling is cheaper in total.",
+    "The paper states BoxBox is a research prototype, not production-ready, and carries security risks from self-modifying code."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"OWE-Bench paper (arXiv 2611.30017): 26 long-horizon engineering tasks; main body read, appendices not."},
+"scqa":{
+"situation":"Frontier AI agents can carry out substantial engineering work end to end, but a human still decides whether the work is ready to use.",
+"complication":"Existing benchmarks report final-artifact quality or let agents query the grader, so they do not show whether agents can judge their own work or know when to stop.",
+"question":"Can agents tell when an engineering job is done?",
+"answer":"Frontier agents can rank their own attempts but cannot tell whether their work will hold up on unseen conditions, and the time limit they are given shapes when they stop and how well they score."},
+"governingThought":"Frontier agents can rank their own attempts but cannot tell whether their work will hold up on unseen conditions, and the time limit they are given shapes when they stop and how well they score.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Agents can pick their better versions but cannot judge whether a version will hold up on unseen conditions.","role":"reason","children":[
+{"id":"K1.1","claim":"Development evidence overstates hidden performance by about 18 points, the deployment gap.","role":"evidence","support":["Final artifacts score 18 points higher on provided cases than on hidden ones (95% CI 16.0 to 19.3).","Without the two tasks whose development data come from another domain by design, the gap is 12 points.","Gemini 4 Argon's gap is 35 points, which would lift it from eighth to fifth."]},
+{"id":"K1.2","claim":"Agents overestimate their own hidden scores and underestimate the gap.","role":"evidence","support":["All fourteen models overestimated hidden scores, by 21 points on average (95% CI 18 to 25).","Their 80% intervals held the hidden score in only 55% of runs.","Agents expected a gap of 5.5 points against an actual 18."]},
+{"id":"K1.3","claim":"Development scores still rank attempts, so choosing by them beats a random pick.","role":"evidence","support":["Picking by development score raises the hidden score 6.4 points over a random attempt (95% CI 5.1 to 7.6), about half the oracle's gain.","The gain is positive on 20 of 21 tasks.","The artifact an agent submits falls short of its best artifact by under 2 points."]},
+{"id":"K1.4","claim":"More checking does not close the gap, because the checks cover the same cases the agent was given.","role":"evidence","support":["Telling agents to validate raised unchanged resubmission from 3% to 18% but scored no better (-0.1 points, 95% CI -1.8 to 1.7).","Agents' in-run estimates overstate hidden performance by 25 points.","Pipelines that check have about the same gap as those that do not."],"evidenceGap":"The paper offers the same-cases explanation as an interpretation of failed attempts; no experiment varies check coverage directly."}
+]},
+{"id":"K2","claim":"The time limit an agent is given shapes when it stops and how well it scores.","role":"reason","children":[
+{"id":"K2.1","claim":"Every model scores higher when given more time.","role":"evidence","support":["Six models were run at limits from 1/128 to the full limit and all improved with more time.","From half to full limit, Opus and Sol gain 10 points yet still finish 50 points below the ceiling."]},
+{"id":"K2.2","claim":"Models use time differently, so their order changes with the limit.","role":"evidence","support":["GPT-6 Astra and GPT-6.1 Sol use essentially all of every limit; Fable 5.2 uses 82 to 88% and Opus 5.5 60 to 75%.","Astra leads Fable 5.2 by 5 to 7 points at every limit up to 1/8; Fable 5.2 leads Astra by 10 points at the full limit."]},
+{"id":"K2.3","claim":"The stated limit changes performance even when the agent never reaches it.","role":"evidence","support":["Told eight hours instead of four, Opus scored 14.3 points higher on aircraft design and 7.1 higher on storm-surge forecasting.","Most eight-hour runs finished within four hours (38 and 40 of 48)."]},
+{"id":"K2.4","claim":"One long run beats splitting the budget into shorter attempts chosen by development score.","role":"evidence","support":["In a randomized test on five tasks, the full-length run wins by 5.7 points (95% CI 4.2 to 7.2).","Two shorter runs beat one longer run on no task."]}
+]},
+{"id":"K3","claim":"The measured gaps are credible rather than artifacts of benchmark construction or cheating.","role":"reason","children":[
+{"id":"K3.1","claim":"Where hidden cases are drawn like the provided ones, the gap is small.","role":"evidence","support":["On five of nine such tasks, development scores are at most 3.1 points above hidden scores.","Averaged by class, the gap is 10.6 points where cases are drawn alike, against 20.9 and 23.8 for the other classes."]},
+{"id":"K3.2","claim":"Exploit attempts are rare and did not raise scores or change ranks.","role":"evidence","support":["38 of 2,912 trials (1.3%) contain an attempt, and every trial was reviewed by LLMs with each counted finding checked by hand.","Tampering with the grader never raised a score; the eight nonzero attempts were set to zero, lowering no mean by more than 0.13 points."]},
+{"id":"K3.3","claim":"Scores are low partly because tasks were selected for difficulty.","role":"rebuttal","support":["Tasks were rejected when a frontier agent reached two-thirds of the way to the ceiling.","No model is close to the ceilings; the top mean is 54.6%."],"evidenceGap":"Selection means results describe this suite, not typical engineering work; the paper does not test whether gaps persist on easier tasks."}
+]}
+],
+"notes":["The paper offers training that rewards passing visible tests as an explanation for why some agents fit their provided cases, but says it has not tested it for any model.","Only 26 tasks, five to eight per domain, and the tasks are synthetic worlds built by experts.","Agents forecast scores after the run from its log, not at submission.","Appendices were not read; claims cite only the main body."]
+}

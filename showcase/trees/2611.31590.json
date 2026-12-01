@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "GoldiBench paper (arXiv 2611.31590): main body read, appendix not read."},
+  "scqa": {
+    "situation": "Computer-use agents can operate professional editing software, but real requests describe a look, not tools or values.",
+    "complication": "Existing benchmarks state the tools and values or rely on VLM judges, so whether agents can judge how much of an effect to apply is unknown.",
+    "question": "Can agents judge the amount of an effect, and if not, why?",
+    "answer": "Agents operate professional editing tools well but miss the amount of the effect, because they cannot read the difference between start and target and do not check their results, and GoldiBench measures this directly."
+  },
+  "governingThought": "Agents operate professional editing tools well but miss the amount of the effect, because they cannot read the difference between start and target and do not check their results, and GoldiBench measures this directly.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Existing benchmarks measure operation but cannot verify effect judgement.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Real editing requests name no tool, so serving them requires choosing tools and amounts.", "role": "evidence",
+         "support": ["Of 960 sampled posts, 99% and 100% of requests in the two request communities name no tool, and none names both a tool and its values."]},
+        {"id": "K1.2", "claim": "Explicit tasks in existing benchmarks mainly test operation.", "role": "evidence",
+         "support": ["57% of PSBench easy tasks are explicit, and 16–33% of OSExpert and CUA-World editing tasks.", "On OSWorld GIMP tasks, agents succeed on 85% of UI-operation tasks but 39% of edits that name no tool."],
+         "evidenceGap": "The 85% versus 39% comparison is across task classes that also differ in other ways, as the paper itself concedes, so it does not isolate operation from judgement."},
+        {"id": "K1.3", "claim": "VLM judges cannot tell the amount of an edit.", "role": "evidence",
+         "support": ["The PSBench judge passes 55% of half-strength and 58% of triple-strength results, against 84% of correct ones.", "A plain CIEDE2000 threshold passes 18% and 5%."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "GoldiBench measures effect judgement directly against a known target.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Each task has a determinate target and is scored programmatically with no judge.", "role": "evidence",
+         "support": ["TARGET is rendered from a hidden program, and the agent's edit is re-rendered and compared by CIEDE2000 and closeness.", "The hidden program passes at ×0.9 and ×1.1 strength and never at ×0.5 or ×1.5."]},
+        {"id": "K2.2", "claim": "Posing each task at three information levels separates operation from judgement.", "role": "evidence",
+         "support": ["L1 gives tools and values, L2 tools only, L3 the goal only, with program, target and scoring identical across levels."]},
+        {"id": "K2.3", "claim": "The metric agrees with human judgement about as well as the best VLM judges.", "role": "evidence",
+         "support": ["The metric agrees with humans on 72.5% of 913 pairs, against 72–75% for GPT-6.1 and Opus 5.5 and 57–68% for open judges.", "Humans accept 2% of agent outputs with ΔE above 6, and the metric none."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Agents operate well but fall off a cliff when they must judge the amount.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "On programs, pass rates collapse once values are withheld.", "role": "evidence",
+         "support": ["With tools and values (L1), every program model from 4B up passes 99–100%.", "Given only the tools (L2), open models pass 1.2–10.5% and closed models 13–19%.", "Given only the goal (L3), open models pass at most 2.6% and closed models 7–13%."]},
+        {"id": "K3.2", "claim": "The cliff is not caused by the GUI interface.", "role": "evidence",
+         "support": ["Opus 5.5 and GPT-6.1 score L1 99% and 90% on the GUI, but L2 14% and 33%, and L3 9% and 18%."]},
+        {"id": "K3.3", "claim": "Model size raises operation but not judgement.", "role": "evidence",
+         "support": ["Qwen3.5 L2 rises only from 1.4% to 10.5% over a 500-fold range of sizes, while L1 saturates from 4B.", "Within OpenCUA, UI-TARS and Qwen3.5 on the GUI, L2 stays at most 1%."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "The bottleneck is reading and checking the difference, not knowing the tools.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Knowledge about the tools helps little.", "role": "evidence",
+         "support": ["The application manual changes no model's pass rate.", "Reference cards, example images or measured effects help only GPT-6.1, from 17% to 24–25%."]},
+        {"id": "K4.2", "claim": "Being told the measured TARGET−START difference greatly raises pass rates.", "role": "evidence",
+         "support": ["Opus 5.5 rises from 13% to 34% and GPT-6.1 from 17% to 47%.", "Open models rise from 5.7% to 14.9%."]},
+        {"id": "K4.3", "claim": "Models cannot read the difference from a single look at the images.", "role": "evidence",
+         "support": ["Shown the same difference as an image, open models gain nothing (5.7% to 6.9%, not significant)."],
+         "evidenceGap": "The image-of-difference result is reported for open models only, and the paper offers no direct test that perception, rather than another factor, is the cause for closed models."},
+        {"id": "K4.4", "claim": "Agents do not check their result, and checking helps strong models.", "role": "evidence",
+         "support": ["Opus 5.5 and GPT-6.1 stop after the first render in 99.8% and 100% of L2 episodes.", "Forced to use four rounds, Opus 5.5 rises from 13% to 30% and GPT-6.1 from 19% to 50%, while open models gain little (5.6% to 8.2%)."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The source argues from its own benchmark, so the metric, the task generator and the plausibility filter are the authors' design choices, and the generator and filter LLMs are also among the evaluated model families.",
+    "Metric agreement with humans is weak near the pass boundary, where every scorer agrees with humans on only 48–58% of pairs, and the paper's threshold of 0.75 is chosen with a best-matching value of 0.71.",
+    "The closed models are run once while open models are averaged over 5 seeds, and only the main body was read, not the appendix."
+  ]
+}

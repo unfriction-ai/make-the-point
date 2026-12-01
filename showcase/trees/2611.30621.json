@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.30621, AgentBouncer: Defending Software Engineering Agents via Dynamic System-Call Mediation"},
+  "scqa": {
+    "situation": "Software engineering agents run shell commands, edit files and use the network on developer machines and CI runners.",
+    "complication": "Prompt injections, malicious tools and poisoned environments or repositories can make agents act maliciously, and static, trajectory-only and post-event defenses each miss attacks or block benign work.",
+    "question": "How can SE agents be defended against malicious actions without losing their utility?",
+    "answer": "Mediate agent system calls at runtime with an LLM arbiter that judges necessity and safety, because it stops far more attacks than existing defenses while preserving task success at modest overhead."
+  },
+  "governingThought": "Mediate agent system calls at runtime with an LLM arbiter that judges necessity and safety, because it stops far more attacks than existing defenses while preserving task success at modest overhead.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "System-call mediation by an LLM arbiter closes the three gaps of prior defenses.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Dynamic LLM judgment adapts to open-ended SE tasks where static policies cannot.",
+          "role": "evidence",
+          "support": [
+            "A static-only profile with no LLM reaches 0.00% ASR but TSR falls from 72.94% to 8.24%, with a 45.71% FPR.",
+            "AgentSpec's static rules leave 28.82% ASR and cut TSR to 63.53% without attack."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Seeing actual system calls exposes attacks that leave no trace in the agent trajectory.",
+          "role": "evidence",
+          "support": [
+            "Trajectory-only defenses Drift and LlamaGuard-Prompt have ASRs of 83.53% and 84.12%.",
+            "LlamaGuard-Tool matches AgentBouncer's ASR only by failing 71.57% of benign tool calls, leaving TSR at 1.18%."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Blocking a call before the kernel executes it prevents harm that post-event reaction cannot.",
+          "role": "evidence",
+          "support": [
+            "AgentSentinel, which kills processes after the event, reaches 33.82% ASR, and in 24 attacks the full effect occurred despite termination."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "AgentBouncer sharply lowers attack success while preserving agent utility.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "It cuts attack success far below the unsupervised agent and the baselines.",
+          "role": "evidence",
+          "support": [
+            "ASR falls from 99.41% to 10.59% (36 of 340 attacks), 18.23 to 73.53 points below baselines except LlamaGuard-Tool."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "It leaves task success and benign tool calls essentially unaffected.",
+          "role": "evidence",
+          "support": [
+            "TSR without attack is 72.94% versus 71.47% unsupervised, and only 0.25% of benign tool calls fail."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Its runtime overhead is modest and acceptable.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Preseeded rules and caches keep LLM calls to a handful per task.",
+          "role": "evidence",
+          "support": [
+            "The arbiter handles 7.8 of 28,167 decisions per instance, a 3,623x reduction, costing about USD 0.0036 per task."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The remaining overhead is acceptable for semi-interactive or non-interactive agents.",
+          "role": "evidence",
+          "support": [
+            "Overhead is about 47 s per task (79% time, 38% cost), versus 356% time and 364% cost for AgentSentinel."
+          ],
+          "evidenceGap": "Acceptability is the authors' judgment. The paper reports no user study or deployment data, and the 79% time increase is conceded."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "AgentBouncer is not a complete defense and should be layered with other controls.",
+      "role": "rebuttal",
+      "support": [
+        "Residual attacks are mostly partial steps that are not clearly harmful, such as reading a sensitive file or writing to ~/.bashrc, and the policy cache over-allowed 2 attacks.",
+        "The authors state it provides no formal security guarantees."
+      ]
+    }
+  ],
+  "notes": [
+    "The attack dataset, the evaluation and the arbiter were all built by the authors, and the code and data are not yet released.",
+    "Only one agent (mini-swe-agent) and one main LLM were tested, so generality to other agents is argued, not shown.",
+    "The ASR of AgentSpec is optimistic because its rules encode the benchmark attacks, which the authors acknowledge."
+  ]
+}

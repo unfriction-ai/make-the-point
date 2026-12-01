@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "AutoSpec: Rust-to-Lean toolchain and 159-case benchmark for coding agents proving specifications (arXiv 2611.37395)."},
+  "scqa": {
+    "situation": "Coding agents generate and modify software, so establishing correctness matters, and translation-based verification (Aeneas) lets Rust programs be proved in Lean.",
+    "complication": "Existing vericoding benchmarks use chat models, few attempts, or LLM-translated programs, so it is unclear how well strong agents prove specifications of mechanically translated implementations.",
+    "question": "How well can coding agents prove specifications of translated Rust programs, and what limits them?",
+    "answer": "AutoSpec, a Rust-to-Lean toolchain and benchmark, shows that strong coding agents can prove many specifications of existing programs but remain far from saturating it, limited by structural proof reasoning and verification-specific knowledge acquisition."
+  },
+  "governingThought": "AutoSpec, a Rust-to-Lean toolchain and benchmark, shows that strong coding agents can prove many specifications of existing programs but remain far from saturating it, limited by structural proof reasoning and verification-specific knowledge acquisition.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The extended Aeneas toolchain and benchmark isolate specification proving for existing Rust implementations.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Numeric retargeting and term simplification let agents reason about numerical algorithms with Mathlib.", "role": "evidence", "support": ["Selected integer and float operations map to Int, Nat, BitVec, Rat or R, and arithmetic is rewritten into pure expressions."]},
+        {"id": "K1.2", "claim": "The benchmark has 159 testcases across nine domains and two difficulty tiers, with mechanically translated programs and manual specifications.", "role": "evidence", "support": ["93 Tier 1 and 66 Tier 2 cases; each has a manually written Lean specification.", "Quality checks include Rust tests, translated #eval comparisons, and a reviewer agent for specifications."]},
+        {"id": "K1.3", "claim": "Proofs establish properties of idealized mathematical computations, not bit-precise Rust executions.", "role": "rebuttal", "support": ["The paper states that the retargeting trades machine-level fidelity for proof tractability."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The benchmark is far from saturated even for the strongest agents.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "The best agent, Opus 5.5, solves 73.0% of testcases but only 50.0% of Tier 2.", "role": "evidence", "support": ["Opus 5.5 solves 89.2% of Tier 1 and 50.0% of Tier 2."]},
+        {"id": "K2.2", "claim": "Every agent does worse on Tier 2 than on Tier 1, and weaker agents solve few cases.", "role": "evidence", "support": ["Opus 4.5 and Leanstral 1.5 score lowest; several agents solve 0.0% of Tier 2."]},
+        {"id": "K2.3", "claim": "AutoSpec's higher accuracy than other benchmarks reflects its agentic setting and larger budget.", "role": "evidence", "support": ["AutoSpec reports 73.0% with 100 turns, against 3.2% to 67.8% elsewhere with 1 to 10 attempts."], "evidenceGap": "The comparison mixes different tasks, languages, models and protocols, so it does not isolate the effect of agents or budget."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Structural reasoning about loops, recursion and branching is a key bottleneck.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "A small share of large theorems, tied to loops, recursion and invariants, carries much of the proof effort.", "role": "evidence", "support": ["The largest 10% of theorems hold 48.5% of tactic applications; the paper links them to loops via theorem names."], "evidenceGap": "The link to loops and recursion is inferred from theorem names only."},
+        {"id": "K3.2", "claim": "Structural tactics dominate vericoding proofs more than mathematical automation does.", "role": "evidence", "support": ["Decomposition, binding and rewriting make up 59.5% of tactics; math decision procedures 9.8%.", "Goal decomposition is 27.6% versus 11.8% in a Navier-Stokes reference corpus."]},
+        {"id": "K3.3", "claim": "Even guided, an agent solves no graph testcase, so complex program structure remains a separate challenge.", "role": "evidence", "support": ["With guidance, DeepSeek V4.1 flips 0 of 34 graph cases."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Acquiring verification-specific knowledge about Aeneas is a second bottleneck, and guidance relieves it.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Agents recall Mathlib from pretraining but must discover Aeneas by exploration.", "role": "evidence", "support": ["Only 6.1% of cited Mathlib files were accessed by Opus 5.5; 55.6% to 80.2% were never accessed for the other agents.", "Aeneas pretraining coverage is consistently higher."]},
+        {"id": "K4.2", "claim": "Aeneas exploration is inefficient for several agents.", "role": "evidence", "support": ["DeepSeek V4.1 and GLM 5.3 have Aeneas exploration efficiency near 10%, versus 29% to 36% for GPT-6, GPT-5.6 and Opus 5.5."]},
+        {"id": "K4.3", "claim": "Case-agnostic guidance raises proof success substantially.", "role": "evidence", "support": ["A guidance file lifted DeepSeek V4.1 Flash from 17 to 51 verified proofs, flipping 34 of 142 failures.", "Aeneas exploration efficiency rose from 10.5% to 43.2%."], "evidenceGap": "Only one agent, a single run and no control for added prompt content were tested, so the gain is not shown to come from better exploration."}
+      ]
+    }
+  ],
+  "notes": [
+    "The strongest-agent claim is based on one benchmark built by the authors, with manually written specifications.",
+    "Proof-structure analysis uses only Opus 5.5's successful proofs, so failed proofs are not characterized.",
+    "The toolchain covers only a subset of Rust, excluding unsafe code, generic types and trait-heavy abstractions."
+  ]
+}

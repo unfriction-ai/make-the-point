@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.23257, StatePortal: agentic checkpoint synthesis for testing deep states (main body read; appendix only partly read)."},
+  "scqa": {
+    "situation": "Testing interactive GUI software often requires reaching a deep state through a long interaction history, and that cost recurs across commits.",
+    "complication": "DOM-based GUI automation does not work on self-rendered engines, and pixel agents need O(n) model decisions whose errors compound.",
+    "question": "How can deep-state GUI testing be made completable, cheap to repeat, and visually checked?",
+    "answer": "Synthesize a replayable checkpoint that restores the deep state from a test case and read-only source, and score it with a hybrid programmatic and visual oracle."
+  },
+  "governingThought": "Synthesize a replayable checkpoint that restores the deep state from a test case and read-only source, and score it with a hybrid programmatic and visual oracle.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing GUI automation cannot reach deep states in self-rendered software.",
+      "role": "reason",
+      "support": ["Six of the ten benchmark applications render to a single GPU surface with no DOM or accessibility tree.", "Cold pixel agents reach Start on only 7.8% of trials."],
+      "evidenceGap": "The paper compares only against pixel agents and never against a DOM-based or state-inspection baseline."
+    },
+    {
+      "id": "K2",
+      "claim": "Checkpoint seeding lets agents complete deep-state tasks that cold agents cannot.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Seeding Agent S3 with synthesized checkpoints raises E2E completion from 0% to 10.4% under the same pixel action space.", "role": "evidence", "support": ["Start rate rises from 7.8% to 36.6%.", "Per-model exact McNemar tests are significant after Holm correction (p ≤ 0.00195).", "Bootstrap 95% CI for 10.4% is [4.9, 16.6]."]},
+        {"id": "K2.2", "claim": "Delivering the target action through the generated transition spec lifts completion to 27.5%.", "role": "evidence", "support": ["StatePortal records 27.5% E2E (95% CI [19.3, 36.1]) against 10.4% for seeded Agent S3 at a similar Start rate (38.4% versus 36.6%).", "The paper reports a 17.1-point E2E gap."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Frozen checkpoints replay reliably and cheaply with no model calls.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Replays reproduce the original verdict almost always.", "role": "evidence", "support": ["98.90% of 1,361 replays of 112 checkpoints reproduce the verdict (CI [96.8%, 100%]).", "All 328 replays of the 29 accepted checkpoints reproduce it.", "Median replay takes 422 ms."]},
+        {"id": "K3.2", "claim": "Cumulative token cost stays below the agent baselines from the first run.", "role": "evidence", "support": ["With gpt-5.6-terra, the first run costs 51.6k tokens against 302.0k for cold Agent S3 and 96.6k for seeded Agent S3."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The hybrid oracle catches visual faults that state checks alone miss.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "The hybrid oracle detects 96.25% of controlled visual faults that leave programmatic state unchanged.", "role": "evidence", "support": ["It rejects 77 of 80 fault samples (95% CI [91.25%, 100%])."], "evidenceGap": "The faults are synthetic (blank render, occlusion, wrong state) rather than faults seen in real software."},
+        {"id": "K4.2", "claim": "The fixed visual judge agrees well with a blinded cross-VLM reference.", "role": "evidence", "support": ["Qwen's strict accuracy is 96.0% (κ = 0.9173) with false-accept 3.39% and false-reject 4.88%.", "The two annotators agree on 199 of 200 samples (κ = 0.9896)."]}
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Checkpoints expose real defects that the repository's registered tests miss.",
+      "role": "reason",
+      "support": ["On 11 real issues with no fail-to-pass test, a model-free frame comparison separates buggy from fixed builds on 7 of 8 comparable StatePortal tasks, against 4/8 and 2/8 for seeded pixel agents.", "It separates 4 of 26 same-version pairs, a 15.4% false-separation rate."],
+      "evidenceGap": "The result rests on 8 comparable tasks across only three applications, and the 15.4% false-separation rate weakens it as a differential oracle."
+    }
+  ],
+  "notes": [
+    "Absolute end-to-end completion is low: 27.5% for StatePortal and 10.4% for seeded pixel agents.",
+    "The benchmark, tasks, oracles and hooks were all built by the authors, and the hooks were bound or synthesized by the same kind of agent under test.",
+    "I read the main body and only part of the appendix, so claims resting on appendix tables were not checked."
+  ]
+}

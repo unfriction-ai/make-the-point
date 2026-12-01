@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Abstract and Sections 5-6 of a multivocal literature review of 94 sources on monitoring ML systems in production."
+  },
+  "scqa": {
+    "situation": "Monitoring is essential for keeping ML systems reliable after deployment, and knowledge about it is spread across academic and gray literature.",
+    "complication": "Practical implementation and effectiveness remain fragmented, and the evidence for what works is thin.",
+    "question": "What is the state of production ML monitoring, and what should researchers, practitioners and tool developers do next?",
+    "answer": "Production ML monitoring is imbalanced, fragmented and weakly evidenced, so researchers, practitioners and tool developers should pursue six directions: monitor design, cross-layer diagnosis, proxy validation, corrective responses, production-oriented evaluation, and organizational practices."
+  },
+  "governingThought": "Production ML monitoring is imbalanced, fragmented and weakly evidenced, so researchers, practitioners and tool developers should pursue six directions: monitor design, cross-layer diagnosis, proxy validation, corrective responses, production-oriented evaluation, and organizational practices.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Monitoring detects problems more readily than it resolves them.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Automated support is broad for detection and communication but thin for diagnosis and response.",
+          "role": "evidence",
+          "support": [
+            "Interpretation of detected problems relies largely on manual or semi-automated inspection of logs, traces, subgroups and feature attributions.",
+            "Root-cause isolation is among the most reported challenges, yet only a few sources address it."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Existing responses are predefined actions, not responses chosen from an established root cause.",
+          "role": "evidence",
+          "support": [
+            "Reported responses are mainly guardrail enforcement in generative AI and automated retraining in traditional ML and deep learning."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Fragmented monitoring limits end-to-end diagnosis.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "No source covers the whole production ML system.",
+          "role": "evidence",
+          "support": [
+            "None of the 94 sources cover all five monitored layers, and only eight cover four layers."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Layer-specific monitoring cannot trace a fault across dependencies or show its consequence for users and the business.",
+          "role": "reason",
+          "support": [
+            "A change in model outputs may originate in production data, preprocessing, infrastructure or application logic.",
+            "Drift, latency and error rates are widely monitored, while effects on users and business objectives get less attention."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Monitoring relies on proxy metrics that constrain what its findings show.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Labels and feedback arrive late or not at all, so proxies stand in for them.",
+          "role": "evidence",
+          "support": [
+            "Monitoring depends heavily on distribution distances, threshold violations, evaluator scores, latency and error rates."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A shift in a proxy does not establish harm, and a stable proxy does not establish correctness.",
+          "role": "evidence",
+          "support": [
+            "Feature and prediction drift receive substantial attention, while concept drift is monitored in only two sources."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Evidence that monitoring works in production is limited, especially for generative AI.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Few approaches are evaluated in live production.",
+          "role": "evidence",
+          "support": [
+            "Of 78 sources presenting an approach or tool, 45 provide no formal evaluation, 24 report offline or controlled evaluations, and only nine evaluate in live production."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Generative AI monitoring evidence is dominated by gray literature and vendor claims.",
+          "role": "evidence",
+          "support": [
+            "Of 50 sources covering generative AI, 46 (92%) are gray literature and 33 (66%) are tool websites.",
+            "Platform claims of adoption and scale do not show that their techniques detect production problems accurately or improve decisions."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Monitoring is a socio-technical capability that people must keep maintaining.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "People remain responsible for requirements, configuration, interpretation, investigation and response.",
+          "role": "evidence",
+          "support": [
+            "Ownership, expertise and coordination across technical and organizational boundaries are essential to monitoring effectiveness."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Baselines, thresholds, evaluators, guardrails and alert rules go stale as models, data and policies change.",
+          "role": "evidence",
+          "evidenceGap": "The review states this as a reasoned expectation and reports no source that measured stale monitors."
+        }
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "Monitor design lacks guidance for combining capabilities into a strategy suited to the context.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K6.1",
+          "claim": "More or more sensitive monitors raise manual investigation burden without improving response.",
+          "role": "evidence",
+          "support": [
+            "Practitioners report false and poorly prioritized alerts resulting from unsuitable metrics and thresholds, even though alerting is widely automated."
+          ]
+        },
+        {
+          "id": "K6.2",
+          "claim": "Responsible AI monitoring concentrates on fairness and safety.",
+          "role": "evidence",
+          "evidenceGap": "The review offers no evidence on whether this narrow focus reflects neglect or maturity, and says either is possible."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The six future directions are the paper's own recommendations and appear in the governing thought, not as evidence nodes.",
+    "The tree is built from the abstract and the discussion and recommendation sections, not from the full review methodology or taxonomies.",
+    "The five-layer coverage count and the evaluation counts are the review's own coding of its 94 sources, so they inherit its search and inclusion choices."
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "VIVID: Bringing Tool-Augmented Agents into Enterprises (arXiv 2611.09921), a deployed tourism-management agent system."},
+  "scqa": {
+    "situation": "Tool-augmented LLM agents offer a natural-language interface to enterprise software, such as a city-scale tourism management system.",
+    "complication": "Enterprise use demands reliable execution, organizational control and low latency, which benchmark tool-calling accuracy does not establish.",
+    "question": "What makes a complete tool-augmented agent system operationally viable in an enterprise?",
+    "answer": "Enterprise agent viability depends on bounded autonomy, authorization enforced outside the model, and full-path latency engineering working together, not on model capability alone."
+  },
+  "governingThought": "Enterprise agent viability depends on bounded autonomy, authorization enforced outside the model, and full-path latency engineering working together, not on model capability alone.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Model errors accumulate across steps, so autonomy must be bounded by human control.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Strict end-to-end autonomous success is only useful but bounded.",
+          "role": "evidence",
+          "support": ["On 283 audited queries the fine-tuned Qwen3-8B reaches 88.77% Hit@5, 82.45% conditional selection accuracy, 80.69% argument accuracy and 59.06% E2E SR."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The interface lets users observe and intervene in execution.",
+          "role": "reason",
+          "support": ["Users can see tool arguments, results and elapsed time, replace the selected tool, revise parameters, regenerate and terminate execution."],
+          "evidenceGap": "The paper concedes human-in-the-loop intervention patterns and their effects on task outcomes are not evaluated."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Probabilistic model decisions cannot substitute for policy, so authorization is enforced independently of the model.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The Application Control Gateway validates role and department and injects authorization context before execution.",
+          "role": "evidence",
+          "support": ["Access is set by the user's actual permissions rather than model-generated arguments, using Casbin and Casdoor, with centralized audit records."],
+          "evidenceGap": "The paper presents the design only and concedes authorization robustness under adversarial conditions is untested."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Latency must be cut across both model inference and business services.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Stage-wise KV-cache eviction lowers model-side latency.",
+          "role": "evidence",
+          "support": ["Across 20 tool-invocation requests mean latency fell from 5,827.57 to 3,820.45 ms (34.4%) and P95 from 10,242.77 to 7,517.72 ms (26.6%)."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Monitoring plus targeted optimization lowers service-side latency.",
+          "role": "evidence",
+          "support": ["The five slowest business tools improved by 81.1–92.3%, for example 3656 to 526 ms and 1198 to 92 ms."],
+          "evidenceGap": "Only the five slowest tools were measured, and the gain is credited to combined optimizations without isolating each one."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Deployment shows the governed system delivers operational value at scale.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Per-order processing time fell sharply while final errors stayed low.",
+          "role": "evidence",
+          "support": ["Over three months and 2,375 orders, average time fell from about ten minutes to under two, with final-task error below 1% after human-in-the-loop control."],
+          "evidenceGap": "There is no control group, and the deployed system is an earlier version than the one evaluated."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Employees report improved efficiency.",
+          "role": "evidence",
+          "support": ["96.92% (1,260) of 1,300 voluntary survey respondents reported improved work efficiency."],
+          "evidenceGap": "These are voluntary self-reports with no stated response rate."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The 59.06% E2E SR covers a deliberately narrow scope of requests ending in one business-tool invocation, so it does not speak to ambiguous or multi-tool tasks.",
+    "The paper leaves out the cost and effort of building and maintaining the 73 tools, which bears on viability."
+  ]
+}

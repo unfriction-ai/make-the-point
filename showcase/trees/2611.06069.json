@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "SynMOE paper (arXiv 2611.06069): syntax-aware MOE-guided PEFT for code intelligence, with RQ1-RQ5 experiments and discussion."
+  },
+  "scqa": {
+    "situation": "PEFT is a cheaper alternative to full fine-tuning for adapting code language models to downstream tasks.",
+    "complication": "On code intelligence tasks PEFT methods generally perform worse than full fine-tuning, because they assume low-rank or sparse updates and do not model code-related information.",
+    "question": "How can PEFT be made to close the gap with full fine-tuning on code tasks while staying parameter-efficient?",
+    "answer": "SynMOE, which feeds AST syntactic labels into the expert routing of a MOE-based PEFT module, improves LoRA and (IA)3 on code intelligence tasks and matches or beats full fine-tuning at lower cost."
+  },
+  "governingThought": "SynMOE, which feeds AST syntactic labels into the expert routing of a MOE-based PEFT module, improves LoRA and (IA)3 on code intelligence tasks and matches or beats full fine-tuning at lower cost.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "SynMOE consistently and significantly outperforms vanilla LoRA and (IA)3.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "On code search and code clone detection, SynMOE beats both PEFT baselines on every base model.",
+          "role": "evidence",
+          "support": [
+            "Code search gains over LoRA are 2.34% (CodeBERT) and 1.89% (UniXcoder); over (IA)3 they are 5.80% and 2.62%.",
+            "Code clone detection gains over LoRA are 4.85% (CodeBERT) and 1.63% (UniXcoder).",
+            "Wilcoxon signed-rank tests at 95% confidence mark these gains as significant, with five repeated runs per setting."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "On line-level code completion, SynMOE also beats both PEFT baselines, with gains up to 8.78%.",
+          "role": "evidence",
+          "support": [
+            "Maximum gains over LoRA are 5.62% on EM and 1.89% on ES.",
+            "Maximum gains over (IA)3 are 8.78% on EM and 3.59% on ES.",
+            "15 of 16 metric comparisons are significant; the exception is SynMOE with (IA)3 on Deepseek-Coder."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "SynMOE matches or beats full fine-tuning and stronger PEFT variants while training far fewer parameters.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "SynMOE is comparable or superior to full fine-tuning on some tasks while adapting about 1.90% (LoRA) or 0.41% ((IA)3) of the parameters.",
+          "role": "evidence",
+          "support": [
+            "SynMOE with LoRA beats FT on code clone detection (MAP 85.91 vs 85.57 on CodeBERT, 92.01 vs 90.85 on UniXcoder).",
+            "SynMOE with LoRA beats FT on ES for some code completion models."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "SynMOE with LoRA beats or matches the advanced PEFT methods LoKr, LoHa and AdaLoRA.",
+          "role": "evidence",
+          "support": [
+            "It improves on LoKr by an average of 3.73% on code search and clone detection, with statistical significance.",
+            "It is on par with LoHa and AdaLoRA on code search and clone detection.",
+            "On code completion it beats all three on every model and metric, for example by 12.14% EM over LoKr and 4.19% EM over AdaLoRA."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "SynMOE costs less training time and memory than full fine-tuning.",
+          "role": "evidence",
+          "support": [
+            "With CodeGPT on code completion, SynMOE cuts training time by about 3-7 minutes per epoch and memory by 600-800 MB versus FT.",
+            "It costs more than vanilla PEFT methods, which the authors call a marginal and tolerable increase."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The gains come from syntax-aware routing and from the MOE structure together.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Removing either the syntactic labels or the multi-expert structure degrades performance.",
+          "role": "evidence",
+          "support": [
+            "Without SIE, average performance falls 1.85% on search and clone detection and 1.12% on code completion for LoRA-based SynMOE.",
+            "Without SMA, it falls 2.21% and 1.85% on the same groups.",
+            "Removing SMA hurts more than removing SIE in every reported comparison."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "SynMOE's experts analyze code at finer grain than vanilla PEFT, which is why it succeeds on hard cases.",
+          "role": "example",
+          "support": [
+            "In one code search case, SynMOE retrieves imapchain for the query about chaining results, where LoRA and (IA)3 return a snippet full of map keywords.",
+            "In one clone pair, SynMOE scores 1.0 where LoRA scores 0.499 and (IA)3 scores 0.151."
+          ],
+          "evidenceGap": "Three hand-picked cases, one per task, with no attention or routing analysis. The authors say they attribute the outcome to fine-grained expert analysis but do not test it."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Vanilla PEFT underperforms on code because it assumes low-rank or sparse updates and does not model code information.",
+          "role": "reason",
+          "evidenceGap": "The paper states this as its premise and cites earlier studies for the performance gap. It runs no experiment that isolates the low-rank assumption or the missing code modeling as the cause."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "SynMOE stays effective when training data is scarce and with a modest, tunable configuration.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "SynMOE beats vanilla PEFT at nearly all training-data ratios from 1% to 50%.",
+          "role": "evidence",
+          "support": [
+            "On code search the largest average boost is 1.65% at 5% data; on clone detection it peaks at 3.44% at 1% data.",
+            "On code completion, SynMOE with LoRA at 25% data exceeds LoRA at 50% data (EM 42.02 vs 41.52).",
+            "The one exception is SynMOE with LoRA at 1% data on code completion, where it trails LoRA (EM 37.06 vs 39.38)."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Four experts balance performance and cost, and lambda needs tuning per task and base model.",
+          "role": "evidence",
+          "support": [
+            "Performance rises as experts grow from 2 to 4, then fluctuates with higher variance; too many experts can cost more than FT.",
+            "Best lambda ranges from 0.1 to 0.9 across tasks and PEFT types, and performance drops sharply as lambda nears 1.0 on code completion."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "SynMOE is orthogonal to specific PEFT methods and can be combined with advanced ones for further gains.",
+      "role": "reason",
+      "evidenceGap": "The paper asserts this several times but runs no experiment combining SynMOE with LoKr, LoHa, AdaLoRA or any other method. It lists this as future work."
+    }
+  ],
+  "notes": [
+    "Scope is limited to three tasks, five models of at most 1.5B parameters, and only LoRA and (IA)3 as base methods; the authors acknowledge this.",
+    "The efficiency comparison covers one model (CodeGPT) on one task, so the cost claim against FT is narrower than the abstract suggests.",
+    "SynMOE needs an AST parser and syntactic labels at both training and inference, a cost the efficiency figures do not count.",
+    "Full fine-tuning still beats SynMOE on code search (for example MRR 68.10 vs 65.78 on CodeBERT), so comparable or superior holds on some tasks only.",
+    "Lambda was tuned per task to pursue the best SynMOE results, while the baselines had only a learning-rate grid search, which may favor SynMOE."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"AskALCF paper (arXiv 2611.15700): agentic log-analysis and self-improvement pipeline for HPC user support."},
+"scqa":{
+"situation":"HPC facilities deploy RAG assistants to support users whose documentation and systems change constantly.",
+"complication":"Existing systems score answer quality without attributing failures to components, and stay static after deployment apart from knowledge-base updates.",
+"question":"How can production interactions be turned into actionable diagnoses and safe improvements?",
+"answer":"AskALCF turns production support logs into component-level failure diagnoses and expert-governed improvements, but the loop is validated only offline and is not yet closed in production."},
+"governingThought":"AskALCF turns production support logs into component-level failure diagnoses and expert-governed improvements, but the loop is validated only offline and is not yet closed in production.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"A two-scope sufficiency test lets the system attribute failures to the component that can fix them.","role":"reason","children":[
+ {"id":"K1.1","claim":"Testing retrieval at both the production result and the whole corpus separates missing documentation from failed retrieval.","role":"evidence","support":["R asks whether the production top-k passages were sufficient; C asks whether the corpus holds a sufficient document at all.","R false with C true routes to retrieval; both false routes to knowledge."],"evidenceGap":"The paper reports no accuracy for this distinction alone, and the 150-turn expert reference does not carry over to the 2,174-turn corpus."},
+ {"id":"K1.2","claim":"The shipped router leaves far fewer turns unattributed.","role":"evidence","support":["Unattributed turns fell from 900 (41.4%) to 309 (14.2%) across 2,174 scored turns.","729 earlier turns had no retrieval verdict; the revised retrieval test supplies one."]},
+ {"id":"K1.3","claim":"Many missing facts are retrieval failures rather than documentation gaps.","role":"evidence","support":["76% of gold facts missing from retrieved context were already present in the corpus."]}
+]},
+{"id":"K2","claim":"An agent judge adds useful independent evidence when its authority is gated by the rule that fired.","role":"reason","children":[
+ {"id":"K2.1","claim":"The judge helps most when the tree reasoned from missing or weak evidence.","role":"evidence","support":["On 98 training turns the judge alone was right in ten cases and the tree alone in seven.","The judge disagrees with the tree on 354 of 2,169 turns (16.3%)."],"evidenceGap":"A ten-versus-seven split on 98 turns is a small margin, and no independent test of the mechanism is given."},
+ {"id":"K2.2","claim":"A rule-conditioned override gate is preferable to a confidence threshold.","role":"evidence","support":["Reported confidence reflects the amount of evidence, not calibrated correctness, and was often highest when judge and tree agreed.","Every gate except the confidence-only one improves agreement by 7 to 9 points over the tree alone."],"evidenceGap":"The paper admits the evaluation split cannot distinguish the three best policies and the ungated judge yields fewer spurious knowledge routes, so the gate's advantage over no gate is not shown."}
+]},
+{"id":"K3","claim":"Human-guided harness training improves the diagnostic pipeline reliably.","role":"reason","children":[
+ {"id":"K3.1","claim":"Agreement with the frozen expert reference rose after three accepted harness changes.","role":"evidence","support":["Agreement rose from 108/150 to 123/150 turns.","On the session-disjoint evaluation split it rose from 35/52 (67%) to 40/52 (77%)."],"evidenceGap":"The evaluation gain is five turns out of 52, about two thirds of the reference has one expert label, and no chance-corrected agreement statistic is reported."},
+ {"id":"K3.2","claim":"Acceptance rules control for run-to-run noise.","role":"evidence","support":["A neutral edit changed 9 and 11 of 171 routes in two replicates.","A change ships only if its pre-registered target cases improve and its controls hold."]}
+]},
+{"id":"K4","claim":"Diagnoses guide effective prompt and documentation repairs.","role":"reason","children":[
+ {"id":"K4.1","claim":"A diagnosed prompt failure was repaired by a prompt change.","role":"evidence","support":["Over 288 questions and two models, clarifying questions fell relative to the null arm (net -27 and -31).","Under-clarification rose by 5 and 7 turns, and the control set also changed."],"evidenceGap":"The control set changed, so the effect cannot be attributed to the intended instruction without a placebo prompt, and the change adds an opposing defect."},
+ {"id":"K4.2","claim":"A diagnosed knowledge gap was repaired by a new documentation page.","role":"evidence","support":["Injecting the page raised fact utilization from 0.070 to 0.202, versus 0.060 for an unrelated page.","Completeness and faithfulness rose on target questions with little change on controls."],"evidenceGap":"The target set is four questions, the injection bypasses retrieval so it is an upper bound, and correctness is not claimed because its null moved too much."}
+]},
+{"id":"K5","claim":"Experts keep authority over consequential changes, so the loop is governed but not autonomous.","role":"reason","children":[
+ {"id":"K5.1","claim":"Every production-facing change requires human approval.","role":"evidence","support":["Ticket drafts need staff approval before sending; corpus changes need CODEOWNERS approval before merge and re-indexing.","The judge's authority is limited to routing."]},
+ {"id":"K5.2","claim":"No generated knowledge change has yet reached the deployed corpus.","role":"evidence","support":["No knowledge-writer pull request has passed review, so the merge-triggered re-indexing has not fired.","Three of the five failure routes lack an end-to-end repair path."]}
+]}
+],
+"notes":["All labelled data come from one facility, ALCF, and rare classes (model, unknown, tools_mcp) have unreliable per-route estimates.","Each repair study is a single campaign; null arms estimate variation but do not replace repeated trials.","The claim that this generalizes to other facilities rests on design lessons, not on cross-site evidence."]
+}

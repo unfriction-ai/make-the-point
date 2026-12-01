@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.35250, SWE-sweep: a benchmark where agents must find and fix unspecified bugs across 100 repositories."},
+  "scqa": {
+    "situation": "Coding agents handle well-specified tasks such as fixing a reported issue, and benchmarks mostly measure that.",
+    "complication": "Users increasingly delegate broad outcomes, so agents must decide what is broken themselves, which existing benchmarks do not test.",
+    "question": "Can agents autonomously find and fix bugs in a repository with no hints?",
+    "answer": "Today's agents largely cannot: the best resolves only 4.7% of bugs on SWE-sweep, mainly because discovering bugs is much harder than repairing them."
+  },
+  "governingThought": "Today's agents largely cannot: the best resolves only 4.7% of bugs on SWE-sweep, mainly because discovering bugs is much harder than repairing them.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "SWE-sweep is a valid, large-scale test of autonomous bug finding and fixing.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "The benchmark is large and diverse.", "support": ["It has 4,068 bugs across 100 repositories and 22 programming languages, including pandas, NumPy, OpenCV and Lean 4."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Every bug is confirmed by maintainers and judged discoverable from the repository alone.", "support": ["Bugs come from issue-linked PRs that ship tests, which signals maintainer confirmation.", "A two-stage filter keeps only unanimously accepted bugs and rejects 40% of candidates.", "In a human study, 50 of 50 bugs were judged discoverable by at least a 3/4 majority."],
+         "evidenceGap": "Discoverability was judged by LM panels and a 50-bug human sample, and the paper concedes the benchmark under-counts real bugs."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Even the strongest agents resolve very few bugs.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "The best model resolves only 4.7% of bugs.", "support": ["Sol 5.6 (xhigh) resolves 4.7% at about $7k; Luna 5.6 (xhigh) resolves about half as many at $224.", "Opus 5 (xhigh) has the highest output token count but ranks mid-table at 1.3%."]},
+        {"id": "K2.2", "role": "evidence", "claim": "Performance falls further on larger repositories.", "support": ["Sol's best rate is 13.4% under 100k lines of code and 1.2% over 500k.", "Sol resolves 14.9% in repositories with under 25 bugs and 2.2% in those with 75 or more."]},
+        {"id": "K2.3", "role": "evidence", "claim": "Agents often touch the right files without fixing the bugs, and can undo correct repairs.", "support": ["By action 140 Sol has read 18.5% of gold-fix files and edited 6.2%, but only 1.7% have every bug resolved.", "42 trajectories lose a previously resolved bug, and 19 runs end worse than their best checkpoint."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "The bottleneck is discovering bugs, not repairing them.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Supplying the issue text lifts Sol from 4.8% to 75.3%.", "support": ["Sol rises from 4.8% with no information to 75.3% with issue texts."]},
+        {"id": "K3.2", "role": "evidence", "claim": "Each extra localization hint roughly doubles performance.", "support": ["Filenames raise Sol to 11.0% and Luna to 4.8%.", "Line ranges raise Sol to 19.2% and Luna to 10.7%."]},
+        {"id": "K3.3", "role": "reason", "claim": "Repair difficulty is comparable to near-saturated SWE-bench-style tasks.",
+         "evidenceGap": "This is the authors' inference from the issue-text ablation (they say 'likely comparable'), not a direct comparison with SWE-bench scores."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Simple test-time scaling helps but with diminishing returns.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "Repeated attempts recover more bugs, but gains flatten.", "support": ["For Luna (xhigh), sequential runs raise recovery from 1.6% to 3.5% after 10 agents.", "The union of 10 independent attempts reaches 4.1%.", "Gains for Luna at default reasoning are marginal."],
+         "evidenceGap": "This was tested on only 5 repositories and only on Luna, so it may not hold for the best model or the whole benchmark."},
+        {"id": "K4.2", "role": "evidence", "claim": "Handling many bugs in one trajectory adds difficulty.", "support": ["With line ranges given, solving each bug in a separate run doubles Sol (19.2% to 39.2%) and nearly triples Luna (10.7% to 31.3%)."]}
+      ]
+    }
+  ],
+  "notes": [
+    "Results rest on 7 LMs and one main scaffold (mini-SWE-agent); the paper checks two native harnesses only on a subset.",
+    "Ablations use the first 20 repositories (684 bugs), not the full benchmark.",
+    "Because bugs come only from reported and fixed issues, the 4.7% is measured against a lower bound of real bugs, and valid fixes outside the hidden tests may go uncredited."
+  ]
+}

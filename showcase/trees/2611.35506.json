@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Paper introducing A11yDetectBench, a WebArena-based benchmark of 686 tasks evaluating browser-use agents on accessibility issue reporting."
+  },
+  "scqa": {
+    "situation": "Automated checkers cover programmatically detectable accessibility violations, but many checks need rendered-state inspection, interaction, target identification, and judgment, and browser agents could plausibly do this.",
+    "complication": "Existing browser-agent benchmarks measure task completion, not whether agents produce accessibility issue reports that match human review, avoid over-reporting, and cover the requested scope.",
+    "question": "Can current browser agents reliably report web accessibility issues, and where do they fail?",
+    "answer": "Current browser agents are not yet reliable accessibility issue reporters, and A11yDetectBench shows that the main bottlenecks are evidence acquisition and target identification rather than rule knowledge."
+  },
+  "governingThought": "Current browser agents are not yet reliable accessibility issue reporters, and A11yDetectBench shows that the main bottlenecks are evidence acquisition and target identification rather than rule knowledge.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Agents can report some reviewed issues, but only when the target and check are explicit.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "With target and check disclosed (L1), hit rates are moderate to high but uneven across categories and models.",
+          "role": "evidence",
+          "support": [
+            "GPT-5.5 reaches 0.85 on Keyboard and 0.81 on Focus at L1.",
+            "Kimi-K2.6 reaches 0.93 on Links at L1, while GPT-5.2 scores 0.45 on Links.",
+            "Kimi-K2.6 scores 0.57 on Keyboard and 0.50 on Focus at L1."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Performance drops when targets are hidden, the check scope broadens, or a complete issue list is required.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Selected-issue hit rates fall as disclosure shrinks from L1 to L3.",
+          "role": "evidence",
+          "support": [
+            "GPT-5.2 on Keyboard falls from 0.82 at L1 to 0.39 at L2 and 0.14 at L3.",
+            "GPT-5.2 on Focus falls from 0.79 at L1 to 0.06 at L2 and 0.02 at L3."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Issue-list recall and precision are low, and Focus is the weakest category.",
+          "role": "evidence",
+          "support": [
+            "Focus has a best L2 recall of 0.17 and a best L3 recall of 0.10, with very low precision.",
+            "Links is the strongest category, but its recall still drops from L2 to L3.",
+            "Selected-L1 hit rates do not predict issue-list quality."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "No-issue controls show over-reporting depends on model and category, and is worst for Kimi-K2.6 on interaction-heavy checks.",
+          "role": "evidence",
+          "support": [
+            "GPT-5.2 and GPT-5.5 score 0.92 or higher on Keyboard, 0.98 or higher on Focus, and 1.00 on Errors/status.",
+            "Kimi-K2.6 scores 0.69 on Focus and 0.83 on Keyboard."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Failures come mainly from acquiring page and interaction evidence and linking it to the right targets, not from missing accessibility-rule knowledge.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Giving agents probe-derived page and interaction observations improves issue-list results.",
+          "role": "evidence",
+          "support": [
+            "GPT-5.2 Keyboard navigation L2 recall rises from 0.10 to 0.67 and precision from 0.47 to 0.88.",
+            "GPT-5.2 Visible focus L2 recall rises from 0.03 to 0.20 and precision from 0.10 to 0.18."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Adding WAI standard-reference text does not help.",
+          "role": "evidence",
+          "support": [
+            "On the paired GPT-5.5 Keyboard 2.1.1 subset, Selected-L1 hit falls from 0.94 to 0.73.",
+            "No-issue accuracy falls from 0.92 to 0.88 and L2 recall from 0.43 to 0.38, while L2 precision moves from 0.37 to 0.39."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "A larger action budget gives limited and inconsistent gains.",
+          "role": "evidence",
+          "support": [
+            "On GPT-5.5 Keyboard, 50 steps raises L3 recall from 0.38 to 0.49 but lowers L3 precision from 0.31 to 0.24.",
+            "On GPT-5.5 Focus, 50 steps raises only L3 recall, from 0.03 to 0.08, while Selected-L1 hit and L2 recall decrease."
+          ]
+        }
+      ]
+    }
+  ],
+  "prose": "Current browser agents are not yet reliable accessibility issue reporters, and A11yDetectBench shows that the main bottlenecks are evidence acquisition and target identification rather than rule knowledge. Agents can report some reviewed issues, but only when the target and check are explicit. Performance drops when targets are hidden, the check scope broadens, or a complete issue list is required. Failures come mainly from acquiring page and interaction evidence and linking it to the right targets, not from missing accessibility-rule knowledge.",
+  "notes": [
+    "The diagnostics cover narrow subsets and single models (GPT-5.2 for enriched information, GPT-5.5 for WAI reference and step budget), so the bottleneck claim generalizes beyond them only by inference.",
+    "The enriched-information probe also flags candidate targets, so its gains mix evidence acquisition with target identification and do not separate the two.",
+    "The conclusion says agents struggle to avoid unsupported reports, but GPT-5.2 and GPT-5.5 score 0.83 to 1.00 on no-issue controls. Only Kimi-K2.6 on Focus and Keyboard shows notable over-reporting.",
+    "Selected-issue, issue-list, and no-issue results use different metrics and denominators, so cross-metric comparisons are descriptive. The authors also decline to rank models.",
+    "The benchmark covers four WebArena applications and four Assessment categories, and only browser-use is evaluated."
+  ]
+}

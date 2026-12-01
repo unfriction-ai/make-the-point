@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.34142, Reproducer Synthesis for AI-Reported Bugs in the Linux Kernel (ReproCue)"
+  },
+  "scqa": {
+    "situation": "AI review tools such as Sashiko flag suspected bugs in Linux kernel patches as textual reports that maintainers must judge.",
+    "complication": "Without a runnable proof-of-concept, maintainers must verify each report by hand, and many reports go unanswered; existing fuzzers and agents rarely produce a matching PoC.",
+    "question": "How can AI kernel reviews be made actionable by automatically synthesizing valid, runnable PoCs?",
+    "answer": "AI kernel reviews should ship with a runnable PoC, and ReproCue can synthesize one by following reproduction finite-state machines learned per subsystem and split between a PoC agent and an environment agent."
+  },
+  "governingThought": "AI kernel reviews should ship with a runnable PoC, and ReproCue can synthesize one by following reproduction finite-state machines learned per subsystem and split between a PoC agent and an environment agent.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Text-only AI reviews leave maintainers with unverified claims they struggle to act on.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Maintainers are overloaded and respond to few reports.",
+          "role": "evidence",
+          "support": [
+            "55.29% of kernel patches received no response over the past year.",
+            "Sashiko review emails receive replies in only 21.2% of cases."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Text-only reviews are sometimes wrong, so maintainers cannot simply trust them.",
+          "role": "evidence",
+          "support": [
+            "An evaluation of 48 review threads found 16 incorrect reviews."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Synthesizing a valid PoC is hard because the trigger sequence and the execution environment depend on each other.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Existing fuzzers and agents do not close the review-to-PoC gap.",
+          "role": "evidence",
+          "support": [
+            "Directed fuzzing triggers 27 crashes on 100 reviews but matches the reviewed failure in only 9.",
+            "The re-implemented agentic reproducer K-Repro matches 10, and Claude Code matches 13."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A kernel build and a valid BPF operation sequence must be right together, as the BPF kfunc example shows.",
+          "role": "example",
+          "support": [
+            "Without the right kernel build the BTF ID cannot be resolved; without valid BPF operations the verifier rejects the program.",
+            "Claude Code gets stuck in a repetitive loop on this case."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Learned per-subsystem FSMs and a two-agent split each contribute to reliable PoC generation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "FSMs distilled from replayed historical bugs guide trigger construction.",
+          "role": "evidence",
+          "support": [
+            "317 successful trajectories from 806 historical bugs were used to induce the FSMs.",
+            "Removing the FSMs drops matched PoCs from 49 to 14; keeping only review knowledge gives 21."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A dedicated environment agent makes the trigger executable and coordinates rebuilds.",
+          "role": "evidence",
+          "support": [
+            "Removing environment tools drops matched PoCs from 49 to 11.",
+            "A single flat agent with all tools gets 20 at 380 steps and $0.327 per case, against 136 steps and $0.210 for the full system."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "ReproCue beats the baselines and makes AI reviews more actionable for maintainers.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "On 100 recent AI reviews ReproCue produces far more matching PoCs.",
+          "role": "evidence",
+          "support": [
+            "ReproCue matches 49 of 100, against 10 for K-Repro and 9 for SyzDirect.",
+            "94.2% of its triggered crashes match the review."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "On 100 known bugs ReproCue also leads.",
+          "role": "evidence",
+          "support": [
+            "It verifies 64 of 100 (34 Syzbot, 30 CVE), against 44 for K-Repro and 29 for SyzDirect."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Maintainers confirm PoC-backed reports at a much higher rate than text-only reviews.",
+          "role": "evidence",
+          "support": [
+            "Maintainers replied to 35 of 49 submitted PoC reports and confirmed 34 (69.4%), against 9.3% confirmation for Sashiko reviews."
+          ],
+          "evidenceGap": "The comparison is observational. Only reports with generated PoCs were submitted, the 49 were not sampled like the Sashiko emails, and the authors chose which reviews to send, so the gap cannot be credited to the PoC alone."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The K-Repro baseline is a re-implementation by the authors, since the original is not public.",
+    "Matching a crash to a review is checked by the authors by hand, and the paper admits errors are possible.",
+    "Evaluation uses two cheap base models and mainly crash-type bugs; the paper itself lists this as limiting external validity.",
+    "The paper quotes 71.4% as a positive-response rate and 69.4% as a confirmation rate; the tree uses the confirmation figure."
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.18573, LoopSkill: evidence-bound lifecycle control and the safety-liveness tradeoff in coding agents."},
+  "scqa": {
+    "situation": "Coding agents edit code, run tests, review their own work and announce completion in one conversation, which blurs doing work with authorizing a lifecycle transition.",
+    "complication": "A control plane that rejects ambiguous evidence is safe but may be unusable, and the evaluated integration was tested under a fixed budget in an exploratory, truncated study.",
+    "question": "Does LoopSkill's evidence-bound control plane work as an operational system for coding agents?",
+    "answer": "LoopSkill enforces meaningful identity-bound evidence boundaries, but as evaluated it was not live enough to close workflows or match baseline efficacy, so deterministic protocol mechanics should move from the model into the runtime."
+  },
+  "governingThought": "LoopSkill enforces meaningful identity-bound evidence boundaries, but as evaluated it was not live enough to close workflows or match baseline efficacy, so deterministic protocol mechanics should move from the model into the runtime.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The implementation contains identity-bound, fail-closed checks.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Source inspection shows explicit version, artifact/report-binding, role-dispatch, outbox and heartbeat precondition checks.", "role": "evidence", "support": ["Only the State Gateway mutates canonical state, and rejected requests are meant to leave state unchanged."]},
+        {"id": "K1.2", "claim": "Observed executions were rejected for stale, malformed, mismatched, duplicate or unauthorized evidence.", "role": "evidence", "support": ["The aggregate terminal-reason inventory contains such labels.", "The data has no false-accept rate, no attempted-invalid-promotion denominator, and no before/after state receipts."], "evidenceGap": "Rejection labels do not show that every rejection preserved canonical state or that no unsupported promotion was accepted, and a rejection may reflect a usability defect rather than a security boundary."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Under a common 1,800-second budget, LoopSkill's artifact efficacy was lower than the baselines.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "B3 solved fewer tasks than B2 and B0.", "role": "evidence", "support": ["Blind success was 7/19 for B3, 11/19 for B2 and 14/20 for B0.", "Across 18 B3-B2 pairs the risk difference was -0.222, bootstrap interval [-0.444, -0.056], exact McNemar p = 0.125; B3-B0 was -0.316 with p = 0.03125."]},
+        {"id": "K2.2", "claim": "These differences are descriptive, not confirmatory.", "role": "rebuttal", "support": ["The 140-cell plan was truncated to 20 tasks and 60 cells after interim outcomes were visible.", "Condition order was deterministic and platform memory was enabled, so carryover is possible."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Workflow liveness failed: no scored B3 run finalized.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "None of 19 scored B3 workflows reached FINALIZATION_ACKED, although 7 artifacts passed the blind Oracle.", "role": "evidence", "support": ["Closure was 0/19, so liveness and efficacy diverged."]},
+        {"id": "K3.2", "claim": "The failures cluster at boundaries where the model had to translate identifiers and digests into exact requests.", "role": "reason", "support": ["Post-hoc taxonomy of the 19 failures: artifact/report 8, initialization/identity 6, transport/recovery 3, bootstrap/policy 2."], "evidenceGap": "The taxonomy was built after seeing outcomes, is not causal, and may merge distinct root causes; the claim that the model was the cause is the author's interpretation."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Deterministic protocol mechanics should move from the model into the runtime while strictness is kept.",
+      "role": "reason",
+      "support": ["The runtime would derive digests, canonical paths, media types, state versions and identities, reconcile task creation, and return structured recovery outcomes."],
+      "evidenceGap": "This is a design proposal; the paper did not implement or test the redesigned system."
+    }
+  ],
+  "notes": [
+    "The study covers one integration, one host, one SWE-bench Lite subset and a 30-minute budget, so it says nothing about long-horizon work or comparative superiority.",
+    "No token or monetary cost ledger exists, so the cost axis is only partly measured."
+  ]
+}

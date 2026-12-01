@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.21407, Harness Leverage Across Model Size: abstract, introduction, results, conclusion."},
+  "scqa": {
+    "situation": "Small local models of 0.75B to 4.7B run on one consumer card inside harnesses that were written for strong models.",
+    "complication": "Harness studies fix the model and model studies fix the harness, so nobody knows how much harness leverage depends on model size.",
+    "question": "What does a completion-controlling harness add for small local models, where does the advantage come from, and does it change with size?",
+    "answer": "A harness decides whether a small local model leaves any work on disk: the completion-controlling harness Mingbird leads at every size, but the lead is a progress effect and not the completion gate, and four rungs cannot say whether it grows or shrinks with size."
+  },
+  "governingThought": "A harness decides whether a small local model leaves any work on disk: the completion-controlling harness Mingbird leads at every size, but the lead is a progress effect and not the completion gate, and four rungs cannot say whether it grows or shrinks with size.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Mingbird beats the four third-party harnesses at every model size.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Mingbird has the highest mean artifact score at each of the four sizes.",
+         "support": ["Deployment-reading means for Mingbird are 0.664, 0.593, 0.762 and 0.968 at 0.75B, 1.9B, 3.7B and 4.7B.", "At 3.7B pi draws level, with a paired gap of 0.005 whose interval includes zero."]},
+        {"id": "K1.2", "role": "evidence", "claim": "The paired contrasts mostly resolve, though only two of the four pre-registered ones survive Holm correction.",
+         "support": ["Thirteen of sixteen paired intervals exclude zero under the deployment reading, with leads from 0.075 to 0.819.", "Against goose, the 0.75B contrast has adjusted p = 0.0067 and the 4.7B contrast 0.0410; the 3.7B contrast is adjusted 0.080."]},
+        {"id": "K1.3", "role": "evidence", "claim": "The paired contrast repeats even though absolute levels do not.",
+         "support": ["At 0.75B Mingbird's own mean was 0.664, 0.503 and 0.431 across three collections, while the gap to goose was +0.508 and +0.476.", "At 4.7B the goose gap was +0.250 and then +0.256."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "The advantage is a progress effect, not the completion gate the harness was built around.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "Disabling all six executable checks changes the score very little.",
+         "support": ["The mean moves by +0.080, +0.117, +0.003 and −0.004 at the four sizes, and every interval includes zero.", "The point estimate of the gate's share of the lead is 16% at 0.75B, 53% at 1.9B and under 2% at the two upper rungs."]},
+        {"id": "K2.2", "role": "evidence", "claim": "The gate acts only at 1.9B, where it prevents empty runs.",
+         "support": ["At 1.9B the full arm leaves no artifact on 0 of 18 tasks and the guards-off arm on 3.", "At 0.75B the counts are 7, 6 and 6, and at 3.7B and 4.7B they are 1, 1, 1 and 0, 0, 0."]},
+        {"id": "K2.3", "role": "evidence", "claim": "Removing one repeat-blocking rule alone costs far more than the whole gate.",
+         "support": ["Removing that rule and nothing else costs 0.411 at 0.75B.", "Eight of eighteen tasks turn from an artifact into an empty directory."]},
+        {"id": "K2.4", "role": "evidence", "claim": "Small models stall by repeating a failing shell call until the context fills.",
+         "support": ["At 0.75B pi leaves nine empty cells and every one carries the same shell error.", "The same model completes the same task in Mingbird once the repeat is interrupted and the context reset."],
+         "evidenceGap": "The paper says the design does not separate the tool surface that triggers the failing call from the rule that blocks the repeat, and a tool-surface ablation is left to a later study."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Scoring the process instead of the artifact credits work that was never written.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Many runs exit normally while leaving none of their declared artifacts.",
+         "support": ["Of 357 usable cells, 127 leave no declared artifact.", "Eighty-five of those 127 exit normally, and 40 of the 85 record no error line.", "The empty-cell rate runs from 6% for Mingbird to 69% for mini-swe-agent."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Four rungs cannot settle whether harness leverage grows or shrinks with model size.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "A floor arm that fails at every size manufactures a rise in the span.",
+         "support": ["The five-arm span slope is +0.198 with an interval of [−0.078, +0.476].", "Dropping mini-swe-agent, whose reply contract rejects every small model, leaves a slope of +0.011 [−0.302, +0.257]."]},
+        {"id": "K4.2", "role": "evidence", "claim": "A ceiling at the top manufactures a decline in the winner's margin.",
+         "support": ["The margin over the best baseline is 0.461, 0.246, −0.061 and 0.071, a slope of −0.591.", "pi climbs from 0.172 to 0.893 while Mingbird goes from 0.664 to 0.968, and Mingbird and goose both reach 1.000 on eight of eighteen tasks at 4.7B."]},
+        {"id": "K4.3", "role": "evidence", "claim": "A single cross-family rung in the middle manufactures a peak.",
+         "support": ["The 3.7B rung is Granite, not Qwen, and there pi draws level with Mingbird.", "Within the Qwen family the gap to goose is 0.508, 0.231 and 0.245, a level difference whose quadratic test does not prefer a curve to a line (p = 0.572)."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The authors wrote Mingbird, one of the five harnesses compared, and the paper's own declaration lists this as a competing interest.",
+    "The paper's conclusion names an author-written task suite, a single Windows host and no repeated runs per cell as limits on the results.",
+    "Eighteen tasks per cell give a minimum detectable effect of 0.22 to 0.39, so the smaller leads are near the edge of what the design can detect.",
+    "The ladder does not hold quantization constant: the two smallest rungs run at Q8_0 and the others at Q4_K_M. The paper's Section 4.7 tests this, but this tree does not cover it because I did not read that section."
+  ]
+}

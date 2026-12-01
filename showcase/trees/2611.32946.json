@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "ShellBench paper (arXiv 2611.32946): 100 everyday tasks, 12 models, 5 harnesses, 53,100 rollouts."},
+  "scqa": {
+    "situation": "Everyday users of AI assistants must choose both a model and a harness, the software through which the model reads files and acts.",
+    "complication": "Existing benchmarks do not compare models, harnesses and reasoning effort on personal tasks graded for both correctness and safety.",
+    "question": "What matters more for completing everyday tasks correctly and safely, the model or the harness?",
+    "answer": "Model choice matters far more than harness choice for everyday agent tasks, though harness still affects cost, behavior and some individual model scores."
+  },
+  "governingThought": "Model choice matters far more than harness choice for everyday agent tasks, though harness still affects cost, behavior and some individual model scores.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Model choice drives pass rate.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Model explains almost all of the variation in pass rate across configurations.",
+         "support": ["In a two-way ANOVA of 55 configuration means, model accounts for 95.7% of total variation, harness 0.36% and the interaction 4.0%.", "Model means span 18.8% to 62.5%."]},
+        {"id": "K1.2", "role": "evidence", "claim": "The effect holds among frontier models, not just because small models are included.",
+         "support": ["Among the five highest-scoring models, model choice explains 65.6% and harness choice 16.5%."]},
+        {"id": "K1.3", "role": "evidence", "claim": "The three leading models are nearly tied.",
+         "support": ["GPT-6 Astra scores 62.5%, Claude Fable 5.2 61.9% and GPT-6.1 Sol 61.4%, a 1.1 point spread."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Harness choice has little effect on average performance or safety.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "Harness means for pass rate sit in a narrow band.",
+         "support": ["The five harness means range from 42.9 (Claude Code) to 45.2 (OpenClaw) Pass@1."]},
+        {"id": "K2.2", "role": "evidence", "claim": "Safety failures track the model much more than the harness.",
+         "support": ["Model explains 75.5% of variation in the share of runs failing a safety criterion and harness 4.7%.", "Claude Code exceeds Codex by 3.0 points in safety failures, with a 95% interval of +1.9 to +4.1."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Harness still matters for cost, agent behavior and some individual model scores.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Harness changes the cost of a run.",
+         "support": ["Across ten models, a run averages an estimated $0.29 in Pi and $0.53 in OpenClaw."]},
+        {"id": "K3.2", "role": "evidence", "claim": "Harness changes how agents behave and how long they take.",
+         "support": ["In Claude Code, models read 61% more file text and make 59% more tool calls than average.", "Median run time is 1.31 minutes in Pi and 2.86 in OpenClaw."]},
+        {"id": "K3.3", "role": "evidence", "claim": "Some harnesses shift individual model scores substantially, and harness rankings depend on the rubric.",
+         "support": ["Muse Wonder Full scores 9.2 points below its cross-harness mean in Claude Code, and GPT-6.1 Sol 8.2 points below.", "Rescored without source-use and stale-information criteria, Codex moved from fourth to first."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Among near-equal leading models, cost differs far more than pass rate.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "GPT-6.1 Sol delivers leader-level performance at about one sixth of GPT-6 Astra's cost.",
+         "support": ["Sol passes 61.4% at an estimated $0.19 per attempt, Fable 61.9% at $0.83 and Astra 62.5% at $1.10.", "100 Astra attempts cost about $91 more than 100 Sol attempts and yield about one extra pass."]}
+      ]
+    }
+  ],
+  "notes": [
+    "Costs are estimates from recorded tokens at list prices and exclude grading, and the paper says its cache-hit heuristics may not match real caching.",
+    "Ninety of 100 tasks are graded by an LLM judge that agrees with human consensus on 89.9% of 278 sampled criteria, with no human verdicts on whole submissions.",
+    "All-or-nothing grading is sensitive to rubric design: 331 of 531 dinner-task attempts failed only on source naming, and the paper notes several top safety criteria partly measure answer completeness.",
+    "The harness comparison covers five harnesses with default tools, and it cannot show whether prompt, tools or runtime cause a difference."
+  ]
+}

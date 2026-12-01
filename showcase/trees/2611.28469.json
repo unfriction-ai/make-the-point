@@ -1,0 +1,34 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"ICSE 2027 paper 'Automated Safety Analysis for Agentic Workflows' (APSIS), main text; appendices not read."},
+"scqa":{
+"situation":"LLM applications are built as agentic workflows that call tools, APIs and code, so a logic flaw in the wiring can trigger destructive real-world actions.",
+"complication":"Such workflow bugs have already caused severe harm, and the authors know of no tool that validates workflow logic across frameworks before execution.",
+"question":"How can workflow bugs be detected statically, across frameworks, before deployment?",
+"answer":"APSIS, a static analyzer that lifts workflows from many frameworks into a behaviorally annotated IR and matches declarative bug patterns against it, detects workflow bugs before deployment that existing tools miss."},
+"governingThought":"APSIS, a static analyzer that lifts workflows from many frameworks into a behaviorally annotated IR and matches declarative bug patterns against it, detects workflow bugs before deployment that existing tools miss.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Existing tools cannot validate agentic workflow logic before deployment.","role":"reason","children":[
+ {"id":"K1.1","claim":"Framework-native validators catch none of the benchmark bugs and serve only one framework each.","role":"evidence","support":["All 135 buggy workflows pass native validation (R=0.00).","Native validators do not check single-branch routes, concurrent state merges, or role capabilities."]},
+ {"id":"K1.2","claim":"General-purpose static analyzers recover few workflow bugs.","role":"evidence","support":["Standard CodeQL queries reach recall of about 0.07.","A custom CodeQL extension that parses exported graphs reaches recall of 0.17, covering only topological flaws."]},
+ {"id":"K1.3","claim":"LLM judges and runtime guardrails are unreliable or too late.","role":"evidence","support":["LLM judges reach recall of 0.77–0.88 but false-positive rates of 0.49–0.67.","Requiring the correct defect category roughly halves LLM recall to 0.39–0.44.","Dynamic guardrails intervene only during or after execution."]}]},
+{"id":"K2","claim":"Workflow bugs are harmful, recurring, and mostly invisible to topology alone.","role":"reason","children":[
+ {"id":"K2.1","claim":"Workflow logic flaws have already caused severe real-world harm.","role":"evidence","support":["Devin lacked a halting condition and looped for over a day, draining compute and API budgets.","A Cursor agent with an over-privileged credential and no human confirmation wiped a production database and its backups.","A runaway multi-agent loop produced a $47,000 API bill against an expected $50."]},
+ {"id":"K2.2","claim":"Roughly three quarters of workflow bugs are behavioral and need step-level semantics to detect.","role":"evidence","support":["From 861 issue reports across 13 frameworks, 783 were workflow bugs.","Roughly 25% were structural and 75% behavioral."]}]},
+{"id":"K3","claim":"A framework-neutral behavioral IR plus a declarative bug language makes cross-framework static detection possible.","role":"reason","children":[
+ {"id":"K3.1","claim":"The IR annotates steps and edges with behavioral labels, so it captures semantics beyond graph topology.","role":"reason","support":["Labels cover mandatory or defaulted inputs, step roles, and channel reducers that merge concurrent writes.","Twelve detectors in six categories query these labels as well as topology."]},
+ {"id":"K3.2","claim":"Because the IR is framework-neutral, one suite of checks serves all frameworks and a new framework needs only a front-end.","role":"reason","support":["A missing state reducer in LangGraph and an early-firing join in Flowise are the same non-interference violation.","Front-ends cover over 150 builder APIs and node types across six frameworks."],"evidenceGap":"The paper asserts that one front-end suffices for a new framework but shows it for only six frameworks and reports no effort for adding one."},
+ {"id":"K3.3","claim":"Declarative bug patterns pinpoint the responsible step and let developers add new failure modes as rules.","role":"reason","support":["Each pattern is a Horn clause whose head binds the witness IR element held responsible for the flaw."],"evidenceGap":"No new rule added by a developer is demonstrated, so extensibility is asserted rather than shown."}]},
+{"id":"K4","claim":"APSIS detects workflow bugs accurately, quickly, and in real projects.","role":"reason","children":[
+ {"id":"K4.1","claim":"On the benchmark suite APSIS has high precision and recall and beats every baseline.","role":"evidence","support":["Precision is 0.91, recall 0.84, F1 0.87, and false-positive rate 0.08 on 135 buggy workflows with their fixes.","APSIS beats the strongest baseline by 0.18 F1.","Median analysis time is 0.7 s per workflow."]},
+ {"id":"K4.2","claim":"Behavioral checks are what make the difference.","role":"evidence","support":["Structural-only patterns reach recall of 0.50; adding behavioral patterns raises it to 0.84.","Behavioral patterns detect 46 additional bugs."]},
+ {"id":"K4.3","claim":"APSIS finds previously unknown bugs in deployed projects.","role":"evidence","support":["It found 36 previously unknown bugs across 21 repositories.","Maintainers fixed 33 and confirmed 3."]}]}
+],
+"notes":[
+"The claim that no existing tool validates workflow logic is hedged by the authors with 'to our knowledge'.",
+"The benchmark comes from the same 861-report corpus used to derive the taxonomy and detectors, so it may favor APSIS; the 31 design reports were chosen for popularity and diversity.",
+"Category labels were assigned by three graduate students; the benchmark covers six of the 13 surveyed frameworks.",
+"The authors extended the baselines themselves, including a custom CodeQL analyzer, and chose the LLM-judge prompt.",
+"Appendices, including the full list of 36 bugs, were not read."
+]}

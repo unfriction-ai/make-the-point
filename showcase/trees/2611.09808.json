@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Segal et al., Agents on the Patch Path (arXiv 2611.09808): abstract, RQ1 results, discussion, threats, conclusion."
+  },
+  "scqa": {
+    "situation": "Coding agents increasingly create and maintain production software, and GitHub Security Advisories link to the commits that fix vulnerabilities.",
+    "complication": "Little is known about agent involvement in real security remediation, and Git metadata is self-declared and can collide with human names.",
+    "question": "Are AI coding agents visible on the path from a security fix to a reviewed advisory, and does that change review speed?",
+    "answer": "Coding agents are visibly associated with hundreds of reviewed security advisories, but the evidence shows candidate involvement rather than verified authorship, and it does not show faster review."
+  },
+  "governingThought": "Coding agents are visibly associated with hundreds of reviewed security advisories, but the evidence shows candidate involvement rather than verified authorship, and it does not show faster review.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Agent evidence is visible at scale in advisory-referenced commits and is growing.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Most candidates carry direct attribution rather than only repository artifacts.",
+          "role": "evidence",
+          "support": [
+            "Of 469 valid advisories across 189 repositories, 448 (95.5%) have direct attribution and 21 rest only on instruction or configuration artifacts.",
+            "The commit-message rule supports 447 advisories and the bot-identity rule four."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Claude is the most frequent tool family.",
+          "role": "evidence",
+          "support": [
+            "Claude appears in 306 of 448 direct-attribution advisories (68.3%), Copilot in 57 and Cursor in 42."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The candidates' share of all advisories rose faster than total advisory volume.",
+          "role": "evidence",
+          "support": [
+            "The share rose from 0.05% in 2024 to 1.0% in 2025 and 4.1% in 2026, and reached 6.4% to 9.9% from July to September 2026."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "The candidates include high- and critical-severity vulnerabilities.",
+          "role": "evidence",
+          "support": [
+            "200 advisories were high severity and 49 critical."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The evidence supports candidate involvement, not verified agent authorship.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The attribution signals are weak proof of who wrote the fix.",
+          "role": "evidence",
+          "support": [
+            "Git author, committer and co-author fields are unauthenticated, so a trailer can be spoofed, omitted or added later by a human.",
+            "Instruction files show repository readiness, not that an agent wrote the security fix."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Name collisions and link ambiguity can produce false candidates.",
+          "role": "evidence",
+          "support": [
+            "29 advisories were removed after human-name collisions, including a Devin collision.",
+            "An advisory reference may point to a release, test, merge or backport rather than the patch commit."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The corpus is a lower bound on agent participation.",
+          "role": "evidence",
+          "support": [
+            "The rules favor precision, and an agent contribution may leave no detectable signal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Candidate advisories are not reviewed faster once route and calendar are controlled.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Against same-month advisories the difference is unclear.",
+          "role": "evidence",
+          "support": [
+            "Mean lag was 21.95 days against 19.45 days, and route mix was similar (82.5% versus 80.1% GRA-linked).",
+            "Route composition explained +0.03 days and within-route timing +2.47 days, an interval including zero."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The lower mean against the historical cohort comes mostly from route composition and calendar change.",
+          "role": "evidence",
+          "support": [
+            "The mean was 13.28 days lower than 35.23 days, with -7.84 days from route composition and -5.44 days from within-route timing.",
+            "The within-route part comes from the historical extreme tail and reverses sign when lags are capped.",
+            "Only 44.3% of historical advisories were GRA-linked."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Within each route, candidates have a higher median lag than both reference groups.",
+          "role": "evidence",
+          "support": [
+            "On the GRA route the median is 7.4 days against 6.0 same-month and 0.4 historical; on the NVD-first route 12.0 against 7.4 and 1.1."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Review lag rose platform-wide in 2026, plausibly from a throughput constraint.",
+          "role": "evidence",
+          "support": [
+            "The median lag from repository advisory to review rose from 0.4 days in January 2026 to 5.7 in May and 41.4 in September.",
+            "GitHub reported inbound advisory volume rose sharply, with 1,560 reviewed advisories in May alone."
+          ],
+          "evidenceGap": "The authors say public timestamps cannot identify the cause; the throughput account is consistent with the trend but untested."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The study is observational; 431 of 469 candidates were published in 2026 while the historical comparison ends in August 2025, and project-composition confounding is not removed.",
+    "Tool-family frequencies reflect both use and observability and should not be read as market share."
+  ]
+}

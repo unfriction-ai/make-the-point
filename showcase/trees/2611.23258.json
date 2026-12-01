@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "EnvAgent: Multi-Agent Approach to Building Science Environments in the Clouds (arXiv 2611.23258), full paper text."
+  },
+  "scqa": {
+    "situation": "AI agents need a correctly configured execution environment to run repository code, and that environment is usually supplied by hand-maintained Dockerfiles and setup scripts.",
+    "complication": "Repository requirements are scattered, incomplete and inconsistent, general-purpose code agents struggle with them, and a Docker image that builds and starts can still be wrong.",
+    "question": "How can repository-level Docker environments be built automatically and judged reliably?",
+    "answer": "Environment-specific multi-agent orchestration, scored with a rubric-based benchmark, substantially improves automated repository-level Docker environment construction over general-purpose code agents."
+  },
+  "governingThought": "Environment-specific multi-agent orchestration, scored with a rubric-based benchmark, substantially improves automated repository-level Docker environment construction over general-purpose code agents.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Environment construction combines a stable operational structure with repository-specific decisions, so selective specialization fits it better than a generic or fully specialized agent.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Stable operations such as workspace setup, Docker execution, log capture and state tracking can be deterministic utilities that save tokens.",
+          "role": "evidence",
+          "evidenceGap": "The paper asserts the token saving and reports no ablation that removes the deterministic utilities."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Dependency inference, planning and failure diagnosis need contextual LLM reasoning, so coordinated agents handle them.",
+          "role": "evidence",
+          "evidenceGap": "The paper gives no ablation of the agent roles, so the evidence does not show that the multi-agent split causes the gains."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "EnvAgent builds many more executable environments than Codex and Claude Code under matched models.",
+      "role": "reason",
+      "support": [
+        "Averaged over four matched model settings, EnvAgent builds 43.5 of 54 executable environments against 23.5 for the baselines.",
+        "EnvAgent's executable rates range from 66.7% to 90.7%, while the baselines' range from 37.0% to 51.9%.",
+        "In each matched pair EnvAgent leads: 48 vs 21 with gpt-4.1, 36 vs 28 with gpt-4.1-mini, 49 vs 25 with claude-opus-4, and 41 vs 20 with claude-haiku-3.5."
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The constructed environments also score far higher on the end-to-end composite that combines executability and rubric satisfaction.",
+      "role": "reason",
+      "support": [
+        "EnvAgent averages a composite score of 62.02 against 24.19 for the baselines across the four matched settings.",
+        "The lead holds in every pair: 26.15 to 70.07 with gpt-4.1, 22.31 to 53.41 with gpt-4.1-mini, 30.10 to 74.01 with claude-opus-4, and 18.21 to 50.59 with claude-haiku-3.5.",
+        "EnvAgent's weakest configuration among seven models scores 42.25, above the strongest baseline at 30.10."
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "A declarative, human-curated rubric benchmark is needed because building and starting a container does not show that the environment is correct.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "A Docker image can build and start while holding the wrong dependency version, missing an executable, or silently skipping tests.",
+          "role": "evidence",
+          "evidenceGap": "The paper describes these failure modes as illustrations and reports no measured rate of images that build yet fail the rubric."
+        },
+        {
+          "id": "K4.2",
+          "claim": "EnvBench scores environments consistently by applying 2,108 weighted checks from seven reusable primitives, whatever implementation produced the environment.",
+          "role": "evidence",
+          "support": [
+            "The benchmark covers 54 repositories: 21 from Chameleon Trovi and 33 from Multi-SWE-bench, in seven languages.",
+            "Checks are split into Structure (579), Configuration (863), Functionality (665) and one Integration probe."
+          ],
+          "evidenceGap": "The authors curated the rubrics by hand, and the paper reports no inter-rater agreement and no test that functionally equivalent environments get equal scores."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The gains cost more compute, since EnvAgent uses 2 to 10 times the tokens of the baselines.",
+      "role": "rebuttal",
+      "support": [
+        "The introduction states that the gains require 2 to 10 times greater token consumption.",
+        "The paper attributes the extra cost to the plan, execute, feedback and revise loop with multi-round error localization and Dockerfile repair."
+      ]
+    }
+  ],
+  "notes": [
+    "The baselines run deliberately cheap, older models (claude-opus-4, claude-haiku-3.5, gpt-4.1, gpt-4.1-mini), so the margins may not carry over to current frontier models. The authors say as much.",
+    "The comparison covers only two general-purpose baselines. The authors know of no agent specialized in end-to-end environment construction.",
+    "The composite score multiplies success rate by rubric score among executable runs, and the partial-credit value for warnings is never stated.",
+    "The same authors built both EnvAgent and the benchmark that scores it, which is a conflict risk that the paper does not discuss.",
+    "The benchmark covers single-container Dockerfiles only, and the cloud hardware-provisioning study is preliminary and excluded from the main comparison.",
+    "The key line separates mechanism, construction success, environment quality, measurement and cost. Only the first and fourth reasons lack direct outcome evidence."
+  ]
+}

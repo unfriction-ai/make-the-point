@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Survey of AIOps to agentic service operations: capability, operational authority, and evaluation evidence (arXiv 2611.21620)."
+  },
+  "scqa": {
+    "situation": "AIOps research has produced effective detectors, localizers, and diagnostic models, and language-model agents can now select evidence, invoke tools, and propose or execute mitigation.",
+    "complication": "Existing surveys organize work by task, modality, or technique, which says what a method predicts but not which decisions it may make or which evidence justifies that authority.",
+    "question": "How should agentic service operations be assessed, and how much authority do current systems' evaluations justify?",
+    "answer": "Agentic service operations should be assessed by the authority a system exercises and the evidence grade of its evaluation, not by capability alone; current evidence supports only copilot and read-only roles, so authority should be raised step by step through a four-plane architecture, an evaluation ladder, and a controlled adoption path."
+  },
+  "governingThought": "Agentic service operations should be assessed by the authority a system exercises and the evidence grade of its evaluation, not by capability alone; current evidence supports only copilot and read-only roles, so authority should be raised step by step through a four-plane architecture, an evaluation ladder, and a controlled adoption path.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Capability-centered taxonomies and metrics miss which decisions a method may make and what evidence justifies that authority.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Existing surveys classify by task, data modality, or model family, so they do not separate recommending a diagnosis, gathering new evidence, and changing production state.",
+          "role": "evidence",
+          "support": [
+            "The survey names four gaps in prior reviews: isolated topics, no authority distinction, little attention to tool interfaces, permissions, verification and rollback, and metrics unrelated to the authority exercised.",
+            "Its comparison table marks authority and evidence grade as not primary concerns for the representative prior surveys."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Offline accuracy or sandbox success can be mistaken for evidence of production autonomy.",
+          "role": "evidence",
+          "support": [
+            "In OpenRCA 2.0, 76.0% correct-service accuracy falls to 61.5% for a verified path and 20.7% for the complete root-cause set.",
+            "ORCA-bench reports hallucinated causes in up to 40% of cases.",
+            "OpenRCA reports a best solve rate of 11.34% on 335 failures."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "An audit of 22 language-model-enabled systems shows that evaluated authority is low and that evidence thins as authority rises.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Most audited systems remain copilots or read-only investigators.",
+          "role": "evidence",
+          "support": [
+            "Fourteen systems are at L1 copilot level, six at L2 read-only investigation, none at supervised L3, and two at L4 bounded closed loop.",
+            "No audited system is evaluated at learning, and diagnosis accounts for 12 systems."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The two systems with write authority work inside constrained envelopes and carry no controlled production-outcome evidence.",
+          "role": "evidence",
+          "support": [
+            "Nissist is supported by a user study with 20 on-call engineers and five incidents, with no rollback analysis or controlled production outcome.",
+            "STRATUS is supported by interactive benchmarks, and its conditional guarantee is not measured in production.",
+            "The only E4 result in the broader literature reviewed is Narya's bounded preventive mitigation, which is not a language-model system."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Evidence thins as authority rises because executed actions expose production to the error being measured.",
+          "role": "reason",
+          "support": [
+            "Narya's fifteen-month comparison and SCELM's eleven-month operational record approach outcome evidence by constraining the action or decision space."
+          ],
+          "evidenceGap": "The audit shows the pattern but not the cause. The exposure-to-error explanation is the authors' interpretation, and the two examples cited show constraint, not that exposure is what limits evidence."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Authority can be defined by evaluated behavior and gated by an architecture, evidence grades, and an evaluation ladder.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Autonomy is an authority property, set by the strongest behavior a system performs without a new human decision, not by model size, fluency, or agent count.",
+          "role": "reason",
+          "support": [
+            "Five authority levels, L0 to L4, are each tied to permitted behavior, human responsibility, and minimum assurance.",
+            "Multi-model or multi-agent pipelines that neither choose new observations nor act, such as TrioXpert, mABC, and ThinkFL, stay at L1 in the audit.",
+            "Agentless pipelines can match or exceed agent scaffolds at lower cost."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A four-plane reference architecture (evidence, cognitive, tool, assurance) locates where an operational agent can fail and contains each failure.",
+          "role": "reason",
+          "support": [
+            "Weak grounding yields claims from mismatched entities or time windows, weak hypothesis management locks in an early explanation, unmediated tools bypass policy and audit, and weak assurance turns a wrong diagnosis into an unsafe change.",
+            "The architecture was derived from tool-augmented RCA, SOP-guided diagnosis, runbook assistance, and interactive evaluation environments."
+          ],
+          "evidenceGap": "By the survey's own grading the architecture is a design proposal and no evaluation of it is reported, so the claim that it contains these failures is untested."
+        },
+        {
+          "id": "K3.3",
+          "claim": "An evaluation ladder keeps claims within the rung actually evaluated.",
+          "role": "reason",
+          "support": [
+            "Static datasets, historical replay, interactive sandbox, shadow mode, and canary production each state what they can and cannot establish.",
+            "Only a prospective canary or production comparison that measures recovery and adverse effects establishes an outcome."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "A controlled adoption path can raise authority safely by starting with verifiable evidence and narrow, reversible actions.",
+      "role": "reason",
+      "support": [
+        "RCACopilot deployed information collection before introducing an LLM, and Groot relied on a maintainable event graph.",
+        "Narya follows the rule of a frequent, reversible, testable first action target, with a bounded mitigation set and nine production experiments."
+      ],
+      "evidenceGap": "The staged path from replay to shadow mode to canary to bounded loop is the authors' proposal. The cited systems illustrate single steps, and no study is reported that follows the whole path."
+    }
+  ],
+  "notes": [
+    "The corpus is curated by the authors and the audit covers 22 systems, so the audit counts describe that selection and not the whole field.",
+    "K3 and K4 overlap somewhat, since the ladder underlies both the gating and the adoption path.",
+    "The authority levels and evidence grades are the authors' own definitions, and the findings are expressed in them."
+  ]
+}

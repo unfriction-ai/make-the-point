@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.21957, Operating an Agent-Driven Dataset Factory: Discovery, Construction, and Public Release"
+  },
+  "scqa": {
+    "situation": "Turning public data into prediction datasets requires connecting source discovery, task definition, construction, and distribution.",
+    "complication": "Automating a single step leaves the steps unconnected, and automated acceptance can pass a task whose construction contradicts its declared population.",
+    "question": "Can an agent-driven factory run source-to-release dataset publication at low cost, and what checks does it need?",
+    "answer": "A bounded model plus deterministic controller design published 14 datasets at about $2.74 each, but task meaning needs its own review separate from successful execution and consumer use."
+  },
+  "governingThought": "A bounded model plus deterministic controller design published 14 datasets at about $2.74 each, but task meaning needs its own review separate from successful execution and consumer use.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The factory ran source-to-release continuously at low recurring cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "It published and verified 14 datasets in a short window.",
+          "role": "evidence",
+          "support": [
+            "Fourteen releases were published and anonymously verified on both platforms in 81.53 hours.",
+            "Of 54 candidates that completed discovery, 14 were published, 37 deferred, two rejected, and one active."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Estimated recurring expenditure was about $2.74 per publication, including failed work.",
+          "role": "evidence",
+          "support": [
+            "Expenditure of $38.23 to $38.33 covered inference, workers, and hosting, giving $2.73 to $2.74 per publication.",
+            "All-peak inference pricing raises the ratio to $3.92."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Deterministic code control let the factory bound the models and recover from faults.",
+          "role": "reason",
+          "support": [
+            "Models cannot launch workers, change coordinator state, or publish releases.",
+            "Reconciling reservations with completed worker lifetimes restored construction from saved candidate state."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Separate consumer agents could use the released datasets for prediction experiments.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "All twelve evaluated releases supported completed prediction experiments through held-out scoring.",
+          "role": "evidence",
+          "support": [
+            "Each release received three 85-minute attempts, with frozen models scored on isolated held-out rows."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Consumers generally beat untuned and tuned XGBoost references.",
+          "role": "evidence",
+          "support": [
+            "All three consumers exceeded the untuned reference on eleven tasks; Route survival was mixed.",
+            "Against random search, consumers were favored on nine tasks, mixed on two, and random search was favored on Phase I to II award."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Successful execution and consumer use do not establish that a task means what it claims.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The Phase I to II award task passed acceptance although its filters contradicted its selection rule.",
+          "role": "example",
+          "support": [
+            "The published rule says no outcome field is used to select rows, yet the builder excludes firms whose later award phase is ambiguous.",
+            "The original reviewer wrote that the population matches the rule and accepted with no findings."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The original reviewer worked from an incomplete packet.",
+          "role": "reason",
+          "support": [
+            "The review packet had selected descriptor fields, not the full published selection declaration."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The scoring interface must be part of the task contract.",
+          "role": "reason",
+          "support": [
+            "In Wastewater exceedance, future rows can expose earlier labels through the prior-year outcome feature.",
+            "The one-row scorer showed no leakage, but unrestricted batch use was not established safe."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Supplying the complete population and selection contract and requiring each inclusion rule to match it would fix the review failure.",
+          "role": "reason",
+          "evidenceGap": "The authors state this response has not been tested as a remedy, and the packet does not show whether the missing declaration would have changed acceptance."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Costs are resource-based estimates without invoice reconciliation, and they exclude development, human labor, and upstream data collection.",
+    "The study covers one factory, one model family, and a short window; source reviews do not establish a defect rate across releases.",
+    "The number of semantically valid releases is unknown, so consumer usability does not show task validity."
+  ]
+}

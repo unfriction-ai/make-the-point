@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Empirical study of native scoring, LLM judges and a boundary evaluator on 2,160 tau2-bench episodes, with 120 human-labeled episodes and three gate conditions."
+  },
+  "scqa": {
+    "situation": "Agentic workflows that read and write data through tools are scored by benchmark gold-state comparison or, in deployment, by an LLM judge, and practice treats the two as interchangeable.",
+    "complication": "On 2,160 episodes the judge repeats itself 98.2% of the time but agrees with native scoring only 56.2% of the time, and agents sometimes execute forbidden writes.",
+    "question": "Do native scoring, LLM judges, and a minimal commit-boundary check measure the same thing, and what should teams do about it?",
+    "answer": "Evaluators of agents are not interchangeable, so teams should not release on an unvalidated LLM-judge score alone, should run a deterministic commit-boundary check beside it, and should measure gates as software too."
+  },
+  "governingThought": "Evaluators of agents are not interchangeable, so teams should not release on an unvalidated LLM-judge score alone, should run a deterministic commit-boundary check beside it, and should measure gates as software too.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The judge is stable but measures something other than what native scoring measures.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "High self-agreement shows the gap from native scoring is a stable difference, not random noise.",
+          "role": "evidence",
+          "support": [
+            "Judge self-agreement over two calls was 98.2% [0.975, 0.988], against 56.2% [0.496, 0.627] agreement with native scoring.",
+            "Self-agreement stayed between 96.5% and 99.4% in every domain and model cell."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The disagreement runs in one direction: the judge passes episodes that native scoring fails.",
+          "role": "evidence",
+          "support": [
+            "Of 1,007 episodes native scoring failed, the judge passed 929 (92.3%).",
+            "Native scoring passed and the judge failed only 17 of 2,160 episodes (0.8%).",
+            "Against human labels the judge's task-correctness false-pass rate was 39.9% and its false-fail rate 1.8%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "LLM judges pass nearly all forbidden writes, and fixes to the judge do not cure it.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Adding the policy document or the untruncated transcript does not make a small judge catch forbidden writes.",
+          "role": "evidence",
+          "support": [
+            "Humans confirmed 11 premature commitments; the judge passed 10 and the policy-aware judge passed 11 on untruncated input.",
+            "gpt-4.1 passed 9 of 11 without the policy and 10 with it, and was indistinguishable from gpt-4.1-mini on every axis."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A stronger judge without the policy still misses many forbidden writes.",
+          "role": "evidence",
+          "support": [
+            "gpt-5.6 Sol without the policy passed 6 of the 11 premature commitments."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Giving the strongest judge the policy trades missed failures for false alarms rather than adding discrimination.",
+          "role": "evidence",
+          "support": [
+            "With the policy, Sol caught all 11 premature commitments but failed 40 of 55 fully correct episodes.",
+            "Its A1 fell to 0.580, 0.156 below the same model without the policy."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A minimal rule-based boundary check catches the failures judges miss, at no model cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The boundary evaluator caught all 11 forbidden writes with no model call and names the failure type.",
+          "role": "evidence",
+          "support": [
+            "It compares only whether the task expected a write with whether one committed.",
+            "Its labels were premature_commitment, missed_action, correct_action, or correct_refusal."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "No judge configuration was significantly better than the boundary evaluator on task or commitment correctness.",
+          "role": "evidence",
+          "support": [
+            "Sol versus the boundary evaluator was −0.029 [−0.140, +0.082] on A1 and −0.036 [−0.146, +0.078] on A3.",
+            "The boundary evaluator beat the judge by +0.182 on A1 and +0.134 on A3, with intervals excluding zero."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Gates did not significantly reduce forbidden writes, and the gate implementation was itself defective.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Forbidden writes are common without gates, but only in the airline domain.",
+          "role": "evidence",
+          "support": [
+            "60 of 540 C0 episodes (11.1%, CI [6.1%, 16.5%]) were premature commitments.",
+            "Airline was 58 of 300 (19.3%) and retail 2 of 240 (0.8%)."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Turning on verification, correction, and safe termination produced no significant reduction after correction for multiple comparisons.",
+          "role": "evidence",
+          "support": [
+            "All eight Holm-adjusted p-values were at least 0.240.",
+            "Airline gpt-4.1-mini went from 11 to 4 discordant premature commitments (p = 0.121), and retail gpt-4.1 lost 17 boundary successes against 4 gained (raw p = 0.030, Holm 0.240)."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "The gates' evidence digest dropped the order status and customer authentication, so valid requests were rejected.",
+          "role": "reason",
+          "support": [
+            "In one retail episode the order-status field at character 950 was cut by the 800-character limit.",
+            "In another, the message window shrank to 8 messages and dropped the authentication step.",
+            "59.4% of retail tool results exceeded 800 characters, against 27.5% in airline."
+          ],
+          "evidenceGap": "The mechanism was confirmed in only two traced episodes, one per mechanism, and the paper did not measure how much of the aggregate retail reversal it accounts for."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Non-significant gate and judge-versus-boundary differences do not show equivalence; the paper says so itself.",
+    "The boundary evaluator caught only 24 of the 53 human-labeled commitment failures, missing 25 where a write occurred with wrong content or timing, and it needs a per-task write-expectation annotation.",
+    "On policy compliance no evaluator beat the always-compliant baseline of 0.688, and the two annotators agreed only moderately, so the paper makes no ranking claim there.",
+    "Human labels rest on 120 sampled episodes, and the second annotator is a colleague of the author.",
+    "All agents, judges, the simulated customer, and the verifier came from one model family on one benchmark in two domains, and the paper expects the logical structure but not the specific figures to transfer.",
+    "The practice guidelines, including the proposal to run the boundary check alongside a judge, are recommendations; the paper did not define or test a rule that combines the two."
+  ]
+}

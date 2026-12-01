@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.40698, Two Views, One Fix: Multi-Modal Learning for Automated Vulnerability Repair (GraphT5)"
+  },
+  "scqa": {
+    "situation": "Automated vulnerability repair models mostly treat code as a token sequence, and vulnerabilities often depend on control- and data-flow links between distant code regions.",
+    "complication": "Prior approaches that use code structure serialize it into tokens or use it to select prompt text, so none passes the graph itself to the repair model.",
+    "question": "Does giving a repair model the vulnerability-relevant graph as a native second input improve vulnerability repair?",
+    "answer": "GraphT5, which feeds a Vulnerability Dependence Graph to a dedicated graph encoder alongside the source text, beats the best text-based repair model on static similarity metrics, but its dynamic validation results are only competitive."
+  },
+  "governingThought": "GraphT5, which feeds a Vulnerability Dependence Graph to a dedicated graph encoder alongside the source text, beats the best text-based repair model on static similarity metrics, but its dynamic validation results are only competitive.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Prior repair approaches either treat code as text or discard the graph before it reaches the repair model.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Of 24 surveyed approaches, the six that use tree or graph structure all flatten it or use it only to select prompt content.",
+          "role": "evidence",
+          "support": [
+            "SPVF, VulRep and VulMaster flatten the AST into tokens, SeqTrans uses dependencies only as a statement filter, and APPATCH and SPVR use structure only to choose prompt text."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Graph neural models have mostly been used for vulnerability detection, which outputs a label or score rather than a repair.",
+          "role": "evidence",
+          "support": [
+            "Devign, FUNDED, SlicedLocator and Vul-LMGNN are detection or localization models."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "GraphT5 gives the repair model the graph natively through a separate graph encoder fused with the text in the decoder.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The VDG is a source-aligned slice of the Code Property Graph that keeps only the dependencies relevant to the vulnerable lines.",
+          "role": "evidence",
+          "support": [
+            "Each node is one source line, edges are control-flow, control-dependence, data-dependence, reference and syntax edges, and forward and backward slicing starts from the marked hunks."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The decoder uses both inputs rather than ignoring one.",
+          "role": "evidence",
+          "support": [
+            "Learned gate baselines for the text branch stay between 0.488 and 0.523 across all twelve decoder layers."
+          ],
+          "evidenceGap": "The baselines are only the prior before the token-level adjustment, which the paper itself says also shapes the realized weights, and no ablation removes the graph branch."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "On static similarity metrics GraphT5 beats the best text-based repair model.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "GraphT5 beats VulMaster on EM, BLEU-4 and CodeBLEU on all three C/C++ datasets.",
+          "role": "evidence",
+          "support": [
+            "Relative EM gains are 10.2 % on Big-Vul + CVEfixes, 20.0 % on ICVul and 21.1 % on PrimeVul, over 2,411 test samples.",
+            "Paired tests on the combined test set give p at most 1.11 x 10^-3."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The gains concentrate in memory-safety weakness types that the VDG's value-flow and lifecycle relations represent.",
+          "role": "evidence",
+          "support": [
+            "CWE-119, 125, 787, 415 and 476 contribute 40 of the 72 additional exact matches in the categories where GraphT5 leads."
+          ],
+          "evidenceGap": "The paper itself says the per-category results are consistent with the VDG but do not establish causality."
+        },
+        {
+          "id": "K3.3",
+          "claim": "GraphT5 also beats zero-shot GPT-4o and Gemini 2.5 Pro on two of the three datasets.",
+          "role": "evidence",
+          "support": [
+            "It leads on all three metrics on Big-Vul + CVEfixes and ICVul, while on PrimeVul Gemini 2.5 Pro has the highest EM (9.11 %) and GraphT5 the highest BLEU-4 and CodeBLEU."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Dynamic validation shows GraphT5 as competitive, not clearly better.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "On Vul4C, GraphT5 ties the best baseline.",
+          "role": "evidence",
+          "support": [
+            "It produces plausible patches for 12 of 81 vulnerabilities, tied with VulRepair and three more than VulMaster."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "On Vul4J, GraphT5 ranks behind two other approaches.",
+          "role": "evidence",
+          "support": [
+            "It produces test-passing patches for 15 of 35 cases, behind Gemini 2.5 Pro (17) and VulTerminator (19)."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Static gains translate only partly into functional correctness.",
+          "role": "evidence",
+          "support": [
+            "The authors state that plausible patches can overfit the tests and that the benchmarks do not show a general advantage in functional correctness."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper reports no ablation that removes the graph encoder, so the gains over VulMaster are not isolated to the graph input.",
+    "Only VulMaster is retrained on the same splits, and other baselines are not re-run, on the grounds of a third-party comparison.",
+    "All results assume perfect line-level fault localization, and the paper did not measure sensitivity to localization errors.",
+    "The closed LLMs may have seen the benchmark code in training, and CodeT5 leakage into the CodeT5-based models cannot be quantified.",
+    "The claim to be the first model to consume a vulnerability-focused graph natively rests on the authors' own survey."
+  ]
+}

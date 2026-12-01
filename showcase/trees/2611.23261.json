@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.23261: structured evidence synthesis on AI in finance, bank deployments, and early-career skills."
+  },
+  "scqa": {
+    "situation": "Banks use AI for retrieval, drafting, coding, customer service, fraud and risk, and are starting multi-step workflows.",
+    "complication": "AI compresses the entry-level tasks through which novices build judgment, so output can improve faster than unaided capability.",
+    "question": "What should business students, schools, and firms do about AI in finance?",
+    "answer": "AI is compressing the bottom of the Finance Work Stack faster than the top, so finance education should teach students to supervise, verify and own AI-assisted decisions while preserving unaided practice."
+  },
+  "governingThought": "AI is compressing the bottom of the Finance Work Stack faster than the top, so finance education should teach students to supervise, verify and own AI-assisted decisions while preserving unaided practice.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "AI is strongest at retrieval, transformation, coding and first-pass analysis, while accountable judgment stays human.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The strongest documented bank deployments target search, drafting, notes, support and coding.",
+          "role": "evidence",
+          "support": [
+            "Morgan Stanley's AskResearchGPT and Debrief, JPMorganChase's LLM Suite, Bank of America's Erica and Goldman Sachs' assistant all focus on these tasks.",
+            "The paper says these tasks are high-volume, measurable and usually reversible."
+          ],
+          "evidenceGap": "Deployment reports come from the banks themselves and show scale of use, not productivity or capability."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Institutions automate pieces of the stack faster than they delegate final responsibility.",
+          "role": "evidence",
+          "support": [
+            "In the Bank of England and FCA 2024 survey, 55% of use cases had some automated decision-making but only 2% were fully autonomous."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Financial institutions are moving toward constrained autonomy rather than unrestricted automation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Regulators are building lifecycle and resilience governance for generative and agentic AI.",
+          "role": "evidence",
+          "support": [
+            "The FSB's 2026 consultation proposes 12 sound practices covering governance, deployment, cyber risk and third-party dependencies.",
+            "The FSB Chair warned in August 2026 that frontier AI could change the speed, scale and economics of cyber risk."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Controls must tighten as AI moves from advice to action.",
+          "role": "evidence",
+          "support": [
+            "Wharton work on reinforcement-learning traders shows collusion concerns without explicit communication.",
+            "BIS work on AI agents for payment-system cash management shows models making sequential decisions."
+          ],
+          "evidenceGap": "These studies show risks of acting agents. They do not show what controls institutions have adopted."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Productivity assistance can weaken apprenticeship if output improves faster than unaided capability.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Early-career employment in highly AI-exposed occupations is under pressure.",
+          "role": "evidence",
+          "support": [
+            "Stanford payroll data show a 13% relative employment decline for workers aged 22 to 25 in the most exposed occupations."
+          ],
+          "evidenceGap": "The result is economy-wide, not finance-specific, and the paper itself uses it only as a warning signal."
+        },
+        {
+          "id": "K3.2",
+          "claim": "AI helps novices most, which makes the apprenticeship tension sharp.",
+          "role": "evidence",
+          "support": [
+            "A customer-support field study found much larger gains for novice and lower-skilled workers."
+          ],
+          "evidenceGap": "The setting is customer support, not finance."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Unrestricted AI access can improve assisted performance while reducing later unaided performance.",
+          "role": "evidence",
+          "support": [
+            "A controlled experiment found unrestricted GPT access improved practice performance but could reduce later unaided performance, and a tutor with safeguards mitigated much of the harm."
+          ],
+          "evidenceGap": "The experiment used high-school mathematics. The paper says it should not be mechanically generalized to business education."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Decision delegation should depend jointly on consequence, reversibility, verification strength and operational resilience.",
+      "role": "reason",
+      "support": [
+        "The Decision Delegation Matrix explains why summarization and meeting follow-up are automated earlier than credit, trading or liquidity decisions."
+      ],
+      "evidenceGap": "The matrix is the author's synthesis framework, not a regulatory standard, and the paper offers no test of it."
+    },
+    {
+      "id": "K5",
+      "claim": "Competitive finance graduates need finance fundamentals plus data fluency plus AI supervision.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Users must know when AI is likely to fail.",
+          "role": "evidence",
+          "support": [
+            "In the HBS/Wharton/MIT/BCG experiment, consultants using GPT-4 did better inside the model's frontier and were less likely to reach the correct answer on a task outside it."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Fundamentals matter more with AI because verification needs a mental model of a plausible answer.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this and cites no study showing that fundamentals improve AI verification."
+        },
+        {
+          "id": "K5.3",
+          "claim": "Human judgment and relationship skills gain relative value as codifiable work gets cheaper.",
+          "role": "evidence",
+          "support": [
+            "Eisfeldt and Schubert find finance roles with more nonroutine interpersonal work have lower core-task AI exposure."
+          ],
+          "evidenceGap": "Lower exposure is not shown to mean higher relative value or wages. The paper lists this as an open research question."
+        }
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "Curricula should keep unaided practice and verification alongside AI-assisted work.",
+      "role": "reason",
+      "support": [
+        "The proposed Apprenticeship Preservation Protocol has five stages: unaided baseline, AI-assisted execution, adversarial verification, independent defense and transfer test."
+      ],
+      "evidenceGap": "The paper calls the protocol a proposed design, not a claim of validated superiority. No educational experiment tests it."
+    }
+  ],
+  "notes": [
+    "The paper reports no original measurements, so every empirical claim rests on cited third-party work.",
+    "The sources mix causal studies, occupational exposure measures, regulatory surveys and bank announcements, and the paper itself says they are not equally causal.",
+    "The five key-line reasons may overlap, since K4 and K6 are design proposals while K1 to K3 are findings."
+  ]
+}

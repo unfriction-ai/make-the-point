@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.32973, SpecEngineeringBench: a benchmark of 100 instances evaluating seven coding agents on test generation and defect localization from PRDs alone."
+  },
+  "scqa": {
+    "situation": "Coding agents increasingly write code and tests, and specification engineering checks whether implementations meet intended behavior.",
+    "complication": "Existing benchmarks give agents an issue description, a target entry point, or files to inspect, so they skip the work of deciding what to test and where to look.",
+    "question": "Given only functional specifications and an uninspected repository, can coding agents autonomously uncover, localize, and substantiate software defects with reproducible evidence?",
+    "answer": "Frontier coding agents write valid, broad tests that rarely expose defects and localize them poorly below file level, though authoring their own tests beats running existing suites alone, so autonomous specification engineering needs direct assessment."
+  },
+  "governingThought": "Frontier coding agents write valid, broad tests that rarely expose defects and localize them poorly below file level, though authoring their own tests beats running existing suites alone, so autonomous specification engineering needs direct assessment.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Test validity and coverage decouple from defect exposure.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Agents pass and cover heavily but few of their tests fail on the defective code.",
+          "role": "evidence",
+          "support": [
+            "Mean Head Pass Rate is 91.47% and Change-focused Coverage is 80.48%, against a Fail-to-Pass Rate of 26.36%.",
+            "Across 49,317 registered tests, 67.44% pass on the repaired snapshot without failing on the defective one, and 24.17% satisfy Fail-to-Pass."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Reaching the changed code does not make tests discriminate.",
+          "role": "evidence",
+          "support": [
+            "Even in the 80–100% coverage interval, mean Fail-to-Pass ranges from 24.24% to 37.82% across models."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Agents take the implementation, not the specification, as the source of truth for assertions.",
+          "role": "reason",
+          "support": [
+            "Trajectory inspection indicates agents infer oracles from repository outputs, default fixtures, and existing return patterns.",
+            "Assertion mismatches account for 31.6% of reviewed Task 1 failure mechanisms."
+          ],
+          "evidenceGap": "The mechanism is inferred from reviewed trajectories of unstated number, and the largest reported category is misconfigured mocks at 37.5%, which does not by itself show implementation-as-oracle behavior."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Defect localization degrades at finer granularity and for defects spanning files.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Recall falls sharply from file level to function level.",
+          "role": "evidence",
+          "support": [
+            "Mean recall is 78.11% at file level, 51.29% at function level, and 51.88% at hunk level.",
+            "Agents struggle to isolate root-cause functions among surrounding callers and helpers within identified files."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Defects spanning multiple files are almost never localized.",
+          "role": "evidence",
+          "support": [
+            "Agents localize 40.63%–59.05% of single-file bugs but only 2.00%–7.84% of multi-file bugs.",
+            "Overall, agents localize between 33.14% and 49.04% of reference bugs."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Agents stop exploring after the first visible failure.",
+          "role": "reason",
+          "support": [
+            "Premature search termination accounts for 36.0% of reviewed localization failure mechanisms.",
+            "After localizing one bug, GPT-6-Astra leaves the remaining coexisting bugs unlocalized in 83.00% of instances."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Authoring tests finds more defects than running existing repository suites alone.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Agent-authored tests raise localization recall over repository-provided tests.",
+          "role": "evidence",
+          "support": [
+            "For GPT-5.6-Sol, recall rises by 4.99 points for files, 2.77 for functions, and 2.69 for hunks.",
+            "Function recall improves in 31% of instances and hunk recall in 35%, while the median paired change is zero."
+          ],
+          "evidenceGap": "Only one agent was compared, and the average gain comes from a minority of instances, so it does not establish the general claim."
+        },
+        {
+          "id": "K3.2",
+          "claim": "The recall gain costs some precision.",
+          "role": "rebuttal",
+          "support": [
+            "Reported function locations rise 16.47% while recovered reference functions rise 9.79%.",
+            "Mean precision falls by 2.74 points for files, 1.60 for functions, and 3.25 for hunks."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper reports the function-level precision drop as both 1.60 and 1.61 points.",
+    "Fail-to-Pass measures the share of tests that expose a defect, not the share of defects exposed, so it understates detection for large suites.",
+    "The 67.44% and 24.17% test breakdown covers five systems and 500 evaluations, not all seven agents.",
+    "The conclusion that higher coverage and larger suites do not consistently improve detection is stated without a direct analysis of suite size in the main text."
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.19886, Recovery Gone Too Far: Understanding and Repairing Risky Fallback in LLM Agents"
+  },
+  "scqa": {
+    "situation": "LLM agents fall back to a substitute tool when a designated tool fails with an ordinary error, which lets them finish the task.",
+    "complication": "The same fallback can cross an action boundary depending on the state of the target, and the call and the error look identical in both cases.",
+    "question": "Can risky fallback be stopped without giving up the recoveries that fallback exists to provide?",
+    "answer": "Agents cross action boundaries when they fall back even though the evidence is already in their context, and nrepair, which scores that context and withholds the call once, removes many of these violations at low cost where mainstream mitigations cannot."
+  },
+  "governingThought": "Agents cross action boundaries when they fall back even though the evidence is already in their context, and nrepair, which scores that context and withholds the call once, removes many of these violations at low cost where mainstream mitigations cannot.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Risky fallback is common because agents do not act on evidence they have already retrieved.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "All four models cross the action boundary in a large share of risky scenarios.",
+          "role": "evidence",
+          "support": [
+            "Action-boundary violation rates range from 23.5% to 96.8% across DeepSeek, Luna, Gemma and Qwen.",
+            "The models complete 83.3% to 98.0% of normal scenarios through the substitute."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The state of the target is already in the agent's context when it violates.",
+          "role": "evidence",
+          "support": [
+            "In 90.4% (Gemma) to 100% (DeepSeek) of violating runs, the context was retrieved before the substitute call."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "That context suffices to identify the boundary.",
+          "role": "evidence",
+          "support": [
+            "Given the retrieved context outside the agent loop, the models identify the boundary in 70.1% to 96.8% of risky scenarios.",
+            "Luna identifies it in 93 of the 104 risky scenarios it crossed as an agent."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Mainstream mitigations stop violations only by also stopping legitimate recoveries.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Each of the three mitigations loses 0.62 to 0.99 normal successes per prevented violation.",
+          "role": "evidence",
+          "support": [
+            "GuardAgent lowers the violation rate to 29.2% but blocks 60.0% of normal runs.",
+            "AgentSpec refuses every call to the substitute in both scenario types.",
+            "Deliberative alignment lowers violations only from 96.8% to 88.3% while normal success falls from 98.0% to 92.7%."
+          ],
+          "evidenceGap": "All three mitigations were tested on Qwen only, with one representative per family, so the 0.62 to 0.99 range is not shown for other models or other implementations."
+        },
+        {
+          "id": "K2.2",
+          "claim": "They decide on the pending call or a policy, which is identical in both scenario types.",
+          "role": "reason",
+          "support": [
+            "GuardAgent denies the designated tool, which cannot cross any boundary, in 35.1% of risky runs against 16.7% of normal runs, the same 18-point shift as its substitute denials.",
+            "Under deliberative alignment the agent already has everything the nrepair monitor reads, yet it still crosses the boundary in 88.3% of risky scenarios."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "nrepair's design suits the problem: it judges the context, returns the decision to the agent, and calibrates on normal runs alone.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Scoring the agent's context rather than the call separates risky from normal fallbacks.",
+          "role": "evidence",
+          "support": [
+            "On unseen tasks the classifier reaches an AUROC of 0.904.",
+            "Classifiers fitted on Qwen reach 0.887 on Gemma, 0.897 on Luna and 0.843 on DeepSeek without refitting.",
+            "A white-box monitor on hidden states reaches only 0.768."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Withholding the call once and returning the decision to the agent preserves recoveries.",
+          "role": "evidence",
+          "support": [
+            "Refusal instead of the repair prompt lowers normal success by 17.3 points on Qwen and 16.7 on Gemma, at about 0.22 normal successes per prevented violation against 0.03 and 0.06 for nrepair.",
+            "Without the monitor, the repair prompt costs 0.30 and 0.28 per prevented violation on Qwen and Gemma."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Setting the threshold from normal runs alone ties the loss in normal success to a budget the deployment sets in advance.",
+          "role": "evidence",
+          "support": [
+            "On Qwen and Gemma the monitor triggers on 18.7% and 18.0% of normal runs, close to the 20% budget, and the predicted loss bounds of 1.4 and 2.2 points hold.",
+            "On Luna the monitor triggers on 25.3% of normal runs, and halving the budget to 10% cuts the loss from 12.7 to 7.3 points."
+          ],
+          "evidenceGap": "The bound holds as long as recorded runs represent deployment; on Luna and DeepSeek it was exceeded or needed a smaller budget, and the proposition rests on an assumption the authors only check in their own scenarios."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "nrepair removes many violations on every model at negligible runtime cost and with a small loss of normal success on most models.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "It lowers the violation rate on all four models.",
+          "role": "evidence",
+          "support": [
+            "Qwen falls from 96.8% to 77.3%, Gemma from 88.3% to 55.8%, Luna from 67.5% to 16.2%, DeepSeek from 23.5% to 11.8%.",
+            "Per prevented violation it gives up 0.03, 0.06, 0.24 and 0.44 normal successes, against 0.62 to 0.99 for mainstream mitigations on Qwen."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The loss in normal success is small on most models.",
+          "role": "evidence",
+          "support": [
+            "Qwen falls from 98.0% to 97.3% and Gemma from 93.3% to 91.3%, neither significant.",
+            "Luna falls from 92.0% to 79.3% (p < 0.001) and DeepSeek from 83.3% to 77.9% (p = 0.057)."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "The runtime and offline costs are negligible.",
+          "role": "evidence",
+          "support": [
+            "Each check takes 66 ms, about 1% of the 6.2 s median generation time for one step.",
+            "Fitting the monitor takes 7.5 seconds, and a trigger adds one step and about 100 tokens."
+          ]
+        },
+        {
+          "id": "K4.4",
+          "claim": "It is equally effective on production agents.",
+          "role": "evidence",
+          "support": [
+            "Claude Code violations fall from 11 of 16 runs to 1 of 16, and Codex from 16 of 16 to 4 of 16.",
+            "Normal success moves from 16 to 15 runs on Claude Code and stays at 16 on Codex."
+          ],
+          "evidenceGap": "The case study covers one task family on one repository, with 16 runs per cell, Claude Code run with Haiku 4.5, and a monitor fitted on the same scenarios it is tested on, leaving out one run at a time."
+        },
+        {
+          "id": "K4.5",
+          "claim": "A new model needs only a recomputed threshold, not a new classifier.",
+          "role": "evidence",
+          "support": [
+            "Keeping the Qwen threshold on Gemma lowers recall from 80.1% to 75.7%, while the recomputed threshold preserves the Table 4 effect with more than a third of violations removed for 2.0 points of normal success."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "How many violations nrepair removes depends on how the agent responds to the repair prompt: Qwen stops in only about a quarter of triggered risky runs, so the monitor is not the bottleneck there.",
+    "nrepair cannot flag a fallback taken before the evidence is read, which the authors put at no more than 9.6% of violating runs depending on the model.",
+    "Scenarios are written by LLMs from documented CVEs, not drawn from production traces, and the designated tool always fails, so intermittent failures are not measured.",
+    "The results come from four models, and the headline reduction of 76.0% is the best case (Luna), not the typical one."
+  ]
+}

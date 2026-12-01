@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Paper 'Copilot or Culprit? How AI Is Changing Open-Source Bug Reporting and Maintenance': a study of 120,918 bug reports from 101 open-source projects, 2024 to September 2026."
+  },
+  "scqa": {
+    "situation": "AI-generated bug reports were criticized as unreliable and a burden on maintainers, and some projects suspended reporting programs.",
+    "complication": "As LLMs improve, some maintainers now see useful findings, so it is unclear whether AI-involved reports are becoming more reliable and how maintainers handle them.",
+    "question": "How is AI changing open-source bug reporting and maintenance, and what should reporters and maintainers do?",
+    "answer": "AI is a fast-growing participant in bug reporting and maintenance, so reporters and maintainers should pair it with reproducibility, verification, and human accountability."
+  },
+  "governingThought": "AI is a fast-growing participant in bug reporting and maintenance, so reporters and maintainers should pair it with reproducibility, verification, and human accountability.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "AI involvement in bug reporting and maintenance is growing rapidly and now includes bug discovery.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "AI-involved reports are a rising share of all bug reports.",
+          "role": "evidence",
+          "support": [
+            "The share rose from 0.7% in 2024 to 1.9% in 2025 and 8.3% in 2026-Q3.",
+            "Overall reporting volume stayed relatively stable."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "AI increasingly discovers bugs itself, mainly through source code review.",
+          "role": "evidence",
+          "support": [
+            "AI-discovered reports grew from 23 in 2025 to 372 in the first nine months of 2026.",
+            "Source code review accounts for 51.5% of AI-discovered reports versus 6.7% of AI-assisted reports."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Maintainers increasingly use AI in their own work, mainly for code investigation and fix recommendations.",
+          "role": "evidence",
+          "support": [
+            "AI-involved maintainer replies rose from 0.07% in 2024 to 3.40% in the first nine months of 2026.",
+            "Code and API investigation is 40.10% of AI-involved maintainer actions and fix recommendation is 28.20%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "AI-involved reports are more complete and, among decided reports, increasingly valid, but they are not more valid overall.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "AI-involved reports are more complete than other reports, and completeness is improving.",
+          "role": "evidence",
+          "support": [
+            "50.70% of AI-involved reports are high quality versus 33.77% of others, an adjusted gap of 8.72 points.",
+            "The high-quality share rises 5.41 points per quarter after controlling for project and AI role."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Validity among decided reports rises over time, but overall validity does not beat other reports.",
+          "role": "evidence",
+          "support": [
+            "The valid share among decided AI-involved reports rises 4.89 points per quarter.",
+            "The uncertain share rises from 43.15% in 2024 to 52.19% in 2026.",
+            "The adjusted validity difference versus other reports is -0.37 points and not significant.",
+            "AI-discovered reports have a 10.92 point lower valid rate, and 62.37% of them remain uncertain."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Better models and IDE-integrated or agentic tools explain the rise in completeness and validity.",
+          "role": "evidence",
+          "evidenceGap": "The paper offers this as a likely explanation and tests no model or tool variable against the trend."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Which AI uses and discovery methods are associated with valid findings matters more than AI involvement itself.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "AI-assisted reproduction and diagnosis are associated with higher validity, while report writing is not.",
+          "role": "evidence",
+          "support": [
+            "Reproduction and testing has an adjusted OR of 2.25 (q = 0.026) and problem diagnosis 1.42 (q = 0.024).",
+            "Report writing has an OR of 1.05, which is not significant."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Systematic discovery methods and complete reports are associated with higher validity.",
+          "role": "evidence",
+          "support": [
+            "Versus operational usage, source code review has an OR of 2.82, fuzzing 2.78, testing 2.25, and dynamic analysis 1.98.",
+            "High-quality reports have an OR of 1.59 and low-quality reports 0.56.",
+            "Missing component information has an OR of 0.67."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "AI-generated materials still need human verification, and maintainer effort is uneven across AI roles.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Maintainers reject AI-generated materials more often than other materials.",
+          "role": "evidence",
+          "support": [
+            "23.53% of AI-generated reproducers are rejected versus 5.14% of others (OR = 8.16, q < 0.001).",
+            "Within maintainer-confirmed valid reports, 32.65% of technical claims and 33.76% of proposed fixes are rejected."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "AI-assisted reports draw more maintainer actions, while AI-discovered reports draw fewer.",
+          "role": "evidence",
+          "support": [
+            "AI-assisted reports get 0.46 more actions per report (q = 0.018).",
+            "AI-discovered reports get 0.93 fewer actions per report.",
+            "Among the 160 AI-discovered reports closed within 90 days, 96 remain uncertain and 71 have no follow-up comments."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "AI-discovered reports are neglected because they lack real-world user impact and an active human reporter.",
+          "role": "evidence",
+          "evidenceGap": "The paper calls this one possible explanation and gathers no data on maintainer motives or on whether a human contact was present."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Reproducibility, verification, and accountability make AI-found bugs acceptable to maintainers.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Reports that followed these principles were confirmed far more often than the dataset average.",
+          "role": "evidence",
+          "support": [
+            "Of 53 reports on AI-discovered fuzzing bugs, 69.81% received valid maintainer verdicts, against 25.51% in the dataset.",
+            "Among reports with definitive verdicts the rate was 94.87%."
+          ],
+          "evidenceGap": "The authors submitted these reports themselves with no control group, and all came from fuzzing, a method already tied to higher validity. Most remaining reports had no verdict yet, and the 25.51% baseline covers all discovery methods."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Most findings are associations from observational data with LLM-based annotation, so none show that AI use causes the outcomes.",
+    "The AI-generated materials sample is small, with 34 reproducers, 148 claims, and 83 fixes.",
+    "The abstract says 69.81% of the 53 reports were accepted, while the body says they received valid maintainer verdicts."
+  ]
+}

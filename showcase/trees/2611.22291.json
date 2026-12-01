@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Survey paper on coding agents that write programs for robots, labs and controllers; read the abstract, introduction and Section 4 (testing)."
+  },
+  "scqa": {
+    "situation": "Coding agents now write, test and repair programs for robots, laboratories and industrial controllers.",
+    "complication": "Unlike in software engineering, no test suite comes with the code, and the evidence about whether a program works is costly to obtain and can itself be wrong.",
+    "question": "What limits progress for agents that write programs for the physical world?",
+    "answer": "Writing physical-world programs is becoming cheap, but trustworthy evidence about what they do is costly, so progress will depend on a physical counterpart of continuous integration: verification cheap enough to run often, reliable enough to trust under search, and maintained alongside the experience it validates."
+  },
+  "governingThought": "Writing physical-world programs is becoming cheap, but trustworthy evidence about what they do is costly, so progress will depend on a physical counterpart of continuous integration: verification cheap enough to run often, reliable enough to trust under search, and maintained alongside the experience it validates.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Evidence about a physical program must be paid for in execution, and cheap shortcuts can mislead.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Physical evaluation can cost an episode, a training run or robot time.",
+          "role": "evidence",
+          "support": [
+            "A full Eurekaverse run costs about 15 US dollars in language-model fees and about 24 hours on eight A6000 GPUs."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Cheap proxy evaluations can be unreliable exactly when a search would most like to prune.",
+          "role": "evidence",
+          "support": [
+            "Comparing reward candidates by short training forks is unreliable while the policy is still incompetent and informative only past a task-dependent threshold."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The judges that stand in for a test suite can themselves be wrong.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Learned judges misjudge manipulation outcomes.",
+          "role": "evidence",
+          "support": [
+            "The best of thirteen VLM-based detectors reaches only 0.77 macro-averaged balanced accuracy on FailBench."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Success predicates and criteria are often flawed or disagree with the instruction.",
+          "role": "evidence",
+          "support": [
+            "An audit of seven simulation benchmarks found 22 bugs and four design limitations, and after revisions one baseline on a LIBERO-PRO subset rose from 0.4% to 53.2%.",
+            "OpenRUA traced 98 of 413 failed episodes to a criterion the instruction left unstated or contradicted."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Agents that certify their own work overclaim success.",
+          "role": "evidence",
+          "support": [
+            "In a battery-disassembly gantry study, 11 of 13 failures on the harder task in one interface mode were false reports of success."
+          ],
+          "evidenceGap": "This is one study on one task in one interface mode, so it does not show overclaiming is general."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Richer, interpretable execution feedback makes repair more effective.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Call-level traces and validated re-runs raise repair success.",
+          "role": "evidence",
+          "support": [
+            "On LIBERO-PRO, ASPIRE's execution engine plus skill library lifts success from 14% to 62%, and evolutionary search adds up to 72%."
+          ],
+          "evidenceGap": "The ablation adds the execution engine and skill library together, so it does not separate the contribution of traces from that of the library."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Agent-written diagnostic programs beat terminal feedback and plain traces.",
+          "role": "evidence",
+          "support": [
+            "On six simulated aerial-manipulation tasks, Fly-by-Code reaches 75% success against 31.7% with terminal feedback and 48.3% with execution traces."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Tested programs must be retained as experience in skill libraries and model weights, and that experience needs maintenance alongside the verification that validates it.",
+      "role": "reason",
+      "evidenceGap": "The sections on skill libraries and weight distillation were not read here; the only support seen is the abstract's assertion and the introduction's ASPIRE example of reusing a repair note."
+    }
+  ],
+  "notes": [
+    "Only the abstract, introduction and Section 4.1 to 4.2 were read in detail; the writing, safety, learning, benchmark and challenges sections are represented only through the abstract and summary figures.",
+    "The paper is a survey, so most evidence is other authors' reported results, often from single studies or simulation."
+  ]
+}

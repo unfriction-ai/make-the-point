@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Paper 'Take It From Here: Evaluating Coding Agents On Project Takeover' (arXiv 2611.07307), main body through Limitations and Conclusion."
+  },
+  "scqa": {
+    "situation": "Coding agents increasingly work on long-term projects, where they must recover currently applicable requirements from interaction history and update them for a new request.",
+    "complication": "Most coding benchmarks lack long interaction histories and do not cover the full path from requirement reconstruction to project delivery.",
+    "question": "How well can coding agents take over an ongoing project, and what should be measured?",
+    "answer": "Coding agents fail at project takeover because they struggle both to form correct updated requirement states and to implement supplied targets in existing projects, so evaluation needs ReqMemBench, which pairs requirement diagnostics with delivery validation."
+  },
+  "governingThought": "Coding agents fail at project takeover because they struggle both to form correct updated requirement states and to implement supplied targets in existing projects, so evaluation needs ReqMemBench, which pairs requirement diagnostics with delivery validation.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Agents rarely deliver a complete takeover when given the history and the new request.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Under Full History, complete delivery is almost never achieved.",
+          "role": "evidence",
+          "support": [
+            "Across six model-harness configurations on 37 targets, the mean complete-delivery rate under Full History is 4.95%.",
+            "Sonnet 5 scores 0.00% and the best configuration, GPT-6 Astra, scores 10.81%."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Shortening the history to the relevant messages does not improve delivery.",
+          "role": "evidence",
+          "support": [
+            "Mean complete delivery is 2.70% under Relevant History versus 4.95% under Full History."
+          ],
+          "evidenceGap": "The gap is about one or two targets out of 37, from one run per configuration with no significance test, and the filter also changes the information composition, so it shows only that this filter did not help."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Agents cannot form complete and accurate target requirement states from long histories.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Identifying relevant information and reconstructing pre-request states are both unreliable.",
+          "role": "evidence",
+          "support": [
+            "GPT-6 Astra has evidence Recall of 0.9211 but Precision of only 0.2254.",
+            "GPT-6 Sol has Requirement Coverage of 0.6777 but an Attribute Reconstruction Score of only 0.2671."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "No configuration produces a fully correct post-request state, and partial scores stay low even with the right action and requirement set.",
+          "role": "evidence",
+          "support": [
+            "Exact Post-State Accuracy is 0/312 for every configuration under both C1 and C2.",
+            "Opus 5.5 scores 0.2036 on 256 correct-ACT targets and 0.3656 on the 79 whose requirement sets fully match Gold."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Updating a state can drop requirements the agent had already recovered.",
+          "role": "evidence",
+          "support": [
+            "In one PCB task, Opus 5.5 records eight mounting holes and the M2.5 specification in its pre-request state, then omits the whole mechanical-layout requirement from its post-request state although the request does not withdraw it."
+          ],
+          "evidenceGap": "A single case study of one model illustrates the omission but does not show how often it happens."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Even with the correct target supplied, agents fail to implement the requested change in an existing project.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Correct targets fix build and regression results but not target-test results.",
+          "role": "evidence",
+          "support": [
+            "Under Oracle Post-State, build pass rises from 58.56% to 96.40% and regression pass from 51.35% to 90.99%.",
+            "Target-test success rises only from 6.31% to 9.01%, and mean complete delivery is 8.11%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Agents may retain earlier assumptions or make only local edits that leave the code inconsistent with the updated requirements.",
+          "role": "evidence",
+          "support": [
+            "The authors draw on LLMs Get Lost and SlopCodeBench, which report reliance on prior answers and growing redundant code."
+          ],
+          "evidenceGap": "The authors state this only as a hypothesis from other papers' findings and run no analysis of the failing submissions."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Existing benchmarks do not cover the full takeover process, so a benchmark that pairs diagnostics with delivery is needed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Prior coding, memory, and multi-turn benchmarks each cover only part of takeover.",
+          "role": "evidence",
+          "support": [
+            "The related-work section places SWE-bench and SWE-Lancer as lacking long histories, LongMemEval and MemoryAgentBench as covering retrieval and updating only, and LoCoEval, SWE-RPG and RigorBench as covering parts of the process."
+          ],
+          "evidenceGap": "The coverage claim rests on the authors' own characterization of each benchmark, with no head-to-head comparison."
+        },
+        {
+          "id": "K4.2",
+          "claim": "ReqMemBench links requirement-state annotations with delivery validation on shared targets.",
+          "role": "evidence",
+          "support": [
+            "It has 349 targets from 44 projects, with environments and hidden validators for 37 targets from 7 projects.",
+            "Phase A freezes requirement responses on all 349 targets; Phase B modifies the project for ACT responses and runs the delivery checks."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All delivery results rest on 37 targets from 7 projects with one run per configuration and condition, so small differences are within noise.",
+    "Gold states, requirement boundaries and semantic scoring use LLM assistance and judgment, which adds uncertainty to the diagnostic numbers.",
+    "The claim that both difficulties matter relies on comparing different inputs and subsets, and the paper does not isolate their separate causal contributions.",
+    "The six configurations use only Codex CLI and Claude Code, which limits how far the findings generalize."
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.29727, Admitted Is Not Effective: a Notary-gated retrospective loop in an agentic pipeline, 880-PR pre-registered study."
+  },
+  "scqa": {
+    "situation": "Agentic development pipelines with frozen prompts repeat mistakes, and instruction files that teams or agents edit keep growing without generally improving task success.",
+    "complication": "A gate that admits rule edits in a live project has no score showing whether an edit helped, so it must judge from noisy proxies.",
+    "question": "Can a Notary-governed retrospective loop improve a pipeline, and how should such loops decide which learned rules to keep?",
+    "answer": "A governed retrospective loop should admit and retire every learned rule as a testable hypothesis, because rules admitted on their stated evidence left no measurable held-out improvement."
+  },
+  "governingThought": "A governed retrospective loop should admit and retire every learned rule as a testable hypothesis, because rules admitted on their stated evidence left no measurable held-out improvement.",
+  "horizontalLogic": "deductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The governed loop ran end to end and the Notary filtered unsupported rule edits.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The pipeline completed every planned run and retrospective.",
+          "role": "evidence",
+          "support": [
+            "880 PRs completed with 0 infrastructure drops, and 40 retrospectives ran from v0 to v10."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The Notary rejected proposals that lacked provenance or evidence.",
+          "role": "evidence",
+          "support": [
+            "55 of 89 proposals were accepted and 34 rejected, including 8 that cited nonexistent comment IDs and 25 with unsupported or single-instance evidence.",
+            "In a dry run the Notary rejected a planted unsupported proposal in 5 of 5 repeats."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Admitted rules produced no measurable improvement on held-out issues.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Held-out review comments did not change between v0 and v10.",
+          "role": "evidence",
+          "support": [
+            "Comments fell from 114 to 100 across 240 runs per arm, with a paired Hodges-Lehmann shift of 0.00 over 120 issues.",
+            "Same-prompt v0 replicates in sqlglot differed by 15 comments (24 vs. 39)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Hidden-test resolution did not improve.",
+          "role": "evidence",
+          "support": [
+            "Resolved PRs went from 62 at v0 to 56 at v10 of 240 (McNemar exact p = 0.21), with 103 of 120 issues giving the same outcome in all four runs."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The null result traces to weak signal and weak admission and retirement controls.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Review signal was too sparse to learn from.",
+          "role": "evidence",
+          "support": [
+            "The Retrospective agent had 0.45 comments/PR, against about 6 assumed in the pre-run power calculations."
+          ],
+          "evidenceGap": "The paper measures the sparse signal but does not test that more comments would have produced learning; the link to the null result is an attribution."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Notary admission was blind to effects on outcomes.",
+          "role": "evidence",
+          "support": [
+            "The Notary checked provenance, contradiction, evidence, and specificity statically, and one LLM both proposed and judged rules."
+          ],
+          "evidenceGap": "No run compared outcome-aware admission with static admission, so the claim that this blindness caused the null result is untested."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Nothing forced or informed rule retirement.",
+          "role": "evidence",
+          "support": [
+            "The 3,000-token per-stage ceiling never bound (peak 820 tokens), and the loop made 46 additions, 5 merges, 4 replacements, and 0 deletions.",
+            "The ledger recorded why each rule was admitted but not whether it later reduced the issues it cited."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Admission does not ensure agents follow a rule.",
+          "role": "evidence",
+          "support": [
+            "Under identical issues and prompts, a once-per-file probe rule was followed in 65% of files, while a per-function docstring probe was followed in 16% of functions.",
+            "The uptake of the admitted rules themselves is unknown, since 65% of them say verify, which leaves no trace in the diff."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Treating each rule as a testable hypothesis, admitted and retired on measured effects, would fix this.",
+      "role": "reason",
+      "evidenceGap": "The paper only proposes this design and runs no experiment with it. It calls for a larger study with identical-prompt, contributor-guide, and placebo-loop controls."
+    }
+  ],
+  "notes": [
+    "The study uses one local open-weight LLM and two Python repositories, so the null result may not generalize to frontier models or other codebases.",
+    "The frozen Review agent is both the sensor and a held-out outcome measure, and the held-out set was low-variance (103 of 120 issues invariant), which limits the power to detect small effects. The null result is therefore weak evidence that rules had no effect.",
+    "The key line mixes findings (K1, K2), causes (K3), and a proposal (K4) as a chain toward the conclusion, so the K3 causes are the paper's own attributions."
+  ]
+}

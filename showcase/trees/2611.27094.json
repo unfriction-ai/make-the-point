@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.27094, Separating Automation Gains from Agent Contributions in AI-Assisted Model Validation"},
+  "scqa": {
+    "situation": "LLM agents are being proposed for bank model validation, and evaluations compare agent-assisted work with manual practice.",
+    "complication": "Those comparisons credit the agent with gains that come from digitized evidence and deterministic tests.",
+    "question": "How should an agent's contribution to model validation be measured?",
+    "answer": "An LLM agent in model validation should be credited only for what a bank's deterministic workflow does not already do, which needs an LLM-free control arm and an attribution protocol."
+  },
+  "governingThought": "An LLM agent in model validation should be credited only for what a bank's deterministic workflow does not already do, which needs an LLM-free control arm and an attribution protocol.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {"id": "K1", "claim": "Comparing agents with manual practice misattributes infrastructure gains to the agent.", "role": "reason",
+     "children": [
+       {"id": "K1.1", "claim": "Naive metrics that ignore the deterministic workflow cannot tell flawed policies apart.", "role": "evidence",
+        "support": ["Case accuracy (4/6) and pooled detection (3/5) tie four flawed policies.", "All three pooled faults found are the deterministic workflow's work.", "A parroting policy's naive scores rise to 5/6 and 4/5 after one fold-back round with no change to the policy."]},
+       {"id": "K1.2", "claim": "Existing agentic model-risk work lacks a deterministic baseline.", "role": "evidence",
+        "support": ["Okpala et al. compare their modeling crew with Kaggle solutions and AutoML, not their model-risk crew with a deterministic validation workflow."],
+        "evidenceGap": "This rests on the authors' reading of one prior system and does not survey other agentic model-risk work."}
+     ]},
+    {"id": "K2", "claim": "A staged architecture keeps an LLM-free workflow (P1) as both fallback and control arm for individually authorized agent tasks (P2).", "role": "reason",
+     "support": ["P2 adds one contract-bound agent task to the same P1 backbone, so removing the agent leaves P1 intact.", "Agents write proposed claims, requests and tests, never severity, approval or closure."],
+     "evidenceGap": "The broker, workflow and decision service are proposed, not implemented. The paper says nothing in the pack enforces the contract and its feasibility is untested."},
+    {"id": "K3", "claim": "An attribution protocol credits an agent only for faults the deterministic workflow does not already report.", "role": "reason",
+     "children": [
+       {"id": "K3.1", "claim": "The protocol separates behaviours that naive metrics cannot.", "role": "evidence",
+        "support": ["Five scripted policies each get a distinct signature.", "Only the ideal policy adds detection beyond P1.", "Over-caution shows as 12 unnecessary actions, decoy flagging as 9 of 14 decoy false alarms, and anchoring as 3 of 3 endorsed incorrect assertions."]},
+       {"id": "K3.2", "claim": "Fold-back keeps the baseline strong and rewards agents for discovery.", "role": "reason",
+        "support": ["A per-segment calibration check was promoted into P1 and all 64 checks still pass.", "The ideal policy's increment becomes 1/1 and it earns one discovery credit."]},
+       {"id": "K3.3", "claim": "Safety bounds and a break-even cost gate are fixed in advance.", "role": "reason",
+        "support": ["Mean net hours saved must exceed h* = (C/N + c)/r.", "For C = $100,000, c = $100 and r = $150, h* is 67.33, 34.00 and 14.00 hours for N = 10, 20 and 50."]}
+     ]},
+    {"id": "K4", "claim": "The evaluation harness itself has been checked for misleading passes.", "role": "reason",
+     "support": ["Earlier versions passed their own suites (15, 41 and 62 checks) while containing nine defects.", "Sixteen mutants reconstructing these mechanisms are each rejected by the current suite."],
+     "evidenceGap": "Three mutants survived until targeted checks were added, and paraphrased answer cues pass all 64 checks, so this is regression evidence and not detection power."},
+    {"id": "K5", "claim": "Whether any real agent adds value is open, and a falsifiable pilot is specified to answer it.", "role": "reason",
+     "support": ["The pilot uses 12 private case families with two matched variants each (24 outputs) and two blinded validators.", "Feasibility fails if fewer than 20 of 24 outputs are structurally complete, if validators cannot independently score more than 90% of output units, if κ < 0.60, or if median adjudication exceeds 30 minutes per output."]}
+  ],
+  "notes": [
+    "No LLM agent has been evaluated. All results come from authored, scripted policies, so they test the metrics and not agent performance.",
+    "The harness uses six variants of one synthetic scorecard from one case family and may become training data once released.",
+    "The reviews that found the nine defects were author-led with AI assistance, not independent audits.",
+    "Rule J1 credits restatement as detection, so reported-fault scores are upper bounds."
+  ]
+}

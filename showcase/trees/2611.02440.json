@@ -1,0 +1,38 @@
+{
+ "version":1,
+ "mode":"analyze",
+ "source":{"kind":"text","ref":"paper.txt","excerpt":"We present SessionFarmer, an automated framework that turns these development records into self-contained, executable software engineering (SWE) tasks."},
+ "scqa":{
+  "situation":"Vibe coding leaves abundant developer–agent sessions and repository checkpoints, and teams need reproducible tasks from their own repositories to evaluate coding agents.",
+  "complication":"The raw logs are fragmented and noisy: requirements evolve across turns, unrelated conversations attach to commits, and one goal can span several sessions.",
+  "question":"Can wild vibe-coding logs be turned into reliable, executable SWE benchmarks, and what do they show?",
+  "answer":"SessionFarmer reconstructs goal-centered work episodes from wild sessions into verified executable SWE tasks, and the resulting benchmarks show that real vibe-coding work remains hard for current agents."
+ },
+ "governingThought":"SessionFarmer reconstructs goal-centered work episodes from wild sessions into verified executable SWE tasks, and the resulting benchmarks show that real vibe-coding work remains hard for current agents.",
+ "horizontalLogic":"inductive",
+ "keyLine":[
+  {"id":"K1","role":"reason","claim":"Episode-level reconstruction captures requirements that single messages or single sessions miss.","children":[
+    {"id":"K1.1","role":"evidence","claim":"Developers rarely front-load a full specification within one session.","support":["87.6% of tasks cite at least one user turn after the opening message."]},
+    {"id":"K1.2","role":"evidence","claim":"Later sessions actively reshape the task specification.","support":["14.0% of CropChat tasks and 14.3% of CropEnterprise tasks span multiple sessions.","33 of the 40 later sessions introduce substantive requirement updates.","The share of code first written in later sessions correlates with the share of requirements raised only there (Spearman rho = 0.69)."]},
+    {"id":"K1.3","role":"evidence","claim":"Synthesizing statements from the full episode covers more requirements than narrower inputs.","support":["On multi-session tasks, full coverage rises from 26% (first message) and 54% (first session) to 75% (full episode).","On single-session tasks, full coverage rises from 49% to 78%."]}
+  ]},
+  {"id":"K2","role":"reason","claim":"Closed-loop test refinement makes test verdicts more accurate.","children":[
+    {"id":"K2.1","role":"evidence","claim":"Refinement sharply reduces false rejections of valid patches and raises balanced accuracy.","support":["FNR falls by 34.0 points for terra and 32.0 points for gpt-5.5.","Balanced accuracy rises by 8.9 points for terra and 7.2 points for gpt-5.5."]},
+    {"id":"K2.2","role":"evidence","claim":"The gain costs more false acceptances of incomplete patches.","support":["Conditional false-positive rates rise by 16.2 and 17.5 points."]}
+  ]},
+  {"id":"K3","role":"reason","claim":"Original developers endorse the reconstructed enterprise tasks.","children":[
+    {"id":"K3.1","role":"evidence","claim":"Reviewers accept episode boundaries and session attributions.","support":["94.6% of reviews accepted the boundaries and 96.4% the attributed sessions."]},
+    {"id":"K3.2","role":"evidence","claim":"Reviewers accept task statements and quality rubrics.","support":["100.0% of 52 reviews accepted the statement.","97.0%, 99.1%, and 99.6% of Clarity, Design, and Repository-fit rubric criteria were endorsed."]}
+  ]},
+  {"id":"K4","role":"reason","claim":"Real vibe-coding episodes remain challenging, and results depend on harness and run.","children":[
+    {"id":"K4.1","role":"evidence","claim":"Even the best configuration solves under 40% of CropChat tasks.","support":["The best setup, k3 with Codex, reaches 39.3% Pass@1."]},
+    {"id":"K4.2","role":"evidence","claim":"Harness sensitivity depends strongly on the model.","support":["gpt-5.5 and terra vary by only 1.1–1.2 points across harnesses.","k3 drops 8.4 points from Codex to Pi."]},
+    {"id":"K4.3","role":"evidence","claim":"Outcomes vary considerably across repeated rollouts.","support":["22.8% of task–configuration pairs give inconsistent verdicts across 3 runs."]}
+  ]}
+ ],
+ "notes":[
+  "Refinement accuracy was measured on 30 CropChat tasks where refinement changed the suite, against labels from an LLM judge, so it may not generalize to all tasks.",
+  "The enterprise audit covers 28 tasks from one internal repository, and the sample is small.",
+  "The paper claims high quality at every stage but gives no developer audit for CropChat."
+ ]
+}

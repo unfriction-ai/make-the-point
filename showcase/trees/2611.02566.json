@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "CR-Bench-v2 paper (arXiv 2611.02566): a defect-centric benchmark for AI code review agents, main body read through the Limitations and Conclusion."
+  },
+  "scqa": {
+    "situation": "Automated code generation is growing fast, and teams want AI code review agents to check the output.",
+    "complication": "Existing code review benchmarks score noisy human comments with text-similarity metrics, which cannot measure precision or defect detection, so teams cannot tell how often an agent catches real defects.",
+    "question": "How should code review agents be evaluated, and how well do current ones perform?",
+    "answer": "Evaluate review agents on known-defect detection and comment usefulness with CR-Bench: even the best agents catch only about one-third of known defects, so they should assist human reviewers, not gate merges."
+  },
+  "governingThought": "Evaluate review agents on known-defect detection and comment usefulness with CR-Bench: even the best agents catch only about one-third of known defects, so they should assist human reviewers, not gate merges.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing code review benchmarks cannot measure whether an agent finds real defects.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Prior benchmarks score comments with text-similarity metrics.",
+          "role": "evidence",
+          "support": [
+            "Exact Match, BLEU, and CodeBLEU reward similarity to a reference rather than detection of a defect.",
+            "These metrics reward surface overlap and fail to measure precision."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Even the closest prior benchmark, SWR-Bench, is not tied to a verifiable defect.",
+          "role": "evidence",
+          "support": [
+            "SWR-Bench scores hits against human-verified change points, so its ground truth inherits the subjectivity of those changes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "CR-Bench measures defect detection and usefulness with grounded, labeled instances and two metrics.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "CR-Bench recasts SWE-Bench defects as PR review tasks, keeping only review-detectable, single-PR instances.",
+          "role": "evidence",
+          "support": [
+            "Detectability filtering, git-blame PR grounding, and a single-PR filter cut SWE-Bench from 2,294 to 584 instances and SWE-Bench Verified from 500 to 174.",
+            "Each instance carries a known fix and labels for category, impact, and severity."
+          ],
+          "evidenceGap": "An LLM (Claude Opus 4.5) does the detectability filtering, writes the reference comments, and assigns the labels, and the paper reports no human check of these steps."
+        },
+        {
+          "id": "K2.2",
+          "claim": "KDDR and Usefulness Rate score two different things: detecting the labeled defect and producing actionable comments.",
+          "role": "evidence",
+          "support": [
+            "KDDR is the share of instances where at least one comment identifies the known defect.",
+            "Usefulness Rate is the share of comments judged Bug Hit or Valid Suggestion."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "CR-Bench reproduces two well-established patterns, which supports its construct validity.",
+          "role": "evidence",
+          "support": [
+            "Reflexion beats single-shot KDDR for every backbone under every judge, significantly in 8 of 12 backbone-judge pairs.",
+            "Both GPT-5 backbones beat both open-weight backbones under each strategy."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Current review agents detect few known defects.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The strongest systems detect only about one-third of known defects.",
+          "role": "evidence",
+          "support": [
+            "Best KDDR is about 33%: GPT-5-mini Reflexion 33.7% and GPT-5.2 Reflexion 33.0%.",
+            "Gemini Code Assist detects 8.1% of known defects."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Usefulness alone misleads, because comments can be useful without hitting the known defect.",
+          "role": "evidence",
+          "support": [
+            "Gemini Code Assist's comments are useful 78.0% of the time yet it detects 8.1% of known defects.",
+            "GPT-5-mini matches GPT-5.2 on KDDR but trails it by 17 points in Usefulness Rate."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Self-reflection raised both KDDR and Usefulness Rate for every backbone.",
+          "role": "evidence",
+          "support": [
+            "Reflexion improves KDDR for every backbone under every judge.",
+            "Reflexion improves both metrics for every backbone, so it does not trade usefulness for detection."
+          ],
+          "evidenceGap": "Four of the 12 backbone-judge KDDR gains are not significant, including all three for GPT-5.2, the strongest single-shot system, and the paper reports no cost or latency for the extra Reflexion calls."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "An LLM judge can stand in for individual expert annotators.",
+      "role": "reason",
+      "support": [
+        "Claude Sonnet 4.5 matches the human majority on 71.7% of 60 reviews, while pairwise agreement among the three experts ranges from 0.48 to 0.75.",
+        "Under the Alternative Annotator Test its winning rate is 67% at epsilon 0.3 and 100% at epsilon 0.5."
+      ],
+      "evidenceGap": "The human study covers only 60 comments from one system (GPT-5.2 Reflexion) and validates only one judge, and that judge is from the same model family as the one that wrote the references."
+    }
+  ],
+  "notes": [
+    "The paper's own limits: all instances are open-source Python from 11 repositories (Django alone has 63 of 174), each instance has one known defect, and SWE-Bench contamination may inflate KDDR.",
+    "Judges agree on direction but not on level, so the practical advice to compare agents under the same judge is part of the argument, not a separate reason.",
+    "The advice that agents should assist rather than gate merges is a recommendation drawn from the one-third detection rate and is not tested directly."
+  ]
+}

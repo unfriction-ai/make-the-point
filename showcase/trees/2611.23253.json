@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.23253, Measuring What Matters in the Age of AI: The Research Software Metrics Landscape, a landscape synthesis of 49 references."
+  },
+  "scqa": {
+    "situation": "Research software is a primary instrument of science, yet it is judged with scattered and weak proxies such as stars, downloads and citations.",
+    "complication": "AI-assisted development produces code faster than human review, provenance tracking and credit systems can absorb, and existing metrics assume human-authored work.",
+    "question": "How should the research community choose and use research software metrics?",
+    "answer": "Choose research software metrics by purpose, combine them in small mixed-method panels, interpret them in context, and review them for bias, because common metrics are weak standalone measures and AI-assisted development widens their gaps."
+  },
+  "governingThought": "Choose research software metrics by purpose, combine them in small mixed-method panels, interpret them in context, and review them for bias, because common metrics are weak standalone measures and AI-assisted development widens their gaps.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The metrics landscape is fragmented but can be organized into eight recurring families.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A focused review of 49 substantive references yields eight metric families.",
+          "role": "evidence",
+          "support": [
+            "The families are software quality, sustainability, FAIR and reproducibility, reuse and adoption, credit and attribution, community health, security and supply chain, and environmental and performance.",
+            "Cross-checks against FAIR4RS, CHAOSS and RSQKit surfaced no family outside the eight."
+          ],
+          "evidenceGap": "The authors seeded the set from their own knowledge, report no inter-rater reliability, and call the cross-checks a spot-check, so the family structure is interpretive."
+        },
+        {
+          "id": "K1.2",
+          "claim": "The families share data sources but differ sharply in validation evidence and in the gap between automation and interpretation.",
+          "role": "evidence",
+          "support": [
+            "Tables II and III tag each family as established, emerging or anticipated, and rate its automation potential and misuse risk."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Many widely cited metrics are partial signals and weak standalone measures of scientific impact.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Indicators are often conflated with the constructs they are taken to represent.",
+          "role": "evidence",
+          "support": [
+            "Stars indicate visibility, not impact; downloads indicate access, not reuse; commits indicate activity, not quality; citations indicate recognition, not maintenance value.",
+            "Transitive dependencies, mirror traffic and CI installs can dominate download totals."
+          ],
+          "evidenceGap": "The authors give illustrative examples and reserve frequency claims for a future study, so the pattern is not quantified."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Validation evidence is uneven across families.",
+          "role": "evidence",
+          "support": [
+            "Software-quality metrics have decades of study, but the predictive power of structural measures such as cyclomatic complexity varies across languages and contexts.",
+            "FAIR and community-health metrics have only emerging validation evidence."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Metrics carry recurring risks of platform bias, discipline bias, visibility bias, gaming, invisible labor and false precision.",
+          "role": "evidence",
+          "support": [
+            "Metrics computed from a single platform advantage projects hosted there.",
+            "Citation practice varies across disciplines, so absent citations may reflect norms rather than nonuse.",
+            "Maintenance, mentoring and review happen off the metric ledger."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "AI-assisted development opens or widens metric gaps.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Provenance becomes harder to trace because commits do not record which model or prompt produced the code.",
+          "role": "evidence",
+          "evidenceGap": "The authors tag this gap as anticipated and note that provenance extensions to citation and FAIR frameworks are not yet standard."
+        },
+        {
+          "id": "K3.2",
+          "claim": "AI-generated code can pass structural metrics yet remain brittle or hard to maintain.",
+          "role": "evidence",
+          "support": [
+            "Early AI-coding evaluation studies report that code passing initial tests may be brittle, opaque or hard to modify."
+          ],
+          "evidenceGap": "The authors tag this gap as emerging and cite early studies of general software, not research software."
+        },
+        {
+          "id": "K3.3",
+          "claim": "AI shifts effort from writing code to reviewing it, and review effort is invisible to current metrics.",
+          "role": "evidence",
+          "support": [
+            "At Meta, per-developer diff volume rose by half and per-diff code volume more than doubled year over year, and organizations built risk triage to auto-approve low-risk changes."
+          ],
+          "evidenceGap": "The evidence is industrial, not from research-software settings, which the authors acknowledge."
+        },
+        {
+          "id": "K3.4",
+          "claim": "AI lowers the cost of gaming metrics through synthetic commits, generated tests and automated issue activity.",
+          "role": "evidence",
+          "evidenceGap": "The authors label this anticipated and present it as a plausible surface, not an observed and quantified failure mode."
+        },
+        {
+          "id": "K3.5",
+          "claim": "Credit systems overweight code production and miss human labor that AI does not perform.",
+          "role": "evidence",
+          "support": [
+            "Authorship and commit metrics leave review, design, testing and mentoring uncounted, and no standard separates human from generated contribution."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Responsible, contextual, mixed-method metric use is the right response.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "A small panel of three to five metrics from different families is easier to defend than long lists of platform counts.",
+          "role": "evidence",
+          "evidenceGap": "The paper asserts this as guidance and offers no evidence that panels of this size work better."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Five questions on purpose, construct, validity, risks and composition structure the choice of a metric.",
+          "role": "evidence",
+          "support": [
+            "Two worked examples apply the questions: making the case for continued investment in a simulation library, and reviewing an AI-assisted maintenance branch."
+          ],
+          "evidenceGap": "The checklist is illustrated by two author-written cases and has not been piloted with practitioners."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Responsible-metrics principles from DORA and the Leiden Manifesto transfer to research-software evaluation.",
+          "role": "evidence",
+          "support": [
+            "Those frameworks hold that quantitative evaluation should support qualitative judgment and that the data and methods behind a metric must be transparent."
+          ],
+          "evidenceGap": "Those frameworks were drafted for publication-based assessment, and the transfer to software is the authors' argument."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All findings rest on a 49-reference focused review, not the 727-record corpus, and the authors claim no prevalence or effectiveness results.",
+    "Several included sources are community reports rather than peer-reviewed research.",
+    "The corpus is in English and weighted toward open-science venues."
+  ]
+}

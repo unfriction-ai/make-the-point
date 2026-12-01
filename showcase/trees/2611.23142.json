@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.23142, Mind the Gap: a deployed multi-agent system for documentation maintenance (43-day shadow-mode pilot)."},
+  "scqa": {
+    "situation": "AI-driven development lets teams ship code faster than ever, and users and their LLM agents rely on customer-facing documentation as the primary interface.",
+    "complication": "Documentation falls behind the code, and stale content is treated as authoritative.",
+    "question": "How can documentation be kept current at the pace of code delivery?",
+    "answer": "Documentation maintenance should be automated as a continuous loop that treats resolved support tickets and code changes as gap signals and drafts human-reviewed fixes, and a 43-day pilot suggests it works."
+  },
+  "governingThought": "Documentation maintenance should be automated as a continuous loop that treats resolved support tickets and code changes as gap signals and drafts human-reviewed fixes, and a 43-day pilot suggests it works.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Documentation drifts behind fast-moving code, and the drift now harms LLM-agent consumers, so maintenance must be automated.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "AI-accelerated development lets code change faster than customer-facing documentation.", "role": "reason",
+         "evidenceGap": "The paper asserts this from the authors' experience and cites no measurement of documentation lag."},
+        {"id": "K1.2", "claim": "Stale documentation propagates because LLM agents consume it as authoritative.", "role": "reason",
+         "evidenceGap": "The paper states this as a premise and shows no case of an LLM agent spreading stale documentation."}
+      ]
+    },
+    {
+      "id": "K2", "claim": "The system finds gaps from signals that already exist and fixes them with a human gate.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "The difference between TriAgent's documentation-grounded answer and the human resolution reveals a gap at no extra cost.", "role": "reason",
+         "support": ["A Feedback Loop agent compares the two responses, isolates the missing knowledge, and writes a gap entry to a shared tracker.", "The human's additions are typically operational knowledge absent from documentation, such as permissions, escalations and transient system state."]},
+        {"id": "K2.2", "claim": "Proactive probing and code-merge watching catch drift that no ticket reports.", "role": "reason",
+         "support": ["A Student agent generates synthetic probes on topics not yet seen in the queue.", "A Code-Merge Watcher maps merged code changes to affected documentation."],
+         "evidenceGap": "The Code-Merge Watcher recorded no gaps in the pilot, so merge-time prevention is not demonstrated."},
+        {"id": "K2.3", "claim": "A Documentator agent drafts fixes in minutes while a human approves every merge.", "role": "reason",
+         "support": ["Drafting takes under five minutes from gap to submitted fix.", "Every fix goes through a self-review gate and then a code review requiring explicit human approval."],
+         "evidenceGap": "Reviewer time was not measured, so the paper cannot say whether the loop saves human effort overall."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "The 43-day shadow-mode pilot shows the system produces accurate answers and useful repairs.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "The system operates at useful scale.", "role": "evidence",
+         "support": ["It triaged 499 tickets and surfaced 92 documentation gaps in 43 days.", "The median time to an agent-drafted answer was 4.6 hours."]},
+        {"id": "K3.2", "claim": "TriAgent's factual assertions are mostly correct.", "role": "evidence",
+         "support": ["245 of 302 verifiable assertions (81.1%) were correct by majority of three cross-family judges, with Fleiss' kappa of 0.73.", "813 of 1121 assertions (72.5%) were unverifiable against the human reply, and 57 (5.1%) directly contradicted it."],
+         "evidenceGap": "A human audit agreed with the panel only fairly on correctness (kappa about 0.30), and the 81.1% excludes the unverifiable majority."},
+        {"id": "K3.3", "claim": "Judges prefer TriAgent's answers to the human engineer's.", "role": "evidence",
+         "support": ["On length-comparable pairs the agent was preferred in 70.5% and the human in 23.2%, with kappa of 0.41."],
+         "evidenceGap": "The authors say the preference is partly a verbosity effect, and a human audit agreed with the panel only fairly on usefulness."},
+        {"id": "K3.4", "claim": "Repairing a gap improves the agent's later answer on the same ticket.", "role": "evidence",
+         "support": ["Blinded judges preferred the post-repair answer in 71.4% of 35 pairs, and a human audit of the same pairs found 74.3% (kappa 0.68).", "For every tagged gap, the documentation commit postdates the flagging."]},
+        {"id": "K3.5", "claim": "The full pipeline beats plain retrieval.", "role": "evidence",
+         "support": ["The full system was preferred 64.6% to 31.2% over a BM25 retrieval baseline using the same generation model, with kappa of 0.55."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The pilot ran in shadow mode on a single causal-inference service, and the authors say the design may not transfer unchanged.",
+    "The before/after test covers only 35 selected gaps re-answering the triggering ticket, and improvement on new related tickets is not measured.",
+    "The tracker marked all 92 gaps fixed, mostly in one batch, and only 7 carry a gap-tagged commit.",
+    "The paper's claim that the signal is free ignores unmeasured reviewer effort."
+  ]
+}

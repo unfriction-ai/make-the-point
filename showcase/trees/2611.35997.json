@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.35997, empirical study of Mem0, Hindsight and Acontext against a stateless baseline on 40 MemoryArena tasks."},
+  "scqa": {
+    "situation": "LLM systems increasingly use external memory to carry information across dependent steps, including in software engineering workflows.",
+    "complication": "Evidence is limited on whether implemented memory systems improve performance on interdependent tasks or mainly increase retrieval activity.",
+    "question": "Does external memory improve performance on interdependent tasks, and is retrieval a sufficient sign that it works?",
+    "answer": "Memory supports partial progress but not reliable task completion, and its value depends on subtask position, the LLM and how retrieved records are applied, so it must be evaluated as a complete LLM–memory configuration rather than by retrieval volume."
+  },
+  "governingThought": "Memory supports partial progress but not reliable task completion, and its value depends on subtask position, the LLM and how retrieved records are applied, so it must be evaluated as a complete LLM–memory configuration rather than by retrieval volume.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Memory raises partial task progress but does not deliver reliable full-task completion.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Mem0 and Hindsight significantly raise mean progress over the stateless baseline.", "role": "evidence", "support": ["Mean progress rises from 0.238 (stateless) to 0.316 for Mem0 and 0.311 for Hindsight, with Holm p below 0.001 and dz of 0.79 and 0.81."]},
+        {"id": "K1.2", "claim": "Acontext gives only a small gain that is not robust.", "role": "evidence", "support": ["Acontext mean progress is 0.261, a gain of +0.023.", "No Acontext LLM-specific contrast stays significant after correction."]},
+        {"id": "K1.3", "claim": "Strict completion stays near the floor for every system.", "role": "evidence", "support": ["Pass@1 is below 1.5% for every memory system and Pass@3 is 2.5% for Mem0 and Hindsight.", "Neither the stateless baseline nor Acontext completes any task."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Memory gains appear only at specific subtask positions.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Mem0 shows reliable gains at subtasks 1 and 3, with weaker evidence at subtask 5.", "role": "evidence", "support": ["Mem0 gaps are +0.100 at subtask 1, +0.100 at subtask 3 and +0.098 at subtask 5, with Holm p of 0.016, 0.033 and 0.016.", "The subtask-5 result becomes borderline (Holm p = 0.056) in the task-level sensitivity analysis."]},
+        {"id": "K2.2", "claim": "Hindsight's position-specific gains depend on a fallback-affected condition.", "role": "evidence", "support": ["Hindsight gaps at subtasks 1 and 3 are +0.137 and +0.138.", "These gains stop being significant when the Hindsight and GPT-5.5 condition, which used a local fallback, is excluded."]},
+        {"id": "K2.3", "claim": "Acontext shows no reliable position-specific gain.", "role": "evidence", "support": ["None of its position-level differences is significant after Holm correction."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Memory gains depend on which LLM it is paired with.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "GPT-5.5 gains most from memory.", "role": "evidence", "support": ["Mem0 adds +0.165 (Holm p < 0.001, dz = 0.766) and Hindsight adds +0.125 (Holm p = 0.003).", "The memory-by-LLM interaction is significant (F(6,234) = 4.19, p = 0.0018) and is not significant when GPT-5.5 is excluded."]},
+        {"id": "K3.2", "claim": "Claude Opus 4.8 gains less, and Gemini 3.5 Flash shows no reliable gain.", "role": "evidence", "support": ["For Claude, Mem0 adds +0.072 (Holm p = 0.033) and Hindsight adds +0.069 (adjusted p = 0.04996).", "For Gemini, Mem0 changes progress by -0.001 and no gain is significant."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Retrieval volume does not indicate effective memory use.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Acontext retrieves the most records yet has the lowest answer overlap and marked usage.", "role": "evidence", "support": ["Acontext retrieves 14.675 records per run against 11.408 for Mem0.", "Its answer overlap is 0.039 and its marked usage is 0.148, against 0.111 and 0.842 for Mem0."]},
+        {"id": "K4.2", "claim": "Mem0 has the highest overlap and marked usage conditional on successful retrieval.", "role": "evidence", "support": ["All six task-level contrasts on overlap and marked usage are significant after Holm correction, with Mem0 above Hindsight and Hindsight above Acontext.", "Mem0's diagnostics exclude its 27 failed-retrieval runs."]},
+        {"id": "K4.3", "claim": "No single diagnostic explains progress across systems.", "role": "evidence", "support": ["Mem0 progress correlates with answer overlap (r = 0.345) and Acontext progress with marked usage (r = 0.232), while the Hindsight marked-usage association is not significant."], "evidenceGap": "The correlations are modest and the overlap and usage diagnostics are automatic proxies, not validated measures of memory quality."}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper contradicts itself on Acontext's pooled gain: the abstract and discussion say it is not significant under task-level analysis, while the RQ1 results report Holm p = 0.0125 and call it significant.",
+    "Scoring uses one judge, GPT-4o-mini, from the same provider as GPT-5.5, so provider bias is possible.",
+    "The study uses one benchmark domain, 40 tasks and within-task memory only, and has no long-context baseline, so it cannot say whether external memory beats keeping the full history in context.",
+    "The authors say the logs do not trace individual records, so the results show patterns and do not show that particular retrieved memories caused the gains."
+  ]
+}

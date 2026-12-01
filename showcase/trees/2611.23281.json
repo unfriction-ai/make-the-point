@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.23281, a lifecycle-oriented survey of 90 studies on log analysis for LLM-based agents (abstract through conclusion)."
+  },
+  "scqa": {
+    "situation": "LLM-based agents run long, costly tasks, and their execution logs are a main basis for monitoring, audit and analysis.",
+    "complication": "Existing surveys organize the literature around conventional software logs or single analytical goals, so dependencies across how agent records are generated, structured and analyzed go unexamined.",
+    "question": "How should agent log analysis be organized, and what limits does that view expose?",
+    "answer": "Agent log analysis should be treated as a lifecycle of logging, structuring and mining, because limits at each stage carry forward and make detailed, uniform or fine-grained outputs weaker evidence than they appear."
+  },
+  "governingThought": "Agent log analysis should be treated as a lifecycle of logging, structuring and mining, because limits at each stage carry forward and make detailed, uniform or fine-grained outputs weaker evidence than they appear.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing surveys leave the lifecycle of agent execution records unexamined.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Prior surveys organize the literature around conventional software logs or particular operational and analytical objectives.",
+          "role": "evidence",
+          "support": [
+            "Earlier reviews cover conventional software-log analysis, agent operations and observability, agent evaluation, evidence tracing and provenance, and trajectory analysis for failure attribution."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Research on how records are generated, transformed and then used by analysis tasks remains fragmented.",
+          "role": "evidence",
+          "evidenceGap": "The authors assert the fragmentation and show no measure of it."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Detailed logs do not necessarily provide sufficient evidence.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Interactions across agents and components are less consistently captured than local activities.",
+          "role": "evidence",
+          "support": [
+            "Approaches widely record individual model, tool and method activities with their execution context.",
+            "Agent messages, delegation contexts, lineage and distributed traces are not consistently retained, so an execution can have detailed local records and still lack visibility into how activities connect."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Reasoning and permission semantics are recorded less often than operational information.",
+          "role": "evidence",
+          "support": [
+            "Inputs, outputs, runtime characteristics and execution context are commonly retained.",
+            "Reasoning and permission information appears in a smaller set of approaches, because operational data can be read directly from runtime activity."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Internal instrumentation and external interception are rarely combined.",
+          "role": "evidence",
+          "support": [
+            "Most approaches embed logging in agent runtimes and keep agent-specific context.",
+            "A smaller group intercepts at tool, gateway, protocol or system boundaries and gets less agent-level context.",
+            "Only a few approaches combine both."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Evidence omitted at logging cannot be faithfully recovered by later stages.",
+          "role": "evidence",
+          "support": [
+            "When reasoning or permission information is absent from the original logs, structuring can only construct or infer additional semantic artifacts from the recorded execution."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Structural uniformity does not guarantee semantic equivalence.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Normalized records still depend on source-specific mappings, so a shared type does not show shared meaning.",
+          "role": "evidence",
+          "support": [
+            "ADP and VCC map records into shared or typed representations, but new sources with different action semantics or trace conventions require extended adaptation rules.",
+            "Most normalization approaches are rule-based and offline, using source-specific mappings, adapters or parsers."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Explicit semantic structure is not stable across construction processes.",
+          "role": "evidence",
+          "support": [
+            "Model-based decomposition depends on analysis configuration, human annotation depends on analyst judgement, and reconstructed reasoning introduces content the agent never emitted."
+          ],
+          "evidenceGap": "The survey reasons from how the methods work and cites no experiment that repeats structuring and compares the resulting boundaries."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Event-level records, semantic artifacts and execution relations lack explicit correspondence across levels.",
+          "role": "evidence",
+          "support": [
+            "VCC and AgentGraph link views back to traces, which gives traceability within a representation but no systematic mapping among levels.",
+            "Relation-oriented structures keep messages, arguments, observations and states as node attributes or recoverable detail, at a different granularity from the global relations."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Mining claims must be aligned with their supporting evidence, reference criteria and validation procedures.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Judgments depend on the reference used to interpret execution evidence.",
+          "role": "evidence",
+          "support": [
+            "Progress is judged against subgoals or essential states, process quality against behavioral criteria or rubrics, verification against policies or provenance claims, and trustworthiness against threat conditions.",
+            "The same execution may satisfy one set of criteria while violating another."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Observational failure attribution does not show that changing the suspected cause would change the outcome, and interventional analysis is relatively limited.",
+          "role": "evidence",
+          "support": [
+            "Most attribution uses hypothesis verification, learned scoring, cross-execution comparison or historical evidence.",
+            "DoVer and controlled replay intervene on suspected messages, instructions or plans and re-execute, but they need modifiable, replayable executions."
+          ],
+          "evidenceGap": "The scarcity of interventional work is stated without a count against the mining studies in Table 6."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Reducing evidence or candidate spaces for long trajectories can discard information the analysis needs.",
+          "role": "evidence",
+          "support": [
+            "Anomaly detection filters or reorganizes long trajectories before judgment, and diagnosis narrows hypotheses, scopes or failure types before attribution.",
+            "A decisive segment or failure candidate removed early cannot be recovered later."
+          ],
+          "evidenceGap": "The survey shows that reduction is used and describes the risk, and cites no study that measures information lost to premature reduction."
+        },
+        {
+          "id": "K4.4",
+          "claim": "Entity-level units miss problems that arise from interactions, dependencies or communication.",
+          "role": "evidence",
+          "support": [
+            "AgentLeak shows privacy exposure through internal inter-agent channels even when final outputs show none.",
+            "Who&When separates the responsible agent from the decisive error step, and the two may differ."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The survey's cross-study findings rest on the authors' reading of 90 studies selected by their own criteria and venue list. The tables classify each study by one primary contribution and no independent coding check is reported.",
+    "The publication window is inconsistent in the source: the abstract and contributions say 2024 to 2026, while the selection section says 2023 to August 2026.",
+    "The conclusion's challenges and future directions follow from the findings above and are not argued as a separate claim here."
+  ]
+}

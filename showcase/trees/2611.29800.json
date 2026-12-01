@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.29800: role-typed STL specifications drafted by LLMs for safety-critical driving scenario generation; abstract, method, and experiments read."
+  },
+  "scqa": {
+    "situation": "Safety-critical driving scenarios are rare in recorded data, so they must be generated to test and train motion planners.",
+    "complication": "Guided diffusion generators need a weighted objective per scenario type, separate from the validity check, and optimizing attacker and ego together lets the ego cancel or draw the attack.",
+    "question": "How can scenarios be generated for many types, validly, and cheaply, without per-type weights?",
+    "answer": "State each scenario as a role-typed STL specification that an LLM drafts and a type checker accepts, and compile it into a role-ordered edit of a diffusion sample whose own monitor decides acceptance."
+  },
+  "governingThought": "State each scenario as a role-typed STL specification that an LLM drafts and a type checker accepts, and compile it into a role-ordered edit of a diffusion sample whose own monitor decides acceptance.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The approach generalizes across scenario types with one parameter set and no per-type weights.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "One parameter set yields more valid scenarios than a weighted objective tuned per scenario type.",
+          "role": "evidence",
+          "support": [
+            "Pooled valid rate is 0.71 for the method against 0.57 for the hand-written weighted sum, a paired difference of +0.14 [+0.09, +0.18].",
+            "Against the retuned HW+pin the lead is +0.23 [+0.17, +0.28], and against B1, B3 and B5 it is +0.53 to +0.63."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A new type needs only a description, and LLM-drafted specifications do better than LLM-written loss code.",
+          "role": "evidence",
+          "support": [
+            "Across six LLMs the specification gives 152 of 698 valid attempts against 100 of 698 for loss code.",
+            "The type check rejected 111 of 698 first drafts; unchecked these gave 3 valid attempts, checked and repaired they gave 15."
+          ],
+          "evidenceGap": "The comparison fixed before the runs, on 12 official types, is +0.04 [-0.08, +0.14], an interval that includes zero, and the overall +0.08 interval also reaches zero; the 152 against 100 count comes from the wider post-hoc set."
+        },
+        {
+          "id": "K1.3",
+          "claim": "The pipeline covers a large share of the pre-crash types that public data can express.",
+          "role": "evidence",
+          "support": [
+            "Of 16 NHTSA pre-crash types expressible in the public data, 11 yielded valid scenarios, accounting for 46.9 % of all crashes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Role ownership, stage order and the monitor gate make the generated scenarios valid.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Moving only a clause's owner stops the response from cancelling the attack.",
+          "role": "evidence",
+          "support": [
+            "Letting each clause's gradient reach both vehicles drops the valid rate from 0.71 to 0.01, by 0.70 [0.65, 0.75].",
+            "Without ownership the attacker deviates 1.9 to 4.2 m from its seed against 14.1 to 19.1 m with ownership."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Solving the attacker against the unreacted ego before the response stops the attacker chasing the response.",
+          "role": "evidence",
+          "support": [
+            "Solving both together lowers the valid rate from 0.71 to 0.66 by 0.05 [0.03, 0.08] and the cut-in collides with the unreacted ego in 41 % of attempts against 1 % and 0 %.",
+            "Acceptance under the monitor falls from 0.51 to 0.32."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The specification's own monitor is a reliable acceptance gate.",
+          "role": "evidence",
+          "support": [
+            "Of the outputs the monitor accepted, 203 of 204 in Table 4 and 115 of 115 at K = 5 passed the independent judges."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Batching and seed selection make generation efficient at scale.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Batching many windows in one computation gives about nine times the throughput.",
+          "role": "evidence",
+          "support": [
+            "At K = 5, one window per batch gives 74 windows per accelerator hour and 128 windows in one batch give 654."
+          ],
+          "evidenceGap": "The one-window figure was timed on only 16 of the 128 windows, on a shared machine, and counts the solver alone without CTG++ sampling."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Solving more seeds per window yields more valid scenarios from the same recorded input.",
+          "role": "evidence",
+          "support": [
+            "From K = 1 to K = 10 the valid rate grows from 0.71 to 0.80 and distinct valid scenarios per window from 0.51 to 2.35."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The generated scenarios are useful for testing and for training planners.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Learned planners fail more often on the generated scenarios than on their seeds.",
+          "role": "evidence",
+          "support": [
+            "Both learned planners fail +5 to +15 percentage points more often on the scenarios than on the same seeds, with all intervals above zero.",
+            "Almost all added failures are at-fault collisions with the attacker."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Fine-tuning on the scenarios lowers failure on critical scenarios, and the label's time headway rather than the generator sets the gain.",
+          "role": "evidence",
+          "support": [
+            "Fine-tuning lowered the failure rate from 36.8 to 34.0 %, by -2.8 [-4.2, -1.0] points.",
+            "A 1.5 s headway clause lowered it from 34.0 to 26.7 %, and giving HW a 1.5 s instead of 1 s headway lowered its rate from 28.2 to 21.7 %."
+          ],
+          "evidenceGap": "The default-label gain is small, and the headway claim rests on comparing two generators with one planner family; fine-tuned planners also drive more cautiously, with lower progress on benign twins."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The headline +0.14 is against a hand-written baseline that the authors built and tuned, and the method's own constants were set on pilot windows from the same case sets; 24 of the 400 reported cases coincide with a pilot case.",
+    "Validity is judged by checks the authors wrote and which share the specification's intent, and no correction for multiple comparisons is applied.",
+    "Coverage is 11 of 16 types chosen by what public data can express, and many of the 23 applicable types are not expressible.",
+    "The paper's own monitor rejected 81 of 284 outputs the judges accepted, and for several junction types the drafted road clauses are not met."
+  ]
+}

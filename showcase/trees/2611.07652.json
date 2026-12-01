@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.07652, Peilivanidis, Skillware: equipping agents with deterministic capability bundles instead of prompting them."
+  },
+  "scqa": {
+    "situation": "Autonomous agents are built by prompting language models to write code, guess API payloads and memorize operational constraints.",
+    "complication": "This burns context and money and makes agents fail unpredictably in production.",
+    "question": "How should agents be given capabilities so they are reliable, affordable and controllable?",
+    "answer": "Equip agents with versioned, deterministic Skillware capability bundles instead of prompting them, so that even small local models become more reliable, cheaper and sovereign."
+  },
+  "governingThought": "Equip agents with versioned, deterministic Skillware capability bundles instead of prompting them, so that even small local models become more reliable, cheaper and sovereign.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Prompt-driven execution is structurally unreliable.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Unconstrained parameter generation produces invalid calls and aborted tasks.",
+          "role": "evidence",
+          "support": [
+            "Across 1,000 emitted calls per arm, prompt-driven systems show 11.8% invalid signatures and 57 aborts.",
+            "Clean first-pass completion is 71.2% for the baseline."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Repeated retries poison the context, so recovery collapses.",
+          "role": "evidence",
+          "support": [
+            "Attempts 1-4 pass at 85.0%-100.0%, falling to 50.0% at attempt 8, 33.3% at attempt 9 and 0.0% at 12+ attempts."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Prompt-only tools lack testing, package isolation and security perimeters.",
+          "role": "reason",
+          "support": [
+            "The paper says there is no unit test for an instruction string and that natural-language prompts cannot enforce security perimeters."
+          ],
+          "evidenceGap": "These are argued from first principles and cited literature. The paper reports no measurement of prompt rot or dependency conflicts."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Separating cognition from capability fixes these failures: the model decides when to act, and a typed, tested bundle governs how.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Typed contracts with pre-flight validation eliminate parameter corruption.",
+          "role": "evidence",
+          "support": [
+            "Parameter corruption falls from 18.5% to 0.0% with validate_params().",
+            "Initial call validity is 99.6%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Code-level confirmation gates stop premature irreversible actions.",
+          "role": "evidence",
+          "support": [
+            "Premature side-effects on ambiguous prompts fall from 54.6% to 3.2%."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Deterministic execution makes results reproducible.",
+          "role": "evidence",
+          "support": [
+            "Across 40 seeded replays, score standard deviation falls from 4.1 to 0.8, a 5.1x tightening."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Equipping makes agents cheaper and faster, and lets small local models beat unequipped frontier models.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Equipped agents use far fewer tokens and run faster.",
+          "role": "evidence",
+          "support": [
+            "Per-call tokens fall from 5,520 to 1,620 (70.6%).",
+            "Median task latency falls from 12.4 s to 8.5 s, and P99 from 100.3 s to 54.8 s."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Equipped local 8B models cut cost by 97.3%.",
+          "role": "evidence",
+          "support": [
+            "Cost per 1,000 turns falls from $15.58 (frontier code generation) to $0.42 (Skillware plus local 8B model)."
+          ],
+          "evidenceGap": "The $0.42 is an amortized energy figure for local hardware. It sets that against cloud API fees and leaves out hardware purchase and operations, so the comparison mixes cost bases."
+        },
+        {
+          "id": "K3.3",
+          "claim": "An equipped 8B model outperforms unequipped frontier models.",
+          "role": "evidence",
+          "support": [
+            "The equipped 8B model scores 88.0 composite points, up from 56.0.",
+            "Unequipped Claude Sonnet 5 scores 80.0 and GPT-5 scores 79.0."
+          ],
+          "evidenceGap": "The frontier baselines are unequipped, so the result shows equipping matters more than size but does not show the 8B model beats equipped frontier models. The score comes from the author's own benchmark."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Local, in-process execution gives sovereignty and auditability now and extends to physical and neural systems later.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Bundles run fully offline and leave tamper-evident audit trails.",
+          "role": "evidence",
+          "support": [
+            "Bundles ship their own datasets and execute with no network calls.",
+            "Paired with AURA Harness, operations emit SHA-256 hash-chained audit receipts."
+          ],
+          "evidenceGap": "These are design features. The paper reports no air-gapped deployment, audit test or adopter."
+        },
+        {
+          "id": "K4.2",
+          "claim": "The same architecture can serve robots, drones, vehicles and brain-computer interfaces.",
+          "role": "evidence",
+          "support": [
+            "In-process execution takes under 1.2 ms, against 15-200 ms for out-of-process daemons and a 10 ms safety interval."
+          ],
+          "evidenceGap": "This is a timing argument. No robotic, industrial or neural capability bundle is built or tested; only software and bio sequence examples exist."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Every benchmark number comes from Skillware-Bench, the author's own harness, and the paper reports no independent replication.",
+    "Headline figures are inconsistent across sections: token reduction is given as up to 84.8%, 84.0%, 70.6%, 64.5%-71.5% and a 51.4% average, and the abstract's 3B models are not shown in the cited results, which feature 8B models.",
+    "The benchmark compares against unequipped baselines and a naive-tool arm, not against MCP or SKILL.md agents, so the comparative claims in the taxonomy section are argued rather than measured.",
+    "Section 9 claims (including that Skillware is the only architecture able to serve as a physical reflex barrier) extend well beyond the evidence."
+  ]
+}

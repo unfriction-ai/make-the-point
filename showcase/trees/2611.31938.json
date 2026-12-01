@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.31938, CAPE: Coordinating Calibration and Search for Tool-Use Policies (main text, sections 1-6)."},
+  "scqa": {
+    "situation": "A tool call can fail even when the operation is correct, because the tool parses input under a configuration the agent cannot inspect, so a policy for such a tool can be compiled before deployment from calibration and search.",
+    "complication": "Calibration and search draw on one compilation budget and neither measures progress alone: calibrating everything first delays any improved policy, and re-solving after every query delays the next useful effect.",
+    "question": "How should a compiler split a limited budget between calibration and search to build good tool-use policies?",
+    "answer": "Compile tool-use policies with CAPE, which keeps an executable policy at all times and directs both calibration and search to what improves it, reaching near-optimal policies faster than eager search and completing more configurations than LLM retry."
+  },
+  "governingThought": "Compile tool-use policies with CAPE, which keeps an executable policy at all times and directs both calibration and search to what improves it, reaching near-optimal policies faster than eager search and completing more configurations than LLM retry.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A policy needs effects only on the configurations that reach it, so it can become executable before any call is fully calibrated.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "In the worked example, a probe is optimal using effects on only three of four configurations.",
+          "role": "example",
+          "support": [
+            "With two calls left, probe Q13 completes all three reached configurations, while any program-first continuation completes at most two.",
+            "The branch is executable although the effects of Q13 on the fourth configuration are unknown."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A policy built from acquired effects stays valid as later effects arrive, so it can be stored and improved in place.",
+          "role": "reason",
+          "support": [
+            "A policy built from acquired effects follows the same paths whatever is acquired later.",
+            "Witness values persist under further consistent acquisitions."
+          ],
+          "evidenceGap": "The proof is deferred to the Supplementary Material, and the main text gives only its outline."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "CAPE returns policies with guarantees: every configuration the initial policy completes stays completed, and optimality is certified when its lower and upper values meet.",
+      "role": "reason",
+      "support": [
+        "Proposition 1 states that every accepted root witness preserves the required set within C calls, that objective values never decrease, and that equal root bounds certify optimality.",
+        "Audited policies all preserve the configurations completed by the initial policy."
+      ],
+      "evidenceGap": "The proof of Proposition 1 is in the Supplementary Material and is not shown in the main text."
+    },
+    {
+      "id": "K3",
+      "claim": "CAPE matches eager exact search in policy quality at lower compilation cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "CAPE reaches the independently computed optimum almost every time.",
+          "role": "evidence",
+          "support": [
+            "It attains the full-catalog optimum in 502 of 504 compilations and certifies 498 of them at runtime.",
+            "In the other two, on the JSON weather projection at C = 3, it reaches optimal completion with more calls."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "CAPE compiles faster than eager exact search.",
+          "role": "evidence",
+          "support": [
+            "Mean compilation time falls to 11.449 seconds from 14.673 for eager exact search, 22.0% less.",
+            "Paired savings are 0.399 seconds on CSV at C = 3 and 6.102 and 6.176 seconds on JSON at C = 3 and 5."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Calibrating only the reached scope is the largest single source of the saving.",
+          "role": "evidence",
+          "support": [
+            "The full-row ablation issues 848.1 and 563.3 more calibration queries on JSON at C = 3 and 5.",
+            "The full-row ablation completes 4.26 and 3.69 fewer percentage points on JSON."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "CAPE returns better policies than eager and matched lazy search once the configuration family outgrows the allowance.",
+      "role": "reason",
+      "support": [
+        "At 128 configurations CAPE completes 21.88 points more than eager exact and 14.06 more than matched AND/OR, at about 27 seconds each.",
+        "At 256 configurations the gains are 5.57 and 4.00 points.",
+        "At 64 configurations all three methods complete every configuration."
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Compiled policies complete more configurations in execution than feedback-driven LLM retry.",
+      "role": "reason",
+      "support": [
+        "CAPE completes 15.38 to 34.66 percentage points more configurations than LLM retry, with all four paired 95% intervals above zero.",
+        "On JSON at C = 5 it needs 1.475 calls per configuration against 2.682."
+      ]
+    }
+  ],
+  "notes": [
+    "The gains depend on the bound information available: without tightening, CSV differences shrink and CAPE is slower at C = 5, and always tightening beats selective tightening at CSV C = 3.",
+    "Some comparisons are not clear wins: the CSV C = 5 time interval against eager exact includes zero, and counting compilation, CAPE's total time is 6.2 to 10.2 seconds above LLM retry over 1, 8 and 32 executions.",
+    "On JSON the optima with and without probes coincide, so the JSON speedups reflect efficiency and not better attainable completion.",
+    "The scaling comparison uses eight projection requests with the CSV family enlarged by adding date encodings, and the LLM retry baseline uses one model, so generality is untested.",
+    "The source text is the main paper only. The proofs and many ablations sit in the Supplementary Material and were not read."
+  ]
+}

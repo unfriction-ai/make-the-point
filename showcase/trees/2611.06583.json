@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.06583, PatchCon: patch-aware weighted supervised contrastive learning for vulnerability detection"
+  },
+  "scqa": {
+    "situation": "Learning-based vulnerability detectors classify functions independently and are scored with standard classification metrics.",
+    "complication": "Fixes are subtle edits, so detectors struggle to tell a vulnerable function from its patched version, and patch-pair supervision is underused.",
+    "question": "How can a detector better learn to distinguish vulnerable functions from their patched counterparts?",
+    "answer": "Treating vulnerable–patched pairs as heavily weighted hard negatives in a supervised contrastive objective, trained jointly with classification, markedly improves vulnerable–patched discrimination over the compared baselines."
+  },
+  "governingThought": "Treating vulnerable–patched pairs as heavily weighted hard negatives in a supervised contrastive objective, trained jointly with classification, markedly improves vulnerable–patched discrimination over the compared baselines.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "PatchCon beats the reproduced baselines on the Linux kernel benchmark.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "PatchCon raises pairwise accuracy well above every reproduced baseline.",
+          "role": "evidence",
+          "support": [
+            "Pairwise accuracy is 0.3264, against 0.2060 for the strongest reproduced baseline (DELTA) and 0.0486 for CodeBERT.",
+            "Paired bootstrap intervals for the pairwise accuracy difference are strictly above zero against all baselines."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "PatchCon also improves standard classification metrics.",
+          "role": "evidence",
+          "support": [
+            "Accuracy rises from 0.5174 to 0.6030 and MCC from 0.0596 to 0.2060 versus CodeBERT.",
+            "The MCC gain over DELTA is not significant, since its interval [-0.0075, +0.1256] includes zero."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "PatchCon matches a GPT-4o-based method at far lower cost.",
+          "role": "evidence",
+          "support": [
+            "PatchCon has pairwise accuracy 0.3264 against 0.2923 for Vul-RAG, with a 125M-parameter encoder and about 23 ms inference per function.",
+            "Vul-RAG makes about 2.3 GPT-4o calls per function at detection time.",
+            "On the 59 shared pairs, PatchCon scores 0.3729 against 0.2881."
+          ],
+          "evidenceGap": "Vul-RAG was scored on a different test split, and the 59-pair overlap is small, so the head-to-head comparison is weak."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The gain comes from the patch-aware design, not from other factors.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Patch pairs are the critical ingredient.",
+          "role": "evidence",
+          "support": [
+            "Removing patch pairs drops pairwise accuracy to 0.0718, close to the CodeBERT baseline."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Larger weights on patch pairs add to the unweighted contrastive loss.",
+          "role": "evidence",
+          "support": [
+            "Pairwise accuracy rises from 0.2708 (wp=1) to 0.3264 (wp=2), and MCC from 0.1430 to 0.2060.",
+            "A weight of 4 drops pairwise accuracy to 0.1736."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The advantage does not depend on long-function coverage from max pooling.",
+          "role": "evidence",
+          "support": [
+            "On the 224 test pairs that fit in a single chunk, PatchCon scores 0.3527 against 0.2723 for DELTA and 0.2009 for SCL-CVD."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The advantage holds beyond CVE overlap and across slices of the data.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "PatchCon stays best on CVEs unseen in training.",
+          "role": "evidence",
+          "support": [
+            "On 154 unseen-CVE test pairs, pairwise accuracy is 0.2403 against 0.1558 for DELTA and 0.1169 for SCL-CVD."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "PatchCon transfers to newly disclosed vulnerabilities.",
+          "role": "evidence",
+          "support": [
+            "On 111 post-cutoff pairs, pairwise accuracy is 0.1622 against 0.1351 for SCL-CVD and 0.1261 for DELTA.",
+            "The authors say the differences among the top three models should be read with caution."
+          ],
+          "evidenceGap": "The margin over the next two models is small on 111 pairs and no significance test is reported for it."
+        },
+        {
+          "id": "K3.3",
+          "claim": "The gain is broad across vulnerability types, function lengths and patch sizes.",
+          "role": "evidence",
+          "support": [
+            "PatchCon has the best or tied-best pairwise accuracy on 11 of the 12 most frequent CWE types.",
+            "It is highest in all four function-length bins and on patches of 1–2, 3–5 and 6–10 changed lines."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All configurations were trained once with a fixed seed, so run-to-run variance is not captured by the bootstrap intervals.",
+    "The main split is pair-level, so pairs from the same CVE can appear in train and test, which may inflate results.",
+    "Only Linux kernel C code was evaluated, and the hyperparameter sensitivity tables are reported on the test set.",
+    "Absolute performance is low: even PatchCon fails to separate about two thirds of test pairs."
+  ]
+}

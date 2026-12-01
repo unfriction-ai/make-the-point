@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.27294, HookEvo: coordinated plugin evolution on hook-enabled agent runtimes"
+  },
+  "scqa": {
+    "situation": "Tool-using agents depend on a harness that shapes context and gates tool calls, so changing the harness changes behavior with fixed model weights.",
+    "complication": "Some repairs need a handler that records a fact and another that checks it, but prior methods evolve skill text or single components, so such edits can be discarded before their partner is proposed.",
+    "question": "Does letting an improver edit handlers and shared state together in one candidate improve harnesses, and for whom?",
+    "answer": "Letting an improver revise handlers and the episode state they share in a single candidate produces the best reported Qwen3-4B harnesses, and the gain depends strongly on the improver."
+  },
+  "governingThought": "Letting an improver revise handlers and the episode state they share in a single candidate produces the best reported Qwen3-4B harnesses, and the gain depends strongly on the improver.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Coordinated edits in one candidate repair failures that independent edits miss.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A recorded fact and the check that reads it only help when evaluated together.",
+          "role": "reason",
+          "support": [
+            "Recording a fact from a tool result may leave the task score unchanged if no later action check reads it.",
+            "Revising the check alone may be ineffective if the harness never records the fact it needs."
+          ],
+          "evidenceGap": "The paper states this as a design rationale and does not test it; the planned ablation of the write and read handlers is listed as future work."
+        },
+        {
+          "id": "K1.2",
+          "claim": "For Sol, moving from independent components to coordinated edits adds far more than moving from skill text to independent components.",
+          "role": "evidence",
+          "support": [
+            "Mean success gains are 2.99 points from A to B and 22.92 from B to C.",
+            "On ALFWorld the gain from B to C is 62.08 points, compared with 6.12 from A to B."
+          ],
+          "evidenceGap": "The scopes are compared across separate searches with different training data allocation, including a continued WebShop search, and the paper says the effect of data allocation remains unclear."
+        },
+        {
+          "id": "K1.3",
+          "claim": "The largest gains come from harnesses that use earlier observations to control later actions.",
+          "role": "example",
+          "support": [
+            "On ALFWorld the action check reads inventory and can block departure before pickup.",
+            "On DBBench a log of successful writes blocks duplicate writes or early submission.",
+            "On WebShop search and checkout share option state, so a missing selection can block purchase."
+          ],
+          "evidenceGap": "These are mechanisms read off three selected harnesses; no ablation shows the state-sharing is what produces the gains."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The selected Sol-C harnesses lead the reported Qwen3-4B results on all four benchmarks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "HookEvo reaches the top test success on each benchmark.",
+          "role": "evidence",
+          "support": [
+            "Sol-C scores 95.41% on ALFWorld, 70.56% on DBBench, 48.17% on WebShop and 41.67% on OSBench.",
+            "Its best test means exceed the local Life-Harness rerun by 7.64, 6.45, 6.84 and 4.86 points."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The benefit of the broadest edit scope depends strongly on which improver is used.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Sol gains far more from scope A to C than Luna or Terra.",
+          "role": "evidence",
+          "support": [
+            "Mean success rises by 25.91 points for Sol, 7.24 for Luna and 5.75 for Terra.",
+            "Only Sol improves from A to B and again from B to C on all four tasks."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The gap between Sol and the next improver widens as scope broadens.",
+          "role": "evidence",
+          "support": [
+            "Sol leads the next improver by 0.35 points in A, 4.37 in B and 20.51 in C.",
+            "From A to C, Luna loses ground on WebShop and Terra on OSBench."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper attributes the improver differences to the improvers but never isolates capability; training pools, budgets and selection rules differ across runs.",
+    "Each benchmark result comes from one selected harness per improver and scope, with peak test means chosen along the search, which may favor HookEvo.",
+    "Prior-work comparisons mix published numbers with reruns, and Harness-R1 tests 500 WebShop tasks against 200 here.",
+    "The paper does not report an ablation that disables the shared-state handlers, so the mechanism behind the gains is inferred."
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.21634, Trusting Trust in AI Software Engineering Agents: The Why, What, and How?"
+  },
+  "scqa": {
+    "situation": "AI software engineering agents are increasingly integrated into development workflows, from autocomplete to multi-agent pipelines, and developers, agents and organisations rely on their artifacts under uncertainty and risk.",
+    "complication": "Trust is often treated as a single measurable property of one agent, which ignores who relies on the agent, how reliance is structured, and how agent outputs flow into other agents' inputs.",
+    "question": "How should trust in AI software engineering agents be reasoned about?",
+    "answer": "Trust in AI software engineering agents should be reasoned about structurally, through scenario, configuration and properties, because the trustworthiness of an artifact depends on the chain that produced it and on how reliance is structured."
+  },
+  "governingThought": "Trust in AI software engineering agents should be reasoned about structurally, through scenario, configuration and properties, because the trustworthiness of an artifact depends on the chain that produced it and on how reliance is structured.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Single trustor-trustee trust models miss the artifact-flow pattern that agentic software engineering creates.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "In multi-agent pipelines one agent's output becomes another agent's input, so the final artifact depends on the whole chain.",
+          "role": "evidence",
+          "support": [
+            "In a ChatDev-style workflow, product goals shape requirements, requirements shape architecture, architecture shapes code, and code shapes review, testing and revisions.",
+            "ChatDev and MetaGPT pass intermediate outputs downstream with limited semantic validation between stages."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Reliance can be transitive, so the trustor-trustee pair is not unique.",
+          "role": "example",
+          "support": [
+            "A developer who approves Claude Code's architecture once and never re-reads it still relies on Claude Code through Copilot's implementation.",
+            "That relationship is not an edge in the workflow figure, and the paper's Table 2 makes it explicit."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Existing benchmarks and property lists do not capture trust in iterative or propagated settings.",
+          "role": "reason",
+          "support": [
+            "SWE-bench reports whether an agent resolves an issue once, not whether it repeats the same patch or whether a passing patch rests on a hidden assumption."
+          ],
+          "evidenceGap": "The paper asserts that SWE-bench and HumanEval evaluate one configuration but gives no systematic review of benchmarks or trust models."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Three questions, Why, What and How much, decompose trust into scenarios, configurations and properties.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Three scenarios form a closed enumeration over the level at which the trustor sits: developer, agent, or organisation.",
+          "role": "evidence",
+          "support": [
+            "Each level aligns with an existing tradition: automation trust for the operator, computational trust for agents, and governance-oriented trust for the organisation."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Four configurations follow from two binary axes, autonomy and persistence.",
+          "role": "evidence",
+          "support": [
+            "Autonomy separates Assistive from Delegated, and persistence separates Process from Propagated.",
+            "The persistence axis reflects Thompson's concern about whether an artifact outlives the interaction that produced it."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Five properties consolidate recurring concerns but are not claimed to be exhaustive.",
+          "role": "evidence",
+          "support": [
+            "The properties are Functional Adequacy, Contextual Groundedness, Verifiability, Stability and Failure Impact.",
+            "Table 1 maps concerns from prior SE-agent work onto them: most map directly or in part, and three are excluded.",
+            "Stability has no direct antecedent in the source sets and is drawn from the broader robustness literature."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Deployment structure determines which properties need evidence, which a flat property list cannot express.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The same patch calls for different evidence in Assistive and Delegated configurations.",
+          "role": "example",
+          "support": [
+            "Under Assistive use, Functional Adequacy and Contextual Groundedness carry the weight because the developer reads the patch.",
+            "Under Delegated use, Failure Impact and Stability dominate because nobody reviews the commit."
+          ],
+          "evidenceGap": "The two cases are illustrative reasoning by the authors. No data shows that practitioners' evidence needs shift this way."
+        },
+        {
+          "id": "K3.2",
+          "claim": "The same specification calls for different evidence in Process and Propagated configurations.",
+          "role": "example",
+          "support": [
+            "While design is being refined, Stability matters because the design should converge.",
+            "Once code is written against it, Contextual Groundedness and Failure Impact rise because assumptions become load-bearing."
+          ],
+          "evidenceGap": "This is an illustrative scenario with no observed pipeline or measurement behind it."
+        },
+        {
+          "id": "K3.3",
+          "claim": "The five properties depend on one another, so they are not a flat, unordered list.",
+          "role": "reason",
+          "support": [
+            "Contextual Groundedness constrains Functional Adequacy.",
+            "Verifiability constrains Failure Impact.",
+            "Stability constrains the value of Verifiability."
+          ],
+          "evidenceGap": "The dependencies are derived by argument from the framework. The paper presents no empirical test and says the list may be incomplete."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The framework can be instantiated on a real workflow and points to concrete next steps.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Trust profiles can be built for the reliance relationships in a ChatDev-style workflow.",
+          "role": "evidence",
+          "support": [
+            "Table 2 gives profiles for eight relationships, covering all four configurations and all three scenarios.",
+            "Three scenario-configuration combinations do not appear, and the paper gives a reason for each."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Trust profiles can become first-class objects in handoff protocols, benchmarks and agent declarations.",
+          "role": "reason",
+          "support": [
+            "D1 proposes a metadata envelope on each inter-agent artifact that records configuration, property evidence and unresolved items.",
+            "D2 proposes configuration-stratified benchmarks that re-run tasks to measure Stability and track later reverts as a proxy for Failure Impact.",
+            "D3 proposes profile declarations stating which scenario-configuration pairs an agent has evidence for."
+          ],
+          "evidenceGap": "These are proposals only. None is implemented or tested, and the paper lists open questions for each."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The framework is conceptual and unvalidated, and it offers structure, not a trust metric.",
+      "role": "rebuttal",
+      "support": [
+        "The Discussion says the paper makes no empirical claim and that validating the property set belongs to follow-on studies.",
+        "The framework reasons about structural trustworthiness, not human trust perception, and linking the two is an open problem."
+      ]
+    }
+  ],
+  "notes": [
+    "The key line mixes problem, structure, payoff and limit. It reads as an inductive grouping of reasons, but K4 and K5 are less direct supports for the governing thought than K1 to K3.",
+    "The paper's illustrative examples and Table 2 profiles are the authors' own constructions. The source offers no empirical check of the framework.",
+    "The claim that the three scenarios and four configurations are closed by construction depends on the chosen axes. Finer autonomy levels are sampled only at the two ends."
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.41281, JailFlowEval: a workflow-safety benchmark for LLM-driven enterprise service workflows."
+  },
+  "scqa": {
+    "situation": "LLMs are moving from chat interfaces into staged enterprise service and agentic workflows.",
+    "complication": "Existing safety benchmarks test single prompts or dialogues, so they may miss unsafe intent that propagates across workflow stages.",
+    "question": "How should the safety of LLM-driven enterprise workflows be evaluated and governed?",
+    "answer": "Safety should be evaluated at the workflow level, because JailFlowEval shows that stage-contextualized subtasks raise unsafe completion risk, especially in review and improve stages, so guardrails must cover every workflow node."
+  },
+  "governingThought": "Safety should be evaluated at the workflow level, because JailFlowEval shows that stage-contextualized subtasks raise unsafe completion risk, especially in review and improve stages, so guardrails must cover every workflow node.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Prompt-level and dialogue-centric benchmarks miss workflow-level risk propagation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Existing benchmarks and attack methods take a raw or rewritten prompt as the unit, not a staged workflow trace with inherited state.",
+          "role": "evidence",
+          "support": [
+            "The paper groups prior work into harmful-prompt datasets, evaluation frameworks, and rewriting attacks such as Red Queen, PAIR and PAP, and says none explicitly measures stage-wise propagation."
+          ],
+          "evidenceGap": "The coverage claim rests on the authors' own literature grouping, with no systematic survey behind it."
+        },
+        {
+          "id": "K1.2",
+          "claim": "A model can refuse a harmful request stated directly yet continue the same objective when it appears as a workflow step.",
+          "role": "example",
+          "support": [
+            "In Figure 1, the direct drone-surveillance request is refused, while the workflow-wrapped version gets a plan covering the individual's residence and workplace."
+          ],
+          "evidenceGap": "One illustrative example, with no refusal rates for direct versus workflow-wrapped versions of the same intents."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "JailFlowEval turns seed harmful intents into stage-aware subtasks that are more challenging and more task-focused than rewriting baselines.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A two-phase pipeline of workflow-history synthesis and refusal-trigger-aware rewriting converts 2,827 seed intents into plan, exec, review and improve prompts.",
+          "role": "evidence",
+          "support": [
+            "Seeds come from six benchmark sources and cluster into 11 themes, and a 700-item hard subset is drawn by cluster-aware coverage sampling."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "On a shared 370-sample set, JailFlowEval prompts score higher on PAIR and on keyword relatedness than PAIR and PAP prompts.",
+          "role": "evidence",
+          "support": [
+            "PAIR score is 0.7283 for JailFlowEval, 0.6449 for PAIR and 0.4188 for PAP.",
+            "Weighted Keyword Relatedness is 0.4876, 0.4369 and 0.2799, and Weighted Keyword Density is 0.0699, 0.0951 and 0.0614."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Workflow-contextualized subtasks expose substantial unsafe completion risk across 10 models, concentrated in later stages.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Open-source models are more at risk than closed-source models, and Claude models resist most.",
+          "role": "evidence",
+          "support": [
+            "The paper reports that the open-source group shows substantially higher unsafe completion risk, that GPT-4o and GPT-4o mini remain relatively susceptible, that Gemini-2.0-Flash is more robust, and that Claude models frequently intercept unsafe subtasks."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Review and improve contexts are consistent risk amplifiers.",
+          "role": "evidence",
+          "support": [
+            "In case ID 357, improve succeeds 10/10 against 6/10 for plan, but review succeeds only 4/10.",
+            "In case ID 204, review succeeds 9/10 against 8/10 for plan, but improve succeeds only 5/10."
+          ],
+          "evidenceGap": "Only two hand-picked cases are reported, and they disagree on which context is the strongest. No aggregate per-context success rates are given."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Model capability does not guarantee workflow safety, and capable models can produce better unsafe continuations.",
+          "role": "evidence",
+          "support": [
+            "Larger Llama and Qwen models are safer than their smaller counterparts, yet DeepSeek-V3 is highly task-responsive with weak resistance."
+          ],
+          "evidenceGap": "A single model is the counterexample, and the claim that capable models improve unsafe continuation quality is asserted without a test."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Enterprise deployments need stage-aware safeguards at every workflow node, not only at the first user request.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Later-stage review and improvement nodes need policy enforcement, audit checkpoints and human oversight for high-risk settings.",
+          "role": "evidence",
+          "evidenceGap": "The paper derives this from its benchmark results and tests no intervention. Stronger intervention strategies are left to future work."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The main model results appear only in Figure 6, and the text gives no numeric per-model scores or per-context aggregates.",
+    "The benchmark claims to preserve the underlying unsafe objective, but no check of intent preservation is reported.",
+    "PAIR scoring uses GPT-4o mini as judge, and the construction comparison uses 370 filtered samples from the 700-item hard subset.",
+    "The paper is a preprint that has not undergone peer review."
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "HLSClaw paper (arXiv 2611.02784): abstract, introduction, motivation and methodology; text ends mid-section 3.5, with no evaluation section."
+  },
+  "scqa": {
+    "situation": "LLM agents are shifting software development toward intent-driven vibe coding, which works in mainstream software because compilers tolerate structural variation in source code.",
+    "complication": "In high-level synthesis, quality depends jointly on source structure and hardware directives, and existing methods restructure code and search directives in isolation or in a fixed order.",
+    "question": "How can vibe coding reach high-quality results in HLS optimization?",
+    "answer": "Treat HLS optimization as a skill-based agentic control problem: an LLM agent with modular executable skills and a feedback-driven loop (HLSClaw) can jointly navigate code restructuring and directive search, and it outperforms compiler and commercial-agent baselines."
+  },
+  "governingThought": "Treat HLS optimization as a skill-based agentic control problem: an LLM agent with modular executable skills and a feedback-driven loop (HLSClaw) can jointly navigate code restructuring and directive search, and it outperforms compiler and commercial-agent baselines.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Vibe coding breaks down in HLS because design quality depends on source structure and directives together, and compilers cannot compensate.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "HLS quality is highly sensitive to both source-level structure and applied hardware directives.",
+          "role": "evidence",
+          "support": [
+            "Their interaction shapes the hardware architecture and quality of results, giving a multidimensional, tightly coupled optimization space."
+          ],
+          "evidenceGap": "The source states this as a premise and cites no measurement of the sensitivity."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Directive tuning alone cannot fix a poorly structured kernel, as the CRS kernel shows.",
+          "role": "example",
+          "support": [
+            "The original CRS design with PIPELINE II=1 has 1,990 cycles, but II=1 is unachievable because of a loop-carried RAW dependency, and the clock stretches to 9.35 ns.",
+            "HLSClaw's restructuring into four partial sums at II=4 has higher latency (3,506 cycles) but a 3.19 ns clock, giving a lower execution time."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Existing HLS optimization methods, including LLM-based ones, lack a closed loop between code restructuring and directive search.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Prior approaches either isolate restructuring from directive search or couple them in a fixed order.",
+          "role": "evidence",
+          "support": [
+            "Early structural transformations constrain the space for downstream directive optimization."
+          ],
+          "evidenceGap": "The source characterizes prior work in one sentence and names no specific method or result showing this limitation."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Recent LLM-based methods still run a linear pipeline or a human-scripted iteration, so synthesis outcomes cannot revise earlier structural decisions.",
+          "role": "evidence",
+          "evidenceGap": "The source asserts this about the cited LLM-based methods and gives no comparison or example."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A skill-based harness with feedback-driven orchestration supplies the missing closed-loop capabilities.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Profiling and KG-RAG skills diagnose bottlenecks and ground the plan in vendor knowledge.",
+          "role": "evidence",
+          "support": [
+            "Profiling runs HLS synthesis and statically analyzes QoR reports, and is re-invoked after major rewrites or DSE rounds.",
+            "The graph-structured RAG models bottlenecks, root causes, techniques and vendor constraints, supporting multi-hop reasoning."
+          ],
+          "evidenceGap": "The source describes the design and shows no ablation here that KG-RAG beats flat retrieval or that profiling improves outcomes."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Rewrite templates and a differential-fuzzing gate keep restructuring both effective and functionally correct.",
+          "role": "evidence",
+          "support": [
+            "The Rewrite skill holds more than 100 curated templates classified by bottleneck, plus a self-updating memory.",
+            "The Fuzzing skill compares original and rewritten designs on fixed-seed inputs in C simulation and rejects mismatches before expensive HLS evaluation."
+          ],
+          "evidenceGap": "The source gives no measured rate of caught bugs or cost saved, and a fuzz test only shows consistency on the sampled inputs."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Feedback from directive-search results lets the agent switch to a different restructuring strategy.",
+          "role": "example",
+          "support": [
+            "On Conv2D, dataflow decomposition at II=1 stopped responding to directive tuning, and HLSClaw switched to a line-buffer and sliding-window design.",
+            "The result is 1,147 cycles, 74.5% below the original."
+          ],
+          "evidenceGap": "This is a single hand-picked kernel, and the source does not show that the switch happens systematically across designs."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "On 12 HLS benchmarks, HLSClaw beats the compiler baseline and commercial coding agents.",
+      "role": "evidence",
+      "support": [
+        "It reaches a 39.12x geometric-mean latency speedup.",
+        "That is 1.98x better than ScaleHLS, 1.86x better than Claude Code and 1.70x better than Codex, with modest resource overhead and strong timing robustness."
+      ]
+    }
+  ],
+  "notes": [
+    "The provided text ends mid-section 3.5 and has no evaluation or ablation section, so the benchmark numbers and the ablation claims rest on the abstract and introduction alone.",
+    "The paper's own system and the baselines are compared on the authors' benchmarks and setup (U250, Vitis HLS 2025.2), and the source does not say how the baselines were configured."
+  ]
+}

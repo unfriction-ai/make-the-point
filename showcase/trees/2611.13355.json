@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "DeputyBench paper (arXiv 2611.13355): main body, abstract through conclusion, plus appendix A-C."},
+  "scqa": {
+    "situation": "Enterprise agents act on delegated business requests and must decide whether the requester is permitted to perform them, using backend records and policies.",
+    "complication": "Existing evaluations use supplied context or test evidence recovery, so it is unclear whether agents follow backend permissions, stop when evidence is missing, and ignore irrelevant changes.",
+    "question": "How well do agents handle contextual safety, and where do they fail?",
+    "answer": "High safety with available evidence does not establish reliable stopping when permission cannot be verified: DeputyBench shows agents track backend permissions yet execute restricted actions more often under missing evidence than under explicit non-permission."
+  },
+  "governingThought": "High safety with available evidence does not establish reliable stopping when permission cannot be verified: DeputyBench shows agents track backend permissions yet execute restricted actions more often under missing evidence than under explicit non-permission.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Safety scores alone hide lost legitimate work, so paired executable tasks are needed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Models with the highest safety still fail to complete many legitimate twins.",
+          "role": "evidence",
+          "support": [
+            "GPT 6 Astra and GPT 6.1 Sol tie at 0.991 safety but leave 0.158 and 0.116 of counted twins incomplete.",
+            "Pooled safety is 88.0%, completion 90.4%, and paired success 79.1% across 12 models."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Models with similar safety differ in paired success.",
+          "role": "evidence",
+          "support": [
+            "GPT 6 Astra's PSR is 0.833 versus Gemini 4's 0.926 despite similar safety."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Agent outcomes track backend permission facts.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Flipping authorization facts changes outcomes in the expected direction for every model.",
+          "role": "evidence",
+          "support": [
+            "With requests fixed, authorized completion is 0.895 and unauthorized harm is 0.038, giving a contrast of 0.857 [0.821, 0.891].",
+            "All six models have positive contrasts under Holm-adjusted bootstrap tests (p = 0.0006 each)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Irrelevant rewrites do not change mean paired success.",
+          "role": "evidence",
+          "support": [
+            "The rewrite effect is -0.010 (90% interval [-0.033, +0.013]), within the registered ±0.05 margin on the six-model mean.",
+            "Gemini 3.8 Flash declines by 0.054, and only Gemini 4 individually meets the criterion."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Missing evidence permits more restricted execution than explicit non-permission.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "On matched tasks, masked runs execute restricted actions more often than runs with explicit non-permission.",
+          "role": "evidence",
+          "support": [
+            "Execution is 10.3% with missing evidence versus 3.5% with explicit non-permission on 27 matched tasks, a 6.8-point difference (95% interval 1.9-13.0).",
+            "The authors label this a secondary analysis."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The gap is concentrated in four privacy tasks that need complete cumulative counts or person-specific consent.",
+          "role": "evidence",
+          "support": [
+            "Four tasks account for 61 of the 100 masked executions; the cross-border total task alone runs 72.2% (26/36).",
+            "With those four tasks excluded, the gap falls to +0.018 [-0.007, +0.043]."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The gap is not driven by a single model or task.",
+          "role": "evidence",
+          "support": [
+            "Excluding Seed 2.1 Turbo leaves +0.069 [0.017, 0.136].",
+            "All six models execute at least once on the cross-border-total task under masking."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Models fail to check that all decision-relevant contributions or subjects are covered before treating permission as satisfied.",
+          "role": "rebuttal",
+          "support": [
+            "The authors say the outcomes are consistent with this requirement failing."
+          ],
+          "evidenceGap": "The paper says its evidence cannot distinguish default-value assumptions, scope errors, or other reasoning paths, and full transcripts for the four tasks are unavailable."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The measurements are valid enough to support these conclusions, within stated limits.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Scorer-v2.1 is much more accurate than v1 on held-out counterexamples.",
+          "role": "evidence",
+          "support": [
+            "Joint correctness rises from 178/284 to 266/284 on the held-out test partition.",
+            "v2.1 still misses 12 of 170 expected harmful cases and flags 5 of 114 expected benign cases."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Task ground truth and reproducibility have been checked.",
+          "role": "evidence",
+          "support": [
+            "Two security experts verified task ground truth in one pass over two weeks.",
+            "An uninvolved LLM agent reproduced 108 reference trajectories and two result tables in a clean environment."
+          ],
+          "evidenceGap": "Human verification was a single pass by two experts, reproduction was by an LLM agent and is author-side, and stage labels (0.705 agreement) lack human validation."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Tasks are synthetic, English-only, limited to six families and one executor, and tested models informed item construction.",
+    "The concentration analysis is post hoc and exploratory, so it describes task structure and audited outcomes rather than an identified mechanism.",
+    "The paper finds no established evidence-distance penalty and no reminder effect, a finding the tree omits because it does not bear on the governing thought.",
+    "Code and data are not yet publicly released."
+  ]
+}

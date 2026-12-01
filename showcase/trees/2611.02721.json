@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.02721: IssueLighter, an issue type-aware LLM agent for issue report validity assessment (full paper text)."
+  },
+  "scqa": {
+    "situation": "Invalid issue reports burden open source maintainers, and LLM-generated reports make it worse.",
+    "complication": "Prior detectors cover only bug and wontfix issues, give binary predictions, and offer little support for explaining or validating them.",
+    "question": "Can understanding the causes of invalidity across all issue types improve validity assessment while producing well-grounded rationales?",
+    "answer": "IssueLighter, an LLM agent that runs commands and applies a validation strategy per issue type, judges report validity far more accurately than prior methods and explains its verdicts with evidence."
+  },
+  "governingThought": "IssueLighter, an LLM agent that runs commands and applies a validation strategy per issue type, judges report validity far more accurately than prior methods and explains its verdicts with evidence.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Invalid reports follow type-specific patterns, which yields a 13-cause taxonomy to guide assessment.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A thematic analysis of 257 invalid reports from three projects produced 13 causes of invalidity across six issue types.",
+          "role": "evidence",
+          "support": [
+            "Two researchers coded independently, with a third arbitrating disagreements.",
+            "Coding stopped after 20 consecutive reports produced no new codes or themes.",
+            "Cohen's kappa was 0.85 for validity labels and 0.88 for issue types."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Causes of invalidity cluster by issue type, so the correlation between type and cause is strong.",
+          "role": "evidence",
+          "support": [
+            "Bug reports are dominated by user misunderstanding and unable reproduction.",
+            "Enhancement reports are dominated by existing alternative and out of scope.",
+            "Installation has two causes, while CI and spam have one each."
+          ],
+          "evidenceGap": "The paper calls the correlation strong but reports no statistical test, and CI (6), installation (5) and spam (12) rest on very few reports."
+        },
+        {
+          "id": "K1.3",
+          "claim": "The same causes appear in all three projects, which suggests the taxonomy generalizes.",
+          "role": "evidence",
+          "support": [
+            "Table II shows the causes in pandas, scikit-learn and mypy despite their different domains."
+          ],
+          "evidenceGap": "All three projects are open source Python libraries, and the comparison with taxonomies from other ecosystems is in the replication package, not in the paper."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "IssueLighter outperforms every baseline on validity assessment.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "IssueLighter beats enhanced zero-shot, few-shot and fine-tuned RoBERTa on F1 with all three LLMs.",
+          "role": "evidence",
+          "support": [
+            "ChatGPT F1 is 96.0% against 74.5% for enhanced zero-shot and 76.4% for few-shot.",
+            "Grok F1 is 86.6% against 55.5% and 57.8%.",
+            "Qwen F1 is 83.2% against 56.4% and 64.4%.",
+            "Fine-tuned RoBERTa reaches 65.9% F1.",
+            "Testing used 442 annotated reports."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Performance stays stable across issue types and across LLMs.",
+          "role": "evidence",
+          "support": [
+            "On ChatGPT, accuracy for bug, enhancement and documentation is 96.6%, 93.8% and 96.6%.",
+            "Qwen scores 77.6% accuracy on documentation and 73.9% F1 on enhancement."
+          ],
+          "evidenceGap": "Results for CI (6), installation (5) and spam (12) come from tiny samples, and Qwen's weaker enhancement and documentation numbers sit uneasily with a claim of stability."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The extra cost and runtime are acceptable in practice.",
+          "role": "evidence",
+          "support": [
+            "On ChatGPT, IssueLighter costs $0.045 and 119.4 s per report, against $0.019 and 23.3 s for enhanced zero-shot.",
+            "Environment reconstruction takes about 70 s, roughly 59% of runtime.",
+            "Validation tasks are independent and can run in parallel."
+          ],
+          "evidenceGap": "Acceptability is the authors' judgment, and the paper offers no measure of maintainer time saved to set against the cost."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Both the type-aware strategy and the taxonomy contribute to the gains.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Removing the type-aware strategy lowers F1 by about 14.2 points on average.",
+          "role": "evidence",
+          "support": [
+            "Without the strategy, ChatGPT F1 is 81.8%, Grok 69.1% and Qwen 69.8%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Removing the taxonomy as well lowers F1 by about 22.4 points, mostly through lost recall.",
+          "role": "evidence",
+          "support": [
+            "Without both components, precision is high but recall is low, for example 33.9% on Grok.",
+            "The authors read this as the agent lacking guidance on what makes a report invalid."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "IssueLighter's rationales are grounded in evidence and useful to maintainers.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Rationales for invalid reports match the annotated causes of invalidity.",
+          "role": "evidence",
+          "support": [
+            "Of 100 sampled correct invalid verdicts, 69 were exact matches, 28 partial matches and 3 mismatches."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Rationales for valid reports rest on evidence gathered by execution, not on the report text alone.",
+          "role": "evidence",
+          "support": [
+            "Of 100 sampled correct valid verdicts, 99 cited key results from the validation process.",
+            "54 pinpointed the exact code block or documentation section."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Rationales gave maintainers evidence strong enough to overturn their original decisions.",
+          "role": "evidence",
+          "support": [
+            "The authors resubmitted four disputed cases as new issues, and maintainers merged pull requests for all four."
+          ],
+          "evidenceGap": "Four cases found during failure analysis is a very small, hand-picked sample, and the paper does not say how many other disagreements were not pursued."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The dataset, labels, taxonomy and rationale judgments all come from the same authors, and 27 test reports overlapped with preliminary tuning, although the authors report no inflation on them.",
+    "Validity labels reflect maintainer acknowledgment at one point in time, and issues may later be reopened.",
+    "The conclusion's claim of deep comprehension rather than shallow textual inference goes beyond what the rationale analysis measures.",
+    "The RoBERTa baseline used merged pull requests as a proxy label, which the authors say underestimates it slightly."
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.39209, replication of Jin and Chen on explain-and-fix LLM code review with six models on audited benchmarks."
+  },
+  "scqa": {
+    "situation": "Jin and Chen reported that asking language models to explain and fix code made them reject many more correct programs.",
+    "complication": "The released benchmark labels and verification code were flawed, so the size of that cost was uncertain.",
+    "question": "What do explanations and fixes add to LLM code review, and at what cost in false rejections?",
+    "answer": "On audited benchmarks, asking for an explanation and a fix raises false rejection by a much smaller amount than originally reported, and in return gives reviewers located defects and mostly passing fixes."
+  },
+  "governingThought": "On audited benchmarks, asking for an explanation and a fix raises false rejection by a much smaller amount than originally reported, and in return gives reviewers located defects and mostly passing fixes.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The released benchmark labels were unreliable, which inflated measured false rejection.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The released MBPP verification never ran its assertions.",
+          "role": "evidence",
+          "support": [
+            "The test strings define check(candidate) but never call it, so all 533 canonical and 252 buggy programs passed.",
+            "Calling the assertions cut those counts to 507 canonical and 0 buggy programs."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Many programs labelled correct were in fact defective.",
+          "role": "evidence",
+          "support": [
+            "Adjudication and counterexample checks found 79 audited canonical programs that fail on valid inputs.",
+            "MBPP requirements recur, so 8 defective canonical programs were counted 46 times."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The false-rejection cost of explain-and-fix review is smaller than the original study found.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "On audited labels the Full prompt raised false rejection by 5.4 points over a verdict alone.",
+          "role": "evidence",
+          "support": [
+            "The 95% interval is 4.0 to 6.7 points and includes the five-point practical margin.",
+            "Pooled rates rose from 10.6% to 16.0%, and all six reviewers moved in the same direction."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "On adjudicated labels the increase shrinks to 2.2 points.",
+          "role": "evidence",
+          "support": [
+            "False rejection was 3.7% under Direct and 5.9% under Full, with a 95% interval of 1.1 to 3.2.",
+            "The paper calls this a post hoc sensitivity analysis, and the defect search concentrated on rejected programs."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The original study's increase was far larger than the one measured here.",
+          "role": "evidence",
+          "support": [
+            "The original averaged +18.8 points (41.9% to 60.7%).",
+            "With the original scoring, these reviewers rejected 20.3% under Full, with a +5.4 point increase."
+          ],
+          "evidenceGap": "Reviewers, sampling, system prompt, routes and date all changed between studies, so the paper cannot say which factor caused the gap."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "In return, explain-and-fix review gives the developer a located defect and a working repair.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Explanations identify the planted defect almost every time.",
+          "role": "evidence",
+          "support": [
+            "Model judges found the planted change identified in 99.5% of 3,643 correct rejections of buggy programs."
+          ],
+          "evidenceGap": "Only model judges scored this, as an exploratory measure, and agreement with human reviewers was not measured."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Proposed fixes for buggy programs usually pass the task's tests.",
+          "role": "evidence",
+          "support": [
+            "3,391 of 3,643 edits passed (93.1%).",
+            "On the strongest suites, HumanEval+ and MBPP+, the pass rate was 85.1%."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Buggy programs are caught about as often under either prompt.",
+          "role": "evidence",
+          "support": [
+            "On adjudicated labels, false acceptance was 1.0% under Direct and 0.8% under Full."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Edits to programs that are actually correct carry a real risk of breaking them.",
+      "role": "reason",
+      "support": [
+        "Of 406 fixes to correct programs, 17.5% failed or did not run (95% CI 9.9% to 25.0%).",
+        "Excluding programs later shown to be defective, the harm rate was 28.9%."
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Test-based safeguards reduce false rejection only modestly.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Showing reviewers the results of the requirement's examples lowers false rejection slightly.",
+          "role": "evidence",
+          "support": [
+            "The audited-label change was -1.5 points (-2.7 to -0.4).",
+            "On adjudicated labels it was -0.4 points (-1.4 to 0.5), which includes zero."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "The fix-guided filter reverses under a third of false rejections, whatever the oracle.",
+          "role": "evidence",
+          "support": [
+            "The hidden-test filter reversed 62 of 195 false rejections (31.8%).",
+            "Public examples versus hidden tests differed by -0.1 points, with one discordant pair."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper's net-benefit conclusion, about 2.0 extra false alarms for 9.2 passing fixes per 100 submissions, depends on the adjudicated labels, which the author treats as a sensitivity analysis.",
+    "Results cover short, self-contained functions, six fixed reviewers at default sampling, and the original study's prompts, so they may not transfer to industrial review."
+  ]
+}

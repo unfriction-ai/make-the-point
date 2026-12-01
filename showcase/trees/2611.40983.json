@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "BECOS: Consolidating Session Evidence for Coding Teams (arXiv 2611.40983)"},
+  "scqa": {
+    "situation": "Developers inherit each other's code, but the reasons behind it stay in past coding-agent sessions.",
+    "complication": "Searching old conversations or summarizing them misses what was agreed, rejected or tested, and nobody writes handoff notes reliably.",
+    "question": "How can a later coding agent get the reasons behind earlier work in a small amount of context?",
+    "answer": "Keeping each claim's source and status lets a small packet of consolidated session evidence stand in for a long history, most of all where no note, commit or code holds the answer."
+  },
+  "governingThought": "Keeping each claim's source and status lets a small packet of consolidated session evidence stand in for a long history, most of all where no note, commit or code holds the answer.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "BECOS stores claims from sessions with who said them, their status and their evidence, and recalls them in a bounded packet.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Status and evidence are separate labels that are never merged into one score.", "role": "evidence",
+         "support": ["A decision's status says where it stands; its evidence says why to believe it: stated by a user, reported by an agent, or verified in the repository or by a test.", "An agent's report that something works stays reported by an agent and is not promoted to verified."]},
+        {"id": "K1.2", "claim": "Remember captures each exchange as the session runs and settles each new claim with one of six update actions.", "role": "evidence",
+         "support": ["The actions are ADD, MERGE, REINFORCE, SUPERSEDE, CORRECT and NOOP.", "A change is recorded differently from a correction, so history is kept."]},
+        {"id": "K1.3", "claim": "Recall builds a fixed-size packet that states how many entries it left out.", "role": "evidence",
+         "support": ["The packet holds 8,950 characters of recalled text.", "In the S06 packets of all ten runs, each said that 7 to 12 further entries were omitted."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Memory gives the largest gain where the answer exists only in past sessions or in a costly investigation.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "On questions answered only in past sessions, the agent with BECOS was correct in 8 of 9 runs, against 0 of 9 without memory.", "role": "evidence",
+         "support": ["Repeating the original investigation first was correct in 0 of 6 runs.", "One answer was a plan for handling an expired sign-in that was never built, so no code or document held it."]},
+        {"id": "K2.2", "claim": "On long investigations, BECOS reached correct answers with 82% fewer tokens at 70% lower cost than redoing the work.", "role": "evidence",
+         "support": ["Median cost was $0.10, $0.13 and $0.14 with memory, against $0.26, $1.08 and $0.51 for repeating the investigation.", "Memory was correct in every run."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Over ten dependent coding tasks, BECOS improved the final code without anyone writing handoff notes.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Both settings without a note gained more than three hidden tests of 21.", "role": "evidence",
+         "support": ["Continuous session: 14.4 to 17.7, gain +3.3 [+0.8, +5.8].", "Fresh session, no handoff: 14.6 to 18.0, gain +3.4 [+1.1, +5.7].", "The agent's billed cost per run was the same, $0.33 in both setups."]},
+        {"id": "K3.2", "claim": "BECOS alone did about as well as a handoff note written in every session.", "role": "evidence",
+         "support": ["BECOS alone against a note alone: −0.4 [−1.8, +1.0], exact p .59.", "The note-writing design cost about 35% more as billed than one continuous session."]},
+        {"id": "K3.3", "claim": "The gain came from what earlier sessions settled about storage and configuration.", "role": "evidence",
+         "support": ["The migration command was still broken in eight of ten runs without memory and two of ten with it.", "The restart test failed in eight runs without memory and three with it."],
+         "evidenceGap": "The paper says only that this fits the explanation. Several hidden tests depend on the same migration behavior, and one later test moved the other way for undiagnosed reasons."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "BECOS recalls rules a developer stated once better than the other memory systems with saved answers.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "BECOS scored highest of the memory systems on all four stated-rule tests.", "role": "evidence",
+         "support": ["Follow a rule stated once: 83.3 against LangMem 80.0.", "Respect a ban stated once: 91.7 against 90.0.", "Keep a rule through a dialogue: 78.3 against 75.0."]},
+        {"id": "K4.2", "claim": "The advantage is clearest when a rule is buried among many similar sessions.", "role": "evidence",
+         "support": ["A rule stated in session 3 of 24 was followed in 66.7% of answers, against 30% for both other systems with saved answers."]}
+      ]
+    },
+    {
+      "id": "K5", "claim": "A small BECOS packet can replace a long conversation on general memory benchmarks.", "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "On LoCoMo, a tenth of the text or less beat the whole conversation with one answer model and matched it with another.", "role": "evidence",
+         "support": ["With gpt-4o-mini the gains were +6.8 and +11.2 points; with gpt-4.1-mini they were +0.1 and +0.3.", "BECOS used 8,774 characters on average against 89,048."]},
+        {"id": "K5.2", "claim": "On BEAM, about 2% of the tokens led on all ten abilities under the same prompt and in 13 of 20 conversations under BEAM's own setup.", "role": "evidence",
+         "support": ["Conversations 10 to 20 with the same prompt: 0.485 against 0.376 for the whole conversation.", "With BEAM's strict prompt the margin fell to +0.030, ahead in 6 of 11 conversations."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The authors build BECOS and ran every benchmark themselves.",
+    "The team-question result rests on three questions with three runs each, from the authors' own private sessions, where an agent re-asked each question rather than a teammate.",
+    "Mobility uses one synthetic task sequence, one model and one provider, with new sessions standing in for teammates. No other memory system was run on it, and intervals are not adjusted for multiple comparisons.",
+    "Trenchcoat has 20 synthetic scenarios per test, with intervals of roughly 15 to 20 points. The recall change in the build used was found while studying those tests. On habits only shown, such as code style, BECOS was level with or behind other systems.",
+    "The LoCoMo configuration was developed on LoCoMo, and results come from several BECOS builds rather than one release.",
+    "None of the mechanisms in the design (update actions, settling of proposals, question types) is measured on its own, so the design claims in K1 are not shown to cause the gains in K2 to K5.",
+    "The argument has no node for multi-person teams working through one memory. The paper names that as the next experiment."
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.23205: SFT of Gemma 4 E2B/E4B with LoRA and QLoRA on a laptop iGPU for MATLAB signal-processing code."},
+  "scqa": {
+    "situation": "Small language models that run offline on a laptop are attractive for writing MATLAB signal-processing code.",
+    "complication": "They make systematic errors on DSP conventions, and the faulty code runs and prints plausible numbers.",
+    "question": "How much does a small set of checked examples, trained on the laptop's own iGPU, improve the code, and which errors does it remove?",
+    "answer": "Fine-tuning Gemma 4 E2B and E4B on 66 checked examples with LoRA or QLoRA on a laptop iGPU raises held-out MATLAB pass rates by removing convention errors but not signal-building errors, at a 17–19% run-time speed cost."
+  },
+  "governingThought": "Fine-tuning Gemma 4 E2B and E4B on 66 checked examples with LoRA or QLoRA on a laptop iGPU raises held-out MATLAB pass rates by removing convention errors but not signal-building errors, at a 17–19% run-time speed cost.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "The adapters raise pass rates on held-out variants.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Both E2B adapters double the pass count.", "role": "evidence",
+         "support": ["E2B passes 18 of 66 runs without an adapter and 37 with LoRA and 37 with QLoRA.", "Exact McNemar tests give p = 0.00016 for LoRA and p = 0.00088 for QLoRA."]},
+        {"id": "K1.2", "claim": "The E4B QLoRA adapter raises its pass count from 32 to 47.", "role": "evidence",
+         "support": ["The paired test gives p = 0.0059, with 21 runs passing only with the adapter and 6 only without it."],
+         "evidenceGap": "The E4B base model ran on a 2026.5 nightly build and the adapter on 2026.4.1, so the comparison mixes two versions, and the 66 adapter runs were not repeated on the nightly build."},
+        {"id": "K1.3", "claim": "The gains do not come from the one held-out prompt that duplicates a training prompt.", "role": "evidence",
+         "support": ["Without fft_noise_power variant 7 the counts change by at most two and the order of the models stays the same."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "The adapters remove errors of convention but change errors in building signals little.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Conventions that a reference solution states once are largely learned.", "role": "evidence",
+         "support": ["Lag and index errors fall from 17 runs to 6 (LoRA) and 5 (QLoRA) for E2B and from 18 to 2 for E4B.", "Unit errors fall from 15 to 9 and 7 for E2B and from 4 to 0 for E4B.", "Row–column errors fall from 9 to 1 and 3 for E2B."]},
+        {"id": "K2.2", "claim": "Errors in how a signal is built change much less.", "role": "evidence",
+         "support": ["E2B waveform errors fall only from 13 to 8 and 10.", "22 of the 25 chirp and FMCW failures in the three E2B models build the chirp phase or frequency profile wrong.", "The noise model is wrong in 7 and 6 E4B runs."]},
+        {"id": "K2.3", "claim": "The FFT gain factor N is not learned by E4B.", "role": "evidence",
+         "support": ["The error stays at 5 runs before and 5 after the adapter for E4B, while E2B falls from 11 to 3 and 4."]},
+        {"id": "K2.4", "claim": "Six examples per subtask are too few to teach the signal model, so more examples aimed at it are needed.", "role": "reason",
+         "evidenceGap": "The paper asserts this and trains no adapter on more examples to show that they would help."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Training and running the adapters on a laptop is practical, with a speed cost.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Each adapter trains in under an hour on the laptop's iGPU.", "role": "evidence",
+         "support": ["Training takes 31 min for E2B LoRA, 53 min for E2B QLoRA and 44 min for E4B QLoRA."]},
+        {"id": "K3.2", "claim": "Applying the adapter at run time costs 17–19% of generation speed.", "role": "evidence",
+         "support": ["E4B generates 15.9 tokens/s without the adapter and 13.0 with it, a 19% drop.", "E2B generates 30.7 tokens/s without and 25.4 with LoRA, a 17% drop."]},
+        {"id": "K3.3", "claim": "Merging the adapter into the int8 weights would remove the speed cost.", "role": "reason",
+         "evidenceGap": "The paper gives no measurement; it notes only that the OpenVINO GenAI merge mode accepts floating-point weights alone, so the merge was not tried."}
+      ]
+    }
+  ],
+  "notes": [
+    "The error classes were assigned by reading failing code with Claude Opus 5.5, only failing runs were read, and class boundaries could be drawn differently.",
+    "The held-out variants come from the same templates as the training variants, so the tree supports generalisation to new parameters of known subtasks only, not to new subtasks or other tasks.",
+    "Each model was run 66 times and each adapter comes from one untuned training run, so differences of a few passes are within noise.",
+    "Scoring uses a self-built MATLAB emulator rather than MATLAB, and the checkers accepted some wrong code in the training examples.",
+    "The training examples were written by E2B under guidance from expert solutions, hand fixes to 25 of 66 and a larger model's facts for 17, so they are not E2B's unaided output."
+  ]
+}

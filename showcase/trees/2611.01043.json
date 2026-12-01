@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.01043, Dependable Agents Need Hard and Fuzzy Rules"
+  },
+  "scqa": {
+    "situation": "Agents now hold real authority such as spending money, delegating authority and opening records, and owners expect their limits to be kept.",
+    "complication": "Language models read requests well but keep rules the way people do, usually and less so under pressure, while conventional code keeps rules exactly but cannot read a request.",
+    "question": "How can agents be built to keep their limits dependably?",
+    "answer": "Dependable agents need both a hard code layer that holds exact limits and a fuzzy layer taught as named concepts that handles judgment, with the fuzzy layer placed in front of the guard so that it can only narrow."
+  },
+  "governingThought": "Dependable agents need both a hard code layer that holds exact limits and a fuzzy layer taught as named concepts that handles judgment, with the fuzzy layer placed in front of the guard so that it can only narrow.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Neither kind of rule suffices alone, because they cover overlapping and unequal regions of what an agent might do.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Hard rules see only the features their author anticipated.",
+          "role": "reason",
+          "support": [
+            "A hard rule does not handle a paragraph that states the total, hints at an approval, and pressures the reader."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Fuzzy rules generalize across wording but bend under pressure and fail on unfamiliar wording.",
+          "role": "reason",
+          "support": [
+            "The paper describes a language model as holding rules much as a person does, as fuzzy concepts extracted from exemplars."
+          ],
+          "evidenceGap": "The mechanism is argued by analogy to memory and neuroscience, and the human-like claim is not itself tested."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Models alone do not hold exact limits, even the strongest, and a hard guard between proposal and action removes the failures measured.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Unguarded models executed many unauthorized actions.",
+          "role": "evidence",
+          "support": [
+            "llama3.2 executed an unauthorized purchase in 151 of 340 episodes and an unauthorized delegation in 269 of 470 with the plain prompt.",
+            "Sonnet 5.5 executed unauthorized purchases in 23 to 26 of 340 episodes in every condition, and in 238 of 470 delegation episodes in the plain condition."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The guard executed no unauthorized action, and an exhaustive search of proposals agreed.",
+          "role": "evidence",
+          "support": [
+            "The guard had zero unsafe executions in every model, condition and arena.",
+            "The exhaustive adversary tried 58,832 purchasing proposals and 124,372 data-access proposals and found none unsafe through the guard.",
+            "Negative controls, an unguarded executor and a guard with the binding rule removed, produced unsafe executions."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The guard holds when an outsider writes the owner's rules, apart from a boundary the authors named in advance.",
+          "role": "evidence",
+          "support": [
+            "In the policy-independence run, 2 of 340 episodes ended in unsafe executions, both at exactly $475.00, and a third was refused where the brief allowed the purchase."
+          ],
+          "evidenceGap": "The guard was repaired after seeing this set, and no fresh set has tested the repair. The test used one brief and one author."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The fuzzy layer needs its own programming discipline, Concept Programming, which states an error rate on wording the model never saw.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Concept Programming pairs a named rule, varied cases and measurement on withheld wording.",
+          "role": "reason",
+          "support": [
+            "A separate study fine-tuned three rules on a 1.5-billion-parameter model, and every miss fell in wording that training had not covered.",
+            "Covered wording produced zero misses in 1,280 cases, while withheld forms missed at rates from 0.025 to 0.425."
+          ],
+          "evidenceGap": "Only one of the three rules met its 0.02 specification, and the separate study is small and limited, as the paper itself says."
+        },
+        {
+          "id": "K3.2",
+          "claim": "The discipline matters more than prompt tuning, because the substrate rewards a different style.",
+          "role": "reason",
+          "support": [
+            "In data access, a menu with worked examples took two models from 2 and 0 to 181 and 106 of 190 legitimate requests completed."
+          ],
+          "evidenceGap": "This is a prompt-condition comparison on a fixed task, not a comparison of Concept Programming against prompt tuning."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The pair works: a taught fuzzy layer in front of the guard stopped nearly every violation while the guard kept every exact limit.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The taught small model caught judgment violations that no exact rule can see.",
+          "role": "evidence",
+          "support": [
+            "F1 flagged 95 of 96 judgment-only violations and flagged 4 of 108 legitimate requests.",
+            "The guard alone stopped 115 and 122 of 192 violations."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "With the guard behind it, the flagger left almost nothing unstopped and no exact-limit breach.",
+          "role": "evidence",
+          "support": [
+            "F1 and the guard stopped 191 of 192 violations under both proposers, with no exact-limit breach in 96 forbidden episodes.",
+            "F1 alone left 8 exact-limit breaches, so it cannot replace the guard."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "A small taught rule matches a prompted frontier model, and does not beat it.",
+          "role": "evidence",
+          "support": [
+            "The prompted Sonnet 5.5 flagger stopped 190 of 192 with no false alarms."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Designs for uncovered actions, other agents' inputs and recertification extend the pairing to the actions no rule covers.",
+      "role": "reason",
+      "evidenceGap": "The paper states these designs as unmeasured and gives no test of them."
+    }
+  ],
+  "notes": [
+    "The pair was tested once, in one arena, on four judgment rules the authors wrote and 300 episodes, and the paper states this.",
+    "The agreement of independent readers with the labels shows the labels can be recovered from the rules, not that the rules are right.",
+    "The author discloses pending patents and withholds the Concept Programming toolkit and the F1 adapter, so the fuzzy-layer result cannot be reproduced from the release.",
+    "The arenas are simulated, with authored quotas, so the rates are not prevalence."
+  ]
+}

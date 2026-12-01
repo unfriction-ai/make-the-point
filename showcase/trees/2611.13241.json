@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "FlowPlan (arXiv 2611.13241): abstraction-guided planning and verification to cut coding-agent token cost."
+  },
+  "scqa": {
+    "situation": "Coding agents such as Claude Code resolve repository issues, but each model call replays the growing trajectory, so a single repair can cost millions of tokens.",
+    "complication": "Existing methods mostly limit, compress, or skip information and actions, leaving the agent to keep re-reading source to decide where to edit and whether the repair is done.",
+    "question": "Can an agent reduce token cost by reasoning about a repair on a program abstraction instead of raw source?",
+    "answer": "Having coding agents localize, plan, and verify repairs on per-function control-flow or data-flow graphs (FlowPlan) cuts token use substantially without significantly changing resolution rate."
+  },
+  "governingThought": "Having coding agents localize, plan, and verify repairs on per-function control-flow or data-flow graphs (FlowPlan) cuts token use substantially without significantly changing resolution rate.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "FlowPlan preserves task success.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Resolution differences against the vanilla agent are small, mixed in direction, and not statistically significant.",
+          "role": "evidence",
+          "support": [
+            "Differences range from -4.6 to +4.5 percentage points across twelve configurations.",
+            "With Claude Haiku 4.5, CFG rises from 43.0% to 46.8% on SWE-bench Pro and falls from 61.0% to 58.7% on SWE-bench Verified.",
+            "None of the differences is significant under McNemar's exact test."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "FlowPlan reduces token consumption in every benchmark-model setting.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Token use falls below baseline in all twelve comparisons, most strongly on long trajectories.",
+          "role": "evidence",
+          "support": [
+            "With Claude Haiku 4.5 it uses 0.46-0.47x baseline tokens on SWE-bench Pro, 0.32-0.35x on SWE-bench Verified, and 0.68-0.74x on SecBench.",
+            "With Sonnet 5 it uses 0.72-0.76x, 0.73-0.74x, and 0.92-0.94x respectively."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The reductions are statistically significant in five of six settings.",
+          "role": "evidence",
+          "support": [
+            "Ten of twelve reductions are significant under a paired permutation test after Holm correction (p < 0.001).",
+            "The exceptions are CFG and DFG with Sonnet 5 on SecBench, where baseline trajectories are short."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The savings come from replacing post-edit re-reading and testing with explicit verification, and from smaller per-call context.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Most of the reduction occurs after the first edit.",
+          "role": "evidence",
+          "support": [
+            "Roughly two-thirds of baseline tokens on SWE-bench Pro with Haiku 4.5 are spent after the first substantive edit.",
+            "flow_check and flow_verify account for 75% of the reduction on SWE-bench Pro and 73-74% on SWE-bench Verified."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Fewer cache-read tokens drive the reduction.",
+          "role": "evidence",
+          "support": [
+            "Cache reads are 96-98% of vanilla tokens.",
+            "With Haiku 4.5, cache reads fall to 0.44-0.46x on SWE-bench Pro and 0.30-0.33x on SWE-bench Verified.",
+            "Added cache writes offset at most 1.5% of the savings on those benchmarks and 9-16% on SecBench."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "FlowPlan gives the largest token reduction among compared methods in most settings.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "FlowPlan leads in three of six settings and ties the strongest alternative in a fourth.",
+          "role": "evidence",
+          "support": [
+            "The comparison reproduces five 2026 methods on the same instances, models, Claude Code build, and accounting scheme.",
+            "No-execution is the strongest alternative and beats FlowPlan in the two remaining settings, both with Sonnet 5."
+          ],
+          "evidenceGap": "The comparison reproduces other methods' released code in a shared environment, and the paper concedes their absolute performance may differ from the original studies."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Precise fault localization and complete repair planning are the main remaining challenges.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "The agent's weakest protocol steps are pinning the exact graph element and planning a repair that matches the reference.",
+          "role": "evidence",
+          "support": [
+            "The agent reaches a function changed by the reference patch in 77% of sessions and gets a faithful graph in 84%.",
+            "Once a plan is recorded, the edit realizes it in 91% of sessions."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Each method is run once per instance, so model nondeterminism could affect outcomes.",
+    "No significant change in resolution rate is not proof of equivalence, since the evaluation has limited power.",
+    "Results cover only Claude Code, two Claude models, and three benchmarks, and the authors do not claim generalization beyond them.",
+    "Cost is measured in tokens, and cache reads dominate those tokens, so monetary savings may differ from the token ratios."
+  ]
+}

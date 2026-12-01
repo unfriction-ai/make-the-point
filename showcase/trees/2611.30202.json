@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.30202, VADE: A Verifiable Agent Data Engine from Professional Sources (main body read; appendices not read)."
+  },
+  "scqa": {
+    "situation": "Language agents succeed in software engineering because public code and executable tests give scalable, verifiable tasks.",
+    "complication": "Professional domains such as law and finance involve open-ended analysis with no executable check, so tasks are expert-written, costly, and hard to use for training; existing automated methods restrict the task to gain verifiability.",
+    "question": "How can open-ended professional analysis tasks be built at scale with verified reference answers, without experts or narrowing the task?",
+    "answer": "Verifying each reference analysis by independent reproduction from fixed evidence, before the question is written, lets VADE build open-ended professional tasks that are reliable, hard, and useful for training."
+  },
+  "governingThought": "Verifying each reference analysis by independent reproduction from fixed evidence, before the question is written, lets VADE build open-ended professional tasks that are reliable, hard, and useful for training.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Analyses are much easier to verify than to solve, so independent reproduction can replace the missing execution oracle.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "VADE builds a reference analysis from quoted evidence, has a second agent reproduce it blind, and writes the question only afterwards.",
+          "role": "evidence",
+          "support": [
+            "A solver must find and interpret evidence; a verifier given the evidence need only derive the conclusions.",
+            "A third agent compares the two analyses atom by atom and attributes each difference to the task or to the reproduction.",
+            "Code checks every quotation against the sources and recomputes every arithmetic step."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Existing automated methods get verifiability by narrowing the task or by trusting a reference with no independent check.",
+          "role": "evidence",
+          "support": [
+            "TaskCraft uses tool-executable facts, FinForge uses multiple choice, and AGORA limits the answer to a single number.",
+            "QUEST keeps tasks open-ended but its references and rubrics come from the process that writes the tasks."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Writing the question last avoids questions that fix requirements the evidence cannot support.",
+          "role": "evidence",
+          "support": [
+            "In 20 attempts with the question written first, 15 reached an answer that appeared to pass verification, but five of them first needed details corrected, against one of 20 when the question is written last."
+          ],
+          "evidenceGap": "This rests on 20 attempts reported in the main text, with no description of how they were chosen or judged."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The resulting tasks are reliable.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Independent expert review judged most finance tasks sound.",
+          "role": "evidence",
+          "support": [
+            "Two finance reviewers examined 186 tasks; 93.5% needed no substantive revision.",
+            "The re-examination confirmed substantive problems in 12 tasks, 9 of them about scoring fairness.",
+            "One legal expert found a substantive problem in 1 of 50 law tasks."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Model judges grade the tasks consistently with human reviewers.",
+          "role": "evidence",
+          "support": [
+            "On 60 answers graded independently by humans, the judge and the reviewers agree on 96.7% of item rulings."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The verification and review stages catch many defects before delivery.",
+          "role": "evidence",
+          "support": [
+            "At least 76.7% of delivered finance tasks needed one or more repairs.",
+            "Comparison in independent reproduction exposed a task-side defect in 5.9% of finance candidates and 16.2% of law candidates.",
+            "Of 1,469 frozen finance tasks, 469 (31.9%) were archived for failed review or exhausted repairs."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The tasks are hard enough to expose where current models fail.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Six models reach finance pass rates of only 19.4% to 66.4%.",
+          "role": "evidence",
+          "support": [
+            "A task passes only if every scoring-contract item passes.",
+            "Grok 4.6 leads at 66.4%; Claude Opus 5 reaches 37.9% and MiniMax-M3 19.4%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Unsupported facts and inferences are the most common failure.",
+          "role": "evidence",
+          "support": [
+            "They appear in 85.9% of failed finance answers.",
+            "On the SouthState task all six models reach the right conclusion, but three attribute the allowance change to acquisitions, a fatal condition."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The tasks work as training supervision, and the gains transfer.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Fine-tuning on verified solver trajectories improves held-out VADE performance.",
+          "role": "evidence",
+          "support": [
+            "Qwen3.5-27B, trained on 400 tasks, rises from 6.7% to 21.3% pass rate on 75 held-out finance tasks.",
+            "Qwen3.5-9B pass rates on held-out tasks rise from 1.6% to 12.7% in law, 0.0% to 8.0% in energy and 0.0% to 13.0% in medicine."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The gains carry over to public finance benchmarks.",
+          "role": "evidence",
+          "support": [
+            "On Finance Agent Benchmark v2, Qwen3.5-27B improves from 29.6% to 51.9%.",
+            "Both models improve on all four external finance benchmarks."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "The external gains show that the tasks teach a transferable procedure rather than answers.",
+          "role": "evidence",
+          "support": [
+            "Training used only VADE tasks, and the item pass rate mostly rises more than the pass rate."
+          ],
+          "evidenceGap": "The paper words this as a suggestion; no control, such as training on expert-written tasks, separates a learned procedure from format or tool-use familiarity, and on LifeSci Diamond no task passes in full before or after training."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Only the main body of the paper was read; the appendices on ablations, human review agreement, and training details were not.",
+    "The source reports a median cost of 24.4M constructing-model tokens per task and a limitation that tasks need quotable public sources, which bear on the claim of scale but are not part of the argument.",
+    "Verification, task construction, and judging all use model agents from a few families, so shared model bias could pass through independent reproduction; the authors acknowledge this as a limitation."
+  ]
+}

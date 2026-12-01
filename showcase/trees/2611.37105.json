@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.37105, LineageForge: an LLM framework that builds verifiable smart contract vulnerability datasets from real incidents."
+  },
+  "scqa": {
+    "situation": "Smart contract code is immutable once deployed, so detection tools must be trained and evaluated on Smart Contract Vulnerability (SCV) datasets before deployment.",
+    "complication": "Existing SCV datasets lack traceable real-incident origins, lack execution-based validation of labels, and have few instances per vulnerability type.",
+    "question": "How can verifiable SCV datasets rooted in real attacks be built at scale?",
+    "answer": "LineageForge uses LLMs to turn vulnerabilities from real attacks into many executable, verified pairs of protected and vulnerable contracts, producing 1,059 validated instances from seven incidents."
+  },
+  "governingThought": "LineageForge uses LLMs to turn vulnerabilities from real attacks into many executable, verified pairs of protected and vulnerable contracts, producing 1,059 validated instances from seven incidents.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing SCV datasets have three gaps: provenance, validation and volume.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Injected or rule-based vulnerabilities lack traceable links to real-world incidents.",
+          "role": "reason",
+          "support": [
+            "Vulnerabilities from predefined mutation operators or fixed rules often lack traceable links to real incidents, so their practical relevance is hard to assess."
+          ],
+          "evidenceGap": "The paper asserts this about injection datasets and does not measure how many injected samples lack a real-incident counterpart."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Tool-labeled datasets lack execution-based validation of ground truth.",
+          "role": "reason",
+          "support": [
+            "Tool-generated labels may contain false positives.",
+            "Hu et al. found that many contracts flagged by the detectors they examined could not be exploited."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Even traceable, exploit-verified datasets have few contract instances per source vulnerability.",
+          "role": "reason",
+          "support": [
+            "Execution benchmarks such as CyberChainBench and EVMbench are described as having a limited number of execution-verified instances per source vulnerability.",
+            "A minor syntactic change that preserves semantics made SmartCheck miss a previously detected timestamp-dependency vulnerability."
+          ],
+          "evidenceGap": "No instance counts for the existing benchmarks are given. The SmartCheck example shows why variants matter, not that existing datasets lack them."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A two-module pipeline closes the gaps by finding compatible real contracts, building protected and vulnerable versions, and checking them by execution.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Incident-guided discovery (IGD) finds compatible real contracts by screening, then binding source evidence.",
+          "role": "reason",
+          "support": [
+            "A Miner script filters the Sourcify corpus by ABI signature and then by function-level source features.",
+            "Refinement matches source evidence to the lineage specification and discards candidates that fail.",
+            "Across seven lineages, 15,380 retrieved candidates yielded 2,306 refined matches."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Evidence-grounded contract construction (EGCC) derives a protected contract S1 and a vulnerable contract S2, and accepts a pair only if the attack works on S2 and fails on S1.",
+          "role": "reason",
+          "support": [
+            "An LLM planner and executor build S1 and S2 through targeted code changes.",
+            "Quality gate 1 reviews the contracts. Quality gate 2 reviews the paired PoCs and execution logs and labels them strong, acceptable, weak or unacceptable.",
+            "The historical attack is adapted to each contract and run under equivalent attacker actions against both versions."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Giving the PoC generator the construction context and outcome requirements greatly improves attack generation.",
+          "role": "evidence",
+          "support": [
+            "On the same 40 compiled contract pairs, the full-context setup passed 27 and the minimal-history setup passed 7.",
+            "Pass rates were 67.5% against 17.5% overall, a 50.0 point gap."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The pipeline yields validated instances at scale, and the strong labels hold up under review.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The campaign produced 1,059 validated records, 901 of them graded strong.",
+          "role": "evidence",
+          "support": [
+            "Of 2,306 refined candidates, 1,970 were processed and 1,059 passed PoC validation, a 53.8% pass rate.",
+            "901 records carry the strong grade."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Strong labels are credible because independent semantic reviews confirm most of them.",
+          "role": "evidence",
+          "support": [
+            "181 of 196 sampled strong records passed all three criteria in both reviews, a 92.3% joint rate.",
+            "Attack equivalence confirmed at 94.4%, differential-effect validity and mechanism fidelity at 98.0% each."
+          ],
+          "evidenceGap": "Both reviewers are LLM contexts of one model that were told the prior strong grade, and no human check is reported. The sample covers only strong records, so acceptable and weak records are not audited."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Construction outcomes are relatively stable across repeated runs.",
+          "role": "evidence",
+          "support": [
+            "Two full-pipeline runs on the same 60 fixed cases accepted 27 and 31 cases.",
+            "Both runs accepted records in all three historical strata, including contracts absent from the earlier dataset."
+          ],
+          "evidenceGap": "Only two runs with one model were done, and no variance measure is given. The claim of stability rests on similar totals."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Matched protected contracts make better training negatives than unrelated contracts.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Training with matched S1 negatives sharply raises pairwise accuracy and Macro-F1 over external negatives.",
+          "role": "evidence",
+          "support": [
+            "Pairwise exact-match rate rose from 4.44% to 95.56% on ODOS and from 0.91% to 66.36% on Legendary.",
+            "Macro-F1 rose from 68.13 to 95.37 on ODOS and from 62.21 to 74.81 on Legendary."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The gain costs more false positives on unrelated safe contracts.",
+          "role": "rebuttal",
+          "support": [
+            "False-positive rate on external negatives rose from 0.00% to 8.00% on ODOS and from 12.73% to 39.09% on Legendary."
+          ]
+        }
+      ]
+    }
+  ],
+  "prose": "LineageForge uses LLMs to turn vulnerabilities from real attacks into many executable, verified pairs of protected and vulnerable contracts, producing 1,059 validated instances from seven incidents. Existing SCV datasets have three gaps: provenance, validation and volume. A two-module pipeline closes them by finding compatible real contracts, building protected and vulnerable versions, and checking them by execution. It yields validated instances at scale, and the strong labels hold up under review. Matched protected contracts also make better training negatives than unrelated contracts, at the cost of more false positives on unrelated safe contracts.",
+  "notes": [
+    "The key line mixes a problem (K1), a method (K2), results (K3) and a use case (K4) rather than parallel reasons of one kind, so the grouping is not strictly MECE.",
+    "The 1,059 instances come from seven incidents, and the learnability study covers only two of them, ODOS and Legendary. Generalization to other lineages or detectors is untested.",
+    "The learnability study uses one simple MLP on TF-IDF features and five seeds. Legendary accuracy is non-monotonic in training size, and the authors note that more pairs do not consistently help.",
+    "The scope is limited to vulnerabilities attributable to a single contract and triggered through a public or external function. The paper's scale claim applies only within this scope.",
+    "The attack-generation comparison reuses pairs from the first full-pipeline run, so those pairs already passed compilation with full context.",
+    "Table III totals sum lineage counts without cross-lineage deduplication."
+  ]
+}

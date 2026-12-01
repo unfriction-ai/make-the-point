@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.23286: survey of 44 practitioners in nine organizations on GenAI and cognitive work."},
+  "scqa": {
+    "situation": "GenAI is increasingly used across software development, and studies report productivity and efficiency benefits.",
+    "complication": "Those benefits do not necessarily mean cognitive work disappears, and little is known about how practitioners experience cognitive work moving across development activities.",
+    "question": "How does the use of GenAI reshape practitioners' cognitive work across software development activities?",
+    "answer": "GenAI appears to redistribute cognitive work toward oversight rather than simply eliminate it, although whether overall cognitive workload increases or decreases remains undetermined."
+  },
+  "governingThought": "GenAI appears to redistribute cognitive work toward oversight rather than simply eliminate it, although whether overall cognitive workload increases or decreases remains undetermined.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Practitioners perceive real productivity and time-saving benefits from GenAI.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Most respondents say their development process improved.", "role": "evidence", "support": ["86.4% reported improvements in their development process.", "33 of 44 (75%) use GenAI daily and none never use it."]},
+        {"id": "K1.2", "claim": "Over half report substantial weekly time savings.", "role": "evidence", "support": ["24 respondents (54.5%) estimated saving at least four hours per week."]},
+        {"id": "K1.3", "claim": "Perceived benefit is strongest for productivity and weakest for downstream software quality.", "role": "evidence", "support": ["Moderately or very positive effects: 72.7% for productivity, 52.3% for process execution, 40.9% for software quality.", "Mean ratings fall from 6.1 to 5.7 to 5.2; uncertainty rises from 2.3% to 4.5% to 9.1%."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "The benefits coexist with new effort in context provision, prompting, review, verification, and integration.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Output quality depends on the input and context the human supplies.", "role": "evidence", "support": ["41 respondents (93.1%) said output quality depends strongly on input quality.", "About one-third (34.0%) found prompting difficult and time-consuming.", "Open-ended answers stressed supplying system and domain context."]},
+        {"id": "K2.2", "claim": "Unreliable outputs create a verification burden.", "role": "evidence", "support": ["28 respondents (63.7%) identified hallucinated or fabricated facts.", "24 (54.6%) reported incorrect outputs.", "16 (36.4%) reported excessive iterations requiring more review or control."]},
+        {"id": "K2.3", "claim": "Reviewing and re-prompting can demand more effort than traditional development.", "role": "example", "support": ["One respondent described a \"review-reprompt-evaluate\" workflow that can demand more effort than traditional development."], "evidenceGap": "This rests on a single respondent's account, and the survey did not measure effort directly."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Human judgment and accountability remain central to GenAI-supported work.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Respondents want humans to keep control and responsibility.", "role": "evidence", "support": ["39 respondents (88.6%) supported human control over final decisions.", "32 (72.7%) held developers accountable for AI-generated code."]},
+        {"id": "K3.2", "claim": "Expert review of outputs is common in practice.", "role": "evidence", "support": ["23 respondents (52.3%) reported expert review of individual outputs."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Practitioners expect their work to shift from producing code to guiding, evaluating, and coordinating AI.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Future-role responses emphasize defining, reviewing, validating, and coordinating.", "role": "evidence", "support": ["Respondents anticipated more guiding of AI, reviewing, defining requirements, architectural decisions, validating outputs, and coordinating AI agents.", "One respondent wrote: \"more defining & reviewing, less actual coding.\""], "evidenceGap": "These are expectations about the future, illustrated by one quoted respondent, not observed changes in work."}
+      ]
+    }
+  ],
+  "prose": "GenAI appears to redistribute cognitive work toward oversight rather than simply eliminate it, although whether overall cognitive workload increases or decreases remains undetermined. Practitioners perceive real productivity and time-saving benefits. Those benefits coexist with new effort in context provision, prompting, review, verification, and integration. Human judgment and accountability remain central. Practitioners expect their work to shift from producing code to guiding, evaluating, and coordinating AI.",
+  "notes": [
+    "The study did not measure cognitive workload directly, so redistribution is inferred from perceived demands, not from measured effort.",
+    "All data are self-reported by 44 practitioners in nine organizations, recruited through internal distribution with no calculable response rate.",
+    "Several demand indicators are minority views, such as prompting being difficult (34.0%) and excessive iterations (36.4%).",
+    "The paper states that net workload is undetermined, so the tree supports redistribution but not a change in total effort."
+  ]
+}

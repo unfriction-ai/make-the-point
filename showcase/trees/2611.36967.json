@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.36967, Which Link Should I Look At First?: Automated Link Ranking in Code Reviews"},
+  "scqa": {
+    "situation": "Pull request descriptions on GitHub contain hyperlinks to issues, commits and documentation that reviewers must inspect to understand a change.",
+    "complication": "Only a few links are essential, and reviewers must open many to find them, which adds context switching and cognitive load. No prior work ranks the links within a PR description.",
+    "question": "How should links in a PR description be ordered so reviewers see the important ones first?",
+    "answer": "Rank the links in each PR description with a learning-to-rank model that combines lexical, semantic and structural features, because it orders links closest to the ground truth and reviewers report that it eases review."
+  },
+  "governingThought": "Rank the links in each PR description with a learning-to-rank model that combines lexical, semantic and structural features, because it orders links closest to the ground truth and reviewers report that it eases review.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Links are pervasive and unevenly distributed in PR descriptions, so reviewers need help prioritizing them.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Hyperlinks are common in PR descriptions, and a heavy tail of PRs carries very many.",
+          "role": "evidence",
+          "support": [
+            "486,423 PRs from 50 repositories held 2,281,756 links, an average of 4.69 per PR (SD 20.50).",
+            "75% of PRs have at most 3 links; the maximum is 1,571 in one PR."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The order in which authors place links often leaves the most relevant link buried.",
+          "role": "evidence",
+          "support": [
+            "The Original ordering has the lowest Precision@1 (0.426) and MRR (0.656) among the non-LTR approaches.",
+            "In the Bootstrap example, the two key issue links are the 50th and 51st of 59."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "An eight-feature learning-to-rank model ranks links better than the alternatives.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "LightGBM with eight features orders links significantly closer to the manual ground truth than the other approaches.",
+          "role": "evidence",
+          "support": [
+            "It has the highest NDCG@10 (0.952), Precision@1 (0.618) and Kendall's Tau (0.627) on the 68 test PRs.",
+            "Its Kendall's Tau is significantly higher than every other approach (Holm-corrected p <= 0.02), and it beats the Original ordering on all four metrics."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Link content length and n-gram lexical overlap are what make the LTR model work.",
+          "role": "evidence",
+          "support": [
+            "The 4-feature LTR model is the weakest approach on all four metrics, and adding those features to reach 8 features gives a significant gain."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "A lightweight gradient-boosted model matches or surpasses larger neural encoders.",
+          "role": "evidence",
+          "support": [
+            "Differences from SBERT, the cross-encoder reranker and the LLM encoders on NDCG@10, Precision@1 and MRR are not statistically significant on the 68 test PRs; SBERT has the best MRR (0.756 vs 0.752)."
+          ],
+          "evidenceGap": "The results show parity with the neural encoders on top-of-ranking metrics, not superiority, and the paper gives no cost or latency measurement to support the claim of being economical."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Developers perceive the ranked links as beneficial during review.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Participants rated the reduction in cognitive load most highly.",
+          "role": "evidence",
+          "support": [
+            "12 of 14 participants (85.7%) rated it Good or Excellent, and none rated it below Fair."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Participants found that the ranking helps them stay focused.",
+          "role": "evidence",
+          "support": [
+            "10 of 14 (71.4%) rated it Good or Excellent, though one participant rated it Poor."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The ranking saves review time.",
+          "role": "evidence",
+          "support": [
+            "9 of 14 (64.3%) rated time saving Good or Excellent; the other 5 rated it Fair."
+          ],
+          "evidenceGap": "Time saving was only rated on a Likert scale, never measured, and the paper itself suggests inspection time may shift rather than disappear."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The human evaluation has 14 convenience-sampled participants, no control group, and used PRs with only 4 and 8 links, so it cannot show benefit for the dense PRs the tool targets.",
+    "Relevance ground truth is a single role-agnostic ordering by two authors with moderate agreement (Kendall's Tau 0.65); participants said relevance depends on role and preferred a problem-first ordering.",
+    "The test set is 68 PRs from repositories also seen in training, so generalization to unseen repositories is untested; hyperparameters were taken from the best-performing fold.",
+    "The paper is inconsistent in places: the third quartile is given as 3 links in one place and 4 in another, and the discussion cites about 4.9 links per PR against 4.69 in the results."
+  ]
+}

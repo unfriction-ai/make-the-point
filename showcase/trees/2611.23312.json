@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.23312, AppSec Core: An Ontology for Security-by-Design Software Engineering (read through section 11, appendix A start)"
+  },
+  "scqa": {
+    "situation": "Engineers and coding agents changing software need to know which security rules apply, how to meet them and what evidence to leave, but the answers are spread over many standards, laws and weakness lists.",
+    "complication": "The sources overlap but cut the work into different pieces at different levels of detail, so each change needs a fresh reading and compliance is checked late.",
+    "question": "Can a bounded model of engineering work hold the content of many application-security sources, keep traceability, and help decide what applies to a change?",
+    "answer": "AppSec Core, a bounded ontology of security engineering work, holds most of the content of 31 application-security sources with traceability, and gives engineers and agents a closed, typed answer at a point of change."
+  },
+  "governingThought": "AppSec Core, a bounded ontology of security engineering work, holds most of the content of 31 application-security sources with traceability, and gives engineers and agents a closed, typed answer at a point of change.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The model holds the content of many sources without needing a new structure.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Checking against 31 sources required no new domain, element type or relation type.",
+          "role": "evidence",
+          "support": [
+            "The model grew from 234 to 259 elements through additions inside the existing structure.",
+            "One domain contract was widened from input to input and output (ACR-004).",
+            "None of the four change requests reached tier C, the tier that adds a domain."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Three quarters of the technical-source rows landed on an element of the model.",
+          "role": "evidence",
+          "support": [
+            "In the twenty group A sources, 2,458 of 3,247 rows that are not headings or context (75.7%) landed on an element, and the other 789 were outside the boundary.",
+            "In the six group B regulations and standards, 257 of 282 (91.1%) landed, mapped with a heuristic at the lowest strength."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Recent AI and agent sources were absorbed by existing elements.",
+          "role": "evidence",
+          "support": [
+            "The 40 mapped rows from the MCP and ENISA sources landed mostly in the identity, input and output, and supply chain domains.",
+            "Of 404 items in the five group C AI sources, 267 (66.1%) had a similarity link above threshold, against a pre-set criterion of 70%.",
+            "The other 137 items went through an automated review with several language models, then review by the curator."
+          ],
+          "evidenceGap": "The pre-set 70% link criterion was missed, so the result rests on a review by language models and one curator, and group C has no curated mappings."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The model keeps traceability to the sources.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Nearly every objective, practice and mechanism links to at least one source row.",
+          "role": "evidence",
+          "support": [
+            "194 of 202 elements are linked: 73 of 75 objectives, 68 of 69 practices and 53 of 58 mechanisms.",
+            "All 57 artefacts are expected by at least one objective that has a source row, so their trace is indirect but complete."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Many independent publications ask for the same things, which supports the model's structure.",
+          "role": "evidence",
+          "support": [
+            "The median objective is used by six of the twenty group A sources, and the maximum is fifteen.",
+            "Sixty-one of the 75 objectives are used by three or more sources, six by exactly one source and two by none."
+          ],
+          "evidenceGap": "Source independence is counted loosely: catalogues from one publisher, such as ASVS, SAMM and DSOMM from OWASP, count as separate sources, and no written definition of independence exists."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The mappings are correct to a useful degree.",
+          "role": "evidence",
+          "support": [
+            "In a check against SSDF cross-references over 138 pairs, the two items had the same primary objective in 42.8% of pairs against 8.7% for shuffled pairs.",
+            "They shared at least one primary or secondary objective in 70.3% against 21.2%, and no 1,000 shuffles reached the observed values.",
+            "In an author spot check of 30 links per layer, 17% of curated links were judged wrong, against 63% of similarity links."
+          ],
+          "evidenceGap": "One curator, who also wrote the source manual, made and reviewed the mappings, no independent expert reviewed them, no inter-rater agreement was measured, and the cross-reference check was also used to correct some mappings."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "At a point of change, the model gives a closed, typed answer that traces to the sources.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A query on the domain of a change returns a closed set of objectives, practices, mechanisms and artefacts.",
+          "role": "evidence",
+          "support": [
+            "For a change to authentication middleware, the query returned the seven objectives of the identity, access and session trust domain.",
+            "Opening one objective gave one practice, two mechanisms and three expected artefacts, and relations stay inside their domain.",
+            "One log stream is expected by six of the seven objectives, so it can serve as shared evidence."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Working with the manual, selection rules and delivery server, a declared change yields requirements, objectives, evidence and sources.",
+          "role": "evidence",
+          "support": [
+            "For adding an npm package at risk level L2 with the supply_chain concern, selection returned 32 requirements.",
+            "The requirements link through one manual control to three objectives, with practices, mechanisms, artefacts and source items such as CIS 16.4 and SSDF PS.3.2."
+          ],
+          "evidenceGap": "This is one worked example run locally, with a risk level the authors chose, and it shows that selection brings in unfitting requirements and serves a whole domain rather than the objectives reached from the selected requirements."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Delivering requirements derived from the model improves the security of generated code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "On DualGauge, delivered requirements raised the share of security tests passed.",
+          "role": "evidence",
+          "support": [
+            "Security tests passed rose from 77.4% to 93.0% (287 and 345 of 371 tests).",
+            "The share of tasks passing all security tests rose from 44.1% to 78.0%."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "On BaxBench, delivered requirements matched the benchmark's oracle prompt without knowing the tested weaknesses.",
+          "role": "evidence",
+          "support": [
+            "Functionally correct solutions with no successful exploit were 65% with the baseline prompt, 86% with the delivered requirements and 85% with the oracle prompt."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The results come from the author's own earlier study, with an earlier version of the delivery server that took scope from the task text, and are reported here by citation rather than repeated.",
+    "The generated-code evidence covers only code generation, and the benchmarks test a small set of weaknesses; in seven of 23 DualGauge tasks that became secure, a functional test failed because the code enforced a requirement the test did not expect.",
+    "The authors admit no study with engineers measured the effort saved, and no comparison was made with broader catalogues such as OpenCRE, so the claim of usefulness at a point of change rests on demonstrations.",
+    "The authors state that meeting every applicable objective does not make an application secure, and that results hold only for these 31 sources in these versions.",
+    "The model does not itself decide what applies to a change: selection is made by the manual and its rules from a risk level and context that a person declares."
+  ]
+}

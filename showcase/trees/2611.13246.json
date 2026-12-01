@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "ExpertCrowd-SWE technical report (arXiv 2611.13246): a 100-task expert-authored coding benchmark and a seven-model evaluation."
+  },
+  "scqa": {
+    "situation": "Benchmarks decide which autonomous coding agents to trust, and the dominant SWE-bench recipe mines merged fixes and grades them with inherited tests.",
+    "complication": "Mined tasks and tests are likely memorized or flawed, and the newer authored benchmarks now see top models bunched within a point of each other.",
+    "question": "What kind of benchmark can still tell frontier coding agents apart on real engineering work?",
+    "answer": "ExpertCrowd-SWE, a benchmark of expert-authored, mostly private, maintainer-graded tasks, separates frontier coding agents where existing leaderboards cannot."
+  },
+  "governingThought": "ExpertCrowd-SWE, a benchmark of expert-authored, mostly private, maintainer-graded tasks, separates frontier coding agents where existing leaderboards cannot.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Expert-authored, unpublished tasks avoid the contamination problem of mined benchmarks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Authors write new changes against a pinned commit and may not base a task on a bug already fixed in public.",
+          "role": "evidence",
+          "support": [
+            "98 of 100 tasks are new changes on public open-source projects with no added substrate.",
+            "The task's own change is kept unpublished and each reference solution is sealed inside the image."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A held-out split and an overlap screen limit duplication of public tasks.",
+          "role": "evidence",
+          "support": [
+            "76 of the 100 tasks are held out.",
+            "Every task was compared with 499,647 task records from 93 public benchmark datasets, and no task duplicated a public task or graded the same behaviour."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Rubric grading with partial credit, blockers and gates judges changes the way a maintainer would.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Graders are calibrated and mostly executable, so they accept valid solutions and reject bad ones.",
+          "role": "evidence",
+          "support": [
+            "The image build fails unless the reference scores 1.00 and both the untouched checkout and an inert change score 0.00.",
+            "Control patches include alternative valid solutions (35 tasks), cheat patches (30 tasks) and lazy patches (42 tasks).",
+            "Every task was checked by a senior engineer, and LLM-judged criteria carry 0.85% of total benchmark weight."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Partial credit separates agents that pass/fail grading would lump together.",
+          "role": "evidence",
+          "support": [
+            "Only 1.0% to 3.8% of runs by Gemini 3.8 Flash, Qwen 3.8 Max, DeepSeek V4.1 Flash and Grok 4.6 earn full credit, which would place all four between 1% and 4%.",
+            "With partial credit they span 32.2% to 40.0%."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Blockers and gates catch behaviour that test-only grading would reward.",
+          "role": "evidence",
+          "support": [
+            "274 runs (7.8%) were capped by a failed blocker and 80 runs (2.3%) were zeroed by a failed gate.",
+            "On an Asynq task, Claude Opus 5.5 and Grok 4.6 score zero on every run while DeepSeek V4.1 Flash averages 75.6%."
+          ],
+          "evidenceGap": "The paper never shows that the zeroed runs were wrong changes a maintainer would reject, and removing blockers and gates would not change the ranking."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "EC-SWE separates frontier models where other leaderboards leave them bunched together.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Seven models span 35 points and fall into four statistically distinct tiers.",
+          "role": "evidence",
+          "support": [
+            "Claude Opus 5.5 scores 67.3%, GPT-6 Astra 63.7%, Claude Fable 5.1 46.5%, Gemini 3.8 Flash 40.0%, and the lowest three 32.2% to 33.5%.",
+            "Holm-adjusted paired permutation tests give p = 0.20 for GPT-6 Astra and p < 0.001 for every other model against the top model."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The same models sit much closer together on DeepSWE v1.1.",
+          "role": "evidence",
+          "support": [
+            "Four models (Claude Opus 5.5, GPT-6 Astra, DeepSeek V4.1 Flash, Gemini 3.8 Flash) fall within 0.9 points on DeepSWE v1.1 but span 34.8 points on EC-SWE."
+          ],
+          "evidenceGap": "The paper calls the comparison indicative rather than controlled because the benchmarks differ in metric, harness and task population."
+        },
+        {
+          "id": "K3.3",
+          "claim": "The benchmark leaves substantial headroom.",
+          "role": "evidence",
+          "support": [
+            "No task is fully solved by all seven models.",
+            "On 80 tasks no model earns full credit on all five runs."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "The separation comes from task design, partial credit and maintainer-style rules.",
+          "role": "reason",
+          "evidenceGap": "The paper calls these the likely sources and runs no ablation or controlled comparison that isolates any one of them."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "A single score hides differences, so EC-SWE should be read with its reliability and effort views.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The two leading models are complementary rather than ordered.",
+          "role": "evidence",
+          "support": [
+            "Their task scores correlate at only r = 0.42, and on 14 tasks they differ by 40 points or more.",
+            "GPT-6 Astra has lower within-task SD (7.3 against 13.6) and 15 tasks at five of five, while Claude Opus 5.5 reaches full credit at least once on 47 tasks against 36."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Effort is not capability.",
+          "role": "evidence",
+          "support": [
+            "Median steps per run range from 33 for GPT-6 Astra to 166 for Gemini 3.8 Flash.",
+            "GPT-6 Astra reaches 95% of Claude Opus 5.5's score with about a fifth of its steps, and within-model correlation of steps with score is weak (r between -0.15 and +0.17)."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The repositories are public and likely in training data, so the contamination controls cover each task's change, not the code the agent works in, as the paper admits.",
+    "Each model runs in a different native tool interface and agent loop, so part of a gap between models could reflect tool design; the paper defers a shared-harness comparison to future work.",
+    "The final 100 tasks were selected for difficulty against current frontier models, which may widen separation, and authors ran their tasks against Claude Opus 5 during building.",
+    "With task-sampling intervals of 3.3 to 5.5 points, the paper itself says differences under about 5 points between adjacent models should not be over-interpreted.",
+    "The authors run the benchmark and the expert network that writes its tasks, and no independent audit of the graders is reported yet; it is listed as future work."
+  ]
+}

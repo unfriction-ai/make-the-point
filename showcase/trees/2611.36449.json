@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Latif et al., Why Johnny Can't Vibe: The Competence Paradox of AI-Assisted Software Development (mixed-methods study: 116 survey respondents, 14 observed developers in Bangladesh)."
+  },
+  "scqa": {
+    "situation": "Vibe coding is pitched as a leveling technology in which natural language replaces syntax and lets anyone build software.",
+    "complication": "LLMs generate code but take on none of the responsibility that writing it carried, so the developer still owns design, correctness, and maintenance.",
+    "question": "Where does the human effort that AI was supposed to eliminate go, and who can make AI-assisted development work?",
+    "answer": "AI-assisted development relocates developer effort instead of removing it, and it works only for developers who rebuild ordinary engineering discipline, a second expertise that seniority does not reliably supply; tools should make that discipline the default."
+  },
+  "governingThought": "AI-assisted development relocates developer effort instead of removing it, and it works only for developers who rebuild ordinary engineering discipline, a second expertise that seniority does not reliably supply; tools should make that discipline the default.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Effort relocates into planning, delegation boundaries, token-cost management, and verification.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Developers move planning into files the agent reads automatically.",
+          "role": "evidence",
+          "support": [
+            "Participants used PLAN.md, requirements.md, or implementation_plan.md; P10 ran a full pipeline of plan, branch, generation, tests, PR, and manual QA.",
+            "60.3% usually or almost always planned a prompt, and 82.8% often decomposed tasks."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Developers draw deliberate boundaries around work they refuse to delegate.",
+          "role": "evidence",
+          "support": [
+            "Project setup, dependencies, authentication, and schema design were kept by hand most often.",
+            "P1 distrusts the package versions Claude installs; P9 goes solo on models and auth."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Token cost acts as an active constraint on what to accept and which model to run.",
+          "role": "evidence",
+          "support": [
+            "P1 accepted doubted output because discarding it would waste the tokens already spent.",
+            "P8 routes cheaper models to routine work and expensive ones to verification.",
+            "64.9% of 114 respondents felt their spend was worth it; 20.7% pay out of pocket."
+          ],
+          "evidenceGap": "The accept-because-already-paid mechanism rests on one participant's quote, and the survey measures spend, not its effect on acceptance."
+        },
+        {
+          "id": "K1.4",
+          "claim": "Verification absorbs most of the time generation saved.",
+          "role": "evidence",
+          "support": [
+            "Verification was the second-largest qualitative theme.",
+            "Only 25.0% thoroughly read every line; 99.1% had accepted AI code that later revealed a subtle bug."
+          ],
+          "evidenceGap": "No time was measured; the survey and sessions show verification is frequent and uneven, not that it consumes most of the saved time."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Incomplete verification costs developers correct code and their understanding of it.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Careful reading goes with less automation bias and fewer accepted bugs.",
+          "role": "evidence",
+          "support": [
+            "Careful reading correlated at ρ = −.68 with accepting code because it looks right, and ρ = −.53 with accepted-then-buggy frequency (FDR p < .001, n = 116)."
+          ],
+          "evidenceGap": "Same-respondent, cross-sectional self-report; the authors concede the link may reflect general conscientiousness and is not causal."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Comprehension of the finished code tracked authorship or shared team convention, not seniority.",
+          "role": "evidence",
+          "support": [
+            "Participants who wrote the critical code went straight to it (P3, P11, P12); others could not find it (P2, P6, P13).",
+            "P8 and P10 barely typed their code, but a team skill shaped it into structures they knew, and they moved as fast as hand-coders."
+          ],
+          "evidenceGap": "The convention route rests on two participants, tested by immediate recall within a 45-60 minute session."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Operating AI well is a distinct competence that seniority does not reliably supply.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Experience predicts careful reading only modestly and unevenly.",
+          "role": "evidence",
+          "support": [
+            "Years of experience correlated with careful reading at ρ = .27.",
+            "Thorough reading stayed between 9.7% and 12.9% up to seven years, then reached 50.0% at 8-15 years and 53.3% beyond, so about half of the most experienced still do not read every line."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Some very senior developers report thin AI skill.",
+          "role": "example",
+          "support": [
+            "P7, 14 years in, said he lacks AI literacy; SP18, 20+ years, called an early agent session humbling."
+          ],
+          "evidenceGap": "Two self-descriptions; they show individual exceptions, not how common the pattern is."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The instruction files meant to transfer that expertise are largely unvalidated.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Public skill files are usually badly authored.",
+          "role": "evidence",
+          "support": [
+            "A separate study of 238 SKILL.md files found over 99% had at least one authoring smell, averaging 10.5, and early smells rarely got corrected.",
+            "SP16's off-the-shelf skills gave the wrong folder layout, component style, and naming."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Well-authored custom skills help, so quality rather than mere presence matters.",
+          "role": "evidence",
+          "support": [
+            "SP16 reported a tenfold velocity jump for a colleague using custom skills encoding the team's own structure and review standards."
+          ],
+          "evidenceGap": "A single secondhand figure the authors call illustrative; participants' own skill files were never collected or scored."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The design recommendations (making verification legible, exposing cost in context, linting instruction files) are the paper's proposals; no tree node tests them, and the Better Skills prototype was assessed only through informal feedback from three participants.",
+    "The sample is Bangladeshi developers recruited by network and convenience sampling, all building one kind of web application, so generalization is untested."
+  ]
+}

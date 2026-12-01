@@ -1,0 +1,28 @@
+{
+"version":1,
+"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"Concise reminders achieve the highest observed aggregate substantive-response rate; more elaborate assistance offers symptom-dependent benefits and can be less effective. Aggregate repair outcomes remain close to baseline, with token savings in selected settings."},
+"scqa":{
+"situation":"LLM-based task-oriented agents depend on tools to interact with their environments.",
+"complication":"Agents may overlook execution feedback, repeat ineffective calls, or persist with unproductive strategies, which hinders autonomous task progress.",
+"question":"Can online runtime assistance help agents adjust their tool use, and what form of assistance works?",
+"answer":"Proactive runtime assistance through cueing and spotting, as in ToolPulse, helps agents substantively adjust their tool use, and concise reminders suffice, but aggregate repair gains stay close to baseline."},
+"governingThought":"Proactive runtime assistance through cueing and spotting, as in ToolPulse, helps agents substantively adjust their tool use, and concise reminders suffice, but aggregate repair gains stay close to baseline.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","role":"reason","claim":"ToolPulse identifies tool-use symptoms and elicits substantive behavioral adjustment.","children":[
+{"id":"K1.1","role":"evidence","claim":"Substantive responses follow a majority of valid triggers for tool-use detours.","support":["Substantive responses follow 61.6–90.9% of valid triggers for tool-use detours across 1,350 trajectories on 90 bug-fix tasks."]},
+{"id":"K1.2","role":"evidence","claim":"Adjustment varies by symptom, with Calling Repetition more prone to recurrence.","support":["Detour cessation generally involves substantive adjustment, whereas Calling Repetition is more prone to recurrence."]}
+]},
+{"id":"K2","role":"reason","claim":"Concise reminders are sufficient, and elaborate assistance adds no consistent advantage.","children":[
+{"id":"K2.1","role":"evidence","claim":"Concise reminders achieve the highest observed aggregate substantive-response rate.","support":["Concise reminders achieve the highest observed aggregate substantive-response rate; more elaborate assistance can be less effective."]},
+{"id":"K2.2","role":"evidence","claim":"Auxiliary-model spotting gives no consistent advantage over simpler cueing.","support":["The current auxiliary model configuration provides no consistent advantage over simpler cueing despite requiring additional inference."],"evidenceGap":"The conclusion is limited to the one auxiliary model configuration tested, which the paper's own threats section says may complement backbones differently."},
+{"id":"K2.3","role":"evidence","claim":"Agents' own capacity for judgment matters more than the strength of external intervention.","evidenceGap":"The paper offers this as an interpretation of the RQ2 results and gives no direct test of agent judgment versus intervention strength."}
+]},
+{"id":"K3","role":"reason","claim":"Behavioral adjustment does not translate into aggregate repair gains, though costs fall in some settings.","children":[
+{"id":"K3.1","role":"evidence","claim":"Aggregate task outcomes are consistent with a no-harm profile.","support":["In the pilot, the agent submitted a patch in all tasks; pass rates were 70.0% to 73.3% for DeepSeek-V4-Pro and 56.7% to 63.3% for Qwen3-Coder-Plus across groups."],"evidenceGap":"Pass counts often differ by only one or two instances, so the data cannot separate no harm from small effects."},
+{"id":"K3.2","role":"evidence","claim":"Token savings appear only in selected settings.","support":["Pilot token intervals all include zero overall; savings were strongest on hard tasks with DeepSeek-V4-Pro."]}
+]}
+],
+"notes":["The sample is a stratified subset of 90 tasks with one run per configuration, so results depend on task composition and execution variability.","Some support comes from the 30-task pilot study, not the main 1,350-trajectory evaluation.","The main-experiment tables were not read in full."]
+}

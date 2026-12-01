@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "GUITAR-Bench paper (arXiv 2611.35635): benchmark of GUI agents for oracle-free traversal testing with synthesized defects."
+  },
+  "scqa": {
+    "situation": "LLM coding agents generate interactive apps cheaply, so verification through GUI interaction becomes the bottleneck, and VLM-powered GUI agents are a promising way to test.",
+    "complication": "Existing GUI-agent benchmarks measure navigation with instructions or verification against given oracles, so oracle-free traversal testing is unmeasured, and no defect source is realistic, cheap, and reliable at once.",
+    "question": "Can current GUI agents perform oracle-free traversal testing, and how can that be measured?",
+    "answer": "GUITAR-Bench, built from defects synthesized from real bug fixes, shows that current GUI agents remain far from reliable oracle-free traversal testers, chiefly because they fail to construct oracles and recognize wrong outcomes after reaching a defect."
+  },
+  "governingThought": "GUITAR-Bench, built from defects synthesized from real bug fixes, shows that current GUI agents remain far from reliable oracle-free traversal testers, chiefly because they fail to construct oracles and recognize wrong outcomes after reaching a defect.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing GUI-agent benchmarks leave oracle-free traversal testing unmeasured.",
+      "role": "reason",
+      "support": [
+        "Goal-oriented benchmarks give task instructions and assume the app is bug-free.",
+        "Oracle-guided testing benchmarks supply the expected outcome, so agents only verify."
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A pipeline that synthesizes defects from real fixes can supply realistic, low-cost, and reliable test apps.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The defects are realistic because they come from patterns mined from real bug fixes.",
+          "role": "evidence",
+          "support": [
+            "3,595 GUI-related bug fixes from 22 open-source repositories were distilled into 26 defect patterns.",
+            "Category shares of the released defects stay within five points of the mined frequencies."
+          ],
+          "evidenceGap": "Matching category frequencies does not show that the injected edits and symptoms resemble real bugs; no comparison to real bugs beyond category share is given."
+        },
+        {
+          "id": "K2.2",
+          "claim": "The defects are low-cost because injection is automated.",
+          "role": "evidence",
+          "support": [
+            "An LLM writes each contextual edit, the defect account, and the reproduction script."
+          ],
+          "evidenceGap": "The paper reports no cost or effort figures, so the saving is asserted rather than measured."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The defects are reliable because each is verified by differential replay and human review.",
+          "role": "evidence",
+          "support": [
+            "A defect is admitted only if the declared symptom appears on the defective instance and not the clean one.",
+            "Two annotators per app group checked 103 defects, and 95 (92%) passed to form the benchmark.",
+            "The report judge agrees with human consensus on 96.7% of 60 audited decisions (kappa 0.93)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Current GUI agents remain far from solving traversal testing.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Agents detect widely varying and mostly low shares of defects.",
+          "role": "evidence",
+          "support": [
+            "Recall ranges from 6.3% to 72.6% across seven agents.",
+            "The strongest agent, Claude Code with Opus 5.5, misses 27.4% of defects.",
+            "Eighteen defects are missed by every agent."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The main bottleneck is after reaching a defect: triggering it, constructing an oracle, and recognizing the wrong outcome.",
+          "role": "evidence",
+          "support": [
+            "Claude Code reaches 94.7% of defects but recalls 72.6%.",
+            "Qwen and Doubao have comparable coverage, but Qwen has twice the recall.",
+            "Raising the budget to 500 actions improves coverage with diminishing returns while recall stays widely separated."
+          ],
+          "evidenceGap": "No experiment supplies oracles or hints to isolate oracle construction as the cause; the attribution is inferred from reach-versus-recall gaps."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Defects whose symptom appears away from the trigger are hardest, since the agent must hold an oracle across actions.",
+          "role": "evidence",
+          "support": [
+            "Claude Code detects 50.0% of far defects versus 74.7% of near ones.",
+            "The best simple-harness models detect only 25.0% of far defects."
+          ],
+          "evidenceGap": "Far defects number only 14% of the benchmark, so these recall figures rest on very few defects."
+        },
+        {
+          "id": "K3.4",
+          "claim": "The harness matters as much as the model.",
+          "role": "evidence",
+          "support": [
+            "Opus 5.5 rises from 42.1% recall in the simple harness to 72.6% in Claude Code.",
+            "That gap is twice the gap between the two best models in the simple harness."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Defects that agents do detect are actionable for repair.",
+      "role": "reason",
+      "support": [
+        "In a one-iteration test-to-fix loop, 67 of 69 detected defects were repaired (97.1%).",
+        "The two unrepaired cases addressed the report but differed from the clean app in arguably valid ways."
+      ]
+    }
+  ],
+  "notes": [
+    "Half of the benchmark apps are AI-generated mocks, and the real and mock groups differ in defect mix (mocks hold 21 of 23 deep defects).",
+    "The repair loop uses the same model, Claude Code with Opus 5.5, as tester and developer, and runs one iteration.",
+    "Precision of agent reports is deferred to the appendix, so false-alarm cost is not weighed against recall."
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Campos, Klassert and Ulges, Which Signals of Code Correctness Survive Distribution Shift? (arXiv 2611.07876)."},
+  "scqa": {
+    "situation": "LLMs increasingly judge code, and cheap execution-free predictors (confidence, sample agreement, hidden-state probes) flag which judgments or programs need costly verification.",
+    "complication": "Hidden-state predictors are accurate in distribution but are known to degrade when the benchmark or programming language changes, and causal localization, which was robust on natural-language tasks, was untested for code.",
+    "question": "Which execution-free signals of code correctness survive a change of benchmark or language, and what explains those that do?",
+    "answer": "Causal localization yields the most robust predictor of a model's own verdict, but only under language shift and only for Qwen3-Coder; otherwise generalization depends on the target and the shift, and most of what predictors recognize is problem difficulty, so they suit triage across problems better than choosing among candidates."
+  },
+  "governingThought": "Causal localization yields the most robust predictor of a model's own verdict, but only under language shift and only for Qwen3-Coder; otherwise generalization depends on the target and the shift, and most of what predictors recognize is problem difficulty, so they suit triage across problems better than choosing among candidates.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A probe on the causally localized subspace is the most robust predictor of verdict correctness, but only under language shift and only for Qwen3-Coder.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Under language shift the value probe beats the best non-causal method for Qwen3-Coder.",
+          "role": "evidence",
+          "support": [
+            "The value probe is ahead of the best non-causal method of each language pair by 0.042 ± 0.021 AUROC, and ahead in each of the three partitions (+0.035, +0.053, +0.038).",
+            "The full-state probe drops from 0.76 to 0.67 under language shift, both causal methods fall only from 0.76 to 0.73, and confidence scores 0.64."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The advantage does not generalize to gpt-oss or to benchmark shift.",
+          "role": "evidence",
+          "support": [
+            "On gpt-oss all trained methods lose 0.07–0.12 AUROC under language shift and neither causal method is significantly ahead of the best non-causal one.",
+            "From LCB to BCB, all trained Qwen3-Coder methods fall to 0.453–0.485, below confidence at 0.552.",
+            "For gpt-oss every method stays at 0.48–0.61 in both benchmark directions."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Where causal localization helps, the learned subspace carries the gain, not the intervention.",
+          "role": "evidence",
+          "support": [
+            "Counterfactual simulation and the value probe differ by −0.000 ± 0.033 AUROC on the verdict target under language shift for Qwen3-Coder.",
+            "Value probes on random six-dimensional subspaces reach 0.48–0.61 under shift, against 0.70–0.75 for the learned subspace, and are no better than the full-state probe at 0.668."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Program correctness transfers between benchmarks largely because predictors recognize problems the model tends to fail, not because they discriminate candidates.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Program-correctness predictors transfer between LCB and BCB in both directions.",
+          "role": "evidence",
+          "support": [
+            "Trained on LCB and evaluated on BCB, methods reach 0.580–0.656 for Qwen3-Coder and 0.575–0.648 for gpt-oss, comparable to in-distribution BCB results of 0.590–0.688 and 0.608–0.652.",
+            "In the reverse direction they reach 0.70–0.82 for Qwen3-Coder and 0.68–0.72 for gpt-oss."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Much of the predictive signal is the problem, not the candidate.",
+          "role": "evidence",
+          "support": [
+            "Under language shift within-problem AUROC is 0.58–0.64 for all methods and both models, against pooled AUROC of 0.67–0.81.",
+            "For Qwen3-Coder a probe read at the last prompt token, before any code exists, scores 0.891 in distribution, matching the judging pass at 0.886."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The causal methods' robustness on the verdict target does not carry over to program correctness.",
+          "role": "evidence",
+          "support": [
+            "For Qwen3-Coder the value probe and counterfactual simulation trail the best non-causal method by 0.010 and 0.014 AUROC, neither significantly.",
+            "For gpt-oss the value probe is significantly behind at −0.068 and counterfactual simulation is statistically level at −0.025."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Agreement across samples (EigenScore) gives no consistent advantage over a single pass.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "EigenScore is near chance where single-pass methods do well.",
+          "role": "evidence",
+          "support": [
+            "For Qwen3-Coder EigenScore scores 0.504 on LCB and 0.528 on the language sets, where every single-candidate method is significantly ahead at 0.77–0.91.",
+            "For gpt-oss it scores 0.518 on BCB against 0.622–0.712."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "EigenScore only matches single-pass methods in some cells and is never significantly above confidence.",
+          "role": "evidence",
+          "support": [
+            "On BCB for Qwen3-Coder it scores 0.658 against 0.671–0.682, and from LCB to BCB trained methods fall to 0.618–0.652 against its 0.658.",
+            "Confidence, which needs no labels either, is never significantly below EigenScore."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper's practical recommendation, that confidence is a strong baseline for choosing which candidates to test in a new language and that predictors fit triage across problems, rests on two open-weight models and mostly competitive-programming problems.",
+    "Causal methods were trained at only 4–7 layers while the probe and LAT choose among 25–49, so layer-selection differences could affect the comparison in either direction, and reruns differ by up to 0.02 AUROC.",
+    "The tree treats the three key-line claims as parallel findings; the source states no single ranking among them."
+  ]
+}

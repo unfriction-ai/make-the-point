@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.27090: empirical grading of public recovery evidence across 50 agent harnesses and runtimes."},
+  "scqa": {
+    "situation": "Agent harnesses run long, side-effecting tasks, and users rely on recovery mechanisms such as resume, undo, approval and logs, while research proposes stronger guarantees like compensation and transactional rollback.",
+    "complication": "Research guarantees are shown only on benchmarks, and nobody has checked across systems whether either research guarantees or shipped mechanisms hold up in real use.",
+    "question": "Do recovery mechanisms, shipped or proposed, work in real use?",
+    "answer": "Recovery is exercised almost everywhere in practice but rarely completes, and research guarantees such as compensation are not shown in any harness, so research guarantees need to reach a harness and harness mechanisms need measuring."
+  },
+  "governingThought": "Recovery is exercised almost everywhere in practice but rarely completes, and research guarantees such as compensation are not shown in any harness, so research guarantees need to reach a harness and harness mechanisms need measuring.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Recovery mechanisms are exercised in real use in nearly every harness and runtime.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "11 of 12 persistent runtimes and 25 of 26 coding harnesses have at least one real-use report.", "role": "evidence", "support": ["Of 128 such reports, counted under a frozen protocol with two blind coding passes, adjudication and re-verification against archived sources."]},
+        {"id": "K1.2", "claim": "Practice reaches sustained use while research runtimes do not.", "role": "evidence", "support": ["27 systems reach E3 or above, all but one in persistent runtimes or harnesses; 7 reach E4 and none E5.", "11 of 12 research runtimes sit at E1, with no public report of anyone operating them."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Exercised mechanisms rarely recover the run, and those that restore state fare worst.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Only 19 of 128 real-use reports describe full recovery.", "role": "evidence", "support": ["54 reports describe partial recovery, 45 failure, and 10 are unclear."]},
+        {"id": "K2.2", "claim": "Checkpoint/resume and rollback almost never fully recover.", "role": "evidence", "support": ["Checkpoint/resume recovered in 1 of 27 reports (13 failed, 13 partial).", "Rollback recovered in 1 of 15 reports, with failures that also discarded user work."]},
+        {"id": "K2.3", "claim": "Trace logs fare best, and human approval is split.", "role": "evidence", "support": ["Trace logs recovered in 7 of 25 reports with none failing outright.", "Human approval recovered in 7 reports and failed in 9."]},
+        {"id": "K2.4", "claim": "The outcome counts reflect a record of incidents rather than a failure rate.", "role": "rebuttal", "support": ["98 of the 128 real-use labels rest on operator evidence that is only GitHub issues, and issues are filed when things break."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Research guarantees and harness practice do not meet, and compensation is the clearest gap.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "No harness offers compensation of external effects, research's central guarantee.", "role": "evidence", "support": ["Only 2 of 38 harnesses and runtimes show anything at compensation, and both are infrastructure clean-up of the framework's own writes.", "3 research runtimes evaluate compensation and 6 at least document it."]},
+        {"id": "K3.2", "claim": "No research runtime reports a guarantee under real operation.", "role": "evidence", "support": ["Of 56 stated recovery guarantees across 12 research runtimes, none is supported by evidence above evaluated on a benchmark."]},
+        {"id": "K3.3", "claim": "Harnesses handle side effects by prevention and local restoration, the mechanisms with the weakest exercised record.", "role": "evidence", "support": ["Human approval and sandboxing prevent effects; checkpoints and git-based undo restore local state."]}
+      ]
+    }
+  ],
+  "notes": [
+    "Both coding passes, adjudication and verification were done by LLM agents, and the kappa values measure model-model agreement, not human agreement; the author checked every final label.",
+    "Six of the seven E4 systems rest on a single operator's own report, which the author calls the weakest part of the production-evidence result.",
+    "A missing label means not found in a bounded search, not not used, and one author-co-authored research runtime was among those coded.",
+    "The recommendation in the governing thought is the author's inference from the findings; the study does not test whether it would improve recovery."
+  ]
+}

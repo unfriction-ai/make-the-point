@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.12646, Surrendering and Reclaiming Judgment: abstract, introduction, related work, methods and the start of the results (about the first 1,090 of 2,459 lines)."
+  },
+  "scqa": {
+    "situation": "AI is changing how students learn software architecture, a skill novices must master through sustained practice.",
+    "complication": "Prior work covers short programming exercises and perceptions of AI, so little is known about how students experience AI in larger team projects.",
+    "question": "How do senior software engineering students experience AI as they learn software architecture in a team project?",
+    "answer": "Students who relied on AI surrendered their judgment and suffered an emotional toll that sustained their reliance, while students who kept or reclaimed judgment did so through knowledge and strategies, so education should preserve novice judgment, ownership, and motivation."
+  },
+  "governingThought": "Students who relied on AI surrendered their judgment and suffered an emotional toll that sustained their reliance, while students who kept or reclaimed judgment did so through knowledge and strategies, so education should preserve novice judgment, ownership, and motivation.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Reliance on AI deepened until students surrendered their judgment and got stuck in code they could not understand.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Students started out motivated but underprepared and under deadline pressure.",
+          "role": "reason",
+          "support": [
+            "P5: many in the class had no experience with TypeScript or Docker, and AI was the only glue that let them progress.",
+            "P37: a very short time to make big decisions and then jump into implementation.",
+            "P9 called the start of the course overwhelming."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Reliance on AI fed itself: students stopped verifying output and became stuck in a codebase they had created but could not judge.",
+          "role": "reason",
+          "support": [
+            "P21: AI was extremely helpful yet confusing, because it was just creating code for them.",
+            "Asked what they did with output they could not validate, P14 said they would keep going and P22 said cross your fingers; four others nodded.",
+            "P44, FG52 and FG50 described cycles of fixing one error and getting another, ending in a bigger problem."
+          ],
+          "evidenceGap": "The authors say surrender was not discussed with participants, so the account of surrender is their interpretation of focus group and survey quotes, and they do not say how many participants fit it."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Students felt ashamed, frustrated, and disconnected from their work, which left them less reason to break their reliance.",
+          "role": "reason",
+          "support": [
+            "P22 called AI their best friend and greatest enemy and said they felt completely dependent on it.",
+            "One participant called AI an intelligent gaslighter."
+          ],
+          "evidenceGap": "The claim that this toll made reliance self-sustaining is the authors' reading, and the quotes seen show the feelings but not that they prevented students from reducing reliance."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Students who kept or reclaimed their judgment anchored it in software engineering knowledge and strategies for working with AI.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Their judgment rested on knowledge of the technologies AI worked with, brought in or acquired during the project.",
+          "role": "reason",
+          "support": [
+            "P5 was already experienced with the stack.",
+            "P6 described wanting to write more of the code by their own hands."
+          ],
+          "evidenceGap": "The sections of the paper read here only preview this theme, so the quoted support is thin."
+        },
+        {
+          "id": "K2.2",
+          "claim": "They used strategies that let them apply judgment and notice AI mistakes.",
+          "role": "reason",
+          "support": [
+            "They started a new chat when AI went off track, scoped each chat to one problem, and wrote custom instructions.",
+            "They had AI work in small testable steps, edited its plans before it wrote code, and asked it to explain its code.",
+            "One participant likened AI to milk in tea: a little enhances it, too much ruins it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Course conditions shaped whether students surrendered or reclaimed judgment, so interventions can help.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "An unfamiliar stack, delivery pressure, and an expectation to use AI pushed students toward surrender, and junior developers face the same three conditions.",
+          "role": "reason",
+          "support": [
+            "The authors cite industry studies showing junior developers experience all three conditions."
+          ],
+          "evidenceGap": "The link between these conditions and surrender comes from the authors' reading of participants' accounts, and the industry claim is backed only by citation."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Relaxed deadlines and a lecture and lab on working with AI gave students room to acquire knowledge and reclaim judgment.",
+          "role": "reason",
+          "support": [
+            "Phase I gave two weeks each to design and implementation; Phase II gave one week to design and three to implementation.",
+            "Between phases the teaching team gave a lecture and lab on a research, plan, implement workflow."
+          ],
+          "evidenceGap": "The support describes the changes made. It is not evidence that they caused reclaiming, which rests on participants' accounts and has no comparison group."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Instruments that can detect surrender are needed, because closed survey items could not detect it.",
+      "role": "reason",
+      "support": [
+        "Existing closed survey items did not let the authors detect surrender.",
+        "Only the participants' own words in open survey responses and focus groups described what surrender was like."
+      ]
+    }
+  ],
+  "notes": [
+    "The source is an interpretive reflexive thematic analysis, and the authors say they do not count participants, so the claims describe patterns in accounts and not how common they are.",
+    "Focus group teams were chosen with the teaching team's help, possibly favouring cohesive teams, and the study has a single course and a single coder.",
+    "Only about the first 1,090 of 2,459 lines were read, so the later results, discussion, and descriptive statistics are not reflected in the evidence."
+  ]
+}

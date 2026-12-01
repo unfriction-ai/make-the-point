@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.05056: before/after study of 199 self-identified disabled GitHub developers around Copilot's free release."
+  },
+  "scqa": {
+    "situation": "Generative AI tools such as GitHub Copilot are widely used in software development and are linked to faster task completion and higher perceived productivity.",
+    "complication": "Evidence comes mostly from the general developer population, and it is unclear whether the benefits extend to developers with disabilities across a broad range of disability groups.",
+    "question": "How has the observable development activity of self-identified disabled GitHub developers changed since Copilot became widely available?",
+    "answer": "The wider availability of GitHub Copilot was not associated with a broad increase or decrease in observable development activity among self-identified disabled developers, while patterns of change varied across developers and disability groups."
+  },
+  "governingThought": "The wider availability of GitHub Copilot was not associated with a broad increase or decrease in observable development activity among self-identified disabled developers, while patterns of change varied across developers and disability groups.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Statistical tests show no broad change in commits or net lines modified.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Almost no within-group change survived multiple-comparison correction.",
+          "role": "evidence",
+          "support": [
+            "After FDR correction the only significant result was an increase in net lines modified for the general \"Disabled\" label (pFDR < .001, |r| = .367)."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The size of change did not differ across disability groups.",
+          "role": "evidence",
+          "support": [
+            "Kruskal-Wallis across broader groups gave p = 0.240 for commits and p = 0.168 for net lines.",
+            "Within the Non-Physical subtypes the corrected p-values were 0.728 for both metrics."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Descriptively, most groups made fewer commits but modified more code, and developers moved away from moderate activity levels.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Most disability groups showed fewer commits alongside more net lines modified.",
+          "role": "evidence",
+          "support": [
+            "Commit activity decreased in six of seven disability groups.",
+            "Five of those groups showed more net lines modified despite fewer commits.",
+            "The comparison group decreased in both commits and net lines modified."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Developers spread toward both lower and higher commit levels, leaving fewer at the moderate level.",
+          "role": "evidence",
+          "support": [
+            "Five of seven groups had fewer developers in the 25-100 commits band afterward; ADHD fell from 26 to 15.",
+            "ADHD, ASD and Blind had more developers below 25 commits, AuDHD had more above 100, and Deaf rose at both ends."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The lack of a broad change does not mean Copilot had no effect or went unused.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "AI use was visible at similar levels in the disability and comparison samples.",
+          "role": "evidence",
+          "support": [
+            "17% of developers with disability disclosures had at least one explicit AI mention in commit messages, against 20% in the comparison sample."
+          ],
+          "evidenceGap": "Commit-message mentions capture only documented AI use, and the paper says they should not be read as adoption rates, so they do not show that Copilot was used."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Benefits may show up in how work is done rather than in how much activity is produced.",
+          "role": "evidence",
+          "support": [
+            "Prior qualitative studies report a greater sense of control, less access labor and less reliance on sighted colleagues for visually impaired developers.",
+            "Prior studies report support with task initiation and organizing thoughts for neurodivergent users."
+          ],
+          "evidenceGap": "These findings come from other studies of other samples. This study has no self-reported or qualitative data and cannot test the claim for its own sample."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The before-and-after design has no causal identification. The paper says it does not establish that individual developers adopted Copilot, so the findings are associations around 18 December 2024.",
+    "The paper offers an explanation for fewer commits with more code modified, that Copilot enabled larger contributions. It labels this possible and unverified, so the tree leaves it out.",
+    "The sample is 199 self-disclosed developers found by English keywords, and several groups are small (13 Physical, 20 Visual). The paper says some non-significant results may reflect sample size.",
+    "Pull request acceptance rate was only described, never tested, because no group had 10 eligible developers. It is not part of the argument.",
+    "The comparison group of 70 developers was not matched to the disability sample."
+  ]
+}

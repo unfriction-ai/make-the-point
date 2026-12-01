@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "RouteAlign (arXiv 2611.08162): requirement-aligned LLM service selection, evaluated on ten benchmarks and 13 candidate LLMs."},
+  "scqa": {
+    "situation": "Applications choose among many LLM services, and the right choice depends on the task's capability demands and difficulty.",
+    "complication": "Aggregate scores hide capability and difficulty differences, and semantically similar tasks can need different skill mixes.",
+    "question": "How should a selector use past model performance to pick a service for a new request?",
+    "answer": "Aligning task requirements (capability mix and difficulty) with requirement-conditioned global profiles and local evidence lets a shared scorer select LLM services at higher quality than existing routers, at similar or lower generation cost."
+  },
+  "governingThought": "Aligning task requirements (capability mix and difficulty) with requirement-conditioned global profiles and local evidence lets a shared scorer select LLM services at higher quality than existing routers, at similar or lower generation cost.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "RouteAlign reaches higher task quality than every compared alternative at similar or lower generation cost.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "It beats the strongest existing router, RouteLLM.", "role": "evidence",
+         "support": ["RouteAlign scores 63.07% Sample-Avg and 68.64% Dataset-Avg against 61.69% and 66.42% for RouteLLM.", "The gains of 1.38 and 2.22 points cost 1.05% more ($110.42 vs $109.27)."]},
+        {"id": "K1.2", "claim": "It beats open Jev-style decision backends at lower cost.", "role": "evidence",
+         "support": ["RouteAlign leads all 27 backend configurations; the strongest, Decider-4B with rho = 0, reaches 62.20% Dataset-Avg and 57.85% Sample-Avg.", "RouteAlign gains 6.44 and 5.22 points with 9.7% lower generation cost."]},
+        {"id": "K1.3", "claim": "It beats committing to any single candidate, including GPT-5.", "role": "evidence",
+         "support": ["Against GPT-5, RouteAlign gains 4.70 Sample-Avg and 3.53 Dataset-Avg points and cuts cost from $124.82 to $110.42 (11.5%).", "It also exceeds the best individual Sample-Avg, Gemini 2.5 Pro, by 3.89 points."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Local performance evidence is the most consequential component of the scorer.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Removing all local quality evidence causes the largest ablation loss.", "role": "evidence",
+         "support": ["Removal lowers Dataset-Avg by 3.12 points and Sample-Avg by 1.66 points after refitting; no other single ablation exceeds 0.61 Dataset-Avg points."]},
+        {"id": "K2.2", "claim": "Capability-conditioned local estimation adds value on top of plain neighborhood quality.", "role": "reason",
+         "support": ["Removing the capability-conditioned estimate lowers Dataset-Avg by 0.52 points, while Sample-Avg moves from 63.07% to 63.08%."],
+         "evidenceGap": "The effect appears only under equal dataset weighting and is about half a point; the source reports no variance or repeated runs."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The fitted scorer can be reused when the service catalog changes.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "With coefficients frozen at the initial seven candidates, RouteAlign leads in every catalog configuration.", "role": "evidence",
+         "support": ["RouteAlign-Frozen has the highest Dataset-Avg in all nine configurations.", "Its mean is 64.61% against 60.20% for RouterDC, the strongest baseline by mean."]},
+        {"id": "K3.2", "claim": "Refreshed candidate measurements let the frozen scorer respond to additions, replacements, removals and price changes.", "role": "evidence",
+         "support": ["Adding GPT-5 raises Dataset-Avg by 4.37 points to 68.55%; removing it lowers it by 4.52 points to 64.08%.", "Halving the Gemini 2.5 Flash price raises it by 0.04 points."],
+         "evidenceGap": "The repricing result is a 0.04-point change, too small to show the scorer responds to price, and no refit-from-scratch comparison is given."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Selection overhead is practical.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "The cached selection stage is fast.", "role": "evidence",
+         "support": ["It takes about 31.9 ms per request over 3,738 requests, 8.9 ms longer than RouteLLM and shorter than AvengersPro at 45.20 ms."]},
+        {"id": "K4.2", "claim": "Online requirement prediction keeps end-to-end latency low.", "role": "evidence",
+         "support": ["At concurrency 32, 96 requests ran at 51.2 requests per second with median latency 0.60 s and 95th-percentile latency 0.74 s, with no errors."],
+         "evidenceGap": "The test used only 96 requests, a 500-request reference bank and a modified feature setup, so it does not measure the full quality configuration."}
+      ]
+    }
+  ],
+  "notes": [
+    "All results come from recorded responses in one benchmark, one split with seed 42, and no variance estimates, so small gaps such as 1.38 points are untested for significance.",
+    "Generation cost excludes the profiler, selector, offline profiling and scorer fitting, so the cost comparison omits RouteAlign's added overhead.",
+    "RouteAlign does not win every dataset: RouteLLM and RouterDC score higher on GPQA, LiveCodeBench and MMLU-Pro.",
+    "The Jev-style backends are used without routing-specific fine-tuning, which may understate those baselines."
+  ]
+}

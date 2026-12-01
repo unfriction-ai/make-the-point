@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "CrossSWE paper: a benchmark of 171 cross-repository joint-development tasks for coding agents."},
+  "scqa": {
+    "situation": "Coding agents score increasingly well on single-repository issue-resolution benchmarks, so researchers raise task complexity inside one repository.",
+    "complication": "Real development often spans interdependent repositories, and existing multi-repo benchmarks use extra repositories only as context while patches and tests stay in one repository.",
+    "question": "How well do coding agents handle tasks where several repositories must be changed together?",
+    "answer": "Cross-repository joint development is a distinct and hard challenge for coding agents, and CrossSWE measures it with tasks that provably need coordinated changes."
+  },
+  "governingThought": "Cross-repository joint development is a distinct and hard challenge for coding agents, and CrossSWE measures it with tasks that provably need coordinated changes.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "CrossSWE tasks genuinely require coordinated changes across repositories.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Joint necessity is verified by testing every mixed patched and unpatched configuration.", "role": "evidence",
+         "support": ["For N repositories, all 2^N combinations of base or gold-patched state run in one Docker environment.", "A task is kept only if every configuration except all-patched fails the target tests and the all-patched one passes."]},
+        {"id": "K1.2", "claim": "Human screening removes candidates that are not genuine cross-repository development.", "role": "evidence",
+         "support": ["Candidates are kept only when at least two repositories contain substantive implementation changes related to the same task.", "Candidates whose extra repository only changes documentation, release notes or changelogs are excluded."]},
+        {"id": "K1.3", "claim": "The tasks have a broader patch scope than single-repository benchmarks.", "role": "evidence",
+         "support": ["56.1% of CrossSWE instances modify more than ten files, versus 6% in SWE-bench Pro and 30% in SWE-Bench ProMax.", "66.7% change over 200 lines, versus 13% and 32%."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Frontier coding agents solve only a modest share of these tasks.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "The strongest model resolves only 58.48% of instances.", "role": "evidence",
+         "support": ["GPT-6.1 Sol reaches 58.48% Pass@1; the other four models score between 43.86% and 52.63%."]},
+        {"id": "K2.2", "claim": "The shortfall comes from the cross-repository requirement, not from general difficulty.", "role": "reason",
+         "support": ["GPT-6.1 Sol scores 75.2% on DeepSWE v1.1 against 58.48% here.", "With single-side tasks derived from the 165 two-repository instances, GPT-6.1 Sol rises from 58.48% to 64.55% and DeepSeek V4.1 Flash from 52.63% to 61.81%."],
+         "evidenceGap": "The DeepSWE comparison crosses two different benchmarks, and the single-side comparison covers only two of the five models."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Cross-repository inconsistency is the most prevalent way agents fail.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Inconsistency is the top failure category for each of the five models.", "role": "evidence",
+         "support": ["It accounts for 44.2% of GPT's failed trajectories, 41.2% of Claude's, 29.2% of DeepSeek's and 40.7% of GLM's.", "Incomplete implementation is the next largest category for Claude (29.4%), DeepSeek (25.0%) and GLM (25.4%)."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The failure-mode percentages come from a five-category taxonomy, and the excerpt read does not say how trajectories were assigned to categories.",
+    "The excerpt ends at the failure-pattern section, so any conclusion or limitations section was not read."
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Position paper arguing AI code-review resolution judgements need revision-tied, inspectable evidence with dependency-gated revalidation (REVAL), tested on synthetic histories."
+  },
+  "scqa": {
+    "situation": "AI-assisted code review increasingly judges whether reported concerns have been resolved, often using thread state or outdated-line status.",
+    "complication": "Administrative closure does not establish repair, and later revisions can invalidate a correct resolution.",
+    "question": "What evidence should justify declaring a review concern resolved, and when must that judgement be revisited?",
+    "answer": "AI code review should tie each resolution judgement to a specific code revision and inspectable evidence, and revalidate it when the dependencies behind that evidence change."
+  },
+  "governingThought": "AI code review should tie each resolution judgement to a specific code revision and inspectable evidence, and revalidate it when the dependencies behind that evidence change.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Administrative and syntactic proxies diverge from substantive repair.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A sticky outdated-line proxy mislabels still-present concerns as resolved.",
+          "role": "evidence",
+          "support": [
+            "It falsely marked 460 of 631 still-present states as resolved (FRR 0.73, CI 0.66–0.78).",
+            "Every cosmetic edit, inline regression and configuration regression produced a false resolution."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A surface-pattern heuristic also fails, in complementary places.",
+          "role": "evidence",
+          "support": [
+            "It reached FRR 0.37, accepting 0.93 of partial fixes and 0.92 of remote regressions."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A resolution that is correct at one revision can become incorrect later, so checking must continue after first success.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Stopping after first success detects no recurrences.",
+          "role": "evidence",
+          "support": [
+            "The ONCE policy had zero recurrence recall across 155 recurring states."
+          ],
+          "evidenceGap": "The zero follows from the policy's design, which stops checking once FIXED, so it illustrates the mechanism rather than testing it."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Maintained evidence detects most recurrences.",
+          "role": "evidence",
+          "support": [
+            "With three oracle-sampled witnesses, REVAL detected 80.4% of recurrences (CI 0.73–0.88)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Dependency-gated revalidation preserves exhaustive reassessment's decisions at lower execution cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Revalidation is sound under a complete-footprint and determinism assumption.",
+          "role": "evidence",
+          "support": [
+            "Proposition 1 proves that a valid claim's witnesses reproduce the same outcomes if checks are deterministic and the footprint is complete."
+          ],
+          "evidenceGap": "Footprint completeness is assumed, and the paper says the benchmark agreement is consistent with it but does not prove it."
+        },
+        {
+          "id": "K3.2",
+          "claim": "REVAL matched exhaustive reassessment while running fewer test-case executions.",
+          "role": "evidence",
+          "support": [
+            "Decisions were identical in all 6,420 paired comparisons.",
+            "It needed 5.73 instead of 8.73 post-comment executions per concern, 34% fewer."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Remaining error comes from witness adequacy, not from revalidation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Stronger witness sets lower false resolution.",
+          "role": "evidence",
+          "support": [
+            "Under REVAL, FRR falls from 0.366 at k=1 to 0.026 at k=5, and recurrence recall rises from 0.45 to 0.97."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Witnesses written from review comments alone perform comparably to oracle-sampled ones.",
+          "role": "evidence",
+          "support": [
+            "Against independently written held-out checks, REVAL reached FRR 0.13 and recurrence recall 0.88."
+          ],
+          "evidenceGap": "The CI is wide (0.00–0.26), twelve families are used, and both witness and held-out authors were AI instances of the same model family, not human judges."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All results come from synthetic histories of small deterministic Python programs that the authors designed, so magnitudes partly reflect construction (for example, partial fixes pass the reviewer's example by design). The paper says they do not estimate real-world prevalence.",
+    "The paper reports REVAL ran about 3.3 times slower in wall-clock time on microsecond-scale tests, and efficiency is claimed only for execution counts. The break-even test cost of about 0.42 ms is estimated, and real or LLM-assessor settings were not measured.",
+    "No LLM assessor was evaluated, and the natural-history study that would test generalisability is only pre-specified."
+  ]
+}

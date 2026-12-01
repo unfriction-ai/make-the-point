@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Systematic literature review of 44 primary studies on operationalizing Responsible AI in MLOps and ML production."
+  },
+  "scqa": {
+    "situation": "AI-enabled systems run in production where models face changing data, and Responsible AI principles are widely discussed.",
+    "complication": "Principles gave engineers little guidance on how to implement, verify and audit them in operational systems.",
+    "question": "How are Responsible AI principles turned into mechanisms in MLOps and ML production, and what is still missing?",
+    "answer": "Responsible AI in ML production has moved from abstract principles to engineering mechanisms, but the evidence is uneven and the central gap is integrated, evidence-producing Responsible MLOps that closes the loop between runtime signals, provenance, human accountability and compliance evidence."
+  },
+  "governingThought": "Responsible AI in ML production has moved from abstract principles to engineering mechanisms, but the evidence is uneven and the central gap is integrated, evidence-producing Responsible MLOps that closes the loop between runtime signals, provenance, human accountability and compliance evidence.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The literature has shifted from abstract principles to concrete engineering mechanisms.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Monitoring runs outside the inference path and is calibrated to the deployment context.",
+          "role": "evidence",
+          "support": [
+            "Serverless drift detectors and event-driven telemetry compute drift measures outside the latency-sensitive path.",
+            "One intrusion-detection implementation reports drift detection within 18 seconds at about 50 ms inference latency and 2,300 requests per second.",
+            "A drift-measure comparison finds KL Divergence gives early warning and Energy Distance gives steadier evidence of sustained degradation."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Lineage tracking has moved from mutable logs to tamper-evident, queryable records.",
+          "role": "evidence",
+          "support": [
+            "Hash-based binding anchors a Merkle root of datasets, scripts, configurations and weights to a ledger, so any change alters the root.",
+            "Semantic provenance graphs in RDF can be queried with SPARQL to trace dataset origins and recorded human approvals."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Governance is increasingly executable as policy-as-code and pipeline gates.",
+          "role": "evidence",
+          "support": [
+            "Compliance checks at deployment gates can block model promotion when required evidence is missing, with results exported in machine-readable formats such as OSCAL.",
+            "A fail-closed promotion approach evaluates policy rules at data preparation, training, validation, release and operations."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The evidence base is uneven, with limited validation in realistic production settings.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Many studies propose architectures or prototypes, and fewer evaluate them in production, over time, or in governance workflows.",
+          "role": "evidence",
+          "support": [
+            "The review says several papers give strong prototypes or controlled experiments, while fewer show long-term use in real production environments."
+          ],
+          "evidenceGap": "The text gives no counts of studies per evaluation-maturity level, and the maturity coding is described as interpretive."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Responsible AI mechanisms are weakly adopted in everyday ML practice.",
+          "role": "evidence",
+          "support": [
+            "An analysis of 85 open-source ML repositories finds developers mostly log training metrics and system performance, and rarely log fairness, privacy or explanation evidence.",
+            "An analysis of 53,925 open-source repositories finds far more adoption of experiment tracking than of orchestration, post-deployment validation or drift monitoring."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Current mechanisms govern isolated parts of the lifecycle and rarely close the loop between signals, provenance, accountability and compliance evidence.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Observability is fragmented across data, MLOps, serving and governance tools.",
+          "role": "evidence",
+          "evidenceGap": "The review asserts that these tools monitor the pipeline in isolation and cites no study measuring it."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Human oversight and accountability are the least operationalized concerns.",
+          "role": "evidence",
+          "support": [
+            "Human oversight has relatively lower coverage than accountability and auditability in the coded corpus.",
+            "Many studies acknowledge the need for human review but fewer give mechanisms for assigning responsibility or evaluating human-AI collaboration."
+          ],
+          "evidenceGap": "The coverage claim rests on a figure whose counts the text does not give."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Non-deterministic LLM and agentic components undermine stable assurance evidence.",
+          "role": "evidence",
+          "support": [
+            "LLM-based evaluation was shown to give different judgments when semantically equivalent prompts or examples are reordered.",
+            "Evaluators can drift when a provider updates the underlying model, so judges and policy interpreters themselves need versioning and revalidation."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The review's themes (monitoring, audit and compliance, lifecycle integration, traceability) are not a strict MECE split, since many studies span several.",
+    "Screening agreement was low (kappa 0.43 at title and abstract, 0.28 at full text), so corpus membership is partly a judgment call.",
+    "The main-body claim that the evidence is uneven depends on figures (maturity, principles, lifecycle stage) whose underlying counts are not in the text."
+  ]
+}

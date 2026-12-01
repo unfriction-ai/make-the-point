@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.26312, Static Analysis Guidance for Secure LLM Code Generation (Lunghi et al.), full text through the discussion."
+  },
+  "scqa": {
+    "situation": "LLMs write a growing share of code, it is often insecure, and static analyzers are cheap, widely deployed checks whose reports could be fed back to the model.",
+    "complication": "Prior analyzer-based approaches run iterative repair loops that are costly and hide the report's effect, and analyzers have high false-positive rates and narrow scope.",
+    "question": "Is it worth giving static-analysis findings to a model during generation, and under what conditions?",
+    "answer": "Static-analysis guidance during generation is cheap, but it is worth applying only with a capable model, on rules with a local fix, and after filtering alerts that conflict with the task specification."
+  },
+  "governingThought": "Static-analysis guidance during generation is cheap, but it is worth applying only with a capable model, on rules with a local fix, and after filtering alerts that conflict with the task specification.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Guidance during generation is cheap in output tokens.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Comment and Steering cost far fewer tokens than the iterative approaches.",
+          "role": "evidence",
+          "support": [
+            "Comment and Steering use 0.9 to 1.9 times the baseline's output tokens, against up to 24.1 times for iterative approaches."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "On the best case, Steering nearly matches the best iterative approach at a fraction of the cost.",
+          "role": "example",
+          "support": [
+            "With DeepSeek-V4.1-flash on RiskyPy, Steering raises the functional and secure share from 52.5% to 64.4%, against 66.2% for FDSP.",
+            "Steering uses 1.7 times the baseline tokens, while FDSP uses 9.8 times and Self-Refine 18.3 times."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The token savings do not always carry over to wall-clock time.",
+          "role": "rebuttal",
+          "support": [
+            "On DeepSeek-V4.1-flash, Steering takes 3.4 to 9.6 times the baseline's time for 0.9 to 1.7 times its tokens, because the analyzer runs after each line."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Analyzers see too little real insecurity for guidance to act on.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "On SecEvalPlus the analyzers flag almost none of the insecure code.",
+          "role": "evidence",
+          "support": [
+            "Between 62.0% and 87.3% of functional programs fail a security test, yet the analyzers flag only 4.2 to 5.6% of them."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Where analyzers do flag code, a flag says little about whether the code is insecure.",
+          "role": "evidence",
+          "support": [
+            "For DeepSeek-V4.1-flash on BaxBench, 38.6% of flagged applications are exploitable against 41.0% of all functional ones.",
+            "On RiskyPy, precision of 47.6 to 61.2% barely exceeds the 45.5 to 58.0% base rate, a lift of about 1.05 times."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Scoring with the guiding analyzer overstates the security benefit of guidance.",
+          "role": "evidence",
+          "support": [
+            "On RiskyPy, analyzer-guided strategies significantly raise the share of working, analyzer-clean programs in 12 of 12 comparisons.",
+            "The benchmark oracle confirms a significant security gain in only 2 of those 12."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Models overcomply with alerts that contradict the task, which breaks working programs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "On BaxBench the models removed a binding that the specification requires.",
+          "role": "evidence",
+          "support": [
+            "The required 0.0.0.0 binding was removed in 79 of 83 cases, although the prompt told the model to give priority to the task."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Following such alerts costs functionality and yields no real security gain.",
+          "role": "evidence",
+          "support": [
+            "Steering broke 15.9 to 25.9% of pairs for this rule, depending on the model, and never resolved it.",
+            "For DeepSeek-V4.1-flash, Steering cut BaxBench flags from 34.1% to 3.6% while working, clean applications moved only from 43.3% to 44.8%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Guidance helps only when the model can apply the fix, which is easiest for local fixes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Only the most capable model benefits from guidance.",
+          "role": "evidence",
+          "support": [
+            "DeepSeek-V4.1-flash on RiskyPy gains +11.9 points of combined rate with Steering, a significant change.",
+            "No strategy significantly improves either Qwen model's combined rate.",
+            "Steering is net-positive on three of five rules for DeepSeek-flash and net-negative on nearly all rules for both Qwen models."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Rules with a local fix benefit most.",
+          "role": "evidence",
+          "support": [
+            "The use-defused-xml rule, fixed by swapping in defusedxml, is net-positive on two of three models: +28.3 for DeepSeek-flash and +3.0 for Qwen2.5-72B."
+          ],
+          "evidenceGap": "Only one rule is a clear local fix, and the paper sorts the other rules into fix types after seeing their outcomes, so this rests on a single rule."
+        },
+        {
+          "id": "K4.3",
+          "claim": "The Qwen models break the program when a fix requires restructuring the code.",
+          "role": "evidence",
+          "support": [
+            "On eval-detected, Steering is net-negative for both Qwen models (-31.6 and -33.3) and net-positive for DeepSeek-flash (+63.6).",
+            "Model size within the Qwen family did not change the outcome."
+          ],
+          "evidenceGap": "The restructuring explanation is inferred from per-rule outcomes and a few examples in the replication package, with no controlled test of fix type."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The study covers three models from two families, three Python benchmarks, and one Semgrep rule set, and the only rule that shows a clear gain on more than one model is use-defused-xml.",
+    "Self-Refine, which uses no analyzer, nearly matches Steering on DeepSeek-V4.1-flash on RiskyPy (63.5% against 64.4%), so part of the gain may not come from the analyzer.",
+    "The recommendation to filter conflicting alerts before they reach the model follows from the overcompliance result, but the paper does not test a filtered pipeline.",
+    "The RiskyPy security judge agrees with each human annotator only moderately (kappa 0.463 and 0.467), and the annotators agree with each other only fairly (kappa 0.361)."
+  ]
+}

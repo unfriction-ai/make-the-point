@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "DRAFT-Bench paper (arXiv 2611.08933): lifecycle benchmark comparing Codex/Astra and Claude Code on design briefs and RFQ scenarios."
+  },
+  "scqa": {
+    "situation": "Frontier general-purpose agents are used across professional design work, from client intent to production handoff.",
+    "complication": "A polished preview or a completed run does not show that requirements were understood, approved work preserved, or required files delivered.",
+    "question": "Can frontier agents translate evolving requirements into verifiable design artifacts across the lifecycle?",
+    "answer": "DRAFT-Bench's Requirement-to-Artifact evaluation shows that execution completion, requirement compliance, and professional acceptance are distinct, so results support a stage-specific capability analysis rather than a model ranking or claims of expert-accepted delivery."
+  },
+  "governingThought": "DRAFT-Bench's Requirement-to-Artifact evaluation shows that execution completion, requirement compliance, and professional acceptance are distinct, so results support a stage-specific capability analysis rather than a model ranking or claims of expert-accepted delivery.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Agents show broad capabilities but uneven execution reliability across the configured systems.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Astra completes more design conditions than Claude, whose failures are timeouts.",
+          "role": "evidence",
+          "support": [
+            "Astra completes 43/43 design conditions and Claude 35/43, with eight first-turn timeouts at the 60-minute limit.",
+            "Median first-turn duration is 41.4 minutes for Claude versus 15.8 for Astra."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Quality comparison on shared core conditions does not establish an ordering.",
+          "role": "evidence",
+          "support": [
+            "On 28 shared core conditions Claude's observed weighted contribution is higher by 0.056, but full-score bounds are [0.711, 0.968] for Claude and [0.655, 0.912] for Astra.",
+            "The unconstrained difference range [-0.201, 0.313] includes either ordering."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Requirement-discovery coverage is high but the success ordering depends on the cohort.",
+          "role": "evidence",
+          "support": [
+            "Original amended cohort: Claude 18/20, Astra 17/20. Additional paired cohort: Astra 19/19, Claude 16/19.",
+            "Combined paired totals are 36/39 for Astra and 34/39 for Claude; combined elicited coverage is 98.9% and 98.2%."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "A causal quality–reliability trade-off between the systems may exist.",
+          "role": "rebuttal",
+          "evidenceGap": "The paper itself calls this an open hypothesis: tools, runtimes, and dates are confounded, and neither time budgets nor effort levels were varied."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Completion and structural validity do not guarantee requirement-compliant delivery.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Every scored core run gets full structural credit, yet semantic checks flag violations.",
+          "role": "evidence",
+          "support": [
+            "All scored core runs receive a structural artifact-contract score of 1.0.",
+            "Semantic checks flag at least one violation in 13/32 Astra and 5/28 Claude conditions; on the shared 28 conditions the counts are 11 and 5."
+          ],
+          "evidenceGap": "The flags are retrospective judgments by a single model judge, Gemini 2.5 Pro, and are not confirmed by experts."
+        },
+        {
+          "id": "K2.2",
+          "claim": "A missing revision can be an explicit escalation rather than a failure.",
+          "role": "example",
+          "support": [
+            "In MFA-003 both systems state the Story revision was not performed and request a client decision.",
+            "In CFR-002 both disclose the occupied target region as a blocker."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "A bounded local edit can be delivered cleanly by both systems.",
+          "role": "example",
+          "support": [
+            "In ECO-002 both export 1024×1024 retouched PNGs with quality bounds [0.900, 1.000] and no VIOLATED check."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Decisions, revision dependencies, and production constraints make delivery evaluation ambiguous.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A client selection can change the deliverable scope, so output-set differences are not automatically failures.",
+          "role": "example",
+          "support": [
+            "In PSF-001 Astra updates a two-SKU sample while Claude exports five SKU PNGs and a lineup; the brief activates expansion after selection but the runner says to apply only the requested delta."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Scripted feedback can assume a version that was never established.",
+          "role": "example",
+          "support": [
+            "In BID-001 both complete four turns but their last business visuals remain at v1; the feedback assumes prior artifacts or decisions not established in the outputs."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "A file containing a required resource does not establish production suitability.",
+          "role": "example",
+          "support": [
+            "In CFRY-003 direct inspection confirms a /Separation resource named /White in Claude's PDF, but plate placement and print suitability remain unadjudicated."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "The evaluator itself is part of the measurement and shifts judgments on unchanged artifacts.",
+          "role": "evidence",
+          "support": [
+            "In the R1 rejudging pilot, BID-001 bounds change from [64,94] versus [40,70] to [60,100] for both under revised rules.",
+            "Three of seven pairs vary across the two presentations; Sol's TIQ-100 scores 59.1 and 89.1.",
+            "Historical controls: a judge kept assigning 5/5 on stale candidate-authored evidence after outputs were deleted or replaced."
+          ],
+          "evidenceGap": "The pilot uses seven selected pairs, excludes Claude, and has no expert adjudication; the controls are retained summaries, not reproduced trials."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper's own limits: single trajectory per condition, curated and synthetic tasks, differing tools and runtimes, and no expert acceptance study.",
+    "Several non-public materials, including the semantic-check audit and judge payloads, prevent independent re-creation of the design judgments.",
+    "The paper explicitly disclaims RFQ-to-delivery success, factory acceptance, and a pure model ranking."
+  ]
+}

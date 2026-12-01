@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Asgari et al., Evaluating More with Less: Black-Box Test Selection for AI Agents (arXiv 2611.34617)"
+  },
+  "scqa": {
+    "situation": "Agent developers repeatedly run full benchmarks such as SWE-bench Verified after each change to the model, prompt, scaffold, tools or environment.",
+    "complication": "Full benchmark runs are costly, and existing test selection methods need model internals that proprietary agents do not expose.",
+    "question": "Can black-box selection of benchmark tasks cut evaluation cost, and which strategy should be used for which goal?",
+    "answer": "Run a black-box task subset instead of the full benchmark, choosing Category Partition to estimate Success Rate and LLM-as-judge difficulty selection to expose failures early, because no single strategy serves both goals."
+  },
+  "governingThought": "Run a black-box task subset instead of the full benchmark, choosing Category Partition to estimate Success Rate and LLM-as-judge difficulty selection to expose failures early, because no single strategy serves both goals.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Adapted black-box regression-testing strategies estimate Success Rate best.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Adapted strategies have the lowest median error on most benchmarks, with Category Partition best on five of ten.",
+          "role": "evidence",
+          "support": [
+            "At the 20% budget, adapted strategies win nine of ten benchmarks: Category Partition five, Adaptive Random two, Boundary Value two.",
+            "Category Partition cuts median error from 3.3 to 1.8 points on SWE-bench Verified and from 9.3 to 4.4 on CORE-Bench Hard.",
+            "A Nemenyi test shows Category Partition significantly outperforms Random."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Random remains a strong baseline, and difficulty-based strategies estimate worse than it.",
+          "role": "evidence",
+          "support": [
+            "Several other adapted methods are not statistically distinguishable from Random.",
+            "Random significantly outperforms all six difficulty-based methods and Historical Mid-Range.",
+            "On SWE-bench Verified, Factor-Based LLM-as-Judge has a median error of 25.8 points against 3.3 for Random."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "LLM-as-judge difficulty selection detects failures early best.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Judge-based selection finds far more failures than random sampling at the same budget.",
+          "role": "evidence",
+          "support": [
+            "On SWE-bench Verified at 20%, Factor-Based LLM-as-Judge finds a median of 53.0 failures against 27.4 for Random.",
+            "On SWE-Bench Pro, 91.7% of judge-selected tasks reveal failures against 64.5% for random sampling.",
+            "A Nemenyi test shows all six difficulty-based methods significantly outperform Random and Historical Mid-Range.",
+            "Factor-Based LLM-as-Judge finds more failures than Random for all 13 agents on both SWE-bench Verified and SWE-bench Multilingual."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The advantage does not come from benchmark memorization by the judge.",
+          "role": "evidence",
+          "support": [
+            "Repeating the four judge strategies with GPT-4o mini, whose cutoff predates several benchmarks, gives the same pattern: difficulty methods rank above Random for failure detection."
+          ],
+          "evidenceGap": "A weaker, older judge giving a similar ranking is indirect evidence. The paper does not test for memorization of benchmark tasks directly."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Running a selected subset cuts evaluation cost substantially.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Black-box subsets at a 20% budget save about 80 to 83% of the cost.",
+          "role": "evidence",
+          "support": [
+            "On SWE-bench Verified, the full suite costs about $225 and the 20% subsets cost $41 to $80.",
+            "For GPT 5.2 Codex, Category Partition runs 100 of 500 tasks, costs $47 instead of $225, and errs by 0.8 points.",
+            "For DeepSeek V3.2 on SWE-bench Multilingual, Category Partition runs 60 of 296 tasks and cuts cost from $114 to $20."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Judge-based selection saves less, and the judging step adds a small one-time cost.",
+          "role": "evidence",
+          "support": [
+            "Judge-based strategies save about 68 to 73% because the tasks they pick are harder and costlier to run.",
+            "Judging all ten benchmarks costs about $45.50 with Claude Sonnet 5 and $0.93 with GPT-4o mini, and the scores are reused across agents."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The two objectives favor different strategies because they need different task subsets.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Estimating Success Rate needs a subset that is representative of the whole benchmark.",
+          "role": "reason",
+          "support": [
+            "Random samples are unbiased estimators of the full-benchmark Success Rate.",
+            "The best black-box strategy has the lowest error across budgets, while difficulty-based strategies rarely improve on Random."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Failure detection needs a subset skewed toward failure-prone tasks, which makes it unrepresentative.",
+          "role": "reason",
+          "support": [
+            "Difficulty-based selection places tasks with higher estimated failure risk earlier in the ordering.",
+            "The best difficulty-based strategy finds more failures than the best black-box strategy and Random at almost every budget."
+          ],
+          "evidenceGap": "That unrepresentativeness causes the poor estimates is the authors' interpretation. No experiment isolates this mechanism."
+        }
+      ]
+    }
+  ],
+  "prose": "Run a black-box task subset instead of the full benchmark, choosing Category Partition to estimate Success Rate and LLM-as-judge difficulty selection to expose failures early, because no single strategy serves both goals. Adapted regression-testing strategies estimate Success Rate best, and Random stays strong. LLM-as-judge selection detects failures best. A 20% subset cuts cost by roughly 70 to 83%. The split arises because estimation needs a representative subset and failure detection needs a failure-skewed one.",
+  "notes": [
+    "No strategy wins everywhere. Category Partition is best on five of ten benchmarks for estimation, and the best judge variant differs by benchmark.",
+    "The headline figures come from the 20% budget. Results at 10% and 50% are only summarized in the text.",
+    "Evaluation reuses published outcomes from existing agent runs, and SWE-bench Mini overlaps SWE-bench Verified, so the ten benchmarks are not fully independent.",
+    "Cost figures are shown for SWE-bench Verified and Multilingual only, and Category Partition costs slightly more than Random on Verified ($47 against $45)."
+  ]
+}

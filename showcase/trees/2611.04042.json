@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Testing Processor Contracts in Speculative Decoding Engines (arXiv 2611.04042): abstract, intro, problem formulation, RQ1 results, conclusion."},
+  "scqa": {
+    "situation": "Speculative sampling can speed up decoding while preserving the target distribution, provided logits processors see the right prefix and state at each verification position.",
+    "complication": "Speculative implementations can give processors unverified drafts or retain state from calls sequential decoding would not make, even when model logits are correct.",
+    "question": "Can processor-interface failures in speculative decoding engines be formalized, tested, and tied to observable differences in output distributions?",
+    "answer": "Speculative decoding engines can break the processor-prefix contract, and BADC testing links two source-confirmed causes, unverified draft exposure and state advanced without rollback, to measurable output-distribution differences, without showing BADC is a superior diagnostic or how common the failures are."
+  },
+  "governingThought": "Speculative decoding engines can break the processor-prefix contract, and BADC testing links two source-confirmed causes, unverified draft exposure and state advanced without rollback, to measurable output-distribution differences, without showing BADC is a superior diagnostic or how common the failures are.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Speculative sampling is exact only if processors receive each position's logical prefix and a sequentially equivalent state.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "A conditional composition lemma gives equality of the speculation-on and speculation-off laws under stated sampler, prefix and stop-rule conditions.", "role": "evidence", "support": ["Lemma 1 assumes conditions (i)-(iv), target use at each logical prefix, and the sequential stop rule applied before every emission, and concludes the laws are equal.", "The paper claims no converse."]},
+        {"id": "K1.2", "claim": "Processors can violate this contract by reading unverified drafts or by keeping state from uncommitted calls.", "role": "evidence", "support": ["llama-cpp-python's processor callback reads the whole evaluation buffer, including drafts.", "The built-in MinTokensLogitsProcessor counts drafts as generated tokens and releases the end-of-sequence mask early."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "BADC makes these failures testable in fixed engine builds.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "BADC combines enumerated references on tiny random models, checks of processor inputs and state, and simultaneous confidence bounds on predefined output events.", "role": "evidence", "support": ["Fresh repaired-engine samples bound the remaining differences on events fixed before confirmation."]},
+        {"id": "K2.2", "claim": "The 26 preregistered controls and probes behaved as registered, and the known defects were detected.", "role": "evidence", "support": ["All 7 controls behaved as registered and no S2 configuration was voided by calibration.", "Both public Transformers defects were detected through structural witnesses.", "Six probes failed channel S with eligible evidence."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Intervention experiments confirm two causes that change sampling distributions.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Processors reading unverified drafts is a confirmed cause of distribution change.", "role": "evidence", "support": ["The llama-cpp-python mechanism at llama.py line 742 in release 0.3.35 was confirmed, and a frozen repair that passes the logical prefix fixes it."]},
+        {"id": "K3.2", "claim": "Processor state advanced without rollback is a confirmed cause of distribution change.", "role": "evidence", "support": ["The abstract states that preregistered, source-informed experiments confirm both causes."]},
+        {"id": "K3.3", "claim": "On a trained checkpoint, one pilot-selected prompt shows a large difference between ordinary and prompt-lookup decoding.", "role": "evidence", "support": ["Fresh samples give a 60.26-percentage-point lower bound on the first-token event probability difference, with nominal simultaneous 95% coverage under within-arm i.i.d. sampling."], "evidenceGap": "The result is for a single pilot-selected prompt and one predefined event, so it does not show the effect on typical prompts."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "The evidence does not show that directed selection or BADC outperforms simpler methods, nor how common the failures are.", "role": "rebuttal",
+      "children": [
+        {"id": "K4.1", "claim": "Directed selection shows no cause-recovery advantage over random selection.", "role": "evidence", "support": ["Controlled comparisons establish no cause-recovery advantage of directed selection."]},
+        {"id": "K4.2", "claim": "Permutation testing detects each tested family at least as often as BADC.", "role": "evidence", "support": ["The abstract reports this from the controlled comparisons."]},
+        {"id": "K4.3", "claim": "Workload prevalence, wider model and drafter transfer, and RL consequences remain open.", "role": "evidence", "support": ["The conclusion lists these as open, and historical vLLM families add no causes."]}
+      ]
+    }
+  ],
+  "notes": ["I read the abstract, introduction, problem formulation, RQ1 results and conclusion; I did not read RQ2-RQ4 or the appendices in full, so some support lines rest on the abstract's summary.", "K4 is a rebuttal-style limits group alongside reason groups, so the key line mixes kinds."]
+}

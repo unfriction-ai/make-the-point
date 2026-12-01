@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "NINJA (arXiv 2611.10027): hierarchical navigator-inspector architecture with SFT+RL fine-tuning for issue localization; main body read, appendix tables not fully read."
+  },
+  "scqa": {
+    "situation": "Agent-based issue localization is a key prerequisite for repository-level issue resolution.",
+    "complication": "Most agents use one growing context, which compresses later reasoning and makes balancing file-level breadth against function-level depth hard.",
+    "question": "How can issue localization stay context-efficient while balancing breadth and depth?",
+    "answer": "Split issue localization between a global navigator and independent-context inspectors, and fine-tune both with SFT plus component-wise RL to get stronger, context-efficient localization."
+  },
+  "governingThought": "Split issue localization between a global navigator and independent-context inspectors, and fine-tune both with SFT plus component-wise RL to get stronger, context-efficient localization.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The navigator-inspector split, with separate inspector contexts and multiple dispatch rounds, is what drives NINJA's gains.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Removing independent contexts sharply lowers localization accuracy.",
+          "role": "evidence",
+          "support": [
+            "Merging navigator and inspectors into one agent cuts file-level Acc@5 from 79.3 to 43.5 and function-level Acc@5 from 71.1 to 41.5.",
+            "File-level F1 falls from 53.5 to 31.4 and function-level F1 from 27.7 to 18.1."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A single dispatch round is often insufficient, so multi-round dispatch matters.",
+          "role": "evidence",
+          "support": [
+            "Finalizing after the first dispatch lowers file-level Acc@5 from 79.3 to 69.9 and function-level Acc@5 from 71.1 to 65.6."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The gains come from the framework design, not from extra tokens or task-specific training.",
+          "role": "evidence",
+          "support": [
+            "At a 25k aggregate token budget NINJA reaches function-level Acc@5 of 63.4 against CoSIL's 24.6, and at 30k it reaches 66.4 against OrcaLoca's 39.0.",
+            "After the same SFT+PPO training, OrcaLoca reaches function-level Acc@5 of 45.5 and NINJA reaches 77.3."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The two-stage agentic fine-tuning, SFT warmup then component-wise RL, further improves NINJA.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "SFT+PPO lifts NINJA-30B well above its untrained backbone.",
+          "role": "evidence",
+          "support": [
+            "File-level Acc@5 rises from 79.3 to 90.6, function-level Acc@5 from 71.1 to 77.3, and file-level F1 from 53.5 to 59.7."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "SFT warmup before RL gives stronger results than RL alone.",
+          "role": "evidence",
+          "support": [
+            "Direct PPO reaches function-level Acc@5 of 69.5, while SFT+PPO reaches 77.3.",
+            "The untrained model sometimes breaks the output format or issues tool calls that fail to execute."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "PPO with a critic beats critic-free DAPO because token-level advantages suit long-horizon exploration.",
+          "role": "evidence",
+          "support": [
+            "On SWE-Bench-Lite, PPO reaches file-level Acc@5 of 90.6 and DAPO reaches 88.2."
+          ],
+          "evidenceGap": "The comparison shows PPO ahead by a modest margin, but nothing tests the token-level advantage explanation."
+        },
+        {
+          "id": "K2.4",
+          "claim": "Fine-tuning does not noticeably harm general reasoning ability.",
+          "role": "evidence",
+          "support": [
+            "The authors report that trained models largely preserve MATH500, AIME, AMC23, GPQA-Diamond and MMLU-STEM performance."
+          ],
+          "evidenceGap": "The scores sit in appendix tables the main text only summarizes, so the claim rests on the authors' description."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "NINJA outperforms competitive baselines and its better localization improves downstream issue resolution.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "NINJA generally beats existing baselines on both backbone models and on both benchmarks.",
+          "role": "evidence",
+          "support": [
+            "On SWE-Bench-Lite, NINJA-30B reaches file-level Acc@5 of 90.6 and F1 of 59.7.",
+            "The authors say LocBench results are consistent with SWE-Bench-Lite."
+          ],
+          "evidenceGap": "The wording is \"generally\", and the LocBench numbers sit in an appendix table that the main text only summarizes."
+        },
+        {
+          "id": "K3.2",
+          "claim": "After fine-tuning, Qwen3-Coder-30B-A3B-Instruct surpasses the closed-source Claude-Haiku-4.5.",
+          "role": "evidence",
+          "support": [
+            "Under the NINJA framework, NINJA-30B reaches file-level Acc@5 of 90.6 against Haiku-4.5's 84.0.",
+            "Function-level Acc@5 is 77.3 against 76.3, and file-level F1 is tied at 59.7."
+          ],
+          "evidenceGap": "The function-level margin is one point and file-level F1 is tied, so \"surpasses\" is stronger than the numbers show."
+        },
+        {
+          "id": "K3.3",
+          "claim": "NINJA's predicted locations raise the resolve rate of a downstream repair agent.",
+          "role": "evidence",
+          "support": [
+            "With miniSWE-agent and Claude-Haiku-4.5 on SWE-Bench-Verified, resolve rate rises from 28.8% with no hints to 45.2% with NINJA hints.",
+            "Hints from the w/o independent context variant reach only 33.2%.",
+            "Average resolver token usage drops from 39.3k to 37.8k."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The mechanism that long-context accumulation compresses reasoning is argued from ablation drops. The paper never measures context compression directly.",
+    "The token-matched comparison is not uniformly favorable. At the 25k budget NINJA's file-level Acc@5 (74.2) is below CoSIL's (79.2).",
+    "SFT teacher trajectories come from Claude-Haiku-4.5, the model NINJA-30B is then said to surpass, so that comparison is not independent of the teacher.",
+    "NINJA costs more time than most baselines, within roughly 2x in most cases and at most 2.6x.",
+    "Most ablations use SWE-Bench-Lite and a single backbone, Qwen3-Coder-30B-A3B-Instruct, so generality of the sources of gain is assumed."
+  ]
+}

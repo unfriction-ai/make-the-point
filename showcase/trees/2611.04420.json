@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Pre-registered two-domain test of whether stronger verifiers improve LLM-based automated research, with post-hoc analysis of proposer-pool composition."
+  },
+  "scqa": {
+    "situation": "Automated research pipelines pair an LLM proposer with a verifier, on the assumption that stricter verification improves discovery quality.",
+    "complication": "A pre-registered test in two real-data domains found that the paired LLM-over-random advantage did not rise with verifier strength.",
+    "question": "If verifier strength does not buy discovery quality, what does?",
+    "answer": "Verifier strength does not buy discovery quality in LLM-based automated research; the post-hoc evidence points to proposer-pool composition as the lever."
+  },
+  "governingThought": "Verifier strength does not buy discovery quality in LLM-based automated research; the post-hoc evidence points to proposer-pool composition as the lever.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The three verifier tiers are genuinely different treatments, so the null result is not a failed manipulation.",
+      "role": "reason",
+      "support": [
+        "In domain A the mutation score rises 0.000, 0.0168, 0.1092 across tiers, and the gaps are large relative to the CIs.",
+        "In domain D the mutation score rises 0.3484, 0.3548, 0.3613."
+      ],
+      "evidenceGap": "In domain D adjacent tiers differ by 2 of 310 mutants with overlapping CIs, so the tiers are strictly ordered but only weakly separated. Domain A carries the claim."
+    },
+    {
+      "id": "K2",
+      "claim": "The LLM-over-random advantage does not grow with verifier strength.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "In domain A the advantage does not significantly increase under stricter tiers.",
+          "role": "evidence",
+          "support": [
+            "The frozen one-sided Wilcoxon test for S+ vs. S- gives p=0.1115.",
+            "The margins are +0.28, +0.28 and +0.38 across tiers; the margin contrast is +0.10 with a CI of [-0.10, 0.31]."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "In domain D stricter verification reduces the advantage.",
+          "role": "evidence",
+          "support": [
+            "The frozen test gives p=0.9994.",
+            "The margin contrast is -0.040 with a CI of [-0.07, -0.01] and two-sided p=0.0013, which exceeds the domain's minimum detectable effect of 0.039."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The intermediate feasibility gate is inert, so the strict ordering S+ > S0 > S- cannot be tested.",
+          "role": "evidence",
+          "support": [
+            "S- and S0 promote the identical candidate in 100/100 pairs in domain A and 99/100 in domain D.",
+            "Within an LLM session proposals are near-determinately all feasible or all infeasible."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "The strict stress-test tier helps only when the deployment regime is tense, and hurts when constraints are slack.",
+          "role": "evidence",
+          "support": [
+            "The S+ group contrast is -0.033 at 4% utilization, +0.015 to +0.027 at 12%, +0.067 at 22-23% and +0.035 to +0.036 at 26-27%.",
+            "In domain D S+ wins 1 of 23 divergent pairs, against 10 of 14 in domain A."
+          ],
+          "evidenceGap": "This is a post-hoc analysis on 50 LLM-arm pairs. Task density varies jointly with utilization, which confounds the declining right branch."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Widening the proposer pool is a more promising route to better discovery than tightening the gate.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The LLM pool has a large coverage gap relative to random proposals.",
+          "role": "evidence",
+          "support": [
+            "The union-pool promotion comes from the random arm in 48% of pairs in domain A and 46% in domain D at S0.",
+            "Under S+ in domain D the random arm wins 60% of pairs."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Merging the random pool into the LLM pool improves held-out quality in domain A.",
+          "role": "evidence",
+          "support": [
+            "The merge adds +1.52 holdout-value units (one-sided Wilcoxon, n=100, p=0.0002).",
+            "At the strict tier the gain is +1.44 (p=0.0006)."
+          ],
+          "evidenceGap": "The estimate is derived post-hoc from already-evaluated arm promotions and is not a pre-registered intervention. In domain D the merge effect is null to negative (-0.036, -0.041, -0.035; p=0.27, 0.32, 0.07), so the lever does not replicate across domains."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The abstract says pool composition 'is the lever', but the paper itself calls the pool evidence exploratory and leaves confirmation to pre-registered follow-ups.",
+    "The study uses one small proposer (Qwen2.5-0.5B-Instruct), two domains and a random-only baseline, so the findings may not extend to frontier models or other proposal distributions.",
+    "Proposals within a session are strongly correlated, so the effective sample size of the 100-pair comparisons is smaller than the pair count.",
+    "Domain A rests on a small pool of 154 unique orders, so its claims are limited to within-distribution robustness."
+  ]
+}

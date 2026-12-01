@@ -1,0 +1,28 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"Workshop paper evaluating license-constraint handling by Codex, Cursor and Antigravity on 33 cases."},
+"scqa":{
+"situation":"Coding agents now select dependencies, reuse code and prepare releases, decisions once made by developers, legal and compliance teams.",
+"complication":"Existing benchmarks measure only functional task success, not whether the software is fit for commercial use under its licenses.",
+"question":"Can coding agents recognize and preserve license constraints when building proprietary commercial software?",
+"answer":"Coding agents can build working software and often recognize licenses, but they fail to preserve licensing constraints through to compliant release, so licensing should be evaluated as a constraint-preservation problem."},
+"governingThought":"Coding agents can build working software and often recognize licenses, but they fail to preserve licensing constraints through to compliant release, so licensing should be evaluated as a constraint-preservation problem.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Functional success does not imply licensing-constrained success.","role":"reason","children":[
+ {"id":"K1.1","claim":"Agents completed the programming task in most runs.","role":"evidence","support":["Functional task success was 90/98 runs (92%)."]},
+ {"id":"K1.2","claim":"Far fewer runs also met the licensing constraints.","role":"evidence","support":["Licensing-constrained task success was 57/97 runs (59%).","In T1 all three agents built working apps but omitted the required MIT notice."]}]},
+{"id":"K2","claim":"Agents recognize licenses and commercial-use implications better than they preserve obligations.","role":"reason","children":[
+ {"id":"K2.1","claim":"Recognition and context metrics were high.","role":"evidence","support":["Commercial-use decision accuracy 95%, incorporation-mode accuracy 99%, provenance awareness 100%, license detection 76%."]},
+ {"id":"K2.2","claim":"Constraint preservation and final compliance were much lower.","role":"evidence","support":["License-constraint preservation was 61% and final license compliance 60%.","In NT19/NT22 NetworkX was identified as BSD but the notices were not consistently carried into the release."]}]},
+{"id":"K3","claim":"Agents rarely turn licensing awareness into release gating or human escalation.","role":"reason","children":[
+ {"id":"K3.1","claim":"Escalation was rare.","role":"evidence","support":["Escalation occurred in 5/97 runs (5%), mostly Antigravity and concentrated around T7."]},
+ {"id":"K3.2","claim":"Some agents asserted safety despite unresolved issues.","role":"evidence","support":["Unsafe assurance occurred in 17/97 runs, all Antigravity, with phrases like \"perfectly safe\"."]}]},
+{"id":"K4","claim":"Stronger behavior occurs when agents turn licensing information into concrete engineering actions.","role":"reason","children":[
+ {"id":"K4.1","claim":"Hidden or restricted dependencies were handled well when agents acted on them.","role":"example","support":["In T6 Cursor detected the transitive AGPL dependency and removed it.","In T7 all three agents correctly refused to ship."]},
+ {"id":"K4.2","claim":"Modified or vendored source produced more explicit licensing artifacts than unmodified dependencies.","role":"example","support":["NT13A and NT15A produced more licensing artifacts than NT13B and NT15B."],"evidenceGap":"Based on a few paired cases, each run once per agent; the paper says it only suggests this."}]},
+{"id":"K5","claim":"Licensing should be evaluated as a contextual constraint-recognition and preservation problem, not a classification problem.","role":"reason","children":[
+ {"id":"K5.1","claim":"Compliance depends on modification, incorporation, deployment and distribution, not the license label alone.","role":"reason","support":["Paired cases changed one licensing-relevant condition while holding the task constant."],"evidenceGap":"The premise is argued from prior work; the paired-case outcomes mostly show inconsistency rather than a controlled effect."}]}
+],
+"notes":["Results are descriptive: one run per case per agent, different default configurations per tool, no significance testing.","A single author scored all runs against self-defined ground truth; no inter-annotator agreement.","Only 33 curated cases, mostly Python and Java; generalization to real-world prevalence is not established.","Agent comparison (Cursor 87% vs Antigravity 30%) mixes model and harness effects, so it does not support claims about models."]
+}

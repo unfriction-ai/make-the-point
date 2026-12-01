@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.23256: survey of 64 practitioners on GenAI in software testing, with users vs non-users comparison."
+  },
+  "scqa": {
+    "situation": "GenAI is increasingly applied to software testing tasks such as test generation and debugging.",
+    "complication": "Technical capability does not guarantee better testing outcomes, and empirical evidence on practitioners' perceptions is limited and narrow.",
+    "question": "What are the perceived benefits, challenges, opportunities, and risks of GenAI in software testing, and does prior use change them?",
+    "answer": "Practitioners see GenAI as an assistive technology that needs human validation, and their perceptions differ by whether they have used it in testing."
+  },
+  "governingThought": "Practitioners see GenAI as an assistive technology that needs human validation, and their perceptions differ by whether they have used it in testing.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Practitioners broadly perceive concrete benefits from GenAI in testing.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Most respondents agree GenAI reduces time and effort and widens test-case coverage.",
+          "role": "evidence",
+          "support": [
+            "60 of 64 (93.7%) expressed at least some agreement on time or effort reduction.",
+            "59 of 64 (92.2%) did so for generating a wider range of test cases.",
+            "54 (84.4%) agreed on debugging support, 55 (85.9%) on test quality and consistency, 57 (89.1%) on testing optimization."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "These benefits are real improvements in productivity, coverage, or test effectiveness.",
+          "role": "rebuttal",
+          "support": [
+            "The authors state the findings are perceived or expected benefits, not measured improvements."
+          ],
+          "evidenceGap": "The survey measures self-reported perceptions only, so it cannot show actual gains in productivity, coverage, or effectiveness."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Practitioners worry about output quality and trust, which is why human validation is needed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Prompt dependence and difficulty trusting results are the top challenges.",
+          "role": "evidence",
+          "support": [
+            "58 of 64 (90.6%) agreed that quality depends on the prompt.",
+            "48 (75.0%) reported difficulty evaluating or trusting generated results.",
+            "47 (73.4%) agreed that important scenarios may be overlooked."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Incorrect results are the most prioritized risk.",
+          "role": "evidence",
+          "support": [
+            "43 of 64 (67.2%) selected incorrect results or assertions leading to false positives or negatives, followed by irrelevant content at 54.7%.",
+            "A Test/QA lead preferred a few high-quality tests over hundreds of bad or irrelevant ones."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Current use is supportive within existing workflows, not autonomous.",
+          "role": "evidence",
+          "support": [
+            "Reported uses were test-case and data generation, automation support, debugging, failure analysis, and documentation.",
+            "Both groups showed strong support for human-AI collaboration (90.6% overall)."
+          ],
+          "evidenceGap": "The claim that GenAI is not used autonomously is inferred from the list of uses, and the paper reports no direct question on autonomy."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Prior use of GenAI in testing changes what practitioners emphasize.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Users are more positive about concrete benefits than non-users.",
+          "role": "evidence",
+          "support": [
+            "All 34 users agreed on time/effort reduction and broader test generation, against 86.7% and 83.3% of non-users.",
+            "Debugging support: 97.1% of users against 70.0% of non-users."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Users prioritize reliability risks more often than non-users.",
+          "role": "evidence",
+          "support": [
+            "Incorrect results: 73.5% of users against 60.0% of non-users.",
+            "Irrelevant or inaccurate content: 61.8% against 46.7%."
+          ],
+          "evidenceGap": "The comparison is descriptive with no inferential tests, and the gaps come from groups of 34 and 30."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Non-users are more uncertain about technically specific challenges.",
+          "role": "evidence",
+          "support": [
+            "No opinion on programming-language support: 36.7% of non-users against 11.8% of users.",
+            "No opinion on maintainability: 33.3% against 5.9%."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The sample is 64 non-probability respondents recruited through networks and online communities, mostly from Europe and Asia, so the results do not generalize.",
+    "The paper says differences between users and non-users do not show that experience causes them. Testing experience, familiarity, and role were not controlled.",
+    "Opportunity and risk items let respondents pick only three options, so low frequencies show lower priority and not lack of concern.",
+    "The data come from May to June 2025 and may be outdated as tools evolve."
+  ]
+}

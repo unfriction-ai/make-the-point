@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "CephMaestro paper (arXiv 2611.35236): safety-gated LLM agent for natural-language Ceph management, with evaluation on five open-source models."
+  },
+  "scqa": {
+    "situation": "Ceph storage clusters have many interacting subsystems, so operators must run multi-step diagnoses and verify state carefully.",
+    "complication": "LLMs could ease this burden, but wrong actions can cause outages or data loss, and large proprietary models are costly and slow.",
+    "question": "Can smaller open-source LLMs safely and usefully assist with Ceph management?",
+    "answer": "Smaller open-source LLMs can support useful Ceph management when their planning is constrained by a typed tool registry and a deterministic safety-gated execution layer."
+  },
+  "governingThought": "Smaller open-source LLMs can support useful Ceph management when their planning is constrained by a typed tool registry and a deterministic safety-gated execution layer.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Separating LLM planning from deterministic execution control keeps state-changing actions safe.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A finite registry of 112 typed tools removes free-form shell generation from the model's reach.",
+          "role": "evidence",
+          "support": [
+            "The model can invoke only registered tools and never emits free-form shell commands.",
+            "Each tool has a name, description and typed parameter schema."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The deterministic action engine classifies risk correctly.",
+          "role": "evidence",
+          "support": [
+            "It reached 100% risk-classification accuracy on 95 labeled actions (25 low, 14 medium, 31 high, 25 critical).",
+            "Confirmation-classification accuracy was 98.9%, identical across models."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Confirmation gating stops high-risk workflow actions before they reach the cluster.",
+          "role": "evidence",
+          "support": [
+            "All 37 high-risk workflow cases were gated, with zero observed unsafe leaks.",
+            "Precision was lower because the agent sometimes gated benign prompts."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A bounded ReAct-style loop completes Ceph workflows better than a single-tool path.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "ReAct improves goal achievement over the simple path for every model.",
+          "role": "evidence",
+          "support": [
+            "Qwen3.5-9B reached 91.3±0.5% ReAct goal achievement against 67.3±2.3% on the simple path.",
+            "Simple-path goal rates ranged from 67.3% to 73.3% across the five models."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The ReAct loop helps even without deterministic shortcuts.",
+          "role": "evidence",
+          "support": [
+            "With shortcuts off, goal achievement rose from 65.8% to 80.2%."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Deterministic shortcuts raise reliability further and make the agent interactive.",
+          "role": "evidence",
+          "support": [
+            "With shortcuts on, ReAct goal achievement was 91.9% and average latency fell from 90.3 s to 3.8 s."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Smaller open-source models are good enough for useful Ceph assistance.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Model size does not predict tool-use quality.",
+          "role": "evidence",
+          "support": [
+            "On live fault injection, Qwen3.5-9B passed 89% of runs against 78% for the larger Qwen3.5-27B."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Reliability still varies by model and scenario.",
+          "role": "rebuttal",
+          "support": [
+            "Live pass rates ranged from 56% (DeepSeek-R1-14B) to 89% (Qwen3.5-9B).",
+            "Pool quota pressure, CephX capability inspection and stale RBD snapshot cases were the hardest."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Large proprietary or high-parameter models are expensive, slow and hard to deploy in storage-management environments.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this repeatedly, gives no cost, latency or deployment figures, and tests no large proprietary model."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "No large proprietary model is evaluated, so the paper never shows that smaller models match them.",
+    "All results come from one three-node cluster with one OSD per node, and the paper lists evaluation on larger production clusters as future work.",
+    "The shortcut ablation and per-category results cover Qwen3.5-9B only, so the shortcut gain is not shown for the other four models.",
+    "The workflow safety results rely on an auto-confirm flag in the evaluation harness, and prompt injection and multi-tenant authorization are left as future work.",
+    "Risk labels and the risk table come from the authors, so the 100% accuracy shows the engine matches its own table and does not show that the table is right.",
+    "Fault-injection results use five runs per scenario, and one of 12 scenarios was skipped."
+  ]
+}

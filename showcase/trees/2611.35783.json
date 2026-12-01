@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "WeaveMX paper (arXiv 2611.35783): zero-code Markdown orchestration of multi-agent asset generation, with KidsWiki and TheTuneMachine case studies."
+  },
+  "scqa": {
+    "situation": "Single-prompt LLM inference works for self-contained queries, but complex multi-part digital assets need coordinated multi-agent systems.",
+    "complication": "Code-centric state graphs demand heavy engineering, while open-ended harnesses and single-agent loops give inconsistent runs, lossy handoffs, and poor progress visibility.",
+    "question": "How can structured multi-agent asset generation be made predictable and steerable without writing orchestration code?",
+    "answer": "WeaveMX makes structured multi-agent asset generation predictable, inspectable, and steerable without orchestration code by defining workflows in plain Markdown, executing them through dedicated skills, and enforcing them with MCP tools."
+  },
+  "governingThought": "WeaveMX makes structured multi-agent asset generation predictable, inspectable, and steerable without orchestration code by defining workflows in plain Markdown, executing them through dedicated skills, and enforcing them with MCP tools.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing multi-agent tools fit rapid, interactive asset production poorly.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Code-centric graph frameworks need glue code and pre-coded skip logic, which gets in the way of interactive creative work.",
+          "role": "reason",
+          "support": [
+            "Creating or changing a workflow means writing Python or TypeScript, managing dependencies, and wiring state serialization.",
+            "Resuming a compiled graph replays downstream transitions unless custom skip logic and dirty-bit guards were pre-coded."
+          ],
+          "evidenceGap": "The paper describes these limits from the authors' reading of the frameworks and never runs LangGraph or a similar tool on the same task."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Open-ended harnesses and single-agent loops drift across runs, share blind spots, and lack on-disk progress records.",
+          "role": "reason",
+          "support": [
+            "Without explicit stage contracts, repeated invocations drift across folder layouts, skip deliverables, or bypass verification.",
+            "Huang et al. show LLMs struggle to self-correct reasoning without independent external feedback."
+          ],
+          "evidenceGap": "The cited study covers self-correction of reasoning, not drift in agent harnesses, and the paper runs no harness or Ralph-loop baseline."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Plain Markdown files are enough to define orchestrators, stages, and isolated workers.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A short brief can be turned into a complete, valid pipeline in one pass.",
+          "role": "evidence",
+          "support": [
+            "A single natural-language brief produced four agent files, three stage guides, and a trigger rule for KidsWiki.",
+            "The Tier 1 data-flow audit then checked port isomorphism and input availability before any run."
+          ],
+          "evidenceGap": "Only one small two-stage pipeline is shown being synthesized, and the Tier 1 audit is an LLM reading prose, which the paper itself calls a high-recall check rather than a sound one."
+        },
+        {
+          "id": "K2.2",
+          "claim": "The 9-stage, 17-role TheTuneMachine pipeline is specified without orchestration code.",
+          "role": "evidence",
+          "support": [
+            "TheTuneMachine is declared in orchestrator.md and orchestrator/stage*.md, with 5 user review gates and act- and segment-level fan-out."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Execution is predictable because skills prescribe protocols and MCP tools enforce them on disk.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Orchestrator and worker skills prescribe repeatable protocols for provisioning, dispatch, and handoffs.",
+          "role": "reason",
+          "support": [
+            "weave-orchestrator runs a two-phase provision-then-dispatch protocol, and weave-agent requires Turn-1 input verification and output-verified status changes."
+          ],
+          "evidenceGap": "Repeatability is never measured. The paper shows no repeated runs of one pipeline, and skills only instruct an LLM host, so adherence is not guaranteed."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Weave MCP tools sandbox each worker, check port contracts, and record lifecycle state in weave.md manifests.",
+          "role": "evidence",
+          "support": [
+            "weave_verify checks identity and resolves inputs before work, and weave_update verifies declared outputs on disk before marking completion.",
+            "Tier 2 enforcement is plain Node.js filesystem logic with zero LLM calls.",
+            "Each worker runs in its own CWD under runs/<context_slug>/."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Cyclic port graphs unwind at runtime into acyclic provenance graphs that stay within declared capabilities.",
+          "role": "evidence",
+          "support": [
+            "Proposition 1 proves the unwound graph is acyclic when invocation durations are positive.",
+            "Proposition 2 proves the projection onto the static graph is a homomorphism, so traces respect declared read and write boundaries."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Humans can inspect and steer the work cheaply while it runs and after it finishes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "A filesystem-polling UI shows live stage progress at zero token cost.",
+          "role": "evidence",
+          "support": [
+            "The Node.js UI reads weave.md manifests with no LLM calls and showed stage steppers, agent cards, and previews for a run with 51 worker manifests."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Separating the writer from independent verifiers, plus a review gate, catches errors a single pass makes.",
+          "role": "evidence",
+          "support": [
+            "In KidsWiki, a rocket article claimed rockets fly all the way to the stars. The Fact Checker flagged it and the Writer revised it to orbit and Moon in one revision round."
+          ],
+          "evidenceGap": "This is one example. The claim that frontier models routinely make such errors is stated without a sample, and no single-prompt or single-agent baseline is run."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Natural-language surgical edits cascade through only the affected stages and files.",
+          "role": "evidence",
+          "support": [
+            "One edited sentence was propagated across six stages with 0 new worker spawns, 8 send_message dispatches, and 14 minutes of work.",
+            "The edit used 0.96 M uncached tokens, 11.3% of the 8.52 M full-episode budget, and left the 17 Stage 3 verifier manifests untouched."
+          ],
+          "evidenceGap": "It is a single edit on one run, and the cost is not compared against a compiled-graph rewind or a full rerun."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The approach holds up at production scale with bounded coordination overhead.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "A 17-role, 9-stage pipeline completed a 90-minute episode end to end.",
+          "role": "evidence",
+          "support": [
+            "The Rolling Stones run took 1 hour 23 minutes of active execution across 51 worker invocations plus 9 provisioner invocations, with 4 acts and 15 spoken segments."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Orchestration overhead stays modest relative to content work.",
+          "role": "evidence",
+          "support": [
+            "Root and stage orchestrators used 21.1% of the 8.52 M uncached tokens, with the rest going to content creation and verification."
+          ],
+          "evidenceGap": "No baseline shows what a non-hierarchical or code-based orchestrator would cost, and the paper notes that Stages 1 to 5 must run the orchestrators on the expensive tier."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Both case studies are run by a single author on the paper's own system, and neither compares against a baseline framework, a single-prompt run, or a Ralph loop.",
+    "The paper admits that added reliability and control cost latency, but it reports no timings against a single prompt.",
+    "Broad host support is claimed, but all case studies run on one host, Google Antigravity, and Claude Code and Windsurf only have setup notes.",
+    "The quality of the generated assets, such as the finished episode, is never rated, so the case studies show feasibility rather than output quality.",
+    "K5 overlaps with K4 in that both draw on TheTuneMachine run. They answer different questions, scale and human steering."
+  ]
+}

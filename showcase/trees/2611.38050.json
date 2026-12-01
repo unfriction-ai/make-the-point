@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "NL2Repo-Pro: a 150-task benchmark of production-scale library construction graded feature by feature (arXiv 2611.38050)."
+  },
+  "scqa": {
+    "situation": "Coding agents have progressed from single functions to issue fixes to building whole repositories from natural-language requirements.",
+    "complication": "At production-library scale, a whole-task verdict credits almost no run and a test pass rate can overstate how much of a delivery works.",
+    "question": "How much of a production-scale library can frontier coding agents actually deliver, and how should that be measured?",
+    "answer": "Graded feature by feature, frontier coding agents build most of a production-scale library but rarely a complete one."
+  },
+  "governingThought": "Graded feature by feature, frontier coding agents build most of a production-scale library but rarely a complete one.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Feature-level scoring (FAR) shows how much of a library works better than the whole-task verdict or the test pass rate.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The whole-task verdict credits almost no run.",
+          "role": "evidence",
+          "support": [
+            "Only 7 of the 600 runs of four frontier systems pass every test.",
+            "The rightmost FAR band is empty for three of the four systems."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The test pass rate overstates how much of a library works.",
+          "role": "evidence",
+          "support": [
+            "Claude Opus 5.5 passes 87.2% of graded tests but has a FAR of 61.7%.",
+            "For every system the test pass rate exceeds FAR by 25.5 to 35.8 points.",
+            "The most heavily tested feature carries a median of 39.3% of a task's graded tests."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "FAR separates systems that the test pass rate cannot tell apart.",
+          "role": "evidence",
+          "support": [
+            "On the 32 tasks where Claude Opus 5.5 and GPT-6.1 Sol both pass at least 95% of tests, their test pass rates differ by 1.7 points and their FAR by 16.2."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Even the strongest system delivers most of a library but rarely a complete one.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The best system accepts about three in five features, and complete libraries are rare.",
+          "role": "evidence",
+          "support": [
+            "Claude Opus 5.5 has a FAR of 61.7% and every feature accepted on only 7 of 150 tasks.",
+            "The other three systems reach a FAR of 22.5% to 47.1%, and none has a task with every feature accepted."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Failures are shared across systems and grow toward later dependency layers.",
+          "role": "evidence",
+          "support": [
+            "29.0% of graded features are accepted for none of the four systems.",
+            "The fitted share of accepted features falls from first to last layer by 13.2 points for Claude Opus 5.5 and 23.6 for Grok 4.7."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Single-run scores hide large feature-level variation, so one run understates what is reachable.",
+          "role": "evidence",
+          "support": [
+            "Across five runs of GPT-6.1 Sol, mean FAR stays between 47.0% and 49.1%, yet 36.9% of features are accepted in some runs and rejected in others.",
+            "The best of five runs reaches a FAR of 57.5%, against 47.7% for a single run on average."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The ranking of systems does not rest on recall of the original code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "On repositories created in 2026, the least likely to be in training data, signs of recall vanish but the ranking holds.",
+          "role": "evidence",
+          "support": [
+            "On the 44 repositories created in 2026, no system writes even 1% of the hidden test names.",
+            "Line overlap of every system on those repositories lies between 14.5% and 18.1%.",
+            "The order of the four systems holds in every age group, including 2026."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Recall explains only part of the top system's lead, which shrinks on newer repositories.",
+          "role": "evidence",
+          "support": [
+            "Claude Opus 5.5 leads GPT-6.1 Sol by 22.2 points on repositories from 2020 or earlier and by 7.3 on those from 2026.",
+            "Within a task, features for which Claude Opus 5.5 writes more of the original code are accepted no more often than the others."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Each system is a model paired with one harness, and the main results use one run per system and task, so model and harness effects are not separated.",
+    "Recall is judged by proxies (hidden test names, line overlap, stated intent), which cannot rule out memory of the original libraries entirely.",
+    "The paper also reports that systems use the layered specification as a guide to dependencies rather than a fixed schedule; this describes behavior and is not a reason for the governing thought, so it is left out of the tree.",
+    "Only the paper body and the start of the appendix were read; appendix details were not checked."
+  ]
+}

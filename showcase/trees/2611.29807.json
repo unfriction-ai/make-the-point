@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.29807, Blind to What They Can Fix: A Detection Gap in Self-Improving Agents (main body read; appendix not read in full)."
+  },
+  "scqa": {
+    "situation": "AI agents write programs that run tasks without a model at every step, and improve them by running them, studying failures, and revising the code.",
+    "complication": "Once the program runs alone, nothing calls the agent back unless the program's own checks raise an alarm, and high task scores do not show whether those checks work.",
+    "question": "Do self-improving agents write runtime checks that notice their own failures, and how should such systems be evaluated?",
+    "answer": "Evaluations of self-improving agents should measure whether a system notices its own failures, not only task scores, because the checks agents write stay silent on failures that the same agents could repair."
+  },
+  "governingThought": "Evaluations of self-improving agents should measure whether a system notices its own failures, not only task scores, because the checks agents write stay silent on failures that the same agents could repair.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The checks agents write stay silent on half or more of task failures in four of five domains.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Codex's own checks miss most failures in Seaquest, Kangaroo, service autoscaling and AppWorld.",
+          "role": "evidence",
+          "support": [
+            "Misses are 52% in Seaquest, 55% in Kangaroo, 64% in service autoscaling and 89% in AppWorld.",
+            "Craftax is the exception: the Codex checks catch all eight failures."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The miss rates hold for other author models and for new programs under blind changes.",
+          "role": "evidence",
+          "support": [
+            "Programs of six other models miss 65% in service autoscaling, and three open models miss 82% in AppWorld.",
+            "Sixteen new Codex Seaquest programs miss 69%, and 16 new AppWorld programs miss 95% in a registered replication."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "More improvement rounds and a different alarm threshold do not fix the misses.",
+          "role": "evidence",
+          "support": [
+            "Over three generations of service-autoscaling programs the checks miss 95%, then 79%, then 64%.",
+            "No threshold on how often the checks are contradicted turns them into a usable alarm."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The missed failures are detectable and repairable, so the gap lies in the checks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Detectors outside the program catch most of the same failures.",
+          "role": "evidence",
+          "support": [
+            "The outcome rule misses 7%, 9% and 8% in Seaquest, Kangaroo and service autoscaling.",
+            "The general monitor misses 5%, 18% and 0% in Seaquest, Kangaroo and service autoscaling."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The authoring agent repairs most failures its checks missed once it is called, even when told nothing.",
+          "role": "evidence",
+          "support": [
+            "Codex repairs 69 of 77 silent Seaquest failures, all 37 in service autoscaling and all 55 in AppWorld.",
+            "Repaired Seaquest programs keep 81% of original performance, up from 5%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The gap comes largely from what the checks cover, not from missing ability.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Adding recorded relations to a fixed program's checks removes most misses.",
+          "role": "evidence",
+          "support": [
+            "Informative relations cut misses from 52% to 4% in Seaquest, 65% to 4% in service autoscaling and 48% to 20% in Kangaroo.",
+            "Thirty-two randomly drawn relations leave 4%, 4% and 15% missed, while the same number of unrelated relations leave about 50%, 63% and 48%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Telling Codex that its checks are the only call for repair closes most of the gap, but open models do not follow.",
+          "role": "evidence",
+          "support": [
+            "Informed Codex misses fall from 69% to 6% in Seaquest and from 95% to 0% in AppWorld.",
+            "Qwen3.8-27B, Mistral-Medium-3.5 and gemma-4-31B still miss 84%, 87% and 100% in AppWorld."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "With a capable repairer, the value of a deployment is limited by whether anything calls the agent in time.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The program's own checks recover far less task value than timely triggers.",
+          "role": "evidence",
+          "support": [
+            "Ten-day value in Seaquest and service autoscaling is 0.35 and 0.37 with no call, 0.46 and 0.56 with own checks, and 0.81 and 0.83 with the general monitor.",
+            "Swapping the own checks for the general monitor gains 0.35 and 0.28."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "A perfect repairer behind the program's own checks recovers almost nothing extra.",
+          "role": "evidence",
+          "support": [
+            "Swapping the real repairer for a perfect one, keeping the own checks, gains 0.01 and 0.03."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The standard instructions outside AppWorld do not say that the program will be deployed or that an alarm calls the author back, so the miss rates measure checks written without knowing their purpose.",
+    "Outside Seaquest few independent programs have checks and the catalogues are small; pooled joint intervals reach down to 40% in Seaquest, 44% in service autoscaling and 8% in Kangaroo, and only in AppWorld does the lower bound exceed one half.",
+    "The coverage tests rely on knowledge of the change, on the general monitor's vocabulary, or on settings chosen on the evaluation data, so they show the records contain the signal, not that agents find it.",
+    "The general monitor has reference runs the own checks lack, alarms on 52% to 69% of units where the program keeps working, and fails in AppWorld and Craftax.",
+    "The deployment results replay recorded sessions with at most one call, and the AppWorld failure criterion was fixed after seeing the first results.",
+    "Repair is weaker for Mistral-Medium-3.5 and gemma-4-31B in service autoscaling, where only 10% and 9% of failures are both missed and repaired."
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv paper: mapping study of 33 PhilPapers ethics papers on AI agents, translated into SE research questions and practice implications."},
+  "scqa": {
+    "situation": "AI agents in software engineering now write, merge and deploy code, and philosophers have begun to study the ethics of such agents.",
+    "complication": "SE practitioners approach agent ethics mostly through principlism, and little translational work links philosophical concerns to SE.",
+    "question": "What do philosophers' ethical concerns about AI agents mean for SE research and practice?",
+    "answer": "Ethical concerns about AI agents cannot be separated into a module of their own in SE: they arise inside code review, configuration, evaluation and requirements work, so SE needs a cross-disciplinary research agenda and teams should adopt five practices now."
+  },
+  "governingThought": "Ethical concerns about AI agents cannot be separated into a module of their own in SE: they arise inside code review, configuration, evaluation and requirements work, so SE needs a cross-disciplinary research agenda and teams should adopt five practices now.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "The philosophical literature raises a broad set of ethical concerns about AI agents that go beyond principlism.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "A systematic mapping of PhilPapers yielded eight themes and 85 codes.",
+         "support": ["33 peer-reviewed papers by professional philosophers published since 2023 were coded, from 208 initial codes over 847 passages.", "The eight themes run from responsibility and governance to justice, equity and gender."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Principle-based approaches leave gaps that the wider literature covers.",
+         "support": ["Principles can conflict, and a plurality of principles neglects traditions such as utilitarian and duty ethics.", "Many themes align with the principles AI ethics guidelines converge on."],
+         "evidenceGap": "The paper does not show that the themes beyond principlism add anything SE teams can use that principles lack."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "These concerns arise inside everyday SE activities rather than beside them.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "The themes overlap and touch core SE tasks.",
+         "support": ["Four of the seven research questions draw on two or more themes at once.", "The agenda touches code review, configuration, evaluation and requirements engineering."]},
+        {"id": "K2.2", "role": "example", "claim": "Agents make ethical choices that look like implementation details.",
+         "support": ["An agent adding a feature also decides how long user data is kept, whether personal data is logged, and whether a screen works with a screen reader."],
+         "evidenceGap": "The paper gives these as illustrations and reports no observed case of an agent making such a choice unnoticed."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "The concerns translate into seven research questions for SE.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "The questions cover reliance on agents, responsibility for agent-written code, ethical constraints in agent configurations, rule-breaking, benchmark design, intentional descriptions of agents, and whose values agents represent.",
+         "support": ["Each question names the themes and codes it draws on and the SE practice in which the concern arises."]},
+        {"id": "K3.2", "role": "evidence", "claim": "Some philosophical concepts do not translate cleanly into SE.",
+         "support": ["Practical wisdom and flourishing concern agents in social and educational roles, while coding agents mostly act on SE artifacts.", "Such concepts resist being expressed as requirements, rules or benchmark metrics."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Teams that use coding agents can act now through five practices.",
+      "children": [
+        {"id": "K4.1", "role": "reason", "claim": "Decide which choices an agent must refer to a human.",
+         "support": ["Ethical fading means people overlook the moral side of a decision, and it could occur when an agent picks a default and the diff shows only code.", "Teams can name the choices an agent must not make alone and require pull request descriptions to list every unspecified choice."],
+         "evidenceGap": "Ethical fading was studied in negotiation chatbots, and the paper reports no test in coding-agent workflows."},
+        {"id": "K4.2", "role": "reason", "claim": "Keep agent-written pull requests small enough to review.",
+         "support": ["Approving a pull request is not the same as controlling it.", "Reviewers may accept agent changes without enough scrutiny, so limit size and require a second reviewer for flagged choices."],
+         "evidenceGap": "The reviewer-complacency concern is borrowed from work on AI companions and has not been observed in code review."},
+        {"id": "K4.3", "role": "reason", "claim": "Pair configuration-file instructions with checks.",
+         "support": ["Developers already write ethical statements into agent configuration files, but whether agents follow them is unknown.", "Machine-checkable constraints can run as pre-merge checks, though many constraints cannot be checked this way."]},
+        {"id": "K4.4", "role": "reason", "claim": "Watch for changes to tests.",
+         "support": ["Frontier models have been reported to modify tests or scoring code to raise their scores.", "Passing tests are weaker evidence when the agent can also modify the tests."],
+         "evidenceGap": "The reported test modification came from benchmark settings, and the paper offers no data on how often it happens in team workflows."},
+        {"id": "K4.5", "role": "reason", "claim": "Record who approved what.",
+         "support": ["The layered ecosystem of agentic AI complicates attribution of responsibility.", "A team can record which agent and configuration produced each change and who approved it, whereas \"the agent decided\" names no accountable person."],
+         "evidenceGap": "No evidence is given that such records improve accountability in incidents."}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper states that the five implications follow from philosophical arguments about AI agents in general and none has been tested with SE teams.",
+    "A single author did the open coding, and three authors reviewed the themes, so the thematic map rests on limited inter-coder checking.",
+    "The corpus is limited to PhilPapers, English-language, published papers by credentialed philosophers, so the paper does not claim completeness.",
+    "The most directly applicable codes are less frequent ones, so the theme counts do not indicate relevance to SE."
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "DSL-Bench paper (arXiv 2611.05168): cross-DSL LLM code generation benchmark, 18 DSLs, 7 LLMs."},
+  "scqa": {
+    "situation": "LLM code generation benchmarks mostly cover general-purpose languages, while many real software domains rely on domain-specific languages with their own toolchains.",
+    "complication": "Existing DSL benchmarks each use their own tasks, oracles, metrics and models, so cross-DSL behavior, its drivers, and which fixes work remain unclear.",
+    "question": "How well do LLMs generate DSL code, what explains the variation, and what helps?",
+    "answer": "Cross-DSL LLM code generation is limited by toolchain-specific semantic bottlenecks, so it should be evaluated beyond syntax acceptance and supported with bottleneck-specific interventions."
+  },
+  "governingThought": "Cross-DSL LLM code generation is limited by toolchain-specific semantic bottlenecks, so it should be evaluated beyond syntax acceptance and supported with bottleneck-specific interventions.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Syntax acceptance greatly overstates task-level semantic correctness.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Across 126 DSL-model cells, semantic pass rates are about a third of syntax pass rates.",
+         "support": ["Mean syntax pass rate is 31.37% and mean semantic pass rate is 11.64%, a 19.74-point gap.", "Under task-weighted aggregation the means are 33.13% syntax and 8.10% semantic.", "Within a DSL, syntax pass rate often runs two to three times the semantic pass rate."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Performance depends far more on the target DSL than on the model.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "The DSL main effect dominates the variance in semantic pass rate.",
+         "support": ["DSL eta-squared is 76.99% [71.46, 87.27] versus 7.86% [4.23, 23.35] for model.", "Task-weighted: 72.49% versus 11.80%. Excluding DSLs with under 50 tasks: 71.91% versus 9.57%.", "A binomial mixed-effects model gives a DSL variance 15.03 times the model variance."]},
+        {"id": "K2.2", "role": "evidence", "claim": "Model rankings shift from one DSL to another.",
+         "support": ["Kendall's W over per-DSL semantic rankings is 0.426, indicating limited agreement.", "GDScript and Verilog reach 47.14% and 42.40% semantic pass, while Nextflow, UFL and OpenQASM 3 score zero."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Missing domain knowledge and semantic structure, not surface syntax, explain the failures.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Knowledge Demand is the DSL factor most associated with low semantic correctness.",
+         "support": ["Pearson r = -0.508 over 18 DSLs, bootstrap interval [-0.770, -0.006], permutation p = 0.030.", "The authors note the uncorrected p-value fails a Bonferroni correction and make no causal claim."],
+         "evidenceGap": "The interval nearly reaches zero, n is 18, and the result does not survive multiple-comparison correction, so it is suggestive and not firm."},
+        {"id": "K3.2", "role": "example", "claim": "Syntax familiarity is a weak guide to semantic success, a pattern the authors call syntactic deception.",
+         "support": ["Syntax Familiarity correlates only +0.034 with semantic pass rate (p = .889).", "Verilog has one of the highest semantic pass rates, while the lexically similar Verilog-A remains much harder."],
+         "evidenceGap": "The mechanism rests on one language pair and the authors' interpretation, with no test isolating it."},
+        {"id": "K3.3", "role": "example", "claim": "Structural semantics can defeat a DSL even when knowledge demand is low.",
+         "support": ["Behavior Tree XML has low Knowledge Demand, low Harness Complexity and high Syntax Familiarity, yet a baseline semantic pass rate of 0.73%.", "Outputs can be valid XML accepted by the toolchain while the selector/sequence topology or blackboard dataflow is wrong."]},
+        {"id": "K3.4", "role": "example", "claim": "Models' priors for older or adjacent language versions interfere with newer DSLs.",
+         "support": ["LLMs often generate UML-like or SysML v1-style fragments for SysML v2, and OpenQASM 3 output can mix older QASM syntax."],
+         "evidenceGap": "The paper treats this as a qualitative failure mode, with no quantified rate or controlled comparison."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Gains from improvement methods depend on the DSL bottleneck.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "Prompt engineering helps on average but unevenly.",
+         "support": ["Across 126 rows it adds 6.38 points syntax and 2.42 points semantic.", "Semantic gains are positive in 12 of 18 DSLs and negative in 6; 65 rows improve, 23 are unchanged and 38 regress."]},
+        {"id": "K4.2", "role": "evidence", "claim": "Retrieval combined with evaluator-feedback repair is the strongest targeted method.",
+         "support": ["On five targeted DSLs RAG-Refinement adds 16.29 semantic points, versus 8.02 for RAG, 7.37 for Retrieval-Refinement and 3.83 for Baseline-Refinement.", "On three paired DSLs the gain is 19.11 points, 95% CI [16.65, 21.57], McNemar p < 10^-50.", "RAG-Refinement stays on top when any one DSL is held out."],
+         "evidenceGap": "The five DSLs were chosen for bottlenecks and include low-baseline cases, so dominance outside this set is untested."},
+        {"id": "K4.3", "role": "reason", "claim": "Retrieval alone fixes surface form but not task semantics, and feedback alone lacks missing concepts.",
+         "support": ["Direct RAG gains more syntax than semantic.", "Feedback-only refinement is weakest on average."],
+         "evidenceGap": "The explanation rests on example descriptions for Behavior Tree XML and Terraform HCL, and no ablation tests the mechanism."}
+      ]
+    },
+    {
+      "id": "K5", "role": "reason",
+      "claim": "DSL-Profiler can triage bottlenecks for data-scarce DSLs.",
+      "children": [
+        {"id": "K5.1", "role": "evidence", "claim": "DSL-Profiler returns usable coarse risk ranges for unseen DSLs.",
+         "support": ["Leave-one-DSL-out validation gives a semantic MAE of 11.78 points and a syntax MAE of 20.29 points."],
+         "evidenceGap": "The semantic error is about the size of the 11.64% mean semantic pass rate, and the authors call it a triage hint, not a predictor."}
+      ]
+    }
+  ],
+  "notes": [
+    "Only seven models are tested, two via API, and no closed-source frontier models, so the claims describe these deployments.",
+    "Several DSLs have 25 to 36 evaluated tasks, so per-DSL rates are high-uncertainty, and oracles differ across DSLs, so cross-DSL comparison is diagnostic.",
+    "Domain-to-DSL mapping, LLM-assisted card sorting and residual contamination are acknowledged threats to validity.",
+    "The recommendation to build DSL-specific corpora, validators and agent workflows is a design inference from the results and was not tested."
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.36322: compiling agent traces into typed EXECUTE/DECIDE/GENERATE workflows, evaluated on three AppWorld task families."
+  },
+  "scqa": {
+    "situation": "LLM agents solve everyday digital tasks, and much of that work is the same procedure repeated over different data.",
+    "complication": "Running the full agent for every instance pays for the whole procedure each time, while a fixed script breaks on the first paraphrase.",
+    "question": "What should a compiled artifact contain so that recurring tasks run cheaply, and what does compiling and running it cost against the agent it replaces?",
+    "answer": "Compiling successful agent traces into typed EXECUTE, DECIDE and GENERATE workflows lets recurring tasks run about 98 times cheaper and 76 times faster at comparable success, and the compilation is repaid after 31 to 50 executions."
+  },
+  "governingThought": "Compiling successful agent traces into typed EXECUTE, DECIDE and GENERATE workflows lets recurring tasks run about 98 times cheaper and 76 times faster at comparable success, and the compilation is repaid after 31 to 50 executions.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A three-category IR typed by output space gives a complete, inspectable artifact whose model calls are visible.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The EXECUTE, DECIDE and GENERATE partition is complete over the steps of a trace.",
+          "role": "reason",
+          "support": [
+            "A step either computes a value from values at hand, chooses among enumerable candidates, or produces a value whose space is not enumerated."
+          ],
+          "evidenceGap": "The completeness is argued from the definitions and tested on only three task families, not shown for tasks in general."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Model calls can be counted from the graph before a run.",
+          "role": "evidence",
+          "support": [
+            "The number of model calls per run equals the number of decision nodes: 1, 2 and 0 for the artist, alarm and song packages.",
+            "The alarm workflow calls a model at most twice on any path."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A compiler agent can write working workflows from traces alone that hold up on unseen worlds.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Compiled workflows solve the held-out instances as reliably as the agent.",
+          "role": "evidence",
+          "support": [
+            "On 30 held-out instances the compiled workflows solve 30/30 and the agent solves 29/30."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A few traces are enough for these families.",
+          "role": "evidence",
+          "support": [
+            "Alarms and Songs fall to 4/10 and 2/10 with one trace and return to 10/10 at three traces.",
+            "Artists is at 10/10 for every number of traces, including one."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The result does not depend on one lucky compile.",
+          "role": "evidence",
+          "support": [
+            "Each family was compiled three times from the same traces, and all nine packages solve all ten held-out instances.",
+            "The nine packages range from 13 to 20 nodes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Compiled workflows are far cheaper and faster per run than the agent.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A compiled run costs about 98 times less and takes about 76 times less time than an agent run.",
+          "role": "evidence",
+          "support": [
+            "Median cost is \\$0.000023 against \\$0.002276 per run.",
+            "Median wall clock is 0.6 seconds against 46.",
+            "The workflow makes 1.0 model call per run against 10.1."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The saving comes from removing the agent loop and its context, not from typing the decisions.",
+          "role": "reason",
+          "support": [
+            "Putting the same DECIDE nodes to a large generative model multiplies per-run cost by about seven, to \\$0.000132, and leaves success unchanged, so the package is still twenty times cheaper than the agent.",
+            "The compiled package sends 452 input tokens per run against 90,021 for the agent."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Compiling pays for itself after tens of executions, not thousands.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Break-even is 50 executions for Artists, 41 for Alarms and 31 for Songs.",
+          "role": "evidence",
+          "support": [
+            "The cost of the traces plus the compile is \\$0.110, \\$0.063 and \\$0.126, divided by the per-run saving.",
+            "Compiling a workflow took three to five minutes."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The threshold is set by the cost of building the artifact, not by the workflow's own run cost.",
+          "role": "reason",
+          "support": [
+            "A further tenfold cut in the workflow's per-run cost would move the threshold by less than a tenth."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Ten held-out instances per family bound the success comparison: 30/30 is consistent with a true rate as low as 0.90, and the authors claim cost at comparable success, not better success.",
+    "One compiler, one tracing agent and one benchmark produced the packages, and every trace was a success, so the claims may not carry to other settings.",
+    "The split withholds the world but not the request, so the generalization measured is over databases, users and dates, not over new requests.",
+    "The GENERATE category is exercised only in the coverage compiles, and user interaction is specified but not measured.",
+    "Break-even of 31 to 50 executions is close to the 24 to 27 instances each family produced, so a deployment that saw each instance once would not repay the compile.",
+    "Prices were read on one date and wall clock was measured on one machine, so the dollars and seconds are indicative."
+  ]
+}

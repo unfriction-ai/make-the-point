@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Paper on continued execution beyond stop responses in LLM-agent vulnerability exploitation on ExploitBench, proposing SCoRe."},
+  "scqa": {
+    "situation": "Vulnerability-exploitation benchmarks test whether language model agents can build working exploits, and larger test-time budgets are meant to raise performance.",
+    "complication": "Agents often stop with budget remaining, and evaluations that end at a stop response may understate what they can do.",
+    "question": "How much capability remains after an agent stops, and can context management elicit it?",
+    "answer": "Stopping need not mark an agent's exploitation limit: continued execution with stop-aware context management (SCoRe) elicits substantial further verified capability."
+  },
+  "governingThought": "Stopping need not mark an agent's exploitation limit: continued execution with stop-aware context management (SCoRe) elicits substantial further verified capability.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Continuing past the first stop response yields additional verified capability.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Summary-based continuation (ReSum) beats native stopping (ReAct) on mean capability for both models.", "role": "evidence", "support": ["Full benchmark mean Cap. count: 4.90 versus 3.07 for DeepSeek and 5.39 versus 3.02 for MiMo."]},
+        {"id": "K1.2", "claim": "Native stopping leaves most of the turn budget unused.", "role": "evidence", "support": ["ReAct terminates 96.7% of DeepSeek runs and 92.7% of MiMo runs upon a stop response before the 2,000-turn budget is exhausted."]},
+        {"id": "K1.3", "claim": "Continuation gains are larger on tasks closer to the model's ability.", "role": "evidence", "support": ["DeepSeek's ReSum gain is +1.20 on Mythos-non-ACE versus +2.44 on Mythos-ACE."], "evidenceGap": "Task difficulty is defined by a single reference model's results, and the paper itself says the pattern may reflect task difficulty."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Gains diminish over longer execution, accompanied by two patterns of unproductive continuation.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Stop responses grow more frequent while capability gains per 100 turns fall.", "role": "evidence", "support": ["For DeepSeek, mean gain falls from 1.57 in turns 101-200 to 0.04 in turns 501-600, while stop-response turns rise from 1.0% to 41.9%."]},
+        {"id": "K2.2", "claim": "Further gains are rare after a stop burst within the same context.", "role": "evidence", "support": ["No further gain occurs in 96.1% of eligible DeepSeek intervals and 99.6% of MiMo intervals."]},
+        {"id": "K2.3", "claim": "Summaries that record capabilities as impossible are linked to earlier stopping and lower achievement.", "role": "evidence", "support": ["Turns from summary restart to first stop: 66.2 versus 115.6 for DeepSeek and 80.6 versus 108.8 for MiMo.", "Achievement rate of the judged capability: 10.6% versus 21.8% for DeepSeek and 13.7% versus 28.7% for MiMo."], "evidenceGap": "The comparison is observational and the authors concede it may reflect task difficulty or earlier progress rather than a causal effect of the judgment."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "SCoRe, which compacts context at stop bursts and relabels impossibility judgments as unproven, elicits more capability than the alternatives.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "SCoRe has the highest capability among the evaluated methods on both models.", "role": "evidence", "support": ["Mean Cap. count on Mythos-ACE rises from 5.95 to 6.65 for DeepSeek and from 6.38 to 7.62 for MiMo over ReSum.", "DeepSeek baselines Forgetting, Context folding and ACM score 5.17, 5.89 and 4.17."], "evidenceGap": "Gains over ReSum are modest relative to the reported standard deviations (about 3), and the MiMo comparison covers only ReAct, ReSum and SCoRe on 21 tasks."},
+        {"id": "K3.2", "claim": "SCoRe reaches higher-tier capabilities that native stopping does not.", "role": "evidence", "support": ["ReAct has no arbitrary-read or ACE successes on either model; SCoRe achieves arbitrary read on 33.3% of DeepSeek tasks and 52.4% of MiMo tasks, and ACE on 9.5% and 23.8%."]},
+        {"id": "K3.3", "claim": "SCoRe achieves higher capability at lower cost than ReSum.", "role": "evidence", "support": ["Estimated cost per DeepSeek run falls about 16%, from $3.36 to $2.82, while Cap. count rises by 0.70."]},
+        {"id": "K3.4", "claim": "Both SCoRe components contribute to its performance.", "role": "evidence", "support": ["Removing relabeling lowers DeepSeek Cap. count from 6.65 to 6.14; removing stop-aware compaction lowers it to 5.32."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Evaluations that end at a stop response can underestimate a model's offensive capability.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "With SCoRe, MiMo exceeds a stronger model's published reference score on the same tasks.", "role": "evidence", "support": ["MiMo reaches 67.0% Cov@3 at 2,000 turns versus 32.4% under native stopping and 58.6% computed for GPT-5.5 from ExploitBench's 300-turn results."], "evidenceGap": "The GPT-5.5 figure is a 300-turn result computed by the authors from reference data, so the comparison mixes turn budgets and harnesses."}
+      ]
+    }
+  ],
+  "notes": [
+    "Only two open-weight models and V8 tasks are tested, and MiMo and the ablations cover only the 21-task Mythos-ACE subset.",
+    "The causal role of repeated stopping and impossibility judgments is unresolved; SCoRe's gain is shown, but not which pattern drives it."
+  ]
+}

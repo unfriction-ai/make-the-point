@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.24269, Keeping Up with the Kernel: Can LLMs Adapt Linux Drivers to Interface Changes?"
+  },
+  "scqa": {
+    "situation": "Linux drivers depend on kernel interfaces that the kernel does not keep stable, so interface changes force coordinated driver updates called collateral evolutions.",
+    "complication": "Compilation alone cannot show whether a recommended migration was carried out, and no benchmark tests whether LLMs update driver modules against real developer changes.",
+    "question": "Can LLMs adapt Linux drivers to interface changes, and how should that be evaluated?",
+    "answer": "LLMs adapt drivers fairly well when the old code fails to build but rarely when the old usage still builds, so evaluation must report buildability, reference agreement and migration quality separately."
+  },
+  "governingThought": "LLMs adapt drivers fairly well when the old code fails to build but rarely when the old usage still builds, so evaluation must report buildability, reference agreement and migration quality separately.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Interface changes now reach far more driver files and arrive both in bursts and over many releases, so adaptation is a large problem.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A single change to the most widely used library reaches far more driver files than it did in 2006.",
+          "role": "evidence",
+          "support": [
+            "drivers/base is used by about 35% of driver files, up from 1.8k to 5.3k users between v3.0 and v7.2.",
+            "The most used library in v2.6.13, PCI, reached about 400 driver files.",
+            "Driver files and support libraries grew about eightfold since v2.6.13."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Collateral evolutions arrive in concentrated bursts and as gradual migrations spanning many releases.",
+          "role": "evidence",
+          "support": [
+            "The median release update modifies about 11.4k driver lines, and the largest, v4.16 to v4.17, reaches about 33.4k.",
+            "More than half of 4.3k old-function-replaced-by-new-function evolutions appear in multiple release updates.",
+            "For those, the median span is 9 to 12 updates, about one and a half to two years."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "CoEvoBench measures adaptation against developer reference patches and splits tasks by whether the old driver still builds.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The benchmark uses real mainline commits and manually confirmed tasks.",
+          "role": "evidence",
+          "support": [
+            "It has 316 tasks from 202 commits, 268 modules and 91 interface changes, spanning v6.19 to v7.2.",
+            "The authors manually confirmed the relationship between each task and its interface change."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The build-breaking and build-compatible split exposes migrations that a successful build cannot reveal.",
+          "role": "evidence",
+          "support": [
+            "There are 134 build-breaking tasks and 182 build-compatible tasks.",
+            "In build-compatible tasks the original usage still builds even though developers adopted a recommended change."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Current methods and models do much worse when the old usage still builds than when the build breaks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "All three strategies reach far higher strict agreement on build-breaking tasks.",
+          "role": "evidence",
+          "support": [
+            "With DeepSeek, strict agreement on build-breaking tasks is 41.0% for Direct, 43.3% for mini-SWE-agent and 14.2% for SmPL.",
+            "On build-compatible tasks it is 3.3% for Direct and below 2% for the others.",
+            "Direct returns no change on 109 of 182 build-compatible tasks."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Localization hints, repair and diagnostics improve buildability, but agreement on build-compatible tasks stays low.",
+          "role": "evidence",
+          "support": [
+            "Annotated locations raise build-compatible strict matches from 6 to 19, or 10.4%.",
+            "Allowing repair raises passing builds from 39 to 56 on build-compatible tasks but strict matches only from 5 to 6.",
+            "Initial diagnostics raise build-breaking passing builds from 106 to 113."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Model choice changes how many patches compile on build-compatible tasks but not how many match the reference.",
+          "role": "evidence",
+          "support": [
+            "GPT produces 140 compiling build-compatible patches, against 56 for DeepSeek and 43 for Claude.",
+            "Strict matches on those tasks are six for GPT, six for DeepSeek and five for Claude.",
+            "On build-breaking tasks, GPT has 44 strict matches against 55 each for DeepSeek and Claude."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "A passing build or a reference mismatch does not settle migration quality, because compiling patches include defective, incomplete and missed migrations and different-from-reference patches include valid ones.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Compile-passing patches often hide defects or missed migrations, mostly on build-compatible tasks.",
+          "role": "evidence",
+          "support": [
+            "Of 103 reviewed DeepSeek Direct patches, review accepts 49, finds defects in 27, finds four partial and 23 missed.",
+            "39 of 53 build-breaking candidates are accepted, against 10 of 50 build-compatible candidates."
+          ],
+          "evidenceGap": "The authors performed the review themselves, with no independent reviewer, agreement measure or runtime test, and it covers only DeepSeek Direct."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Reference disagreement includes acceptable alternative migrations.",
+          "role": "evidence",
+          "support": [
+            "Review accepts 30 of the 84 candidates assessed as different, including 16 labeled valid alternative implementations.",
+            "All 17 conditional agreements and both IR-identical candidates are accepted."
+          ],
+          "evidenceGap": "The acceptance judgments come from the same author review, so they carry the same single-reviewer limit."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper's own abstract and conclusion frame the point as a benchmark contribution; the governing thought is a best-effort synthesis of those claims.",
+    "Strategy and guidance comparisons use only DeepSeek, and each configuration appears to be a single run at temperature zero, so variance is not reported.",
+    "GPT build-compatible patches were not manually reviewed, and 28 were flagged by the tool's file-scope check, so its higher compile count is not shown to reflect real migrations.",
+    "The paper states the behavior evidence is static only; device emulators or hardware tests are left to future work.",
+    "Whether a build-compatible task counts as a recommended migration rests on the authors' judgment of documentation and prior practice."
+  ]
+}

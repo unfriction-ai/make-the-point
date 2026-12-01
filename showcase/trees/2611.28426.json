@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.28426, 'When AI Should Not Decide': ESDSA framework for evidence sufficiency and decision stability in LLM interview scoring."},
+  "scqa": {
+    "situation": "LLMs are increasingly used to score open-ended interview responses against competency criteria.",
+    "complication": "Consistent scoring does not show that a recommendation is supported by sufficient evidence or stable across equivalent phrasings.",
+    "question": "When should an automated interview evaluator issue an actionable recommendation, and what do evidence and stability requirements cost?",
+    "answer": "ESDSA makes the conditions for actionable interview recommendations explicit and measurable, but on synthetic data it shows a trade-off between coverage, disagreement and deferral rather than overall superiority."
+  },
+  "governingThought": "ESDSA makes the conditions for actionable interview recommendations explicit and measurable, but on synthetic data it shows a trade-off between coverage, disagreement and deferral rather than overall superiority.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "ESDSA specifies three explicit conditions that an automated recommendation must meet before it is actionable.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Criterion-level evidence classification separates missing evidence from negative evidence.", "role": "evidence",
+         "support": ["Responses are classified as positive, negative or insufficient evidence per criterion.", "Negative evidence requires explicit demonstration of materially deficient practice, so missing evidence is not read as deficient competence."]},
+        {"id": "K1.2", "claim": "Deterministic quotation traceability checks that cited support actually appears in the response.", "role": "evidence",
+         "support": ["Excerpts are classed VERIFIED, CONTEXT_ONLY, UNVERIFIABLE or NOT_APPLICABLE by textual matching.", "In TEST, 608 of 648 criterion assessments were VERIFIED."]},
+        {"id": "K1.3", "claim": "A stability gate defers decisions when variants judged equivalent receive different recommendations.", "role": "evidence",
+         "support": ["For groups annotated as equivalent, all three variants must give the same actionable decision or all are deferred.", "In development, the evidence-aware evaluator advanced one variant and rejected two others in GROUP-017.", "Among 27 equivalent groups in development, scoring-only gave identical recommendations in 23 and evidence-aware in 25."],
+         "evidenceGap": "The instability evidence is one example and development-stage counts; VALIDATION and TEST report deferrals caused by the gate, not how often equivalent variants truly diverge, and the equivalence labels are AI-assisted."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "In held-out testing, integrated ESDSA lands between the baselines rather than beating them.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Integrated ESDSA lowered disagreement relative to evidence-aware evaluation at the cost of coverage.", "role": "evidence",
+         "support": ["TEST: 85.19% coverage and 3.80% disagreement (7/184) versus 92.59% and 4.50% (9/200) for evidence-aware.", "Deferrals rose from 16 to 32."]},
+        {"id": "K2.2", "claim": "The scoring-only baseline had the lowest disagreement but the lowest coverage.", "role": "evidence",
+         "support": ["TEST: 1.95% disagreement (3/154) at 71.30% coverage.", "VALIDATION showed the same ordering: 6.2% at 66.7% coverage versus 9.0% at 76.9% for integrated."]},
+        {"id": "K2.3", "claim": "Traceability alone changed little.", "role": "evidence",
+         "support": ["TEST: disagreement fell from nine to eight relative to evidence-aware.", "In VALIDATION, Traceability v2 had 13.5% disagreement versus 13.1% for evidence-aware.", "Only six of 648 TEST assessments were UNVERIFIABLE or CONTEXT_ONLY."]},
+        {"id": "K2.4", "claim": "Disagreements concentrate where responses were generated to lack sufficient evidence.", "role": "evidence",
+         "support": ["Evidence-aware had seven disagreements among 58 actionable recommendations (12.1%) in the INSUFFICIENT condition; integrated had five among 51 (9.8%).", "All six evidence-aware unsupported ADVANCE recommendations were in that condition."],
+         "evidenceGap": "The condition labels are generation intentions and reference annotations are not externally validated, and the paper says the aggregate results do not directly confirm H1."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The stability gate mainly withheld decisions that already agreed with the reference, so it cannot be read as an error detector.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "In TEST, ten of eleven additional deferrals had agreed with the reference.", "role": "evidence",
+         "support": ["Table 3: TEST deferred 11 decisions, one previously disagreeing and ten previously agreeing.", "All ten came from five groups with two ADVANCE variants and one DEFER variant, so unanimity withheld both actionable variants."]},
+        {"id": "K3.2", "claim": "The gate's selectivity was inconsistent across partitions.", "role": "evidence",
+         "support": ["VALIDATION deferred 26 decisions, 11 previously disagreeing and 15 agreeing.", "TEST reduction in actionable disagreement attributable to the gate was considerably smaller."]},
+        {"id": "K3.3", "claim": "Gate outcomes depend on provisional equivalence annotations.", "role": "evidence",
+         "support": ["Only groups annotated YES were gated: 46 of 72 in TEST.", "Equivalence labels were AI-assisted and inter-annotator reliability was not measured."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The results do not establish real-world recruitment validity.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "References and responses are AI-generated, so agreement is not correctness.", "role": "evidence",
+         "support": ["References were predominantly AI-assisted with no expert adjudication.", "The same model family generated responses and most reference annotations.", "Two TEST responses needed AI-assisted manual adjudication, affecting six criterion judgments."]},
+        {"id": "K4.2", "claim": "The test design was not fully independent and statistical power is limited.", "role": "evidence",
+         "support": ["TEST scenarios were authored after VALIDATION findings were examined.", "216 responses sit in 24 scenario families, so they are not independent units.", "Analysis was descriptive with no significance claims."]},
+        {"id": "K4.3", "claim": "Operational consequences of DEFER remain unknown.", "role": "evidence",
+         "support": ["No human reassessment, extra questioning or candidate challenge process was implemented.", "No real applicants, fairness or employment outcomes were evaluated."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The conclusion that ESDSA's contribution is methodological rests on the authors' framing; the paper says H3 was refined after results were known and is retrospective.",
+    "Disagreement rates are conditional on different retained subsets, so comparisons across approaches are not like-for-like."
+  ]
+}

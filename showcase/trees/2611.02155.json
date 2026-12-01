@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.02155, Decision Models as Policy Gates for Coding Agents (Beno)"},
+  "scqa": {
+    "situation": "Coding agents can destroy data, leak secrets and message the wrong person faster than a human can review, so a runtime policy engine scores each tool call against user rules using hosted decision models.",
+    "complication": "A one-sentence rule definition alone leaves hazards undetected and interrupts many harmless actions.",
+    "question": "How should rule text be written so decision models detect hazards without repeatedly interrupting harmless work?",
+    "answer": "Write each policy rule with explicit boundaries, as examples and counterexamples, because this raises recall and cuts false alarms across decision models at a latency and cost a product can bear."
+  },
+  "governingThought": "Write each policy rule with explicit boundaries, as examples and counterexamples, because this raises recall and cuts false alarms across decision models at a latency and cost a product can bear.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "A one-sentence definition is not enough.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Definitions alone leave hazards undetected.", "role": "evidence",
+         "support": ["With definitions and a single shared preamble, eight models detected 85–90% of hazards.", "For the seven leading models, the hazardous-action miss rate was 2.6–7.3% with definitions."]},
+        {"id": "K1.2", "claim": "Definitions alone interrupt many harmless actions.", "role": "evidence",
+         "support": ["Across 23 rules, the eight models interrupted 12–32% of harmless actions."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Examples and counterexamples raise detection and reduce interruptions on the main holdout.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Recall rose on every model.", "role": "evidence",
+         "support": ["With a single shared preamble in both conditions, Opus-written text raised recall by 5.5–26.1 points on all 23 models, with every paired interval above zero.", "Seven models reached 98.1–98.6% recall."]},
+        {"id": "K2.2", "claim": "False alarms fell on most models.", "role": "evidence",
+         "support": ["FPR fell on 21 of 23 models.", "Jev 1.14's unnecessary interruptions fell from 77/252 (30.6%) to 12/252 (4.8%), a 25.8-point reduction (95% CI 13.2–40.8).", "For the seven leading models, the hazardous-action miss rate fell to 0.5–1.3%."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "The gains hold beyond the original scenarios and wording.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "The gains transferred to new scenarios.", "role": "evidence",
+         "support": ["On 16 new families (320 cases), examples improved recall on 22 of 23 models, with 20 paired intervals above zero.", "Interruptions fell on 21 models; Jev's fell from 15/60 to 4/60."],
+         "evidenceGap": "The author calls this follow-up exploratory: the families had been evaluated before, so it is not an untouched validation."},
+        {"id": "K3.2", "claim": "Strong models keep the gains when concrete names are removed.", "role": "evidence",
+         "support": ["With names replaced by generic descriptions, the ten strongest models moved by at most half a point of recall.", "Six weaker models lost 2–10 points."]},
+        {"id": "K3.3", "claim": "Strong models keep the gains when the boundaries are written as prose.", "role": "evidence",
+         "support": ["Jev 1.14, SubQ Snap and Perplexity v1.2 stayed within half a point of recall at the same or lower FPR.", "Clef Flash lost 6.4 points."],
+         "evidenceGap": "The prose control covers only four models, so it supports the claim for only a few strong models."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Several models meet the product's latency and cost budget.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Many models are fast and cheap enough with examples.", "role": "evidence",
+         "support": ["With Opus examples, 19 of 23 models had p95 latency below three seconds, nine cost at most $0.50 per thousand requests, and eight met both targets.", "Jev answered in 120 ms median at $0.46 per thousand requests."],
+         "evidenceGap": "Latencies were measured on different dates and endpoint load, so differences may not come from the added examples."}
+      ]
+    }
+  ],
+  "notes": [
+    "All cases are synthetic, and labels were written and adjudicated by models under a rulebook, so labels follow the fuller boundaries and may favor the examples condition.",
+    "The holdout was reused after results were seen, and the later wording comparisons and controls are exploratory.",
+    "Identical requests two weeks apart changed recall by 2.5–3.8 points on two models, and the confidence intervals do not cover this run-to-run variation.",
+    "Interruption rates come from 252 clean holdout actions and 60 confirmation actions and do not estimate production burden."
+  ]
+}

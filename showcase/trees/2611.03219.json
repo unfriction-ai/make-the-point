@@ -1,0 +1,31 @@
+{
+ "version":1,"mode":"analyze",
+ "source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.03219, empirical study of continual harness self-evolution for coding agents"},
+ "scqa":{
+  "situation":"Harness self-evolution improves coding agents without changing model parameters, but existing work evolves a harness on a single task type.",
+  "complication":"Real coding agents face several task types over time, and it is unknown whether a harness can keep evolving across them without losing earlier capabilities.",
+  "question":"Can existing harness self-evolution methods sustain continual evolution across software engineering tasks without catastrophic forgetting?",
+  "answer":"Existing harness self-evolution methods improve one task type but cause catastrophic forgetting on earlier tasks when evolved on another, mainly through task-specific verification conflicts in the harness."
+ },
+ "governingThought":"Existing harness self-evolution methods improve one task type but cause catastrophic forgetting on earlier tasks when evolved on another, mainly through task-specific verification conflicts in the harness.",
+ "horizontalLogic":"inductive",
+ "keyLine":[
+  {"id":"K1","claim":"Both methods improve performance when evolving on a single dataset.","role":"reason","support":["AHE raises SWE-Bench from 82.0% to 96.0% and Meta-Harness reaches 94.0%.","Both methods raise SWT-Bench from 82.0% to 100.0%.","Both methods gain more than 10 percentage points on FeatureBench."]},
+  {"id":"K2","claim":"Further evolution on a second dataset substantially degrades performance on the first.","role":"reason","children":[
+   {"id":"K2.1","claim":"Evolving from SWE-Bench to SWT-Bench nearly erases SWE-Bench ability.","role":"evidence","support":["After five rounds, AHE and Meta-Harness lose 100% and 98% of their SWE-Bench performance."]},
+   {"id":"K2.2","claim":"Evolving from SWE-Bench to FeatureBench also causes large drops.","role":"evidence","support":["AHE and Meta-Harness lose 29% and 66% respectively on SWE-Bench.","Meta-Harness falls from 94.0% to 32.0% on SWE-Bench by the fifth round.","Meta-Harness falls from 100.0% to 62.0% on SWT-Bench after evolving on FeatureBench."]},
+   {"id":"K2.3","claim":"Forgetting is milder between related tasks and severer between unrelated ones.","role":"reason","support":["SWE-Bench and FeatureBench both modify source code, and forgetting between them is smaller.","Forgetting between SWT-Bench and the other two datasets is substantially larger."],"evidenceGap":"Relatedness is the authors' judgment, not measured, and only three datasets are compared, so SWT-Bench's difference could have other causes. The paper itself says only that relatedness may play an important role."}
+  ]},
+  {"id":"K3","claim":"Forgetting stems from harness modifications that conflict with earlier tasks, chiefly verification conflicts.","role":"reason","children":[
+   {"id":"K3.1","claim":"Verification conflicts, including artifact conflicts, are the most common and most damaging.","role":"evidence","support":["They account for 87.1% of pass-to-fail cases.","Adding an SWT-derived artifact constraint drops SWE-Bench performance from 96.0% to 0.0."]},
+   {"id":"K3.2","claim":"Workflow conflicts are less common but still harmful.","role":"evidence","support":["They account for 8.2% of pass-to-fail cases.","Adding the FeatureBench-evolved workflow drops SWE-Bench from 96.0% to about 66.0% and raises agent time by 235%.","The evolved harness blocks pip, curl, and git, which the authors blame for the drop."],"evidenceGap":"The blocked network commands are named as the cause, but no ablation isolates them from the rest of the workflow change."},
+   {"id":"K3.3","claim":"Budget-strategy conflicts barely affect accuracy and mainly cost time.","role":"evidence","support":["They account for 0.6% of pass-to-fail cases.","Adding the budget strategy leaves SWE-Bench at 96.0% and raises agent time by 79%."]}
+  ]}
+ ],
+ "notes":[
+  "The impact ablation covers one direction (AHE, SWE-Bench as the base) and one representative modification per conflict type, so the severity ranking may not generalize.",
+  "The paper claims two-dataset results generalize to longer sequences of datasets, but it runs no multi-dataset sequence.",
+  "Samples are small (50 SWE-Bench, 50 SWT-Bench, 30 FeatureBench instances), one foundation model is used, and rollout temperature is 0.",
+  "The conflict shares sum to 96%, and the paper does not say what the remaining pass-to-fail cases show."
+ ]
+}

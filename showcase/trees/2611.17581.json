@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.17581, Beyond Source Code: natural language specifications for LLM-based C-to-Rust translation, 300 CodeNet programs, GPT-5.2 and GPT-4o-mini."},
+  "scqa": {
+    "situation": "LLMs translate C to Rust mostly from source code alone, which preserves behavior.",
+    "complication": "Code-only translation anchors the model to C's implementation, giving verbose, unsafe-heavy, less idiomatic Rust.",
+    "question": "Can natural-language specifications serve as an effective intermediate representation that improves quality without losing correctness?",
+    "answer": "Test-validated natural-language specifications are an effective intermediate representation for C-to-Rust translation, giving safer, more idiomatic and more maintainable Rust, with code-and-specification offering the best balance with correctness."
+  },
+  "governingThought": "Test-validated natural-language specifications are an effective intermediate representation for C-to-Rust translation, giving safer, more idiomatic and more maintainable Rust, with code-and-specification offering the best balance with correctness.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Code-only translation is the most correct but mirrors C's implementation choices.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Code-only reaches the highest test pass rate.",
+         "support": ["With test-validated specifications, code-only passes 296 of 300 programs; the paper reports 98.6%."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Code-only output carries over C idioms in most programs.",
+         "support": ["Original C variable names are kept in 98% of code-only translations.", "i32 is used where usize or i64 fits better in 86%.", "C-style loops are kept in 91%.", "Fixed-size arrays are used in 70%.", "Code-only has 82 unsafe blocks against 14 for specification-only."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Specification-only translation yields safer, more idiomatic and more compact Rust.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "It cuts unsafe constructs and lint warnings sharply.",
+         "support": ["Unsafe blocks fall from 82 to 14, about 6x, and unsafe lines from 342 to 14.", "Clippy style warnings fall from 1084 to 456, about 2.4x.", "Differences are significant under Friedman and Wilcoxon tests with Holm-Bonferroni correction."]},
+        {"id": "K2.2", "role": "evidence", "claim": "It produces smaller, easier-to-maintain code than code-only.",
+         "support": ["Halstead Effort is about 132,000 against 209,000 for code-only with validated specs.", "Maintainability Index is 37.89 against 30.94.", "Logical lines are 44.54 against 57.29."]},
+        {"id": "K2.3", "role": "example", "claim": "It replaces C algorithms and data structures with Rust standard-library equivalents.",
+         "support": ["Algorithm substitution occurs in 90.7% of specification-only translations against 1.7% of code-only.", "Data structure upgrades occur in 78.7% against 4%.", "Sentinel -1 becomes Option in 58.7% against 1.3%."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Specification-only correctness depends on test-based validation and refinement.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Unvalidated specifications omit behavioral details and lower the pass rate.",
+         "support": ["Specification-only passes 259 of 300 (about 86%) with unvalidated GPT-5.2 specifications.", "In the cube-root example the unvalidated specification omits the initial guess and the do-while semantics, producing an incorrect translation."]},
+        {"id": "K3.2", "role": "evidence", "claim": "Iterative validation raises specification-only to 95.3%.",
+         "support": ["Specification-only passes 286 of 300 with test-validated specifications.", "Failures at k=1 drop from 62 to 13."],
+         "evidenceGap": "Validation and evaluation use the same tests, so the gain may be tuned to the tested behaviors and not hold on held-out tests."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Code-and-specification offers the best balance of correctness and quality.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "It keeps near code-only correctness while improving quality.",
+         "support": ["It passes 295 of 300 (98.3%) with test-validated specifications.", "It has 22 unsafe blocks against 82 for code-only.", "It has the best Maintainability Index (38.96) and lowest cyclomatic complexity (16.59)."]},
+        {"id": "K4.2", "role": "rebuttal", "claim": "The validated pipeline costs about four times more than code-only.",
+         "support": ["Validated code-and-specification costs $17.18 against about $4.34 for code-only.", "Validation alone costs $13.01 against $2.85 for unvalidated specifications."]},
+        {"id": "K4.3", "role": "reason", "claim": "Unvalidated GPT-5.2 specifications are the most cost-efficient operating point.",
+         "support": ["Code-and-specification with unvalidated specifications passes 96.0% for $7.58."],
+         "evidenceGap": "The claim that validation brings no commensurate structural gain rests on comparing metrics across different program subsets and is not tested directly."}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper reports code-only correctness as 98.6% in the abstract and 98.7% in the RQ4 summary.",
+    "Only 300 short, self-contained CodeNet programs and two OpenAI models were tested, so the results may not extend to repository-scale C.",
+    "Clippy warnings and static metrics are proxies for idiomaticity and maintainability, and cost is estimated from token counts, not billing.",
+    "The paper did not measure how often refinement pushes a specification back toward describing implementation."
+  ]
+}

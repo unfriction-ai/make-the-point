@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.07945, tok: a textual concrete syntax of BPMN and DMN for humans and AI agents (Deja)."
+  },
+  "scqa": {
+    "situation": "Process models live as BPMN XML and DMN files for tools, as diagrams for people, and as text that language models read and write.",
+    "complication": "BPMN XML is costly to write and read, and valid XML is a hurdle for language models, so research uses intermediate representations that leave the three readers with three artefacts.",
+    "question": "Can one plain-text notation over the BPMN and DMN metamodels serve a person, a tool and a language model at once?",
+    "answer": "One plain-text notation over the BPMN and DMN metamodels, checked by one engine that compiles to the standard files, serves as a shared artefact for people, tools and language models, at a lower token cost than BPMN XML and with better fault detection than XML validators."
+  },
+  "governingThought": "One plain-text notation over the BPMN and DMN metamodels, checked by one engine that compiles to the standard files, serves as a shared artefact for people, tools and language models, at a lower token cost than BPMN XML and with better fault detection than XML validators.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A tok model is much smaller than the equivalent BPMN XML in the tokens that language models read.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A tok model takes about half the tokens of the smallest standard BPMN XML.",
+          "role": "evidence",
+          "support": [
+            "Across 893 files exported by 37 tools, the geometric mean ratio is 2.18 (95% interval 2.15 to 2.21) on the o200k tokenizer.",
+            "Across 93 tok models of the project, the smallest standard files take 3.90 times the tokens of tok, and DMN takes 2.49 times."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A tok model takes about an eighth of the tokens of BPMN files as exported by tools.",
+          "role": "evidence",
+          "support": [
+            "The geometric mean ratio against the 893 files as exported is 7.71 (7.48 to 7.96).",
+            "Standard files with diagrams take 11.42 times the tokens of tok for the 93 project models."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The tok checker finds more modelling faults than the XML validators and points to the faulty element.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The checker signals nearly all injected faults.",
+          "role": "evidence",
+          "support": [
+            "It signals 98.2% of 1 411 injected faults (97.4 to 99.0), against 85.8% (83.9 to 87.7) for the XML Schema with bpmnlint correctness rules."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Its diagnostics name the faulty element or line.",
+          "role": "evidence",
+          "support": [
+            "99.7% of the faults it reports carry a diagnostic naming the element or line, against 87.1% for the XML validators."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The checker misses behavioural faults such as missing conditions and deadlocks.",
+          "role": "rebuttal",
+          "support": [
+            "An exclusive split without conditions or a default is signalled in 15 of 27 variants, and an exclusive split joined by a parallel join in 1 of 5."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Language models that meet tok for the first time write valid tok, at a lower cost when the skill is lean.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "From a one-page reference, four models write valid tok for most descriptions, though less reliably than valid BPMN XML.",
+          "role": "evidence",
+          "support": [
+            "Validity in tok ranges from 85.7 to 100% of 87 descriptions, while every model writes valid BPMN XML for every description.",
+            "gpt-oss 120B is weakest in tok, with 85.7% on PET and 91.1% on PMo."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The strongest model writes tok with fewer tokens than BPMN XML, but a weaker model uses more.",
+          "role": "evidence",
+          "support": [
+            "Claude Sonnet 5.5 takes 7 709 tokens per run in tok against 10 263 in BPMN XML on PET (pHolm < 0.001), and its output falls from 3 579 to 1 142 tokens.",
+            "gpt-oss 120B takes 11 670 tokens in tok against 6 550 in BPMN XML on PET, because it needs more attempts."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "With a lean skill and one checker tool, the models reach near-perfect validity and the Claude models spend fewer tokens on tok than on BPMN XML.",
+          "role": "evidence",
+          "support": [
+            "Valid tok for 97.6 to 100% of descriptions across the four models.",
+            "Claude Sonnet 5.5 takes 17.4 thousand tokens in tok against 22.2 thousand in BPMN XML on PET (pHolm = 0.006) and 17.3 against 20.0 thousand on PMo (pHolm = 0.017).",
+            "Claude Haiku 5.5 on PET shows a difference whose interval includes zero (pHolm = 0.074), and gpt-oss 120B shows no difference."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Skill design drives the cost of the agent loop more than the representation does.",
+          "role": "evidence",
+          "support": [
+            "The distributed skill sends the model to read the reference through a tool, and the lean skill saves 22.0 to 44.6 thousand tokens per run (pHolm ≤ 0.008 for every model and set).",
+            "Under the distributed skills tok agents cost 6.4 to 57.4 thousand tokens more than BPMN XML agents, while under the lean skill the order reverses for the Claude models."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The translation between tok and the standards is exact enough for tool files, process mining and conformance suites.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Importing tool files into tok and exporting them back keeps their content.",
+          "role": "evidence",
+          "support": [
+            "Of 931 BPMN files, 681 import and export without checker errors, and an independent reader finds every flow-node kind, name, sequence flow, pool and lane, and 99.6% of message flows in corpus V.",
+            "The remaining 250 files carry checker errors, mostly FEEL conditions that cannot be parsed (121 files) and nodes outside every lane (66 files)."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Simulated event logs fit their source models, and discovered models read back into tok.",
+          "role": "evidence",
+          "support": [
+            "38 of 47 logs fit with fitness 1, and six more fit once intermediate events are bypassed, which gives 44 of 47.",
+            "tok imports all 47 models discovered by the inductive miner, and all keep their node and flow kinds through the round trip."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "The released engine passes its conformance suites.",
+          "role": "evidence",
+          "support": [
+            "126 of 126 DMN TCK results at level 2 and 3 313 of 3 331 (99.5%) at level 3.",
+            "The 22 MIWG reference models, 16 Camunda Modeler files and 67 conformance documents give the expected results."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The same text serves a person as a readable, reviewable document.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "People read, review and compare tok more easily than BPMN XML or diagrams, with one-line version-control differences.",
+          "role": "evidence",
+          "evidenceGap": "The paper argues this from the notation design and cites theory on notations and text-based modelling. It reports no study with human readers and no measured differences for people."
+        },
+        {
+          "id": "K5.2",
+          "claim": "Text models are open to screen-reader users.",
+          "role": "evidence",
+          "evidenceGap": "The paper states that this claim rests on the design of the notation and that a study with users is still to be made."
+        }
+      ]
+    }
+  ],
+  "prose": "One plain-text notation over the BPMN and DMN metamodels, checked by one engine that compiles to the standard files, serves as a shared artefact for people, tools and language models, at a lower token cost than BPMN XML and with better fault detection than XML validators. A tok model is much smaller than the equivalent BPMN XML in the tokens that language models read: about half the tokens of the smallest standard XML and about an eighth of the tokens of files as exported. The tok checker finds more modelling faults than the XML validators and points to the faulty element, though it misses behavioural faults such as missing conditions and deadlocks. Language models that meet tok for the first time write valid tok, at a lower cost when the skill is lean, and skill design drives the cost of the agent loop more than the representation does. The translation between tok and the standards is exact enough for tool files, process mining and conformance suites. The same text serves a person as a readable, reviewable document, but the paper reports no study with human readers.",
+  "notes": [
+    "The fault-detection comparison uses faults the authors injected with 13 operators of their own design, so detection rates may not carry over to faults people make.",
+    "The checker's 98.2% counts errors and warnings, while the error-only rate is 56.5%, and the XML validators are compared on their signalled rate.",
+    "The four models and two datasets are small and English-only, and two of the four models are Claude models that the authors used as agents.",
+    "Of the 931 tool files, 250 carry checker errors, so the claim of exact translation holds for the 681 files that import cleanly.",
+    "One imported PMo model fails to simulate, and the process-mining demonstration uses a fixed rule to add simulation parameters rather than real log data.",
+    "The paper's evidence for the tool and language-model readers is measured, but its evidence for the person is only argued."
+  ]
+}

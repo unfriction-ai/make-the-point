@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Conference paper on a human-in-the-loop agentic runbook assistant and gap-audit agent, with a 17-week, 232-incident production study."
+  },
+  "scqa": {
+    "situation": "Runbooks speed up operator response to incidents, but they are never complete and are rarely updated after incidents.",
+    "complication": "Agentic AI is error-prone and many AI projects stall at proof of concept, so it is unclear whether an agent can help without replacing the operator.",
+    "question": "Does an agentic runbook assistant with a post-incident gap-audit agent reduce MTTR and improve runbooks?",
+    "answer": "Embedding a human-reviewed agentic assistant in the runbook workflow is a workable production approach, but the study's metrics show only a suggestive MTTR decline and no clear gain in runbook updates or quality."
+  },
+  "governingThought": "Embedding a human-reviewed agentic assistant in the runbook workflow is a workable production approach, but the study's metrics show only a suggestive MTTR decline and no clear gain in runbook updates or quality.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The design keeps humans in charge and uses the runbook as the shared medium, so the system stays explainable and cheap to run.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The agent follows human-described procedures and the operator remains the decision-maker.",
+          "role": "evidence",
+          "support": [
+            "The orchestrator is instructed to consult the runbook first, and engineers were told the AI is a copilot.",
+            "Operators reviewed the agent's suggested runbook edits before they became pull requests."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Human review stopped bad AI suggestions from entering the documentation.",
+          "role": "evidence",
+          "support": [
+            "One suggested step checked a log file that did not exist, and review discarded it."
+          ],
+          "evidenceGap": "A single caught error is offered; the paper does not report how many suggestions were rejected or how many errors were checked for."
+        },
+        {
+          "id": "K1.3",
+          "claim": "The agent responds quickly and at low cost.",
+          "role": "evidence",
+          "support": [
+            "Median time to first agent comment is 36s (p95 65s).",
+            "Mean incident cost is $0.012."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Operational signals are positive but not conclusive.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "MTTR trended downward, which suggests the assistant helped.",
+          "role": "evidence",
+          "support": [
+            "In Phase 1, MTTR for both ticket types trended down after Week 3.",
+            "The authors call the decline only a possible indicator of efficacy."
+          ],
+          "evidenceGap": "There is no baseline or control period, and the authors say MTTR has many external factors and one incident can create several tickets. Phase 2 weekly MTTR varies widely and shows no clear trend."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Operators judged the system useful and wanted to keep it.",
+          "role": "evidence",
+          "support": [
+            "The Phase 1 retrospective had anecdotal praise for faster resolution.",
+            "The Phase 2 retrospective pushed for long-term adoption, with interest from other teams."
+          ],
+          "evidenceGap": "The feedback is anecdotal, from a team of eight engineers, with no structured survey."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The system improved response consistency and onboarding.",
+          "role": "evidence",
+          "evidenceGap": "The paper asserts these benefits in its discussion and reports no measurement of response variance or onboarding speed."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The gap-audit loop did not show a clear gain in runbook updates or quality.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Runbook change requests did not track ticket volume.",
+          "role": "evidence",
+          "support": [
+            "Authors found no clear indicator that update frequency is driven by ticket count in Phase 1.",
+            "The CR/Ticket ratio stayed below one to one in Phase 2.",
+            "28 CRs were created over 17 weeks."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The textual metrics showed no improvement in order or specificity.",
+          "role": "evidence",
+          "support": [
+            "Volume rose steadily, but header-to-word and header-to-file ratios showed no upward trend.",
+            "Average TF-IDF decreased slightly in both phases."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The metrics are weak proxies for runbook quality, so the null result is not decisive.",
+          "role": "evidence",
+          "support": [
+            "The authors say TF-IDF gives high scores to a generic term like 'data' and a very low score to a one-off column name.",
+            "The authors say they are reluctant to read the TF-IDF difference as a vagueness indicator."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Known limits bound how far the result generalizes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The agent adds little on novel failures and can hallucinate.",
+          "role": "example",
+          "support": [
+            "For an incident caused by a rogue internal library, the AI retrieved a tangential runbook and the on-call engineer solved it by intuition.",
+            "The agent over-generalized from another service's runbook."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Scale and long-term effects were not tested.",
+          "role": "example",
+          "support": [
+            "The study ran at one eight-person team.",
+            "The authors have not tested months-long impact, such as runbook bloat or stale advice."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "A management policy is still needed to drive runbook updates.",
+          "role": "example",
+          "support": [
+            "High-ticket weeks such as Phase 2 Weeks 6 and 7 had low CR/Ticket ratios, and low-ticket weeks such as Weeks 2 and 8 also had few CRs."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The study has no control group, runs at one team and one service, and uses operators drawn from the developers who built the service.",
+    "The paper describes two eight-week phases, but Phase 2 reports nine weeks of data, and the abstract's 17 weeks matches 8 plus 9.",
+    "The authors are optimistic in the discussion while admitting the metrics were not convincing; the governing thought follows their own qualified reading."
+  ]
+}

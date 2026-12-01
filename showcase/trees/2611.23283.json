@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.23283, comparing multi-agent and single-agent LLM designs for code review comment generation and code refinement."
+  },
+  "scqa": {
+    "situation": "Multi-agent LLM systems such as Hydra Reviewer are widely assumed to be the best fit for code review automation, because review spans many quality dimensions.",
+    "complication": "Multi-agent systems add architectural complexity and runtime overhead, and recent evidence suggests they may not beat single-agent designs.",
+    "question": "How do multi-agent approaches compare to single-agent counterparts on review comment generation and code refinement?",
+    "answer": "A single agent is enough for automated code review: single-agent designs match or beat multi-agent designs at lower cost, so multi-agent should not be the default."
+  },
+  "governingThought": "A single agent is enough for automated code review: single-agent designs match or beat multi-agent designs at lower cost, so multi-agent should not be the default.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Single-agent designs write review comments as good as or better than multi-agent designs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "C-ChatGPT beats Hydra Reviewer on comment quality.",
+          "role": "evidence",
+          "support": [
+            "C-ChatGPT scored significantly higher on Conciseness (7.42 vs 6.28), Clarity (8.68 vs 7.97) and Relevance (8.72 vs 8.27).",
+            "C-ChatGPT had higher Accurate (55.8% vs 48.6%) and Valid (94.7% vs 89.3%) shares."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "SA-ReAct beats MA-ReAct on most comment quality metrics.",
+          "role": "evidence",
+          "support": [
+            "SA-ReAct scored significantly higher on Conciseness, Clarity and Relevance.",
+            "SA-ReAct had 97.8% Valid comments against 79.6% for MA-ReAct."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Single-agent designs lead to refined patches with fewer quality issues.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Comments from C-ChatGPT give better refined patches than comments from Hydra Reviewer.",
+          "role": "evidence",
+          "support": [
+            "Patches refined from Hydra Reviewer comments had significantly more quality issues in 15 of 18 dimensions."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Single-agent designs refine patches from human comments as well as or better than multi-agent designs.",
+          "role": "evidence",
+          "support": [
+            "C-ChatGPT patches had significantly fewer issues than Hydra Reviewer in 14 of 18 dimensions.",
+            "SA-ReAct was comparable to MA-ReAct in 16 dimensions and had fewer issues in the other two."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Single-agent designs cost far less to run.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Single-agent designs use a fraction of the tokens.",
+          "role": "evidence",
+          "support": [
+            "C-ChatGPT used 1,610 tokens on RCG and 1,645 on CR; Hydra Reviewer used 47,222 and 47,627.",
+            "SA-ReAct used 3,667 tokens on RCG and 2,571 on CR; MA-ReAct used 35,031 and 50,407.",
+            "MA-ReAct made significantly more tool calls."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Other studies also find that single agents can match multi-agent systems.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Prior work on other tasks reports mixed evidence for multi-agent advantages.",
+          "role": "example",
+          "support": [
+            "One study found a strong single agent matched or beat a homogeneous multi-agent approach while being more efficient.",
+            "Another found multi-agent benefits appear mainly when single-agent models are weakly prompted.",
+            "Another found multi-agent systems often fail to significantly beat strong single-agent baselines, and that the gap narrows with modern LLMs."
+          ]
+        }
+      ]
+    }
+  ],
+  "prose": "A single agent is enough for automated code review: single-agent designs match or beat multi-agent designs at lower cost, so multi-agent should not be the default. Single-agent designs write review comments as good as or better than multi-agent designs. C-ChatGPT beats Hydra Reviewer on comment quality, and SA-ReAct beats MA-ReAct on most comment quality metrics. Single-agent designs lead to refined patches with fewer quality issues. Single-agent designs cost far less to run. Other studies also find that single agents can match multi-agent systems.",
+  "notes": [
+    "The governing thought is stated for automated code review in general, but the evidence covers one dataset (Java only, 328 sampled instances), one backbone model (GPT-4o-mini), and one multi-agent system (Hydra Reviewer) plus a self-built ReAct pair.",
+    "MA-ReAct had higher Accurate comments than SA-ReAct (74.9% vs 63.6%), which the paper plays down as SA-ReAct being slightly less accurate.",
+    "The paper excluded CodeAgent for irrelevant outputs, so the comparison covers only one of the two planned multi-agent systems.",
+    "The code-quality judges correlated with human annotation at 0.395 to 0.684, which the paper calls moderate to strong; the patch-quality claims rest on these judges.",
+    "CodeBLEU scores were similar across all techniques, so the similarity metric does not separate single-agent from multi-agent designs.",
+    "The ReAct comparison is not like for like: the tools did not cover all 18 dimensions, and the paper says its goal is comparing architectures, not ReAct against Hydra Reviewer.",
+    "The Limitations section is empty in the source text."
+  ]
+}

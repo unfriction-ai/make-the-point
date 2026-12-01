@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "SoK paper (arXiv 2611.26601) rating LLM autonomy in vulnerability research and comparing it with a decade of public vulnerability records."
+  },
+  "scqa": {
+    "situation": "Labs, vendors and researchers report that LLM agents can discover, validate and patch vulnerabilities in real software.",
+    "complication": "The reports are scattered, rarely comparable, and often come from the builders of the systems, so practitioners disagree on what has changed in the vulnerability lifecycle.",
+    "question": "What have LLM systems been shown to do in vulnerability research, what has changed in public records, and which responses are supported by evidence?",
+    "answer": "LLM agents had autonomously discovered, validated and patched real vulnerabilities by October 2025 and the capability reached open-weight models within months; in 2026 disclosures, severity and old-bug finds surged, yet time to fix and time to attack have not shifted so far, so defenders should rely on established secure-design practice and LLM-based discovery where fixes are made."
+  },
+  "governingThought": "LLM agents had autonomously discovered, validated and patched real vulnerabilities by October 2025 and the capability reached open-weight models within months; in 2026 disclosures, severity and old-bug finds surged, yet time to fix and time to attack have not shifted so far, so defenders should rely on established secure-design practice and LLM-based discovery where fixes are made.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Agents reached autonomous operation on real software by October 2025, and the capability spread to public and open-weight models within months.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Discovery and validation reached unattended operation in mid-2025 and expert correctness by August 2025.",
+          "role": "evidence",
+          "support": [
+            "Programs on HackerOne judged 72% of XBOW's 886 closed reports genuine around June 2025.",
+            "An agentic system for Android apps confirmed 97% of its reported zero-days in August 2025.",
+            "Independent firms confirmed 90.6% of 1,752 assessed Mythos Preview findings, including code audited for years."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Patching and patch validation reached unattended operation in October 2025, and expert correctness in September 2026.",
+          "role": "evidence",
+          "support": [
+            "By October 2025 CodeMender had upstreamed 72 security fixes to open-source projects.",
+            "Maintainers merged fixes from a depthfirst agent for Netty and from PortGPT for the Linux kernel.",
+            "In OpenAI's Defense Factory, 0.53% of fixes were rolled back."
+          ],
+          "evidenceGap": "Patch validation mostly rests on the developers' own reports, which the paper calls the least measured part of the map."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Public and open-weight systems followed the first system within months.",
+          "role": "evidence",
+          "support": [
+            "Public systems followed within 7 months at capable correctness and about 9 months at expert correctness.",
+            "Open-weight models followed after about 10 months at capable correctness and about 14 months at expert correctness for discovery and validation.",
+            "On twelve security benchmarks open-weight models trail closed ones by about 8 months."
+          ],
+          "evidenceGap": "Open-weight patching and patch validation rest on inferred and benchmark values, and open-weight patching at A4·C1 is untested on real software."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Public vulnerability records in 2026 show more disclosures, more severe ones, and more old severe bugs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The number of CVE records more than doubled.",
+          "role": "evidence",
+          "support": [
+            "January to October CVE records rose from 39,638 in 2025 to 89,749 in 2026.",
+            "The monthly count rose from 4,302 in January 2026 to 16,949 in October."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A growing share of records is rated Critical or High.",
+          "role": "evidence",
+          "support": [
+            "The share rose from 46% in 2025 to 56% from July to October 2026.",
+            "The rise holds with the issuers and vulnerability types held fixed."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Severe bugs that survived a decade or more were reported several times more often.",
+          "role": "evidence",
+          "support": [
+            "Where bug age is known, Critical or High bugs at least ten years old were reported 6 to 11 times as often per month from July to October 2026 as in 2025.",
+            "Most of this increase followed the overall rise in records, and the share of old bugs among dated records rose by 6 to 9 points."
+          ],
+          "evidenceGap": "Age is known for most kernel records but for only 2 to 3% of other records, so the measure covers only part of all software."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The time between lifecycle stages has not shifted noticeably so far.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The time from report to fix has not changed.",
+          "role": "evidence",
+          "support": [
+            "In a sample of 1,417 Zero Day Initiative advisories, the median stayed between 96 and 119 days every year from 2016 to 2026.",
+            "Chrome fixed reports naming an AI system as finder in 16 to 26 days."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The time from disclosure to attack has not shortened.",
+          "role": "evidence",
+          "support": [
+            "The median time from record to listing in CISA's exploited catalogue was 2 to 5 days every year from 2022 to 2026.",
+            "24 to 30% of entries were listed on or before the day of the record, with no trend.",
+            "Public exploit code appeared a median of 5 days after the record in 2026 against 1 to 2 days from 2020 to 2025."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The best-supported mitigations are established secure-design practices, so defenders should lean on them and on LLM-based discovery where the fix is made.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Established practices carry the strongest evidence.",
+          "role": "evidence",
+          "support": [
+            "The share of memory-safety bugs among Android platform vulnerabilities fell from 76% in 2019 to below 20% in 2025.",
+            "Silent updates patched half of 8.4 million vulnerable hosts in 27 days, against 41 for manual ones."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Mitigations built on LLMs have been measured only in vendor reports and benchmarks.",
+          "role": "evidence",
+          "support": [
+            "A vendor reports 80% precision for LLM intrusion detection over 120 days in production.",
+            "Formal verification with LLMs rests on one vendor's report of no-crash proofs for 239 entry points.",
+            "No source behind the mitigation table tests a mitigation against an LLM-based attacker."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Defenders gain most by scanning their own code, shortening time to deploy fixes, and limiting what an unpatched bug allows.",
+          "role": "reason",
+          "support": [
+            "Only 5 to 26% of bulk reports to outside maintainers were fixed, while three vendors shipped many times more fixes on their own code.",
+            "Verizon reports organizations had fully remediated only 26% of known exploited vulnerabilities in 2025.",
+            "Restricting frontier models delays spread by months only."
+          ],
+          "evidenceGap": "The paper labels these points its own deductions that the records have not tested, and the report-handling programs differ in targets, validity, severity and age."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper states that few records name the tool behind a finding, so the share of the 2026 changes due to LLM-based systems is undetermined.",
+    "The capability map was built and scored mostly by LLM agents, with two authors reviewing, and many results come from the builders' own reports.",
+    "The paper is a preprint that has not been peer reviewed.",
+    "The paper's own reading of the flat timings is open: defenders may have absorbed more findings, or attackers may not yet use these systems at scale."
+  ]
+}

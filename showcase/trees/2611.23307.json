@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.23307, Checking Retry Transparency in Agent Tools"},
+  "scqa": {
+    "situation": "Agent tools advertise local idempotence, for example through an idempotentHint annotation, and clients retry when a reply is missing or late.",
+    "complication": "A successful retry does not retire the earlier attempt, which can later overwrite acknowledged state or empty a file.",
+    "question": "How should a retry's recovery guarantee be tested and acted on at an agent-tool boundary?",
+    "answer": "Treat an idempotence annotation as the start of a recovery question and test it with explicit, source-backed recovery contracts that check logical identity, effect granularity and completion evidence."
+  },
+  "governingThought": "Treat an idempotence annotation as the start of a recovery question and test it with explicit, source-backed recovery contracts that check logical identity, effect granularity and completion evidence.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A tool that is idempotent in isolation can still lose acknowledged state during recovery.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A late old attempt can invalidate state after the retry has been acknowledged, even when the settled result looks correct.",
+          "role": "evidence",
+          "support": [
+            "The filesystem write truncates then writes in place, and in 18 primary checks the unguarded path has six task-state mismatches.",
+            "In 6 prefix executions the settled file returns to A0, yet blind retry shows 3 post-acknowledgement empty observations."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A stale older write can overwrite a later acknowledged update in real Git and Chroma paths.",
+          "role": "evidence",
+          "support": [
+            "Git: idempotence-only admission leaves the wrong state in 3 of 9 executions, as an old add resumes after an acknowledged reset.",
+            "Chroma: idempotence-only admission leaves the wrong state in 3 of 6 executions."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "A normal RPC reply does not show that the application effect has finished.",
+          "role": "evidence",
+          "support": [
+            "In all 3 browser probes the click reply precedes the durable SQLite write, with counts of zero at reply and one after the callback."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "An executable recovery contract makes these guarantees testable instead of inherited from an annotation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The contract separates logical identity, effect granularity and observable completion.",
+          "role": "reason",
+          "support": [
+            "A profile records operations, intent labels, effect granularity, completion binding and source evidence."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Atomic and bounded microstep checks yield witnesses, conditional admission decisions and explicit uncertainty.",
+          "role": "reason",
+          "support": [
+            "Outputs are SAT witnesses, PROVED_MODEL or PROVED_BOUNDED_MODEL, and UNKNOWN when a completion boundary cannot be justified."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Candidate witnesses are materialized at real runtime boundaries and read back independently.",
+          "role": "reason",
+          "support": [
+            "Adapters delay the original HTTP request, descriptor step or SDK call without changing input, and state is read outside the tool wrapper."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The selective admission rule keeps safety without giving up all progress.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "With a missing original reply, absorption admission completes six justified workflows with no acknowledged goal violation.",
+          "role": "evidence",
+          "support": [
+            "Across 9 missing-reply workflows, strict coalescing completes none and idempotence-only completes nine with three wrong completions."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Blocking is not recovery, so conflicts without observable completion are reported as ambiguous.",
+          "role": "reason",
+          "support": [
+            "The three conflict cases stay incomplete after acknowledging only A, and the paper scores them as incomplete."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "An independent linearizability checker corroborates the task oracles.",
+          "role": "evidence",
+          "support": [
+            "Porcupine intent-aware specification agrees with all 156 complete-history oracles."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The evidence supports a scoped testing method, not a general guarantee or prevalence estimate.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The study frame is small, purposive and run on one machine.",
+          "role": "evidence",
+          "support": [
+            "Six components from four repositories, three sharing one repository, one backend unavailable, all service runs on one Windows machine."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Models and profiles were built by the same process that built the prototype.",
+          "role": "evidence",
+          "support": [
+            "The paper states independent interpreters and Porcupine do not amount to independent human validation of the profiles."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper has not undergone peer review and discloses extra AI assistance in programming, analysis and drafting.",
+    "The paper itself says the atomic laws, interleaving enumeration and UNKNOWN outcome are not new, so the claimed contribution is the workflow composition."
+  ]
+}

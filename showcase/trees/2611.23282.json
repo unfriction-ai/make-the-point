@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.23282, Ephyra: A Property-Based Testing Framework for the LLM Era (Keles, Datadog)"
+  },
+  "scqa": {
+    "situation": "Coding agents now write a growing share of software tests, and property-based testing libraries are used in that workflow.",
+    "complication": "PBT libraries are designed with historical considerations, not for LLM-driven workflows.",
+    "question": "How should the design of PBT libraries change for the era of coding agents?",
+    "answer": "Ephyra, a Rust PBT library built on synthesized components, first-class customizability and first-class observability, fits PBT to the LLM era, and applying it found 349 bugs in 14 open source systems."
+  },
+  "governingThought": "Ephyra, a Rust PBT library built on synthesized components, first-class customizability and first-class observability, fits PBT to the LLM era, and applying it found 349 bugs in 14 open source systems.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Verifiable components should be synthesized.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Existing generator derivation approaches cannot handle arbitrary functional predicates.",
+          "role": "reason",
+          "support": [
+            "Type-based, inductive-specification and randomness-parsing derivations are described as incompatible with arbitrary functional predicates.",
+            "Inductive-specification derivation is limited in practice by the lack of such specifications."
+          ],
+          "evidenceGap": "The paper asserts the limitation from prior literature and shows no comparison against those approaches."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Ephyra synthesizes generators, mutators and shrinkers against a validity predicate and metrics.",
+          "role": "evidence",
+          "support": [
+            "A validity predicate is any Rust function from a value to bool, such as a SQLite file passing PRAGMA integrity_check.",
+            "Generators are optimized in a hill-climbing loop against statistics collected from the system under test.",
+            "ephyra check runs 10,000 inputs by default and verifies validity of generated values, shrink candidates and mutants, shrinker termination, and finite metrics."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Customizability should be a first-class concern.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The future of property-based testing is hybrid, interleaving generation, enumeration and mutation.",
+          "role": "reason",
+          "evidenceGap": "The paper states this as a hypothesis and offers no evidence for it."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Ephyra lets users compose their own testing loops from generation, mutation, shrinking and running.",
+          "role": "evidence",
+          "support": [
+            "Ephyra inherits the four building blocks generate, mutate, shrink and run from programmable PBT.",
+            "A simple generational runner, a fuzzing runner and a targeted runner are in the current implementation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Observability should be a first-class primitive.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Generators should be treated as distributions shaped through observations, not as concrete programs.",
+          "role": "reason",
+          "support": [
+            "Code coverage computed via LLVM coverage counters is used extensively to guide the evolution of the generator.",
+            "The authors have built prototype interfaces for guiding generators through observations and plan to develop them further."
+          ],
+          "evidenceGap": "The interfaces are prototypes, and no result isolates the effect of observability on bug finding."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Applying Ephyra to 14 open source systems found many bugs, in open-loop and closed-loop modes.",
+      "role": "evidence",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Interactive coding-agent sessions found 167 confirmed bugs on six systems.",
+          "role": "evidence",
+          "support": [
+            "SQLite 63, Turso 72, PostgreSQL 16, ada-url 12, Cedar 2, QED 2."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The closed-loop ephyra-agent found 80 verified bugs on five systems at modest cost.",
+          "role": "evidence",
+          "support": [
+            "Each system ran about eight hours on one 16-CPU workspace with a $100 budget.",
+            "Table 1 reports 80 bugs for a total agent spend of $330."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Further informal and compiler runs added 102 bugs.",
+          "role": "evidence",
+          "support": [
+            "Informal continued running found 72 more bugs.",
+            "A newer trial on compilers found 30 bugs and 11 issues in binaryen, OCaml and OxCaml."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The author concedes the results are not unique to Ephyra and that any PBT library could be set up with a similar optimization loop, so the bug counts do not show that Ephyra's design is better.",
+    "No baseline or ablation compares Ephyra against other PBT libraries or against unsynthesized generators; the author plans a controlled evaluation.",
+    "Reward hacking, where an agent optimizes the metric rather than testing power, was encountered and is called an open problem.",
+    "Not all counted bugs are reported or confirmed upstream: Appendix A includes duplicates, won't-report, declined and not-yet-reported entries.",
+    "The author says the paper addresses mainly the second question, on PBT library design, and the first question on using LLMs in PBT is treated as largely investigated elsewhere."
+  ]
+}

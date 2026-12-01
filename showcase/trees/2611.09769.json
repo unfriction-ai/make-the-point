@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "AnimWeb-Bench: Benchmarking Animated Webpage Code Generation from Videos (arXiv 2611.09769)"
+  },
+  "scqa": {
+    "situation": "Animation is pervasive and functional on the Web, and MLLMs and coding agents increasingly write front-end code from visual references.",
+    "complication": "Existing benchmarks cover static screenshots, discrete user-triggered interactions, or isolated motion graphics, so reconstruction of complete animated webpages is unevaluated.",
+    "question": "Can AI systems reconstruct complete animated webpages from video, and what limits them?",
+    "answer": "AnimWeb-Bench, the first benchmark for animated webpage generation from videos, shows that current MLLMs and coding agents reproduce static appearance far better than animation, that frame inspection and render feedback help coding agents, and that rapid, continuous changes are hardest."
+  },
+  "governingThought": "AnimWeb-Bench, the first benchmark for animated webpage generation from videos, shows that current MLLMs and coding agents reproduce static appearance far better than animation, that frame inspection and render feedback help coding agents, and that rapid, continuous changes are hardest.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A benchmark for complete animated webpages is needed because existing ones leave this task unevaluated.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Animation is pervasive and functional on the Web.",
+          "role": "evidence",
+          "support": [
+            "CSS animation and transition properties appear on 77% and 85% of nearly 8 million crawled mobile pages.",
+            "Animation signals system feedback, preserves continuity across state changes, and directs attention."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Existing benchmarks target static screenshots, discrete user-triggered interactions, or isolated motion graphics.",
+          "role": "evidence",
+          "support": [
+            "Interaction2Code, IWR-Bench and WebVR cover discrete state changes triggered by user actions.",
+            "Animation2Code covers isolated motion graphics scored in a cropped region; its samples average 71 HTML tags versus 1,196 for AnimWeb-Bench pages."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "AnimWeb-Bench supplies real, varied, multi-effect animated pages.",
+          "role": "evidence",
+          "support": [
+            "124 real-world webpages from Awwwards across 7 domains and 33 animation types.",
+            "91.9% of pages combine multiple animation types; each page has a reference video and static assets.",
+            "Three PhD students reviewed every instance, correcting labels and verifying complete animation capture."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The two-dimensional evaluation protocol is human-aligned.",
+      "role": "reason",
+      "support": [
+        "All eight metrics correlate positively with 400 blind pairwise human judgments, Spearman's rho 0.67 to 0.74.",
+        "Human annotators rank models in nearly the same order as the automatic metrics."
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Reproducing animation is substantially harder than reproducing static appearance.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Every model scores lower on each animation metric than on each static metric.",
+          "role": "evidence",
+          "support": [
+            "The strongest model, GPT-6 Astra, scores below 0.46 on every animation metric, and ten of the other thirteen models stay below 0.35.",
+            "Velocity is the lowest of all eight metrics for every model."
+          ],
+          "evidenceGap": "The authors concede the static and animation scores are computed differently and are not directly comparable, so the gap in raw values does not by itself show animation is harder."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Humans also prefer models less often on animation than on static appearance.",
+          "role": "evidence",
+          "support": [
+            "Against the Qwen3.8 Max baseline on 50 pages, every model has a lower win rate and a higher tie rate on animation.",
+            "GPT-6 Astra wins 94% on static appearance and 92% on animation."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Models fail by omitting components, deviating in trajectory or manner of change, and getting timing wrong.",
+          "role": "evidence",
+          "support": [
+            "Unmatched trajectories lower all four animation scores; wrong paths lower Position and Size; wrong speed or direction lowers Velocity.",
+            "Elements revealed gradually in the reference may appear all at once in the generated page."
+          ],
+          "evidenceGap": "The failure taxonomy is illustrated on two webpages in an appendix; no frequency of each failure type across the 124 pages is reported."
+        },
+        {
+          "id": "K3.4",
+          "claim": "Proprietary models lead, but open-weight models are closing in.",
+          "role": "evidence",
+          "support": [
+            "GPT-6 Astra leads all eight metrics and Claude Fable 5.1 ranks second on every metric.",
+            "Kimi K3 ranks third in static Text and CLIP and fifth across the animation metrics, outperforming Claude Opus 5."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Explicit frame inspection and render feedback improve coding agents' reconstruction quality.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Agents do not consistently beat their underlying models; the benefit depends on the agent and the input format.",
+          "role": "evidence",
+          "support": [
+            "Qwen Code beats Qwen3.8 Max on all eight metrics under both settings.",
+            "Claude Code falls below Claude Opus 5 under Frames but surpasses it on all eight metrics under Video.",
+            "Codex trails GPT-5.6 Sol on six metrics under Frames and seven under Video."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Frame inspection raises Codex's fidelity on all metrics.",
+          "role": "evidence",
+          "support": [
+            "Video+FI improves static metrics by 7.3% to 22.0% and animation metrics by 11.6% to 15.6% over Video, and outperforms GPT-5.6 Sol on every metric."
+          ],
+          "evidenceGap": "Only one agent was tested with this intervention, and the instruction was derived from Codex's own traces on this benchmark, which the authors acknowledge makes it diagnostic rather than a tuned method."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Render feedback mainly benefits animation.",
+          "role": "evidence",
+          "support": [
+            "Adding render feedback raises all four animation metrics by 4.0% to 7.0%, while static metrics change by only -0.3% to 2.5%."
+          ],
+          "evidenceGap": "The explanation that comparing renders exposes motion errors is stated as 'likely' and not tested, and only Codex was evaluated with render feedback."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Rapid, continuous changes are harder to reproduce than discrete state transitions.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Spatial motion is the hardest animation category.",
+          "role": "evidence",
+          "support": [
+            "Visibility Only scores highest on animation metrics, then Property Change, then Spatial Motion, whose Velocity is only 56% of Visibility Only's.",
+            "Between Spatial Motion and Property Change, static metrics differ by -0.8% to +7.2% with no consistent direction, while all four animation metrics drop 8.7% to 13.4%."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Pages with rapid, continuous changes score lower on all metrics than pages with discrete state transitions.",
+          "role": "evidence",
+          "support": [
+            "Table 4 shows Rapid, Continuous Change below Discrete State Transition on all eight metrics, for example Velocity 0.1307 versus 0.3004.",
+            "Hardest types include Card Flip, Twinkling, Text Scramble, Text Fragmentation, Shake and Numeric Counter; easiest include Font Weight Animation, Icon State Transition and Text Substitution."
+          ]
+        },
+        {
+          "id": "K5.3",
+          "claim": "Rapid changes are hard because their timing is difficult to infer from video and express in code.",
+          "role": "evidence",
+          "evidenceGap": "The paper asserts this mechanism and offers no test, such as a frame-rate ablation, that separates timing inference from code expression."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The first-of-its-kind claim is hedged by the authors as 'to our knowledge' and rests on their own related-work survey.",
+    "The 124 pages come from one design showcase and were recorded only for the initial page load, so findings may not generalize to other animation contexts.",
+    "The authors built both the benchmark and the metrics, and metric-to-human correlation is moderate (0.67 to 0.74) on a small annotator pool of five."
+  ]
+}

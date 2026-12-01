@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.36386, OASIS: Static and Dynamic OpenAPI Specification Inference"
+  },
+  "scqa": {
+    "situation": "OpenAPI specifications drive black-box testing, documentation and client generation, but many services lack one or have one that has drifted from the code.",
+    "complication": "Existing generators read only static artifacts and cannot check their claims against the running service, and their output is judged against ground truths that can be wrong.",
+    "question": "Does validating and repairing a source-derived specification against the running service produce a better specification, and how can that be measured without a reliable ground truth?",
+    "answer": "A specification drafted from source code and then validated and repaired against the running service by an LLM agent is more complete and more correct than one generated from source alone."
+  },
+  "governingThought": "A specification drafted from source code and then validated and repaired against the running service by an LLM agent is more complete and more correct than one generated from source alone.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Dynamic probing adds what the source code cannot show.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Static tools cannot check their claims against service replies, so they miss runtime behavior.",
+          "role": "evidence",
+          "support": [
+            "A handler may return a database model without naming its fields, or the framework adds replies that no handler writes.",
+            "Only 20 of the 229 operations of Respector and 16 of the 1015 of LRASGen name any field in a success reply."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Probing and repair raise response coverage over the static draft.",
+          "role": "evidence",
+          "support": [
+            "Field recall rises from 0.738 to 0.980 and status recall from 0.913 to 0.947.",
+            "Field recall rises on 24 services and status recall on 20, with the largest gains on Koel, NodeBB and Akaunting."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The gap to baselines is widest on authentication and fields, which only runtime reveals.",
+          "role": "evidence",
+          "support": [
+            "OASIS has an F1 above 0.94 on both kinds, while the nearest baseline has 0.680 for authentication and 0.883 for fields.",
+            "Authentication is configured in middleware, and response bodies are assembled at runtime."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "OASIS beats the five prior tools it was compared with.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "OASIS has a higher claim F1 than all five baselines and than 52 of the 54 baseline specifications.",
+          "role": "evidence",
+          "support": [
+            "The closest baseline, OOPS, has a claim F1 of 0.827 against 0.957 for OASIS.",
+            "OASIS stays at or above 0.834 on every service, while every baseline drops below 0.14 on at least one."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "OASIS finds more of the real routes and invents fewer.",
+          "role": "evidence",
+          "support": [
+            "OASIS has a higher route recall than every baseline and fewer invented routes.",
+            "The service answers 74% of the invented routes of OASIS against 31% for the baselines."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "OASIS costs less than the LLM baselines that cost the most.",
+          "role": "evidence",
+          "support": [
+            "OASIS costs 43% less than OOPS and 93% less than LRASGen.",
+            "Without NodeBB, OASIS still costs 77% less than LRASGen."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "OASIS is accurate and cheap in absolute terms, even with weak models.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "OASIS finds nearly all routes and nearly all testable claims are true.",
+          "role": "evidence",
+          "support": [
+            "Mean route recall is 0.989 over 30 services, with 19 at 1.000.",
+            "Precision is 0.967 at a tested share of 0.585, and at least 0.941 on every service but Koel."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "OASIS costs about one cent of API cost per route.",
+          "role": "evidence",
+          "support": [
+            "The mean cost of a run over the 30 services is 21.61 USD across 2213 registered routes.",
+            "The median run takes 4.4 minutes per service."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The pipeline holds up with cheap models.",
+          "role": "evidence",
+          "support": [
+            "Across seven low-cost models, route recall stays between 0.916 and 0.978 and precision between 0.802 and 0.939.",
+            "Llama 4 Scout, the weakest model, still reaches a route recall of 0.916 and a precision of 0.802."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The Scorer is a valid way to judge specifications without a ground truth.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The Scorer is wrong on only about 6.4% of its outcomes.",
+          "role": "evidence",
+          "support": [
+            "The human evaluated 1865 outcomes and found the Scorer wrong on 16.4% (306/1865).",
+            "Reweighting the sampled rows gives about 6.4% (660/10,254), with a plausible range of 3.7% to 11.5%."
+          ],
+          "evidenceGap": "The 6.4% figure comes from reweighting small samples, and the raw measured error is 16.4%, with 20.3% on confirmed claims the ground truth is silent on."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Where the Scorer and the ground truth disagree, the Scorer is usually right.",
+          "role": "evidence",
+          "support": [
+            "The human found the ground truth wrong in 107 of 117 disagreements (91.5%).",
+            "Where the two agree, the Scorer was wrong on 3 of 100 sampled outcomes."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "The human labels are reliable.",
+          "role": "evidence",
+          "support": [
+            "A second human re-evaluated a random 5% and agreed on 91 of 95 outcomes, with a Cohen's kappa of 0.89."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The Scorer is the authors' own tool and shares rules with stage 3 of OASIS, so the comparison is partly circular. With human outcomes in place of the Scorer, OASIS still leads 51 of the 54 baseline specifications.",
+    "Precision is measured only over claims a request can decide, a tested share of 0.585 for OASIS, so about 41% of its claims are unverified.",
+    "OASIS documents the service as it runs, so a service defect becomes a specification claim and black-box tests will not flag it.",
+    "Each baseline ran once and only on supported frameworks, and a few hundredths between models may not be a reliable ranking.",
+    "Services and their specifications may be in the models' training data, though the baselines ran on the same model.",
+    "The abstract and conclusion quote the Scorer's error as about 6% or 94% correct, while the raw human-evaluated error is 16.4%."
+  ]
+}

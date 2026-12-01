@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.38455, Brief: an evidence-assessed repair-intent interface for LLM-based program repair."
+  },
+  "scqa": {
+    "situation": "LLM-based program repair agents reason over code, tests and execution feedback, and recent work externalizes pre-repair reasoning as diagnoses or hypotheses.",
+    "complication": "Such guidance is produced and consumed inside one workflow, and it may be unsupported, incomplete or inconsistent before patch generation begins.",
+    "question": "Should repair intent be an explicit, assessed, backend-decoupled interface, and does that improve repair?",
+    "answer": "Externalizing repair intent as an evidence-assessed Repair Plan that any repair backend can consume increases correct repairs without proportional cost."
+  },
+  "governingThought": "Externalizing repair intent as an evidence-assessed Repair Plan that any repair backend can consume increases correct repairs without proportional cost.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Brief increases correct repairs in every backend–model configuration tested.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Correct repairs rise by 117–197 bugs per configuration, a relative gain of 60.9%–333.9%.",
+          "role": "evidence",
+          "support": [
+            "RepairAgent with DeepSeek-V3.2 goes from 66 to 204 correct repairs, and with GPT-6-Luna from 59 to 256.",
+            "ReinFix with DeepSeek-V3.2 goes from 192 to 309 correct repairs, and with GPT-6-Luna from 203 to 327.",
+            "The evaluation covers all 835 bugs from 17 Defects4J projects."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The gains reach hard cases: multi-hunk bugs and bugs the baseline could not patch at all.",
+          "role": "evidence",
+          "support": [
+            "Single-hunk and multi-hunk correct repairs both rise in every configuration. Multi-hunk bugs rise from 5 to 54 with RepairAgent and GPT-6-Luna.",
+            "Brief correctly repairs 86–206 bugs per configuration for which the baseline produced no plausible patch."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The gains are broadly distributed across projects.",
+          "role": "evidence",
+          "support": [
+            "With RepairAgent, correct repairs rise in 16 of 17 projects under DeepSeek-V3.2 (one tie) and in all 17 under GPT-6-Luna.",
+            "No project shows a decrease."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "Brief's Defects4J gains are not much affected by training-data leakage.",
+          "role": "evidence",
+          "support": [
+            "On 41 Java bugs created after DeepSeek-V3.2's release, correct repairs rise from 5 to 8 with RepairAgent and from 13 to 16 with ReinFix."
+          ],
+          "evidenceGap": "The sample is 41 bugs, each backend gains only three correct repairs, and only one model was tested. The authors say this does not rule out other forms of leakage."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The gain comes from structuring evidence into a plan and from assessing it, not from evidence injection alone.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Structuring the same evidence into a Repair Plan beats injecting it raw.",
+          "role": "evidence",
+          "support": [
+            "With RepairAgent and GPT-6-Luna, the baseline gets 59 correct repairs, raw evidence injection 127, and an unchecked Repair Plan 216 (+70.1%)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Assessment and refinement add a further gain over an unchecked plan.",
+          "role": "evidence",
+          "support": [
+            "Correct repairs rise from 216 to 256 (+18.5%).",
+            "Skipping assessment saves only 4.3K output tokens per bug and loses 40 correct repairs.",
+            "Under DeepSeek-V3.2, 126 of 246 accepted plans (51.2%) were accepted only after refinement."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Each evidence source (documentation, code context, failing tests) is needed.",
+          "role": "evidence",
+          "support": [
+            "Removing NL documentation, code context or failing tests cuts correct repairs from 256 to 113, 91 and 82."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The gains do not require proportional resource overhead.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Average per-bug cost falls in three of four configurations.",
+          "role": "evidence",
+          "support": [
+            "Cost falls 60.1% with RepairAgent and GPT-6-Luna ($0.143 to $0.057) and 47.5% with ReinFix and GPT-6-Luna ($0.080 to $0.042).",
+            "RepairAgent with DeepSeek-V3.2 is cost-neutral ($0.075 vs. $0.074), and ReinFix with DeepSeek-V3.2 rises 7.1% ($0.042 to $0.045)."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Repair iterations fall in all four configurations.",
+          "role": "evidence",
+          "support": [
+            "RepairAgent drops from 35.0 to 31.7 and from 39.7 to 34.7 iterations. ReinFix drops from 8.1 to 7.7 and from 8.4 to 7.3."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "A more focused, assessed repair intent explains the efficiency gain.",
+          "role": "evidence",
+          "support": [
+            "Full Brief has the lowest cost, input tokens and iterations of the four ablation configurations."
+          ],
+          "evidenceGap": "The authors call this only a plausible explanation and say their aggregate measurements do not isolate the mechanism or measure wall-clock latency."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "A plan-based interface works across different repair backends without changing them.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The backend only has to accept extra structured context and keeps its own repair procedure.",
+          "role": "evidence",
+          "support": [
+            "Brief improved both RepairAgent and ReinFix, which the authors describe as distinct repair procedures.",
+            "If no plan is accepted within three rounds, the backend falls back to its original inputs and procedure."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Withholding unaccepted plans keeps unsupported guidance away from the backend.",
+          "role": "evidence",
+          "support": [
+            "Under DeepSeek-V3.2, fallback on 589 rejected bugs preserved 45 correct repairs."
+          ],
+          "evidenceGap": "The fallback count shows the backend still repairs some bugs after rejection. The paper does not test whether withheld plans would have misled the backend, so it does not show the gate blocks harmful guidance."
+        }
+      ]
+    }
+  ],
+  "prose": "Externalizing repair intent as an evidence-assessed Repair Plan that any repair backend can consume increases correct repairs without proportional cost. Brief increases correct repairs in every configuration tested. The gain comes from structuring and assessing the plan, not from evidence injection alone. It does not require proportional resource overhead. The interface works across different backends without changing them.",
+  "notes": [
+    "Acceptance depends strongly on the model: 29.5% of plans are accepted under DeepSeek-V3.2 and 97.4% under GPT-6-Luna. Only 31.5% of accepted GPT-6-Luna plans end in a correct repair, so acceptance is not a measure of correctness.",
+    "The synthesizer and assessor use the same LLM and may share blind spots. The ablation in K2 was run on one configuration only (RepairAgent with GPT-6-Luna), and its stages are cumulative, so adjacent differences depend on removal order.",
+    "Each result comes from one run, and the authors note that repeated trials would be needed to quantify run-to-run variance.",
+    "Patch correctness for plausible patches that do not match the developer patch rests on manual inspection.",
+    "The evaluation covers Java bugs from Defects4J only, with two backends and two models. The authors state this does not establish generality to other languages or systems.",
+    "The cost claim in K3 holds in three of four configurations, and the largest savings come from GPT-6-Luna where fallback is rare."
+  ]
+}

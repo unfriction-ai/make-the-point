@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Empirical study of review of agent instruction files (AGENTS.md, CLAUDE.md) in 2,870 GitHub PRs, plus a benchmark of three AI reviewers."
+  },
+  "scqa": {
+    "situation": "Agent instruction files such as AGENTS.md and CLAUDE.md steer coding agents as executable policy written in prose, and they have no compiler or test suite to check them.",
+    "complication": "Review is the only quality gate for these files, yet nobody has studied how it works, and AI reviewers are increasingly filling in for humans.",
+    "question": "Does review of agent instruction files work, and can AI reviewers substitute for human reviewers?",
+    "answer": "Review of agent instruction files is largely broken, and AI reviewers cannot substitute for the human judgment these files need."
+  },
+  "governingThought": "Review of agent instruction files is largely broken, and AI reviewers cannot substitute for the human judgment these files need.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Human review, the only quality gate for these files, is mostly absent or hollow.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Instruction files have no per-change oracle, so review is the only gate.",
+          "role": "reason",
+          "support": [
+            "Natural-language rules have no checkable definition of whether they are true, necessary, current, or safe.",
+            "Prompt and agent evaluation frameworks assess only what an instruction set causes an agent to do over a fixed task suite."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "71.9% of instruction-file changes receive no substantive review.",
+          "role": "evidence",
+          "support": [
+            "Of 2,870 PRs, 721 had no effective review, 949 were reviewed but not on the instruction file, and 394 were relevant but hollow.",
+            "Only 792 PRs (27.6%) drew a substantive review.",
+            "Humans give rubber-stamp approvals in 18.9% of their comments."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "These changes often arrive bundled with other work or as brand-new files, which divides the reviewer's attention.",
+          "role": "reason",
+          "support": [
+            "69.0% of PRs are riders that also change non-instruction files, with a median of 4 other files.",
+            "67.1% of PRs only add instruction content, so there is no prior version to diff against.",
+            "949 PRs drew review on the code but not on the instruction file."
+          ],
+          "evidenceGap": "The paper shows the bundling and the code-only review, but it does not test that bundling or newness causes the missed review."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "In the wild, AI reviewers raise different concerns from humans and miss the judgment-dependent ones.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Humans concentrate on completeness and factual correctness, while AI concentrates on surface structure.",
+          "role": "evidence",
+          "support": [
+            "Completeness is 24.6% of human concerns versus 5.4% of AI concerns.",
+            "Structure and formatting is 19.0% of AI concerns versus 2.8% of human concerns.",
+            "Unwarranted, stale, and hallucinated content is almost only raised by humans."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "AI reviews are more often hollow than human reviews.",
+          "role": "evidence",
+          "support": [
+            "AI comments are substantive 57.4% of the time, against 73.9% for humans.",
+            "39.5% of AI comments are walkthroughs that render no evaluative judgment."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Humans act as the backstop when both review the same file.",
+          "role": "evidence",
+          "support": [
+            "On 139 AI-authored instruction files reviewed by both, the AI missed at least one substantive concern that a human then caught in 109 (78%).",
+            "Humans overrode the AI outright in 13 PRs."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Even dedicated AI agents with full repository context recover almost none of what humans raise.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Three widely used agents recover only 1.3 to 3.9% of validated human concerns.",
+          "role": "evidence",
+          "support": [
+            "OpenCode recovered 75 of 1,912 (3.9%), Claude Code 62 (3.2%), and Codex 25 (1.3%).",
+            "A perfect three-way ensemble would reach 6.9%, and 77.8% of 446 PRs got zero coverage from all three."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The misses fall on the judgment-heavy concerns that cannot be checked against external ground truth.",
+          "role": "evidence",
+          "support": [
+            "Reviewers reached 5 to 7% on stale facts, executable errors, and factual mistakes.",
+            "The Warrant category was a near-total blind spot, with the best agent at 2.2%.",
+            "Hallucinated content was detected 0% of the time, and Triviality concerns were caught once out of 146."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The missed concerns mattered more than the caught ones.",
+          "role": "evidence",
+          "support": [
+            "71% of concerns all three missed were later acted on by the PR author, against 55% of concerns the AI caught."
+          ],
+          "evidenceGap": "Author action was one signal used to validate the gold set, so the high base rate is partly by construction, as the paper admits."
+        },
+        {
+          "id": "K3.4",
+          "claim": "Agents are sometimes confidently wrong rather than silent.",
+          "role": "example",
+          "support": [
+            "OpenCode praised a nonexistent legacy services directory as correct on an Azure SDK PR.",
+            "Codex and Claude both asserted that Java 25 is the latest LTS, though the file was correct.",
+            "Codex recommended the opposite of the author's decisions on a NVIDIA PR."
+          ],
+          "evidenceGap": "Three hand-picked cases illustrate the failure modes, and the paper gives no rate for how often they occur."
+        },
+        {
+          "id": "K3.5",
+          "claim": "The blindness is structural, because the reviewer loads the file under review as its own context.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this as a reading favored over a knowledge-gap account and offers only a few cases. It runs no test that separates the two explanations."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The benchmark measures recall against a human gold set only, so the paper cannot say how many valid concerns the agents raised outside it. Precision is left to future work.",
+    "The corpus is limited to GitHub repositories with more than 100 stars, and each agent was run once, so the paper treats its point estimates as indicative.",
+    "The comparison with higher recall on source code relies on other studies' benchmarks and methods, not on a like-for-like test.",
+    "The paper never tests AI review as an addition to human review, so the claim that AI cannot substitute does not settle whether it helps alongside humans.",
+    "The gold set is reported as 1,962 concerns in places and 1,912 in the benchmark scoring, a gap explained by the 22 PRs that could not be reconstructed."
+  ]
+}

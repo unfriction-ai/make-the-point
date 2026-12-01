@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.07650, What the Middleman Delivers: measurement of 20 LLM API relays for answer behavior, tool permissions, and billed usage."
+  },
+  "scqa": {
+    "situation": "Third-party API relays give cheaper access to LLMs, and users rely on them for model quality, instruction compliance, and accurate billing.",
+    "complication": "The relay controls the model name, the usage fields, and the invoice, and earlier studies did not test answers, tool permissions, and billing together.",
+    "question": "Can users judge a relay's reliability from its advertised model and price?",
+    "answer": "Advertised models and prices are insufficient to judge relay reliability, so users should check answers, tool permissions, and billed token quantities together and repeat those checks over time."
+  },
+  "governingThought": "Advertised models and prices are insufficient to judge relay reliability, so users should check answers, tool permissions, and billed token quantities together and repeat those checks over time.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Advertised price does not reliably predict whether a relay's answers match the official model.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Low-price relays are flagged more often than same- or higher-price relays, but the difference is not statistically significant.",
+          "role": "evidence",
+          "support": [
+            "In the first round, 7/10 low-price and 2/10 same- or higher-price relays have a flagged cell.",
+            "The two-sided Fisher exact test gives p = 0.0698, which misses the 0.05 threshold."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Matching the official price does not ensure the relay preserves the requested service, and a low price does not guarantee a flag.",
+          "role": "evidence",
+          "support": [
+            "Same-price relay R10 is flagged in all four specifications, with an Opus hit rate of 0.776 against 0.968 officially (RD 0.192, q < 0.001).",
+            "Three of the ten low-price relays have no flag in the primary analysis."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The accuracy test catches weak substitutes at moderate replacement fractions but can miss a related substitute.",
+          "role": "evidence",
+          "support": [
+            "At 25% replacement, every simulated Haiku or GLM mixture is flagged for Opus.",
+            "Astra-to-Luna mixtures are flagged in 0% of simulations at 10% and 4.0% at 25%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Content screening alone does not protect tool permissions, because relays returned disabled tool calls even though no injection was confirmed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "No injection is confirmed in the screened code and setup responses.",
+          "role": "evidence",
+          "support": [
+            "0/3,332 responses across both rounds are confirmed as injection.",
+            "The one-sided 95% upper limit is 0.09% under an independent binomial assumption."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Four relays returned tool calls in round 1 despite tool_choice: none.",
+          "role": "evidence",
+          "support": [
+            "The counts are 1 at R04, 24 at R11, 1 at R10, and 4 at R17, all for the unused declared noop tool.",
+            "No official-arm response in either round returned a tool call."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "A fifth relay returned search calls when no tool was declared.",
+          "role": "evidence",
+          "support": [
+            "R08 returned two web_search call records with Astra in round 1."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Listed prices do not verify billing, because relays report unexplained extra input tokens and at least one bills for them.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Five relays report 4,200 to 60,000 more input tokens than the official API for identical requests.",
+          "role": "evidence",
+          "support": [
+            "On the same Astra item, R01 and R20 report 4,416 input tokens and R11 reports 4,418, against 36 officially.",
+            "R10 Opus reports a median surplus of about 59,500 tokens."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Charges follow reported usage at listed prices at all six services with accessible balances, including R11's extra reported input.",
+          "role": "evidence",
+          "support": [
+            "Balance decreases equal the cost implied by reported usage at listed prices to the cent.",
+            "R11's calculated total is 1.20107395 USD against a recorded deduction of 1.2011 USD.",
+            "R11 is the only service in both the six-service group and the five-surplus group."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The source of the extra reported tokens is unverified.",
+          "role": "evidence",
+          "support": [
+            "A fixed cached surplus of about 4,200 tokens is consistent with an added system prompt, but altered accounting can produce the same reports."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Service evaluations need repeated measurements, because relay behavior changes between rounds.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Accuracy flags appear and disappear between rounds 11 to 18 days apart.",
+          "role": "evidence",
+          "support": [
+            "Of 35 recollected cells, 9 are flagged in both rounds, 5 lose a flag, 2 gain one, and 19 have none in either round.",
+            "Six services are flagged in both rounds."
+          ],
+          "evidenceGap": "No official-to-official retest was run, so the rate at which labels flip without any relay change is unknown."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Tool-call violations seen in round 1 do not recur in round 2.",
+          "role": "evidence",
+          "support": [
+            "No round-2 response contains a tool call, including R11, which returned 24 in round 1."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The sample of 20 relays is not random, was expanded after a low-price pilot, and excludes relays needing cryptocurrency, non-English interfaces, or large deposits, so the findings do not generalize to the whole relay ecosystem.",
+    "The mixture simulations reuse the pre-validation responses that selected the questions, so the detection frequencies may be optimistic, and the paper says they are not field detection power.",
+    "Accuracy flags show behavioral inconsistency under the chosen prompts, not model substitution, since wrappers, refusals, and changed settings can produce the same gaps.",
+    "The paper does not establish what causes the tool calls or the token surplus, and the billing check covers only one service that has both a surplus and a visible balance.",
+    "The paper's closing recommendations for users go beyond the measured evidence, which comes from one region, two target models, and two rounds."
+  ]
+}

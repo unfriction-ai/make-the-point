@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.01265, pilot study of Boundary Contracts for coding agents in software maintenance."
+  },
+  "scqa": {
+    "situation": "Coding agents increasingly modify whole repositories, and retrieval and context tools tell them which artifacts are relevant.",
+    "complication": "Relevance does not say which artifacts the agent may edit, must edit, should only inspect, or must leave alone.",
+    "question": "Is making task-specific artifact roles explicit worth pursuing as a way to bound coding-agent autonomy?",
+    "answer": "Explicit Boundary Contracts that assign operational roles to artifacts are worth investigating, because a 40-task pilot shows better edit selection and patch outcomes, with signs the effect goes beyond file localization, though the evidence is preliminary."
+  },
+  "governingThought": "Explicit Boundary Contracts that assign operational roles to artifacts are worth investigating, because a 40-task pilot shows better edit selection and patch outcomes, with signs the effect goes beyond file localization, though the evidence is preliminary.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Relevance does not determine operational role, so agents need an explicit representation of artifact roles.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "An artifact can be relevant yet inappropriate to edit, or unmentioned yet required.",
+          "role": "reason",
+          "support": [
+            "A controller may need inspecting to understand a route while the route must stay unchanged.",
+            "A regression test may not be named in the request but still need modification."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Existing mechanisms such as retrieval, localization, impact analysis, traceability and planning do not specify permission and obligation per artifact.",
+          "role": "reason",
+          "support": [
+            "The paper reports that repository context files such as AGENTS.md do not generally improve task success and can raise inference cost."
+          ],
+          "evidenceGap": "Only the context-file result is cited as evidence. The claim that the other mechanisms lack role information is argued conceptually, with no comparison against them."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "In the pilot, the boundary-informed agent selected edits more accurately and produced better patches than the baseline.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Edit-scope selection improved.",
+          "role": "evidence",
+          "support": [
+            "Macro selection F1 rose from 0.440 to 0.682 and micro F1 from 0.438 to 0.726.",
+            "Omitted expected edits fell from 62 to 34 and extra edits from 56 to 22."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Patch outcomes improved.",
+          "role": "evidence",
+          "support": [
+            "Required-behavior coverage rose from 0.429 to 0.673 and blocking defects fell from 52 to 26.",
+            "Required tests satisfied rose from 11/40 to 26/40 and strictly acceptable patches from 9/40 to 18/40."
+          ],
+          "evidenceGap": "Patches were judged from predefined records with an LLM-drafted, single-evaluator-checked coding, and the repository test suite was not run, so the outcomes do not show runtime correctness."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The gains may not be explained by file localization alone.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Differences persisted among the 21 tasks where both conditions modified at least one identical file.",
+          "role": "evidence",
+          "support": [
+            "Macro selection F1 rose from 0.652 to 0.786 and extra edits fell from 29 to 9.",
+            "Blocking defects fell from 19 to 11 and strictly acceptable patches rose from 7/21 to 11/21."
+          ],
+          "evidenceGap": "The subset does not control localization, since the conditions may still inspect different files or choose different companion artifacts. The authors themselves say it is not a clean causal separation."
+        },
+        {
+          "id": "K3.2",
+          "claim": "The drop in extra edits suggests roles shape how broadly the agent edits after reaching relevant files, not only where it searches.",
+          "role": "reason",
+          "evidenceGap": "This is the authors' interpretation of the extra-edit counts. No ablation or identical-context comparison tests it."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The pilot is limited, so it motivates further research rather than establishing effectiveness.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The study design limits what can be concluded.",
+          "role": "evidence",
+          "support": [
+            "It used one enterprise repository, 40 tasks, one Codex-based agent configuration, and one run per condition.",
+            "It had no double coding or inter-rater analysis, and it did not isolate the four roles or measure boundary-generation accuracy."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Boundaries add a new dependency and open design questions.",
+          "role": "evidence",
+          "support": [
+            "Some boundary-informed runs still failed when the boundary was too narrow or missed a companion artifact.",
+            "Open questions are how to generate boundaries, how much error agents tolerate, whether agents may revise them, whether they should be enforced, and whether the need generalizes."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper explicitly claims only initial evidence and a research agenda, so the governing thought is hedged to match.",
+    "Treatment bundles candidate maintenance units with artifact roles, so benefit from roles cannot be separated from benefit from added structured retrieval."
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.06132, Zhao Zeming, Growing One's AI Tools: A Paradigm of Practice-Grown Tools (full paper)."
+  },
+  "scqa": {
+    "situation": "Professionals have long used software built by others, but conversational code generation now lets non-programmers build and keep growing their own tools.",
+    "complication": "It is unclear whether such growth can be sustained under production conditions, generalizes into a recognizable pattern, and what it demands of institutions that train and certify practitioners.",
+    "question": "Can one interpreter's grown tool be named a paradigm, and what follows for assessing practitioners?",
+    "answer": "Practice-grown tools, which a domain expert originates, specifies, judges and maintains with AI doing the implementation, form a candidate paradigm that should lead professions to assess the practitioner together with their tools."
+  },
+  "governingThought": "Practice-grown tools, which a domain expert originates, specifies, judges and maintains with AI doing the implementation, form a candidate paradigm that should lead professions to assess the practitioner together with their tools.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A single interpreter's eight-week growth record shows a tool that tracked real practice and held up under load.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Capabilities were deployed on the day their need appeared.",
+          "role": "evidence",
+          "support": [
+            "Subtitle upgrades were released on the day of the four-session conference.",
+            "Language identification was added by three commits on the day of the six-language relay forum."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A same-afternoon strategy change cut median end-to-end delay by over a third.",
+          "role": "evidence",
+          "support": [
+            "A punctuation-based splitting strategy deployed on October 21 afternoon brought the 15-second cap share from 41.8% to 23.0%.",
+            "Median end-to-end delay went from 2,461 ms to 1,548 ms, and the share of utterances within 2 s from 34.5% to 78.1%."
+          ],
+          "evidenceGap": "The morning and afternoon are different sessions, so a before-and-after comparison cannot separate the strategy change from differences in speech density or content."
+        },
+        {
+          "id": "K1.3",
+          "claim": "The tool passed a three-day, high-density forum without needing a single change, which marks the point where an experiment became infrastructure.",
+          "role": "evidence",
+          "support": [
+            "The October 13 to 15 forum triggered no changes and yielded 5,484 utterances."
+          ],
+          "evidenceGap": "That 'experiment becomes infrastructure' is the author's own reading of the absence of changes. No reliability measure such as failure rate is reported."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The paradigm is defined by four properties.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The expert shifts from using tools to growing them, leading the whole cycle in judgment while AI implements.",
+          "role": "reason",
+          "support": [
+            "The paper contrasts this with purchased and customized tools in Table 1.",
+            "The paper offers an emerging skeleton-and-foliage division of labor, with the expert designing the skeleton and AI growing the foliage."
+          ],
+          "evidenceGap": "The skeleton-and-foliage division is asserted as an emerging ideal. The case does not measure which parts the practitioner designed and which the AI generated."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Tool and practice co-evolve through recurring cycles of breakdown and repair.",
+          "role": "reason",
+          "support": [
+            "Table 2 reads each growth-record row as a breakdown and repair episode.",
+            "The v0.4.0 tag was placed on a repair commit for a failure seen at a real event."
+          ],
+          "evidenceGap": "The paradigm's vocabulary was stated before the evidence, and the record is read through it. Mapping every row to breakdown and repair is an interpretation, not an independent test."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Computation is bounded and local by design.",
+          "role": "reason",
+          "support": [
+            "All speech recognition and language models run on the practitioner's own portable hardware with no network dependence.",
+            "A change of machine became the occasion for a full re-architecture."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Assessment of practitioners that strips away the tools measures a construct practice has left behind.",
+          "role": "reason",
+          "evidenceGap": "This is stated as a corollary of the other properties. The paper gives no evidence that current assessments are invalid or that tool-inclusive ones do better."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Assessment should follow the practitioner together with the tools at hand, through three propositions.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Tool-making literacy should succeed tool proficiency as the competence to certify.",
+          "role": "reason",
+          "support": [
+            "The practiced triad of specifying, judging and accepting is documented in the founding study.",
+            "An auditable version history is argued to be stronger evidence of literacy than self-report or demonstration."
+          ],
+          "evidenceGap": "The claim that a growth record outweighs self-report or demonstration is asserted. The paper compares no assessment methods."
+        },
+        {
+          "id": "K3.2",
+          "claim": "The unit of assessment should be the practitioner together with the tools actually at hand.",
+          "role": "reason",
+          "support": [
+            "Interpreting measures such as ear-voice span and criterion-referenced accuracy scoring already exist, and the latter was built for human and machine working together.",
+            "Language professions assess unaided performance inside a practice that is now aided."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "A compute-standardized format, in which candidates create tools on identical hardware under identical task conditions, can certify tool creation fairly.",
+          "role": "reason",
+          "support": [
+            "Aviation type ratings, robotic-surgery curricula and competition aeromodeling with equal equipment are offered as analogues."
+          ],
+          "evidenceGap": "Analogies from other fields are the only support. The paper calls it a design hypothesis and reports no trial of the format."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The paradigm should be treated as a candidate with declared boundaries, not a settled fact.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "It is expected to apply where knowledge is dense and tacit, tools leave gaps, consumer-range portable computation suffices, and code generation has lowered the barrier.",
+          "role": "reason",
+          "evidenceGap": "These conditions are stated as expectations. The evidence is one case and a partial replication, so none of them was tested."
+        },
+        {
+          "id": "K4.2",
+          "claim": "The evidence is one case with structural limits.",
+          "role": "evidence",
+          "support": [
+            "The evidence is one expert in one domain and one language market.",
+            "The author is developer, user and analyst at once.",
+            "Telemetry covers the tool alone, so aided performance is unmeasured.",
+            "A second tool for written translation is an early partial replication."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper states the paradigm ahead of its evidence and reads the record through its vocabulary, which risks circularity.",
+    "Hardware changed during the record, and the paper avoids cross-generation speed comparisons. The same-afternoon delay result is nonetheless a before-and-after comparison across two different sessions.",
+    "The key line mixes evidence for the paradigm (K1), the paradigm's definition (K2), the assessment proposals (K3) and the limits (K4), because the paper itself has all four contributions."
+  ]
+}

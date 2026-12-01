@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "CLEW paper (arXiv 2611.19448): agentic log-guided root-cause code localization, evaluated on the LogLoc benchmark."},
+  "scqa": {
+    "situation": "Developers investigating production failures often have only an issue description, runtime logs and a source snapshot, with no reproducible failure or test coverage.",
+    "complication": "Log evidence is noisy and incomplete, and the code that reports a symptom is often not the code that contains the defect.",
+    "question": "Can anchoring logs to code and tracing backward with an LLM agent localize root-cause functions effectively, efficiently and robustly?",
+    "answer": "CLEW, which anchors logs to code and traces backward with an LLM agent, localizes root-cause functions as well as or better than three baselines at a fraction of LocAgent's time, but the evidence credits the agent rather than the anchoring for its accuracy."
+  },
+  "governingThought": "CLEW, which anchors logs to code and traces backward with an LLM agent, localizes root-cause functions as well as or better than three baselines at a fraction of LocAgent's time, but the evidence credits the agent rather than the anchoring for its accuracy.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "CLEW localizes root-cause functions at least as accurately as the baselines.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "On LogLoc-Issues CLEW has the highest observed Acc@1.", "role": "evidence", "support": ["CLEW reaches 77.3% Acc@1 against 72.0% for LocAgent, 70.0% for Agentless and 60.7% for Base.", "The difference is significant against Base but not against LocAgent or Agentless."]},
+        {"id": "K1.2", "claim": "On LogLoc-Airflow CLEW matches the leading baselines.", "role": "evidence", "support": ["CLEW, LocAgent and Agentless each rank the mutated function first in 41 of 42 cases (97.6% Acc@1), while Base reaches 31.0%."]},
+        {"id": "K1.3", "claim": "CLEW is less strong where logs give little guidance.", "role": "rebuttal", "support": ["CLEW's Recall@5 on LogLoc-Issues is 73.2% versus 75.6% for LocAgent.", "Where no path to the fix location was found within eight hops, CLEW reaches 64.5% Acc@1 and LocAgent 71.0%."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "CLEW is much faster than LocAgent at similar inference cost.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Wall-clock time per case is about 73% lower than LocAgent's.", "role": "evidence", "support": ["Averaged over all 192 cases, CLEW takes 60 s per case against 219 s for LocAgent."]},
+        {"id": "K2.2", "claim": "Average inference cost is similar to LocAgent's.", "role": "evidence", "support": ["CLEW costs $0.157 per case against $0.154 for LocAgent, though it costs more on LogLoc-Issues and less on LogLoc-Airflow."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "CLEW's results hold up under degraded logs, other seeds and another base model.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "No aggregate degradation appears under noisy or incomplete log evidence.", "role": "evidence", "support": ["Under Noise Acc@1 moves from 78.6% to 80.2%, and under Incomplete it stays at 72.6%.", "The 95% confidence intervals of the Acc@1 changes, [-1.5, 4.6] and [-5.3, 6.2] points, include negative values."]},
+        {"id": "K3.2", "claim": "Results are stable across seeds and base models.", "role": "evidence", "support": ["A second seed shifts Acc@1 by 1.3 points on LogLoc-Issues and 2.4 on LogLoc-Airflow.", "Gemini 4 Argon gives 76.0% and 92.9% Acc@1 against 77.3% and 97.6% for GPT-6.1 Sol."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The code-tracing agent drives the accuracy, while log anchoring mainly adds traceability.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Removing the agent sharply reduces accuracy.", "role": "evidence", "support": ["The anchor floor, which has no agent, gets 20.0% Acc@1 on LogLoc-Issues and 4.8% on LogLoc-Airflow against CLEW's 77.3% and 97.6%."]},
+        {"id": "K4.2", "claim": "Removing structured anchoring changes accuracy only slightly.", "role": "evidence", "support": ["Without structured anchoring Acc@1 is 75.3% on LogLoc-Issues and 92.9% on LogLoc-Airflow, and neither gap to CLEW is significant."]},
+        {"id": "K4.3", "claim": "CLEW's explanations link log events to code in a structurally grounded way.", "role": "evidence", "support": ["86.0% of paths on LogLoc-Issues and 100% on LogLoc-Airflow start at an anchored function.", "71.8% and 92.4% of consecutive function pairs are linked within two code-graph hops."], "evidenceGap": "The checks are structural only. The paper says they do not show that the mechanisms are causally correct."},
+        {"id": "K4.4", "claim": "The linked log events may give engineers concrete leads for triage.", "role": "evidence", "evidenceGap": "No study of engineers or investigation effort is reported, and the paper says the links are not shown to reduce effort."}
+      ]
+    }
+  ],
+  "notes": [
+    "LogLoc-Issues reference locations are functions touched by the fix, which are proxies and not confirmed root causes.",
+    "LogLoc-Airflow uses injected faults and author-written symptom descriptions, so its near-ceiling results may reflect an easier task.",
+    "The paper's own comparison for Airflow anchoring also changes evidence selection, so it cannot isolate anchoring.",
+    "All results rest on one benchmark built by the authors and on two base models."
+  ]
+}

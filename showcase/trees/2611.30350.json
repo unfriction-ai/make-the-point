@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "RepoClean paper (arXiv 2611.30350): a benchmark of 200 repository-level obsolete code cleanup tasks."},
+  "scqa": {
+    "situation": "Coding agents perform repository-level development tasks, and software evolution leaves repositories with dead, redundant or conflicting historical code.",
+    "complication": "Existing benchmarks cover feature development, repository evolution, refactoring and single-file deletion, so repository-level cleanup is not evaluated in isolation.",
+    "question": "Can coding agents autonomously identify and remove obsolete historical code across a repository while preserving required functionality?",
+    "answer": "RepoClean shows that current coding agents are unreliable at autonomous repository-level obsolete code cleanup: the best of seven models resolves only 23% of 200 tasks."
+  },
+  "governingThought": "RepoClean shows that current coding agents are unreliable at autonomous repository-level obsolete code cleanup: the best of seven models resolves only 23% of 200 tasks.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Repository-level cleanup is a distinct capability that existing benchmarks do not isolate.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Prior benchmarks mix deletion with additions or limit it to a narrow scope.",
+          "role": "evidence",
+          "support": [
+            "Feature and release-evolution benchmarks require additions, replacements and deletions, so overall success does not isolate cleanup.",
+            "Refactoring and smell benchmarks assess structural improvements, and CanItDelete evaluates deletion within a specified file."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "RepoClean builds verifiable deletion-only tasks automatically from real repository histories.",
+          "role": "evidence",
+          "support": [
+            "Deleted historical code is reinserted into newer versions with current implementations intact.",
+            "A candidate is kept only if at least one previously passing test file fails, and the gold patch deletes the inserted code.",
+            "The result is 200 tasks from 34 Python repositories."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Even the strongest models resolve few cleanup tasks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Resolution rates are low across all seven models.",
+          "role": "evidence",
+          "support": [
+            "GPT-6 Astra resolves 23.0% on the full set and 20% on Lite at best.",
+            "Qwen3.6-35B-A3B resolves 1.0%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Making deletions, even with high coverage, does not guarantee resolution.",
+          "role": "evidence",
+          "support": [
+            "Of 1,201 unresolved runs, only 2.1% have no deleted lines, and 12.4% reach at least 90% deletion coverage."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Larger cleanups are harder.",
+          "role": "evidence",
+          "support": [
+            "GPT-6 Astra's resolution rate declines overall as gold patches delete more lines or modify more files."
+          ],
+          "evidenceGap": "The evidence is a trend for one model shown in a figure, with no statistic or comparison across models."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Agents remove less obsolete code unless cleanup is explicitly requested.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Replacing the cleanup instruction with a general repair request sharply lowers deletion coverage.",
+          "role": "evidence",
+          "support": [
+            "Coverage drops 28.2 to 37.1 percentage points for three models on the 40-task Lite set, while Recovery changes comparatively little."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Agents struggle to preserve required functionality while cleaning up.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Every model causes regressions.",
+          "role": "evidence",
+          "support": [
+            "All seven models make previously passing test files fail, in 115 runs.",
+            "72 of those 115 runs also fix at least one initially failing file."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Agents misjudge what to keep or delete, and their self-tests can reinforce the errors.",
+          "role": "example",
+          "support": [
+            "In a Jedi task, DeepSeek keeps an obsolete method and adds a restoring method instead of removing it.",
+            "In an explainshell task, Kimi deletes a required method and writes a self-test that only checks its absence, so it passes while a validation test fails."
+          ],
+          "evidenceGap": "Two hand-picked cases illustrate the pattern but do not show how often it occurs."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Locating the obsolete files is not enough to make cleanup reliable.",
+          "role": "evidence",
+          "support": [
+            "With file-location hints, GPT-6.1 Sol rises from 15.0% to 27.5% Resolved, but DeepSeek's Resolved falls from 20.0% to 17.5% despite higher Recovery and Coverage."
+          ],
+          "evidenceGap": "The hint effect is uneven across three models on 40 tasks, and the paper does not test the claimed need for dependency reasoning."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper states the title claim of a gap in autonomous maintenance, but compares no human or non-agent baseline for cleanup.",
+    "Because tasks are synthetic reinsertions of deleted code, they may not match how obsolete code arises in practice.",
+    "The Limitations section says passing tests does not guarantee correctness in untested paths, and the benchmark covers only Python."
+  ]
+}

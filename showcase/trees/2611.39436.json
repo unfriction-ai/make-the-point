@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.39436, Solution or Skeleton? Distributional Alignment and Mode Switching in Code Language Models"
+  },
+  "scqa": {
+    "situation": "Code language models are evaluated by completing a function from its signature and docstring, but the same text also opens exercise skeletons whose body is a placeholder.",
+    "complication": "Models often write a deferral opener such as # Your code here instead of code, and fail.",
+    "question": "What makes code LMs choose a skeleton over a solution, and what can be done about it?",
+    "answer": "Code LMs write deferral openers like # Your code here when the surrounding document looks like an exercise skeleton: they copy neighbouring stubs and read file-level text as a genre cue, at the rate real files do, and targeted representation-level interventions can curb this better than coarse comment bans."
+  },
+  "governingThought": "Code LMs write deferral openers like # Your code here when the surrounding document looks like an exercise skeleton: they copy neighbouring stubs and read file-level text as a genre cue, at the rate real files do, and targeted representation-level interventions can curb this better than coarse comment bans.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The surrounding document sets the solution-or-skeleton decision.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A neighbouring function is copied, stub form included.",
+          "role": "evidence",
+          "support": [
+            "One function above the task moves deferral by at least 50 pp on every one of 21 comparable models (median +95.7 pp).",
+            "The target's first line is the neighbour's first body line on a median of 93-98% of tasks for every stub form; a different deferral form appears on a median of 0.0-0.2%."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "With nothing to copy, file-level text acts as a genre cue.",
+          "role": "evidence",
+          "support": [
+            "Exercise-style headers raise deferral over reference-style headers on 23 of 23 comparable models (median +37.6 pp).",
+            "Changing one role word in a course path raises deferral by a median of +16.6 pp, significant on each of the 23 models."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The effect is not mainly task difficulty.",
+          "role": "evidence",
+          "support": [
+            "Within Coder-1.5B, Coder-7B and DS-1.3B, competence explains 8-15% of the variance in placeholder propensity, while four surface features of the prompt explain 33-47%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The behaviour matches real files, and misfires on them.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Models defer after a skeleton neighbour about as often as real files do.",
+          "role": "evidence",
+          "support": [
+            "With a skeleton above, the median model defers or leaves the body empty on 34.5% of functions, against a real skeleton rate of 34.3%.",
+            "In the-stack-smol, a documented function is a skeleton 12.6% of the time when its file contains another skeleton and 0.4% otherwise."
+          ],
+          "evidenceGap": "The paper notes that 40.6% of model first lines equal the real one, so the calibration may partly be recall of training data rather than learned file statistics."
+        },
+        {
+          "id": "K2.2",
+          "claim": "The same cue raises false deferral on functions whose real body is code.",
+          "role": "evidence",
+          "support": [
+            "When the real body is code, a skeleton above raises false deferral from 0.5% to 7.1%, positive on all 21 comparable models.",
+            "A skeleton further down the same file, outside the prompt, leaves it at 0.9%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The default prompt carries a real cost in common settings.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Placeholder openers are common under the plain HumanEval prompt.",
+          "role": "evidence",
+          "support": [
+            "11 of 21 pre-registered artefact-free models from 7 families open at least 10% of bodies with a placeholder, from GrammarCoder-1.5B (79.9%) down to Qwen2.5-Coder-3B (10.4%).",
+            "On MultiPL-E Java, CodeGemma-2B opens 66.5% of bodies with a // placeholder."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Placeholder openers cost accuracy, with gains concentrated on a few models.",
+          "role": "evidence",
+          "support": [
+            "On Coder-1.5B, banning only placeholder openers gains +7.3 pp (14 rescues, 2 breaks), concentrated on the 57 tasks whose default body opens with a placeholder (+21.1 pp).",
+            "Gains are smaller and not significant on Coder-7B (+1.8 pp) and DS-1.3B (+2.4 pp)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Inside the model, a late comment-or-code decision is reached by two cues entering at different depths.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The comment-or-code decision is made late in the network.",
+          "role": "evidence",
+          "support": [
+            "The logit lens shows comment-opener mass near zero through mid layers and a surge in the last third (Coder-1.5B layers 19-22).",
+            "A linear probe at statement starts separates comment from code at AUC of about 0.99 in late layers."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The header and the neighbour enter at different depths.",
+          "role": "evidence",
+          "support": [
+            "In attention knock-out, the header effect loads on the first half (0.78, 0.87, 0.77) and the neighbour effect on the second (0.92, 0.55, 0.83), with interaction intervals excluding 0 on all three models."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "The neighbour is copied through a specific but distributed set of heads that are mostly not induction heads.",
+          "role": "evidence",
+          "support": [
+            "Knocking out the 16 heads with the most attention to the neighbour body removes 0.58, 0.28 and 0.39 of the copy gap; layer-matched random sets remove at most 0.04.",
+            "Induction heads carry 13%, 7% and 8% of the positive single-head effect."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Targeted representation-level interventions outperform coarse comment bans where useful comments make bans brittle.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "On instruction-tuned HumanEval, gated steering beats a coarse comment ban.",
+          "role": "evidence",
+          "support": [
+            "Whitespace-gated steering beats the coarse ban by 8.5 pp on Coder-1.5B-IT (24/10, p=0.024); latent steering beats it by 5.5 pp on Qwen3-8B-IT (10/1, p=0.012).",
+            "Latent steering's +5.5 pp change from allow is marginal (p=0.093), because ban trades 13 rescues for 13 breaks."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Probe and document gates provide targeted alternatives in complex-code and skeleton contexts.",
+          "role": "evidence",
+          "support": [
+            "On BigCodeBench, coarse ban changes Coder-1.5B pass@1 by -2.0 pp while probe gating changes it by +1.4 pp.",
+            "Document gating adds +7.9 and +10.4 pp to a first-token deferral ban in two targeted shell settings."
+          ],
+          "evidenceGap": "The paper states the BigCodeBench advantages are not significant, and the document-gated gains are specific to two model-shell settings with no reliable increment elsewhere."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The ban gain depends on a few models: a preregistered mixed model gives beta=+0.22 (p=3e-5) over 21 models, but dropping GrammarCoder as well leaves beta=+0.08 (p=0.17).",
+    "A neighbour is not an evaluation fix: across 505 default-deferral tasks a finished neighbour rescues 78 tasks and placeholder ban rescues 67, but breaks 246 non-deferring tasks.",
+    "The effect is specific to completion-style prompts and disappears under a chat template with free answers.",
+    "The tree omits the fill-in-the-middle results, the docstring-style cue and the register lock-in findings, which the paper treats as secondary."
+  ]
+}

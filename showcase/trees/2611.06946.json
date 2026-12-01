@@ -1,0 +1,31 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.06946, Beyond the Agent Harness: boundary criteria for software-factory orchestration"},
+"scqa":{
+"situation":"Several systems add a layer above the coding-agent harness that organises many agent runs into continuous delivery.",
+"complication":"Sources use the same words differently, and none gives a rule for assigning a mechanism or a failure to a layer.",
+"question":"How can a mechanism or failure be assigned to a layer, and does the rule hold up?",
+"answer":"Boundary criteria built on an operational definition of a run, plus a three-field incident coding, let coders assign mechanisms and failures to layers consistently, but the evidence is preliminary and does not show accuracy or usefulness."},
+"governingThought":"Boundary criteria built on an operational definition of a run, plus a three-field incident coding, let coders assign mechanisms and failures to layers consistently, but the evidence is preliminary and does not show accuracy or usefulness.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"The existence of a layer above the agent harness is established, but the boundary is undefined.","role":"reason","children":[
+ {"id":"K1.1","claim":"Recent systems already implement such a layer.","role":"evidence","support":["Harness-of-Harness, a contract-driven meta-engineering harness, Omnigent and Proof-or-Stop each add a layer above existing harnesses."]},
+ {"id":"K1.2","claim":"Existing usages place the boundary differently and give no rule for assigning a mechanism to a layer.","role":"evidence","support":["Li et al. place cross-run persistence inside the harness, de Macedo treats an orchestrator as outside it, and Sengupta et al. call the whole production system a harness."]}]},
+{"id":"K2","claim":"The criteria assign mechanisms and failures by run scope, with separate treatment of origin, control gap and fix.","role":"reason","children":[
+ {"id":"K2.1","claim":"A run is one agent-harness session, and mechanisms are assigned by order of tests: infrastructure, domain, cross-run, single-run, model.","role":"evidence","support":["Single-run mechanisms are agent harness, cross-run ones factory harness, domain-changing ones domain layer, with residual tests for plant and model."]},
+ {"id":"K2.2","claim":"Incidents are coded on three separate fields, and environmental causes need positive evidence.","role":"evidence","support":["The fields are DEFECT_ORIGIN, CONTROL_GAP and FIX_LAYER; a missing gate is a control gap and does not move the origin."]}]},
+{"id":"K3","claim":"Two model coders of the same family applied the frozen criteria consistently to held-out units.","role":"reason","children":[
+ {"id":"K3.1","claim":"Agreement was high on mechanism layers and incident fields.","role":"evidence","support":["Coders agreed on all 26 mechanism layers and on 18-19 of 20 incident fields (kappa 0.86-0.93) across 46 held-out units."]},
+ {"id":"K3.2","claim":"Much of the agreement reflects recording insufficient information.","role":"evidence","support":["Both coders recorded the incident as undetermined or unrecorded in 8-13 of 20 cases per field, and each flagged half of all units as ambiguous, mostly for missing information."]}]},
+{"id":"K4","claim":"The evidence is preliminary: the check shows consistency, not accuracy or usefulness.","role":"reason","children":[
+ {"id":"K4.1","claim":"The held-out check exposed conflicts in the frozen rules, and the revision agreed less.","role":"evidence","support":["Version 1.1 separates mechanism classification from incident attribution; in a sensitivity re-coding it reached kappa 0.78-0.93, and it has not been validated on new material."]},
+ {"id":"K4.2","claim":"Coders were same-family models, so their agreement does not estimate human agreement.","role":"evidence","support":["The authors state errors may be correlated, descriptions came from one unchecked extraction agent, and human coders have not been tested."]},
+ {"id":"K4.3","claim":"The single-operator case evidence is small, unblinded and mostly author-reported.","role":"evidence","support":["Designer, operator and evaluator are one person; E1 has 48 runs over 12 cases; the platform history covers about four weeks; only the E1 numbers were recomputed from per-run data."]},
+ {"id":"K4.4","claim":"Whether the coding improves repair decisions and generalises beyond one operator's six projects is open.","role":"evidence","evidenceGap":"The paper names these as next studies and reports no data on repair decisions or other deployments."}]},
+{"id":"K5","claim":"A separate factory layer matters because it plausibly needs different design and evaluation.","role":"reason","children":[
+ {"id":"K5.1","claim":"Switching the execution backend within one agent family produced no observed functional difference.","role":"evidence","support":["Write-task acceptance was 10/10 on both sides and structured results 24/24 on both sides, over 48 runs."],"evidenceGap":"It is a backend switch within one family, uses repeats of 12 cases and is unblinded, so it does not show harness comparisons ignore the outer layer."},
+ {"id":"K5.2","claim":"Evaluations of agent harnesses that ignore the factory layer may misattribute effects.","role":"evidence","evidenceGap":"This is hypothesis H1, stated conditionally; the paper reports no test of it."}]}
+],
+"notes":["The seven hypotheses H1-H7 are proposed, not tested, and the paper says case evidence is preliminary.","K5 is the paper's motivation for naming the layer separately; it is weaker than K1-K4 and sits beside them as a distinct kind of reason."]
+}

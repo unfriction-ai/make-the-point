@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "LIBRA paper: induces executable tool libraries via sandbox counterfactual tests to improve tool retrieval."},
+  "scqa": {
+    "situation": "LLM agents retrieve tools from large catalogs, and most retrievers rank each tool independently by similarity to the request.",
+    "complication": "Requests omit prerequisites such as authentication, identifier lookup, state setup and format conversion, and existing dependency-aware methods need annotations, trajectories or training, or accept untested metadata-inferred relations.",
+    "question": "How can reusable knowledge of tool composition be built before user queries or usage histories exist?",
+    "answer": "Induce an executable tool library ahead of time by testing LLM-proposed tool compositions with counterfactual sandbox runs, then propagate the retained relations at retrieval time to recover prerequisite tools that semantic similarity misses."
+  },
+  "governingThought": "Induce an executable tool library ahead of time by testing LLM-proposed tool compositions with counterfactual sandbox runs, then propagate the retained relations at retrieval time to recover prerequisite tools that semantic similarity misses.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Similarity-based retrieval misses prerequisite tools that a valid workflow needs.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Users state outcomes, not the full procedure, so prerequisites are absent from the request.", "role": "evidence",
+         "support": ["In AppWorld, the alarm-update tool ranks first by dense retrieval while the login tool it needs ranks 28th.", "In SciToolEval, GetNPR2 ranks first while the required SELFIEStoSMILES converter ranks 169th."]},
+        {"id": "K1.2", "claim": "Existing dependency-aware methods do not fit a new executable catalog.", "role": "evidence",
+         "support": ["Table 1 marks the compared methods as needing trajectories or training, or as lacking execution validation."],
+         "evidenceGap": "The comparison is the authors' own classification of prior methods; no experiment shows those methods failing on a fresh catalog."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Counterfactual sandbox tests admit only genuine dependencies, giving relations more precise than metadata inference.",
+      "role": "reason",
+      "support": ["A relation is retained only when the call with the provider value succeeds and an independently constructed control fails.", "State dependencies are retained only when the consumer fails before the provider runs and succeeds afterward."],
+      "evidenceGap": "The precision advantage is deferred to an appendix that is not in the text; the main results measure retrieval, not relation precision."
+    },
+    {
+      "id": "K3",
+      "claim": "The library is cheap to build and reusable because it is query independent.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Construction needs no dependency annotations, trajectories or task-specific training.", "role": "evidence",
+         "support": ["Contracts are generated from public descriptions, signatures and schemas only.", "Construction uses CPU resources and no GPU training."]},
+        {"id": "K3.2", "claim": "LLM cost grows linearly with catalog size.", "role": "evidence",
+         "support": ["Each tool gets one contract-generation call and at most two feedback revision calls."]},
+        {"id": "K3.3", "claim": "One library serves both one-shot and agentic retrievers.", "role": "evidence",
+         "support": ["The library is built once per benchmark and reused across all queries and all three agent LLMs."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The library improves recovery of required tools in one-shot and agentic retrieval.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "One-shot retrieval improves over the same dense retriever.", "role": "evidence",
+         "support": ["Recall and NDCG rise by 7.9 and 3.7 points on average across AppWorld, BFCL and SciToolEval.", "On AppWorld, Recall rises 12 points and NDCG 6.3 points."]},
+        {"id": "K4.2", "claim": "Agentic retrieval inside ToolReAGt improves after ten iterations.", "role": "evidence",
+         "support": ["Recall and NDCG rise by 4.5 and 2.9 points averaged over three benchmarks, three agent LLMs and three seeds.", "The gains are smallest on SciToolEval, at 1.3 Recall and 1.8 NDCG points."]},
+        {"id": "K4.3", "claim": "Recovery works through dependency links rather than embedding similarity.", "role": "evidence",
+         "support": ["Table 3 shows LIBRA recovering 58.8% of SciToolEval, 33.5% of BFCL and 18.3% of AppWorld gold tools that dense retrieval ranked outside the top K."],
+         "evidenceGap": "The recovery rates show recovery happens, not that dependency propagation is the cause; no ablation against other graph or propagation designs appears."}
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Recovery limits are identifiable and benchmark dependent.",
+      "role": "rebuttal",
+      "support": ["On AppWorld, 65.1% of misses have no graph edge because query-specific inputs cannot be exercised ahead of time.", "On BFCL, 30.4% of misses have no retrieved consumer seed and 21.4% are promoted but stay below the cutoff."]
+    }
+  ],
+  "notes": [
+    "Evaluation measures candidate-set quality only; the paper does not test downstream task completion.",
+    "LIBRA requires tools that run in an isolable, resettable runtime, so mocked benchmarks are out of scope.",
+    "The baseline set excludes methods that need trajectories or training, so the comparison covers training-free methods only.",
+    "Code is stated as released only upon acceptance, so the results cannot be reproduced yet.",
+    "On AppWorld, TGR-Adapt obtains higher agentic NDCG than LIBRA."
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.27895, TEA-Bench-BR: benchmark of spec-to-code for a Brazilian autism screening pathway, evaluated with Gemma 4 12B and 31B."},
+  "scqa": {
+    "situation": "Coding agents increasingly implement rules written by domain experts, and bugs in such code are silent.",
+    "complication": "Existing benchmarks mostly test bug fixing, and real clinical instruments are copyrighted, widely memorized, and poorly tested by hand-written tests.",
+    "question": "Can coding agents turn a branching clinical specification into correct code, and how can that be measured validly?",
+    "answer": "TEA-Bench-BR is a synthetic, regenerable, mutation-validated benchmark that shows Gemma 4 31B turns branching clinical specifications into largely correct code while the 12B fails as conditional depth grows, with the 31B's remaining errors mostly in input validation."
+  },
+  "governingThought": "TEA-Bench-BR is a synthetic, regenerable, mutation-validated benchmark that shows Gemma 4 31B turns branching clinical specifications into largely correct code while the 12B fails as conditional depth grows, with the 31B's remaining errors mostly in input validation.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "The benchmark is a valid measurement instrument: it avoids copyright and memory problems and its tests are adequate.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Synthetic, parameterized tasks can be regenerated whenever they leak.",
+         "support": ["Each task samples its own cut-offs, reverse items, age ranges and follow-up rules.", "All 144 tasks were regenerated with new seeds and the reference solved every one."]},
+        {"id": "K1.2", "role": "evidence", "claim": "The hidden cases catch typical implementation errors that visible tests miss.",
+         "support": ["The hidden cases kill 1,955 of 1,955 non-equivalent mutants.", "After regeneration they kill 1,968 of 1,969 mutants.", "Every 31B attempt ended with visible tests passing, yet 19.4% fail a hidden case."]},
+        {"id": "K1.3", "role": "evidence", "claim": "The fictitious instruments are structurally faithful to real ones.",
+         "support": ["They were reviewed by a psychologist and a speech therapist for plausibility and distance from protected instruments."],
+         "evidenceGap": "Review by two professionals is reported, but no measure of structural fidelity to real instruments is given, and the instruments are not clinically validated."},
+        {"id": "K1.4", "role": "evidence", "claim": "The harness is not what limits the 31B's results.",
+         "support": ["The 31B passes over 99% of the hidden cases through the harness."],
+         "evidenceGap": "The harness was not calibrated on any external set; the author only argues the 99% pass rate makes an artifact unlikely."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Model size determines success, and the 12B degrades sharply with conditional depth.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "The 31B solves most tasks at every level.",
+         "support": ["The 31B solves 77.8%, 85.2% and 78.7% at levels 1 to 3.", "It solved every level-2 and level-3 task in at least one attempt, but only 63.9% and 47.2% in all three attempts."]},
+        {"id": "K2.2", "role": "evidence", "claim": "The 12B solves far fewer tasks and none at the FHIR level.",
+         "support": ["The 12B solves 38.0% at level 1, 22.2% at level 2 and 0.0% at level 3.", "At level 3 it ended 53 of 108 attempts on the token budget and 17 on repetition."]},
+        {"id": "K2.3", "role": "evidence", "claim": "The 12B is clinically less safe, missing referral cases.",
+         "support": ["The 12B misses 10.10% of cases that call for referral, against 0.02% for the 31B.", "At level 2 the 12B misses 25.20% of positive cases."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "The 31B's remaining failures come mostly from input validation, not clinical decisions.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Strict answer types account for much of the 31B's level-1 shortfall.",
+         "support": ["The 31B accepts the boolean True as an answer in 23 of 108 level-1 attempts.", "With strict-typing cases set aside the IPSQ rate is 80.6%, against 33.3% officially."]},
+        {"id": "K3.2", "role": "evidence", "claim": "At level 3 the failures are in facility-code validation, not the FHIR export.",
+         "support": ["All level-3 failures are in the decision function; a CNES code given with a letter fails 10 of 108 attempts and as a number 6."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Specification language and memorization of the original instrument are secondary effects.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "English specifications lower the 31B's level-3 solve rate because its code validates the identifier less often.",
+         "support": ["The 31B solves 57.4% in English against 78.7% in Portuguese at level 3, sign test p = 0.002.", "The CNES digit check appears in 98 of 108 Portuguese attempts and 70 of 108 English ones."],
+         "evidenceGap": "Only the prose was translated, so the condition is mixed with Portuguese identifiers and prompt; the paper does not show that the language caused the lower validation rate."},
+        {"id": "K4.2", "role": "evidence", "claim": "The effect of language reverses for the 12B.",
+         "support": ["The 12B checks CNES digits in 87 attempts in English against 50 in Portuguese.", "It solves 39.8% of level-2 tasks in English against 27.8% in Portuguese, p = 0.08."]},
+        {"id": "K4.3", "role": "evidence", "claim": "Errors on modified PHQ-9 tasks do not follow the original rules, so memory does not drive them.",
+         "support": ["0 of 48 comparable errors for the 31B and 0 of 33 for the 12B follow the original PHQ-9 rules."]}
+      ]
+    }
+  ],
+  "notes": [
+    "Operators and hidden cases target the same boundaries, so mutation coverage shows the listed error classes are covered, not that every bug is.",
+    "Only Gemma 4 12B and 31B were evaluated, so the model-size conclusion is about one model family.",
+    "The benchmark measures fidelity to a fictitious specification, not clinical validity.",
+    "Sampling had no fixed seed, and the benchmark was written with an AI coding assistant and reviewed by the author."
+  ]
+}

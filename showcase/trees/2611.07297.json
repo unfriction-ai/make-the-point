@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Paper on ten semesters of capstone team repositories, 2021 to 2025, comparing code size, code characteristics and commit behaviour across cohorts."
+  },
+  "scqa": {
+    "situation": "Project courses use repository activity as evidence of student progress and learning, and GenAI tools are now widely available to students.",
+    "complication": "Little is known about how team-based project codebases have changed since GenAI appeared, because earlier studies used self-reports, controlled tasks or short individual assignments.",
+    "question": "How have student capstone codebases and development behaviour changed as GenAI became available, and what does that mean for assessment?",
+    "answer": "Since 2024, capstone codebases are about three times larger, more complex and committed to more often, but not better commented; these changes coincide with GenAI availability rather than proving its effect, so project courses should weigh the codebase alongside process evidence."
+  },
+  "governingThought": "Since 2024, capstone codebases are about three times larger, more complex and committed to more often, but not better commented; these changes coincide with GenAI availability rather than proving its effect, so project courses should weigh the codebase alongside process evidence.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "End-of-semester codebases roughly tripled from 2024.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Median end-of-semester size jumped in 2024 and 2025 after staying flat in 2023.",
+          "role": "evidence",
+          "support": [
+            "Medians were 2.3 KLOC in 2021, 3.7 in 2022 and 3.4 in 2023, then 7.7 in 2024 and 11 in 2025.",
+            "The 2024 to 2025 median is about three times the 2021 to 2023 median."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The size trend is statistically significant but later cohorts did not produce their code proportionately earlier.",
+          "role": "evidence",
+          "support": [
+            "End-of-semester size trend: rho = +0.45, q < 0.001, about +2.0 KLOC per year.",
+            "Share of final code present at week 7 shows no clear trend (rho = -0.12, p = 0.069)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Code characteristics decoupled: complexity and error handling rose while commenting did not.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Cyclomatic complexity increased steadily.",
+          "role": "evidence",
+          "support": [
+            "Mean per-function complexity rose from 1.7 in 2021 to 2.5 in 2025 (rho = +0.27, q < 0.001)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Error-handling density increased, though unevenly.",
+          "role": "evidence",
+          "support": [
+            "It fell from 10 per KLOC in 2021 to 3.7 in 2022 and 4.8 in 2023, then rose to about 12 to 13 in 2024 and 2025 (rho = +0.27, q < 0.001)."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Comment density shows no clear trend.",
+          "role": "evidence",
+          "support": [
+            "Comment density was 9.2% in 2021, 7.6% in 2023 and 2024, and 8.4% in 2025 (rho = -0.04, p = 0.52)."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "The resulting code may be harder to inspect and maintain.",
+          "role": "reason",
+          "evidenceGap": "The study measures no comprehension or maintainability. The authors state that the metrics are descriptive proxies, that complexity relates weakly to understanding, and that more comments are not necessarily better."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Later cohorts commit more often but not in bigger commits.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Commit volume and commits per active day both rose.",
+          "role": "evidence",
+          "support": [
+            "Median commits per repository rose from 63 in 2021 and about 100 to 112 in 2022 and 2023 to 265 in 2024 and 300 in 2025 (rho = +0.38, q < 0.001).",
+            "Median commits per active day rose from 3.3 in 2021 to 5.4 in 2025 (rho = +0.26, q < 0.001)."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Median commit size shows no clear trend.",
+          "role": "evidence",
+          "support": [
+            "Median lines changed per commit after mid-semester ranged from 38 to 65 across cohorts (rho = +0.09, p = 0.14).",
+            "The result held when repositories with very little activity were excluded."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "AI assistance may speed how quickly students integrate and revise code without changing commit size.",
+          "role": "reason",
+          "evidenceGap": "The authors offer this as a hypothesis. They did not observe AI use, and the data are correlational."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "These changes coincide with GenAI availability and are not shown to be caused by AI use.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "AI use was not observed, and the pre and post boundary marks availability rather than use.",
+          "role": "evidence",
+          "support": [
+            "The boundary follows the public release of ChatGPT in November 2022, and uptake afterwards was gradual.",
+            "Some 2022 students may already have used AI code completion."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Other changes over the period could explain some of the differences.",
+          "role": "evidence",
+          "support": [
+            "Course staff, assessment criteria and project types changed across semesters.",
+            "The 2021 and some 2022 cohorts worked partly remotely under COVID-19 restrictions, and 2021 has only 19 repositories.",
+            "Language mix shifted towards JavaScript or TypeScript, though the five significant trends held when restricted to those 157 repositories."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "The findings come from one course at one institution.",
+          "role": "evidence",
+          "support": [
+            "The analysis is repository-level and does not model dependence within teams or semesters.",
+            "Monotonic trend tests have limited sensitivity to non-monotonic patterns."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Code volume and commit counts no longer map cleanly onto student effort or learning.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Indicators once read as effort or progress rose substantially while commenting did not.",
+          "role": "evidence",
+          "support": [
+            "Code volume and commit activity increased substantially, and comment density did not."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "A larger, more complex, more frequently committed codebase is not necessarily evidence of greater learning.",
+          "role": "reason",
+          "evidenceGap": "The study measures no learning outcomes. The claim follows from the pattern of metrics and from earlier work on assessment rather than from data on these students."
+        },
+        {
+          "id": "K5.3",
+          "claim": "Assessment is more robust when the final codebase is weighed alongside process evidence and students' ability to justify their work.",
+          "role": "reason",
+          "evidenceGap": "The authors argue this from prior assessment literature. The study did not test any assessment approach."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper's own headline says the changes appear from 2024 onwards and are not uniformly monotonic, yet the trend statistics treat cohort year as an ordinal predictor across all five cohorts.",
+    "Complexity comes from one tool and comment density from another, so the authors say the decoupling should be read at cohort level, not within files."
+  ]
+}

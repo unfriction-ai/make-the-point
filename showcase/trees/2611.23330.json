@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Perspective paper on AI-aware software training for high-energy physics (arXiv 2611.23330)."},
+  "scqa": {
+    "situation": "HEP researchers need complex scientific software skills, and training programs such as CMSDAS and DESY workshops build them.",
+    "complication": "Generative and agentic AI can decouple producing a working artifact from retaining scientific command over the choices and evidence behind it.",
+    "question": "How should software training change so researchers can steward AI-assisted scientific software?",
+    "answer": "AI-aware software training should combine dedicated instruction on AI systems with integrating AI into established software and analysis training, judging competence by the evidence supporting a result rather than by code generation alone."
+  },
+  "governingThought": "AI-aware software training should combine dedicated instruction on AI systems with integrating AI into established software and analysis training, judging competence by the evidence supporting a result rather than by code generation alone.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "AI weakens the link between producing a working artifact and commanding the computation behind it.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "AI productivity effects vary by task, user and tool, so training should not assume universal gains.", "role": "evidence",
+         "support": ["A randomized trial with 4,867 developers found about 26% more completed tasks, while a study of experienced open-source developers found them about 19% slower.", "A 2026 follow-up could not give a reliable estimate because of selection effects and difficulty measuring agentic workflows."]},
+        {"id": "K1.2", "claim": "Task completion rises with AI while understanding and verification of the code fall.", "role": "evidence",
+         "support": ["In a crossover experiment with 69 participants, median task completeness more than doubled while median correctness on questions about the code fell from 100% to 87.5%.", "Undergraduates did worse at correcting LLM-generated code than at instructor-designed tasks.", "A review of 72 computing-education studies found a recurring completion-comprehension trade-off."]},
+        {"id": "K1.3", "claim": "Agents extend this separation across whole workflows, so validation and judgment become limiting resources.", "role": "reason",
+         "evidenceGap": "The claim that review capacity will lag implementation capacity is stated conditionally and the paper offers no data on it."}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Scientific stewardship, not code production alone, is the competence training must build.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Workflows must stay trustworthy and durable, with provenance recorded for consequential agent work.", "role": "reason",
+         "evidenceGap": "The paper defines the provenance requirements itself and cites no study showing they secure trustworthy workflows."},
+        {"id": "K2.2", "claim": "Resource use must be measured across the full workflow, since AI does not uniformly save resources.", "role": "evidence",
+         "support": ["A 2025 study of LLM code optimization found substantial runtime and energy savings in some cases, but energy break-even could need hundreds to hundreds of thousands of later executions.", "Faster implementations did not consistently give proportionate energy savings."]},
+        {"id": "K2.3", "claim": "Core competence should not depend on privileged access to particular tools or infrastructure.", "role": "evidence",
+         "support": ["A 2026 study of over 20,000 students in 58 countries found technical access and local institutional environment were important predictors of ChatGPT use."],
+         "evidenceGap": "The study measures unequal student access to ChatGPT, not dependence of HEP research competence on particular tools."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Training should teach about AI and integrate AI into existing software and analysis exercises.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Dedicated instruction should cover AI capabilities, services, data and credential handling, and tool-executing agents.", "role": "example",
+         "support": ["The DESY/UHH workshop AI session covered institutional AI services, coding agents, credentials, permissions and data leakage, and open-ended feedback asked for focused training on safe AI-assisted coding."],
+         "evidenceGap": "The workshop feedback is open-ended, self-reported and not publicly available."},
+        {"id": "K3.2", "claim": "Established competencies should be practiced in AI-assisted tasks, such as independent validation of AI-written code and a CMSDAS exercise with provenance and closure tests.", "role": "example",
+         "evidenceGap": "The paper says these activities are proposed designs and not experimentally established best practices."},
+        {"id": "K3.3", "claim": "Structured, scaffolded AI use gives better learning outcomes than unguided use.", "role": "evidence",
+         "support": ["A randomized seven-week study of 124 students found better higher-order-thinking and programming-logic outcomes with structured than unguided generative AI.", "A review of 72 studies identifies scaffolding and its planned withdrawal as promising responses to over-reliance."]},
+        {"id": "K3.4", "claim": "Evidence of competence should shift to validation strategy, explanation of assumptions and failure modes, provenance and justified choices.", "role": "reason",
+         "evidenceGap": "The paper asserts a working output is weak evidence of competence and presents no assessment data for the proposed rubric."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Institutions, collaborations and community efforts each have a complementary role in delivering this training.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Institutions provide tool-agnostic foundations, supported AI services and data-handling guidance, while collaborations embed them in realistic analysis workflows.", "role": "reason",
+         "evidenceGap": "The division of roles is the author's proposal and is not backed by evidence."},
+        {"id": "K4.2", "claim": "Community efforts can cut duplication and offer a venue for piloting AI-aware modules.", "role": "evidence",
+         "support": ["The HEP Software Foundation and IRIS-HEP already provide open training.", "A September 2026 CLARIPHY breakout named common curricula, cross-checks and shared resources as priorities."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper states that direct empirical evidence on AI-aware HEP training is limited and that its proposals are informed by general programming-education studies.",
+    "The paper acknowledges that the productivity studies may not represent HEP."
+  ]
+}

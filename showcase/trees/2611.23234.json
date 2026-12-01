@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.23234, Tracing the Messy Middle: a runtime transaction schema for AI coding agents (position paper with a design probe)."
+  },
+  "scqa": {
+    "situation": "AI coding agents are increasingly integrated into software development and are judged by the artifacts they produce, such as patches, commits and benchmark results.",
+    "complication": "Artifact datasets omit the failed retries, fallbacks, routing decisions and abandoned sessions that determine cost, reliability and productivity.",
+    "question": "What infrastructure does agentic software engineering need to improve agent behavior in practice?",
+    "answer": "Runtime transaction infrastructure should become a core evaluation and operations layer for agentic software engineering, not a post-hoc add-on."
+  },
+  "governingThought": "Runtime transaction infrastructure should become a core evaluation and operations layer for agentic software engineering, not a post-hoc add-on.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Artifact datasets and existing observability tools structurally cannot capture the runtime behavior that determines cost and reliability.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Artifact datasets are a biased sample of surviving work, because sessions that end without an artifact leave nothing to scrape.",
+          "role": "reason",
+          "support": [
+            "Vignette 1 describes a session that consumed substantial cost, hit a rate limit, fell back to a cheaper model and produced no commit, so it is invisible at the artifact level.",
+            "Prior work is cited as showing that artifact-free sessions are longer and higher-variance, and that outcome-only evaluation misses lucky passes."
+          ],
+          "evidenceGap": "The vignettes are constructed illustrations, and the bias claim is argued by construction rather than measured against an artifact dataset."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Existing tracing and gateway tools do not link execution to outcomes, attribute cost to tasks, or keep session identity across tools.",
+          "role": "reason",
+          "support": [
+            "Such tools assume prompt content can be forwarded to a central collector, which fails for private source trees and credentials.",
+            "Their unit of analysis is the span or request, not the task, and cross-tool session identity is absent from OpenTelemetry GenAI spans and Langfuse traces by default.",
+            "The paper concedes that such linkage can be added through custom spans and metadata."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A five-layer transaction schema that reconciles gateway logs with agent transcripts supplies the missing substrate.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Neither gateway logs nor transcripts suffice alone, so reconciliation creates the analytical value.",
+          "role": "reason",
+          "support": [
+            "Gateway logs supply routing truth but no session or task context, while transcripts supply session context but no routing truth.",
+            "Neither source records whether a session produced an accepted artifact, which removes the denominator for all three loops."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The Identity & Session, Task Context, Routing, Execution and Outcome Link layers restore the context that artifacts exclude.",
+          "role": "reason",
+          "support": [
+            "Table 1 specifies the fields of each layer and marks which are recorded by default in the gateway or the transcript.",
+            "Execution fields map onto existing OpenTelemetry, Langfuse, LiteLLM and Helicone fields, while cross-tool session id, task id, task type, stage and the Outcome layer have no default counterpart."
+          ],
+          "evidenceGap": "The schema is a proposal. No evidence shows the five layers are sufficient or that the fields are the right ones, and the paper calls Atm a design probe, not a validation study."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The schema enables three feedback loops that mature analytics methods could then run on coding agents.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Routing policy iteration can compare total cost per completed task rather than per-request price.",
+          "role": "reason",
+          "support": [
+            "Vignette 2 describes a routing policy that cut per-request price by 60% while total agent spend rose.",
+            "The loop is described as closest to achievable today, since gateways already record most routing fields, but it needs the outcome join."
+          ],
+          "evidenceGap": "The supporting case is a hypothetical vignette, and the paper reports no routing-policy comparison actually run."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Workflow optimization can find the stage most associated with abandonment and add gates there.",
+          "role": "reason",
+          "evidenceGap": "The paper describes funnel analysis, sequence mining and survival analysis only as possibilities and reports no stage-level analysis or intervention result."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Engineer coaching can link behavioral fingerprints in runtime traces to outcomes and drive targeted interventions.",
+          "role": "reason",
+          "support": [
+            "Vignette 3 describes a senior engineer landing patches in two to three requests while a junior averages nine requests with three aborts, with the difference visible in traces.",
+            "The authors say they observe these patterns in prototype deployment and hypothesize that cohort analysis can link them to poor outcomes."
+          ],
+          "evidenceGap": "The link from traces to outcomes is stated as a hypothesis, and the vignette is illustrative rather than measured."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "A local-first prototype shows these blind spots are real in deployed use, as existence evidence only.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Most agent traffic evades gateway accounting because subscription-mode requests leave no gateway record.",
+          "role": "evidence",
+          "support": [
+            "Over 93 days, Atm saw 6,775 transcript-side requests, and the gateway captured only 91 key-mode requests.",
+            "That makes 98.7% of requests invisible from a gateway-only view."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Gateway and transcript records can disagree about the model used, which invalidates routing attribution from either source alone.",
+          "role": "evidence",
+          "support": [
+            "In a controlled 60-request key-mode trace, the gateway attributed all requests to MiniMax-M2.7 while the Claude Code transcript recorded them as claude-sonnet-4-6."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Real developer sessions are far longer than benchmark runs, which is what the stage and action fields capture.",
+          "role": "evidence",
+          "support": [
+            "Session turn counts ranged from 1 to 526, with a mean of 107, and 71% exceeded 15 turns."
+          ],
+          "evidenceGap": "The comparison to benchmark task runners is asserted without a benchmark figure, and the sample is 51 sessions from one small deployment."
+        },
+        {
+          "id": "K4.4",
+          "claim": "Capture and reconciliation can run locally without exposing prompt content to external collectors.",
+          "role": "evidence",
+          "support": [
+            "Atm runs as a local background process that intercepts key-mode gateway traffic and reads transcript files from disk."
+          ],
+          "evidenceGap": "No privacy evaluation is reported, and the timestamp, model and token-count join heuristic has no measured error rate."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Three open research problems must be solved before these loops can operate at scale.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Reconciling traces without shared request identifiers needs measured false-, missed- and ambiguous-match rates.",
+          "role": "reason",
+          "support": [
+            "A transcript entry with no gateway record may mean subscription mode rather than a failed join, so absence carries diagnostic meaning."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Linking sessions to asynchronous outcomes such as commits, reviews and merges has no shared key.",
+          "role": "reason",
+          "support": [
+            "A commit can appear hours after a session's requests, and an abandoned session cannot be told from one whose artifact has not yet appeared."
+          ]
+        },
+        {
+          "id": "K5.3",
+          "claim": "Intervention causality is confounded by task-mix shifts, model updates and learning curves.",
+          "role": "reason",
+          "support": [
+            "Causal designs such as difference-in-differences and synthetic control are described as largely unstudied for agentic software engineering."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper is a position paper, and its strongest claims are about what the schema would enable, not what it has shown.",
+    "The paper states that Atm gives existence evidence from one small deployment and does not show that any feedback loop improves outcomes.",
+    "The deployment figures cover 51 sessions across four agents, so they are not population estimates.",
+    "K5 is a limitations group, so it is not a reason for the governing thought and sits beside the key line as a rebuttal."
+  ]
+}

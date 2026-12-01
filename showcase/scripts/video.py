@@ -171,14 +171,14 @@ def main() -> int:
     plan = [
         ("corpus", funnel_body(counts), f"{counts['trees']:,} papers on AI and agents, each turned into an argument tree.", 7),
         ("tree", tree_body(root, args.tree, titles[args.tree]), "A tree states the paper's point, its reasons, and where the evidence is thin.", 14),
-        ("reading-time", chart_body(root, "1-reading-time"), f"Reading the tree takes about {h1['median_tree_minutes']:.1f} minutes instead of {h1['median_paper_minutes']:.0f}.", 10),
-        ("tree-size", chart_body(root, "3-tree-size"), f"A whole paper's argument fits in about {h3['median_leaves']:.0f} leaf claims.", 9),
-        ("length", chart_body(root, "6-length-vs-tree"), f"Long papers do not make long trees. The tree grows {growth:.1f} times.", 9),
-        ("evidence", chart_body(root, "2-evidence-status"), f"About {h2['flagged_pct']:.0f} in 100 leaf claims lack solid evidence in their own paper.", 11),
-        ("role", chart_body(root, "4-flag-by-role"), "The weak spots are reasoning steps, far more than measurements.", 9),
-        ("gaps", chart_body(root, "5-gap-themes"), "What is missing is mostly sample size, measurement, and isolating the cause.", 10),
+        ("reading-time", chart_body(root, "1-reading-time"), f"Reading the tree takes about {h1['median_tree_minutes']:.1f} minutes instead of {h1['median_paper_minutes']:.0f}.", 12),
+        ("tree-size", chart_body(root, "3-tree-size"), f"A whole paper's argument fits in about {h3['median_leaves']:.0f} leaf claims.", 11),
+        ("length", chart_body(root, "6-length-vs-tree"), f"Long papers do not make long trees. The tree grows {growth:.1f} times.", 11),
+        ("evidence", chart_body(root, "2-evidence-status"), f"About {h2['flagged_pct']:.0f} in 100 leaf claims lack solid evidence in their own paper.", 14),
+        ("role", chart_body(root, "4-flag-by-role"), "The weak spots are reasoning steps, far more than measurements.", 11),
+        ("gaps", chart_body(root, "5-gap-themes"), "What is missing is mostly sample size, measurement, and isolating the cause.", 12),
         ("trust", trust_body(agree, audit), "The trees quote their papers faithfully. Single flags can change between runs.", 11),
-        ("end", end_body(h1), "A month of research, read in an afternoon.", 7),
+        ("end", end_body(h1), f"About {h1['total_tree_hours'] / 8:.0f} working days of reading instead of {h1['total_paper_hours'] / 8:.0f}.", 7),
     ]
     slides = []
     for i, (name, body, subtitle, hold) in enumerate(plan, 1):

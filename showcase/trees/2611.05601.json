@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "RIDGE: State-Conditioned Reward Blending for Behavioral Coverage in Deep RL Game Agents (arXiv 2611.05601)"},
+  "scqa": {
+    "situation": "Automated playtesting uses procedural personas, each with its own reward, and trains one deep RL agent per persona.",
+    "complication": "Each fixed-persona agent plays one way and cannot shift style within an episode, and changing rewards mid-episode breaks PPO through the switching-stability dilemma.",
+    "question": "How can one agent shift between play styles within an episode without breaking PPO value learning?",
+    "answer": "A single RIDGE agent, which blends persona rewards with state-conditioned weights and trains one critic head per persona, covers play styles within an episode that no fixed-persona agent covers jointly, though the evidence is preliminary."
+  },
+  "governingThought": "A single RIDGE agent, which blends persona rewards with state-conditioned weights and trains one critic head per persona, covers play styles within an episode that no fixed-persona agent covers jointly, though the evidence is preliminary.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Fixed-persona training is costly and misses within-episode shifts in play style.",
+      "support": ["N personas cost N training runs and N times the environment steps.", "An Explorer keeps exploring while starving and a Survivor hoards on an empty map."]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Two design choices let RIDGE shift rewards within an episode while PPO stays stable.",
+      "children": [
+        {
+          "id": "K2.1", "role": "reason",
+          "claim": "Smooth state-conditioned blending keeps the aggregate reward quasi-stationary.",
+          "support": ["Softmax-normalized sigmoid weights computed from slow-moving state variables vary continuously between nearby states."],
+          "evidenceGap": "This is argued from the design. The paper ran no hard-switch comparison, and its alpha = 2.0 run does not reach hard switching."
+        },
+        {
+          "id": "K2.2", "role": "reason",
+          "claim": "A multi-head critic isolates each persona's value learning from the shifting mixture.",
+          "support": ["RIDGE's value loss stays near 0.04, comparable to Explorer-only and below Craftsman and Warrior."],
+          "evidenceGap": "No single-head RIDGE run separates the critic's contribution from the blend's, so the low value loss does not show the critic is the cause."
+        }
+      ]
+    },
+    {
+      "id": "K3", "role": "evidence",
+      "claim": "One RIDGE agent acquires both branches of the wood-tier crafting/combat split that no fixed-persona baseline solves jointly.",
+      "support": ["RIDGE reaches 0.32 on Wood Pickaxe and 0.26 on Wood Sword.", "Craftsman gets 0.70 on pickaxe and 0.16 on sword. Warrior gets 0.12 on pickaxe and 0.79 on sword.", "RIDGE sits below each specialist on its own branch, which the paper calls the expected coverage/specialization trade-off."]
+    },
+    {
+      "id": "K4", "role": "evidence",
+      "claim": "State-conditioning, not the persona set alone, drives the gain.",
+      "support": ["With alpha = 0.0 (uniform mixture of the same four rewards), the agent underperforms all state-conditioned variants by roughly 30-50% relative on aggregate score.", "Sharper settings edge out the default, but only within the seed bands."]
+    },
+    {
+      "id": "K5", "role": "rebuttal",
+      "claim": "RIDGE's low raw Crafter score does not undercut it, because behavioral coverage is the right yardstick for playtesting.",
+      "support": ["RIDGE scores 6.30% against 21.79% for achievement distillation, which optimizes raw achievement."],
+      "evidenceGap": "The claim that a designer values a coverage profile over an aggregate score is asserted, and no designer study or coverage metric backs it."
+    }
+  ],
+  "notes": [
+    "Every condition has only n = 3 seeds, with min/max bands and no confidence intervals. The authors call the results demonstrations of the blending dynamics, not definitive claims.",
+    "Crafter is the only tested environment, so the generality of the approach is untested.",
+    "The paper's conclusion ends on the potential for highly adaptable agents, which goes beyond the evidence shown."
+  ]
+}

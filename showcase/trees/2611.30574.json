@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Smytzek et al., Improving Repair Agents with Cause-Chain Diagnoses (FORECAST), read through Section 5.2."
+  },
+  "scqa": {
+    "situation": "LLM repair agents resolve a growing share of real GitHub issues, starting from the issue text alone.",
+    "complication": "Agents must first reconstruct how the program fails, and fault-localization rankings only say where to look, not why the program fails.",
+    "question": "How can repair agents be given an account of how a failure comes about without modifying them?",
+    "answer": "Appending a cause-chain diagnosis, inferred from passing and failing test executions, to the issue makes repair agents resolve significantly more issues without modifying them."
+  },
+  "governingThought": "Appending a cause-chain diagnosis, inferred from passing and failing test executions, to the issue makes repair agents resolve significantly more issues without modifying them.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Agents need an account of how a failure arises, which location rankings do not give.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Much of an agent's effort goes into reconstructing what goes wrong from the issue text.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this and reports no measurement of how agents spend their effort."
+        },
+        {
+          "id": "K1.2",
+          "claim": "A fault-localization ranking tells where to look, not why the program fails.",
+          "role": "evidence",
+          "support": [
+            "In the middle() example, statistical fault localization ranks Line 6 as most suspicious, yet a passing test also executes it.",
+            "The failing run reaches Line 6 with y smaller than x, while the passing run reaches it with x equal to y."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "FORECAST infers a cause chain from test executions and delivers it to any agent through the issue text.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "It compares failing and passing runs at every call of a merged call tree and keeps the features that separate them most sharply.",
+          "role": "reason",
+          "support": [
+            "Features include branches, conditions, value comparisons, definitions and uses, and function calls.",
+            "Each cause carries a file, a line, and a discriminability score based on the Matthews Correlation Coefficient."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "It needs no change to the agent and no LLM to compute the diagnosis.",
+          "role": "reason",
+          "support": [
+            "The diagnosis is appended to the issue description, from which agents build their prompts.",
+            "Computing a diagnosis takes a median of 40 minutes of machine time per issue."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The causes are verified to separate failing from passing runs, but not proven to cause one another.",
+          "role": "rebuttal",
+          "support": [
+            "The authors state that FORECAST performs no experiments that alter program state, so the chain is evidence for an agent to act on, not a proof."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "With the diagnosis, every agent resolves significantly more issues, with either model.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The share of resolved issues rises sharply for both models.",
+          "role": "evidence",
+          "support": [
+            "Over all agents on SWE-bench Lite, resolution rises from 48.5% to 70.9% with Claude Haiku 4.5.",
+            "It rises from 31.2% to 56.1% with Qwen3.5, which puts the open-weight model with diagnosis above the commercial model without it."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The gain holds for an agent that already runs the tests the diagnosis comes from.",
+          "role": "evidence",
+          "support": [
+            "RepairAgent, which already runs those tests, gains more than any other agent."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The gains persist across repeated runs.",
+          "role": "evidence",
+          "support": [
+            "Every run with the diagnosis resolves significantly more issues than every run without it.",
+            "Agents lose some issues they resolved before, but gain about 11 others with Claude Haiku 4.5 and 30 with Qwen3.5."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The gains stem from what the cause chain says about the failure at hand.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "A diagnosis from another issue gives no gain and no detectable harm.",
+          "role": "evidence",
+          "support": [
+            "Given the cause chain of another issue, agents resolve about as many issues as without any diagnosis."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Scrambling the chain or reducing it to locations removes most of the gain.",
+          "role": "evidence",
+          "support": [
+            "With the causes in random order or reduced to their locations, the agents lose most of the gain."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The diagnosis keeps fixes small and saves LLM tokens.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Changes to existing code stay as small as without the diagnosis.",
+          "role": "evidence",
+          "support": [
+            "The changes to existing code remain as small as without the diagnosis."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Tokens spent per resolved issue fall substantially.",
+          "role": "evidence",
+          "support": [
+            "Tokens per resolved issue fall by 60% with Claude Haiku 4.5 and by 50% with Qwen3.5."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All evidence comes from SWE-bench Lite, with five agents, two models, and diagnoses derived from the benchmark's developer tests. The paper leaves obtaining a failing test to other work, so the results may not carry over to issues that ship without one.",
+    "This analysis read the paper through Section 5.2. The evaluation results are taken from the paper's own abstract and introduction, not from Section 7 or the threats-to-validity section.",
+    "The method's caveats on weak or empty cause chains, such as the 0.1 discriminability warning, are not part of the argument tree."
+  ]
+}

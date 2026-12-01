@@ -22,6 +22,7 @@ WORK = Path("/tmp/mtp-papers")
 FENCE = re.compile(r"```json\s*\n(.*?)\n```", re.S)
 LOCK = threading.Lock()
 OUT = "trees"
+INLINE = False
 
 
 def build_plugin(repo: Path) -> Path:
@@ -38,17 +39,20 @@ def drive(root: Path, plugin: Path, validator: Path, paper_id: str, model: str, 
     desk = WORK / f"desk-{OUT}" / f"{paper_id}-{attempt}"
     shutil.rmtree(desk, ignore_errors=True)
     desk.mkdir(parents=True)
-    shutil.copy(root / "data/papers" / paper_id / "paper.txt", desk / "paper.txt")
+    text = (root / "data/papers" / paper_id / "paper.txt").read_text(encoding="utf-8")
+    if not INLINE:
+        (desk / "paper.txt").write_text(text, encoding="utf-8")
+    source = text if INLINE else "paper.txt"
     scripts = plugin / "skills/make-the-point/scripts"
     cmd = [
-        "claude", "-p", "/make-the-point:make-the-point --debug paper.txt",
+        "claude", "-p", f"/make-the-point:make-the-point --debug {source}",
         "--plugin-dir", str(plugin), "--setting-sources", "", "--strict-mcp-config",
         "--no-session-persistence", "--model", model, "--add-dir", str(plugin),
         "--output-format", "json",
         "--allowedTools", "Read", "Write", "Bash(mktemp:*)",
         f"Bash(python3 {scripts}/validate-tree.py:*)", f"Bash(python3 {scripts}/render-pyramid.py:*)",
     ]
-    row = {"id": paper_id, "attempt": attempt, "model": model, "valid": False}
+    row = {"id": paper_id, "attempt": attempt, "model": model, "valid": False, "inline": INLINE}
     started = time.time()
     try:
         proc = subprocess.run(cmd, cwd=desk, capture_output=True, text=True, timeout=900)
@@ -110,10 +114,12 @@ def main() -> int:
     ap.add_argument("--model", default="sonnet")
     ap.add_argument("--parallel", type=int, default=4)
     ap.add_argument("--attempts", type=int, default=2)
+    ap.add_argument("--inline", action="store_true", help="pass the paper text in the prompt, so a long paper is not read as a file in pieces")
     ap.add_argument("--out", default="trees", help="folder under the showcase dir for trees and the ledger")
     args = ap.parse_args()
-    global OUT
+    global OUT, INLINE
     OUT = args.out
+    INLINE = args.inline
     root = args.root.resolve()
     repo = root.parent
     ids = args.ids.split(",") if args.ids else json.loads((root / "data/sample.json").read_text())

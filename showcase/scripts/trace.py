@@ -64,10 +64,27 @@ for l in leaves:
     r[0] += 1
     r[1] += l["status"] != "supported"
 eq("4 bars", {b["role"]: (b["leaves"], b["flagged"], b["flagged_pct"]) for b in c["bars"]}, {k: (a, b, round(100 * b / a, 1)) for k, (a, b) in roles.items()})
-c = chart("5-gap-themes")
+c = c_gaps = chart("5-gap-themes")
 eq("5 gaps", c["headline"]["gaps"], flagged)
 eq("5 bars cover every gap at least once", sum(b["gaps"] for b in c["bars"]) >= flagged, True)
 c = chart("6-length-vs-tree")
 eq("6 points", {p["paper"]: (p["paper_words"], p["tree_words"]) for p in c["points"]}, {k: (v["pw"], v["tw"]) for k, v in per.items()})
+themes = eval(re.search(r"GAP_THEMES = (\{.*?\n\})", (root / "scripts/charts.py").read_text(), re.S).group(1))
+tally, unmatched = {}, 0
+for l in leaves:
+    if l["gap"]:
+        hits = [k for k, pat in themes.items() if re.search(pat, l["gap"].lower())]
+        unmatched += not hits
+        for k in hits:
+            tally[k] = tally.get(k, 0) + 1
+tally["No keyword matched"] = unmatched
+eq("5 bars", {b["theme"]: b["gaps"] for b in c_gaps["bars"]}, tally)
+c = chart("3-tree-size")
+eq("3 median leaves", c["headline"]["median_leaves"], st.median(v["leaves"] for v in per.values()))
+c = chart("6-length-vs-tree")
+order = sorted(per.values(), key=lambda v: v["pw"])
+fifth = len(order) // 5
+eq("6 shortest fifth", (c["headline"]["shortest_fifth_paper_words"], c["headline"]["shortest_fifth_tree_words"]), (int(st.median(v["pw"] for v in order[:fifth])), int(st.median(v["tw"] for v in order[:fifth]))))
+eq("6 longest fifth", (c["headline"]["longest_fifth_paper_words"], c["headline"]["longest_fifth_tree_words"]), (int(st.median(v["pw"] for v in order[-fifth:])), int(st.median(v["tw"] for v in order[-fifth:]))))
 print(f"\n{'ALL MATCH' if not bad else 'MISMATCH: ' + ', '.join(bad)} ({len(trees)} trees, {len(leaves)} leaves)")
 sys.exit(1 if bad else 0)

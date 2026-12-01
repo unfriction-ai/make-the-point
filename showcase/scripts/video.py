@@ -75,8 +75,8 @@ def chart_body(root: Path, name: str) -> Image.Image:
 
 def funnel_body(counts: dict) -> Image.Image:
     img, draw = canvas()
-    draw.text((100, 80), "One month of software-engineering research on arXiv", font=font(54, True), fill=INK)
-    draw.text((100, 160), "cs.SE listing for November 2026", font=font(32), fill=INK2)
+    draw.text((100, 80), "One month of the arXiv software-engineering listing", font=font(54, True), fill=INK)
+    draw.text((100, 160), "cs.SE, November 2026, cross-lists included", font=font(32), fill=INK2)
     rows = [("papers listed", counts["listed"]), ("about AI or agents", counts["in_scope"]), ("argument trees built", counts["trees"])]
     top = max(v for _, v in rows)
     y = 300
@@ -128,8 +128,8 @@ def trust_body(agree: dict, audit: dict) -> Image.Image:
     draw.text((100, 80), "How far to trust the trees", font=font(54, True), fill=INK)
     draw.text((100, 160), f"Checked on {agree['papers']} papers run twice, and {len(audit['trees'])} trees read against their paper line by line", font=font(32), fill=INK2)
     tiles = [
-        (f"{audit['support_lines_found_in_paper']} of {audit['support_lines_checked']}", "support lines found in the paper"),
-        (f"{agree['flag_agreement_pct']:.0f}%", "of matched claims get the same flag in a second run"),
+        (f"{audit['support_lines_found_in_paper']} of {audit['support_lines_checked']}", f"support lines found in the paper, in {len(audit['trees'])} audited trees"),
+        (f"{agree['flag_agreement_pct']:.0f}%", f"of claims matched across two runs get the same flag. {agree['matched_pct_of_a']:.0f}% could be matched"),
         (f"{agree['paper_share_abs_diff_median_pts']:.0f} points", "typical shift in one paper's flagged share between runs"),
     ]
     x = 100
@@ -167,18 +167,21 @@ def main() -> int:
     agree = json.loads((root / "data/agreement.json").read_text())["summary"]
     audit = json.loads((root / "data/audit.json").read_text())
     h1, h2, h3, h4, h6 = (head(n) for n in ("1-reading-time", "2-evidence-status", "3-tree-size", "4-flag-by-role", "6-length-vs-tree"))
+    bars = lambda name: json.loads((root / "charts" / f"{name}.json").read_text())["bars"]
+    role = {b["role"]: b["flagged_pct"] for b in bars("4-flag-by-role")}
+    themes = [b["theme"].lower() for b in bars("5-gap-themes") if b["theme"] != "No keyword matched"][:2]
     growth = h6["longest_fifth_tree_words"] / h6["shortest_fifth_tree_words"]
     plan = [
         ("corpus", funnel_body(counts), f"{counts['trees']:,} papers on AI and agents, each turned into an argument tree.", 7),
         ("tree", tree_body(root, args.tree, titles[args.tree]), "A tree states the paper's point, its reasons, and where the evidence is thin.", 14),
-        ("reading-time", chart_body(root, "1-reading-time"), f"Reading the tree takes about {h1['median_tree_minutes']:.1f} minutes instead of {h1['median_paper_minutes']:.0f}.", 12),
+        ("reading-time", chart_body(root, "1-reading-time"), f"By word count, the tree is {h1['median_tree_minutes']:.1f} minutes of reading against {h1['median_paper_minutes']:.1f}.", 12),
         ("tree-size", chart_body(root, "3-tree-size"), f"A whole paper's argument fits in about {h3['median_leaves']:.0f} leaf claims.", 11),
         ("length", chart_body(root, "6-length-vs-tree"), f"Long papers do not make long trees. The tree grows {growth:.1f} times.", 11),
-        ("evidence", chart_body(root, "2-evidence-status"), f"About {h2['flagged_pct']:.0f} in 100 leaf claims lack solid evidence in their own paper.", 14),
-        ("role", chart_body(root, "4-flag-by-role"), "The weak spots are reasoning steps, far more than measurements.", 11),
-        ("gaps", chart_body(root, "5-gap-themes"), "What is missing is mostly sample size, measurement, and isolating the cause.", 12),
-        ("trust", trust_body(agree, audit), "The trees quote their papers faithfully. Single flags can change between runs.", 11),
-        ("end", end_body(h1), f"About {h1['total_tree_hours'] / 8:.0f} working days of reading instead of {h1['total_paper_hours'] / 8:.0f}.", 7),
+        ("evidence", chart_body(root, "2-evidence-status"), f"The skill flags about {h2['flagged_pct']:.0f} in 100 leaf claims as weakly backed.", 14),
+        ("role", chart_body(root, "4-flag-by-role"), f"{role['reason']:.0f}% of reasoning steps are flagged, against {role['evidence']:.0f}% of evidence claims.", 11),
+        ("gaps", chart_body(root, "5-gap-themes"), f"Top named gaps: {themes[0]}; {themes[1]}.", 12),
+        ("trust", trust_body(agree, audit), "Checked on a 50-paper pilot. Single flags can change between runs.", 11),
+        ("end", end_body(h1), f"By word count, about {h1['total_tree_hours'] / 8:.0f} working days of reading instead of {h1['total_paper_hours'] / 8:.0f}.", 7),
     ]
     slides = []
     for i, (name, body, subtitle, hold) in enumerate(plan, 1):

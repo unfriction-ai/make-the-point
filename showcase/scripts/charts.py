@@ -66,7 +66,7 @@ def reading_time(root, papers, n):
             "total_paper_hours": round(sum(pm) / 60, 1), "total_tree_hours": round(sum(tm) / 60, 1),
             "median_compression": round(st.median(p["compression"] for p in rows), 1), "words_per_minute": 238}
     fig, ax = frame(
-        f"A {med_p:.0f}-minute paper reads as a {med_t:.1f}-minute argument tree",
+        f"By word count, a {med_p:.0f}-minute paper becomes a {med_t:.1f}-minute argument tree",
         f"Estimated reading time at 238 words a minute, {n} papers, one row each. "
         f"All {n} papers take {head['total_paper_hours']:.0f} hours. All {n} trees take {head['total_tree_hours']:.1f}.",
         "Magnitude and change, dumbbell")
@@ -103,9 +103,9 @@ def evidence_status(root, papers, n):
     shift = json.loads((root / "data/agreement.json").read_text())["summary"]["paper_share_abs_diff_median_pts"]
     head["repeat_run_shift_pts"] = shift
     fig = plt.figure(figsize=(19.2, 10.8), dpi=100)
-    fig.text(0.05, 0.93, f"{head['flagged_pct']:.0f}% of leaf claims rest on weak or missing evidence", fontsize=34, fontweight="bold", va="top")
+    fig.text(0.05, 0.93, f"The skill flags {head['flagged_pct']:.0f}% of leaf claims as weak or unsupported", fontsize=34, fontweight="bold", va="top")
     fig.text(0.05, 0.865, f"Evidence status of {leaves:,} leaf claims from {n} papers, then the spread by paper. "
-             f"A repeat run moves a paper's share by about {shift:.0f} points.", fontsize=20, color=INK2, va="top")
+             f"In a 50-paper repeat run a paper's share moved about {shift:.0f} points.", fontsize=20, color=INK2, va="top")
     fig.text(0.05, 0.03, "FT Visual Vocabulary: Part-to-whole, stacked bar. Distribution, histogram", fontsize=14, color=INK2)
     top = fig.add_axes([0.07, 0.64, 0.86, 0.11])
     left = 0

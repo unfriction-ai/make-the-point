@@ -39,9 +39,10 @@ def wrap(draw, text: str, fnt, width: int) -> list[str]:
         if draw.textlength(trial, font=fnt) <= width:
             line = trial
         else:
-            lines.append(line)
+            if line:
+                lines.append(line)
             line = word
-    return lines + [line]
+    return lines + [line] if line else lines
 
 
 def block(draw, xy, text, fnt, width, fill=INK, gap=1.3) -> int:

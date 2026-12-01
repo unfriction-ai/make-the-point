@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build data/corpus.jsonl from the saved arXiv listing plus API abstracts, and mark scope.
+"""Build data/corpus.jsonl from the arXiv listing (downloaded when no saved copy exists) plus API abstracts, and mark scope.
 
 Usage: corpus.py <showcase dir>
 """
@@ -59,7 +59,16 @@ def fetch_abstracts(ids: list[str], cache: Path) -> dict[str, str]:
     return out
 
 
+LISTING = "https://arxiv.org/list/cs.SE/2026-11?skip=0&show=2000"
+
+
 def main(root: Path) -> int:
+    listing = root / "data/raw/listing.html"
+    if not listing.exists():
+        listing.parent.mkdir(parents=True, exist_ok=True)
+        req = urllib.request.Request(LISTING, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            listing.write_bytes(resp.read())
     entries = parse_listing((root / "data/raw/listing.html").read_text(encoding="utf-8"))
     abstracts = fetch_abstracts([e["id"] for e in entries], root / "data/raw")
     missing = [e["id"] for e in entries if e["id"] not in abstracts]

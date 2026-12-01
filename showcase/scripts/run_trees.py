@@ -25,7 +25,7 @@ OUT = "trees"
 
 
 def build_plugin(repo: Path) -> Path:
-    plugin = WORK / "plugin"
+    plugin = WORK / f"plugin-{OUT}"
     shutil.rmtree(plugin, ignore_errors=True)
     plugin.mkdir(parents=True)
     archive = subprocess.run(["git", "archive", "HEAD"], cwd=repo, capture_output=True, check=True)

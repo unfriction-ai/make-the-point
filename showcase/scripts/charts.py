@@ -96,10 +96,12 @@ def evidence_status(root, papers, n):
     head = {"papers": n, "leaves": leaves, **tot, "flagged": flagged, "flagged_pct": round(100 * flagged / leaves, 1),
             "papers_with_no_flag": sum(1 for p in papers if p["flagged_share"] == 0),
             "median_flagged_pct": round(100 * st.median(p["flagged_share"] for p in papers), 1)}
+    shift = json.loads((root / "data/agreement.json").read_text())["summary"]["paper_share_abs_diff_median_pts"]
+    head["repeat_run_shift_pts"] = shift
     fig = plt.figure(figsize=(19.2, 10.8), dpi=100)
     fig.text(0.05, 0.93, f"{head['flagged_pct']:.0f}% of leaf claims rest on weak or missing evidence", fontsize=34, fontweight="bold", va="top")
     fig.text(0.05, 0.865, f"Evidence status of {leaves:,} leaf claims from {n} papers, then the spread by paper. "
-             "A repeat run moves a paper's share by about 10 points.", fontsize=20, color=INK2, va="top")
+             f"A repeat run moves a paper's share by about {shift:.0f} points.", fontsize=20, color=INK2, va="top")
     fig.text(0.05, 0.03, "FT Visual Vocabulary: Part-to-whole, stacked bar. Distribution, histogram", fontsize=14, color=INK2)
     top = fig.add_axes([0.07, 0.64, 0.86, 0.11])
     left = 0
@@ -158,7 +160,7 @@ def flag_by_role(root, leaves, n):
     ratio = by["reason"]["flagged_pct"] / by["evidence"]["flagged_pct"]
     data.sort(key=lambda d: (d["role"] == "other", -d["flagged_pct"]))
     fig, ax = frame(
-        f"Reasoning steps are flagged {ratio:.1f} times as often as evidence",
+        f"Reasoning steps are flagged {ratio:.1f} times as often as evidence" if ratio > 1 else "Evidence is flagged as often as reasoning steps",
         f"Share of leaf claims flagged weak or unsupported, by the role the claim plays in its tree, {len(leaves):,} leaf claims from {n} papers.",
         "Magnitude, ordered bar")
     y = np.arange(len(data))[::-1]

@@ -71,6 +71,8 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=2611)
     ap.add_argument("--all", action="store_true")
     args = ap.parse_args()
+    if not args.all and not args.sample:
+        ap.error("pass --sample N or --all")
     corpus = [json.loads(line) for line in (args.root / "data/corpus.jsonl").open(encoding="utf-8")]
     scope = sorted((p for p in corpus if p["in_scope"]), key=lambda p: p["id"])
     picked = scope if args.all else random.Random(args.seed).sample(scope, args.sample)

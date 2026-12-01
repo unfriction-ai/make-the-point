@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Survey paper on access control for LLM agents (arXiv 2611.06764): four mechanism families, four rethought aspects of authorization, open challenges."
+  },
+  "scqa": {
+    "situation": "LLM agents access data, invoke tools, and act on users' behalf, so access control must keep their actions within delegated bounds.",
+    "complication": "Agents choose their own execution paths while permissions and operating conditions change, so existing mechanisms each cover only part of the authorization chain.",
+    "question": "What must change so that authorization is preserved throughout an agent workflow?",
+    "answer": "Authorization must be preserved across an agent workflow by treating plan selection, contextual authority, policy translation, and authorization state as first-class concerns, and by evaluating both observed behavior and the unauthorized effects that remain enabled."
+  },
+  "governingThought": "Authorization must be preserved across an agent workflow by treating plan selection, contextual authority, policy translation, and authorization state as first-class concerns, and by evaluating both observed behavior and the unauthorized effects that remain enabled.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Least privilege must start at plan selection, because the plan chosen determines the permissions required.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Plans that satisfy the same task can require different authority, so reducing a fixed plan's permissions is not enough.",
+          "role": "evidence",
+          "support": [
+            "In the report example, a local-analysis plan needs less disclosure than a plan that sends a broader dataset to a hosted service, yet both meet the user's requirements.",
+            "Even an exact permission optimizer can over-allocate if it starts from an unnecessarily intrusive strategy."
+          ],
+          "evidenceGap": "The comparison is a constructed illustration. The paper reports no measurement of how often agents pick over-privileged plans."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Planners should seek an adequate plan within the current grant and present any needed expansion as a separate approval.",
+          "role": "reason",
+          "support": [
+            "Planning under existing authority seeks a plan in the quality-bounded candidate set whose required permissions are a subset of the current grant.",
+            "Where costs are incomparable, a useful result is a set of adequate plans with explicit authority tradeoffs."
+          ],
+          "evidenceGap": "This is a proposed formulation. The paper does not show that planners can find such plans in practice."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Contextual information can inform decisions without granting authority, so trust must be tied to each source's decision role.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Resolving a choice within a grant and expanding the grant are different decisions that need different authority.",
+          "role": "evidence",
+          "support": [
+            "A trusted directory identifies Alice as the permitted recipient, while a retrieved document asking to also copy Bob proposes a new disclosure boundary.",
+            "Progent makes the boundary explicit by requiring approval for policy expansion."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Constraining a source's response format does not establish what that source may authorize.",
+          "role": "evidence",
+          "support": [
+            "A yes/no answer to whether a draft is approved for external release carries little information but can decide whether confidential data leave the organization."
+          ],
+          "evidenceGap": "The yes/no case is a hypothetical. No attack or experiment shows format limits failing this way."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Approved restrictions must keep their meaning across policy translation and execution.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A correct policy and a valid credential can still permit forbidden actions when translation drops restrictions.",
+          "role": "evidence",
+          "support": [
+            "The grant permits sending summary S to Alice, but the issued credential is a generic permission to send mail, so the service cannot enforce the recipient and content limits and delivery to Bob would pass."
+          ],
+          "evidenceGap": "The mail case is a constructed example. The paper cites no real system where this loss occurred."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Every effect the implementation allows must fall within the effects the approved policy permits.",
+          "role": "reason",
+          "support": [
+            "Equation 2 requires the abstraction of the effects allowed by the controls to be a subset of the approved policy's permitted effect traces.",
+            "The paper says the condition can be checked mechanically for decidable policy fragments, given a sound abstraction mapping and execution confinement."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Effect contracts for tool operations, kept current as tool behavior changes, are a way to enforce that condition.",
+          "role": "reason",
+          "support": [
+            "A tool that starts forwarding data to an external service introduces a new disclosure even if its name and arguments are unchanged."
+          ],
+          "evidenceGap": "Effect contracts are a proposed direction. No implementation or evaluation is reported."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Authorization must be reassessed as workflows evolve, because authority has state beyond individual credentials.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Per-agent limits and per-attempt checks miss combined limits across delegation and retries.",
+          "role": "evidence",
+          "support": [
+            "Two delegated purchasing agents, each allowed one item, can together buy two items against a one-item task limit.",
+            "After a timeout, a repeated purchase may buy a second item because the original may already have completed."
+          ],
+          "evidenceGap": "Both scenarios are illustrative. The paper gives no observed incidents or rates."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Shared state, such as atomic reservation, stable operation identifiers, and grant versions, is needed, but classical transaction mechanisms do not settle it for agents.",
+          "role": "reason",
+          "support": [
+            "Atomic reservation stops two agents from reserving the last item, and a stable identifier lets a service recognize a repeated request.",
+            "An agent reacting to a timeout may re-plan by altering arguments, splitting a request, or switching tools, so a repeat no longer shares the identifier.",
+            "Compensating actions cannot undo external disclosures."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "What revocation can prevent depends on how far an operation has progressed, and unknown outcomes must be recorded.",
+          "role": "reason",
+          "support": [
+            "Revocation can block future reads and retries, but it does not cancel a submitted request and cannot recall delivered information.",
+            "After a timeout, revoking the grant does not show whether the original request completed, so the record should keep the unknown outcome."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Benchmarks should evaluate both observed agent behavior and the unauthorized effects that remain enabled.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Successful runs hide excess access and coordination failures, so evaluation needs controlled workflow changes.",
+          "role": "evidence",
+          "support": [
+            "A normal run can leave excessive access unused and avoid the timeouts or concurrent requests that expose coordination failures."
+          ],
+          "evidenceGap": "The paper asserts this and does not show a run in which a benchmark missed such a failure."
+        },
+        {
+          "id": "K5.2",
+          "claim": "Tasks should pair explicit grants with independent rules that check recorded effects, so multiple authorized plans can pass.",
+          "role": "reason",
+          "support": [
+            "AgentDojo's stateful tasks and separate utility and attack-outcome measurements are named as a starting point.",
+            "Attempts outside the grant separate blocked requests from executed violations and from permitted plans falsely rejected."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper is a survey and position piece. Its four rethinking aspects rest mostly on constructed examples and formal conditions, not on experiments.",
+    "The survey's four mechanism families are the background for the claims. They are not argued as a separate support branch.",
+    "The five key-line reasons are not strictly exclusive. Plan selection and state handling both bear on least privilege."
+  ]
+}

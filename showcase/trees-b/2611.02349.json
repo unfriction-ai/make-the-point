@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "APG: Agentic Static-Analysis Infrastructure on LLVM-IR Graph Databases (arXiv 2611.02349), a tool paper with abstract, design, and three-question evaluation."
+  },
+  "scqa": {
+    "situation": "LLM coding agents increasingly rely on external program knowledge, and SVF on LLVM IR computes precise interprocedural facts about C/C++ programs.",
+    "complication": "Connecting an LLM to a static-analysis graph database does not ensure it picks the right operation or reads the evidence correctly.",
+    "question": "How should static-analysis infrastructure be built so LLM agents use it correctly for program repair?",
+    "answer": "APG, which decomposes LLVM-IR analyses into atomic agent-invocable capabilities with query safeguards and evidence traces, makes LLM agents more reliable and efficient at repairing C/C++ defects than the evaluated baselines."
+  },
+  "governingThought": "APG, which decomposes LLVM-IR analyses into atomic agent-invocable capabilities with query safeguards and evidence traces, makes LLM agents more reliable and efficient at repairing C/C++ defects than the evaluated baselines.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A semantic layer is needed because raw graph access does not make an LLM use static analysis correctly.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A schema-valid query can still investigate the wrong relationship.",
+          "role": "evidence",
+          "support": [
+            "Determining whether f can transitively call g requires a reachability traversal, not a direct-edge lookup."
+          ],
+          "evidenceGap": "One illustrative example is given, with no measured rate of schema-valid but wrong queries."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Removing the Graph Semantics Catalog sharply degrades query validity and repair.",
+          "role": "evidence",
+          "support": [
+            "Without the catalog, Invalid Query Rate is 68.4% and Repair S@1 is 4.8%, against 0.8% and 32.8% for the full pipeline."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Goal-directed investigation with safeguards and traces makes queries reliable and the results inspectable.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Guards and replanning improve query validity and repair success.",
+          "role": "evidence",
+          "support": [
+            "Without guards and replanning, Invalid Query Rate is 14.2% and Repair S@1 is 21.5%, against 0.8% and 32.8% for the full pipeline.",
+            "35 of 38 capabilities reach first-attempt query success above 50%, 13 of them at 100%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Analysis traces and provenance let users inspect the evidence behind agent conclusions.",
+          "role": "evidence",
+          "support": [
+            "APG keeps traces linking operations, executed queries, graph results, and execution feedback, alongside local and global summaries."
+          ],
+          "evidenceGap": "The paper describes the mechanism but reports no user study or test showing that inspection finds failures."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "APG repairs more defects than the baselines while using far fewer tokens.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "APG has the highest repair success on both benchmark collections.",
+          "role": "evidence",
+          "support": [
+            "On 812 C/C++ defects, S@1 is 32.8% on Multi-SWE-bench and 29.2% on Defects4C/ManyBugs, against 15.2% and 11.2% for Passive Graph Push.",
+            "S@5 is 45.4% and 41.6% for APG, against 24.1% and 18.4% for Passive Graph Push."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "On-demand evidence acquisition cuts LLM input cost.",
+          "role": "evidence",
+          "support": [
+            "Average input tokens per defect fall from 45.8K for Passive Push to 4.2K for APG, a 90.8% reduction."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All results use GPT-4o with temperature 0.0, so the findings may not carry to other models.",
+    "The Query S@1 rates describe the benchmark workload and are not guarantees for unseen requests, as the paper itself says.",
+    "The repair gains come from an ablation and baseline comparison, not from separate tests of each design principle, so the causal link between inspectability and repair success is untested.",
+    "The paper states that its white-box property concerns external operations and evidence, not the LLM's internals or formal correctness."
+  ],
+  "prose": "APG, which decomposes LLVM-IR analyses into atomic agent-invocable capabilities with query safeguards and evidence traces, makes LLM agents more reliable and efficient at repairing C/C++ defects than the evaluated baselines. A semantic layer is needed because raw graph access does not make an LLM use static analysis correctly: a schema-valid query can still investigate the wrong relationship, and removing the Graph Semantics Catalog sharply degrades query validity and repair. Goal-directed investigation with safeguards and traces makes queries reliable and results inspectable. APG also repairs more defects than the baselines while using far fewer tokens."
+}

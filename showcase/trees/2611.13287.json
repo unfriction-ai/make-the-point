@@ -1,0 +1,29 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"Demo paper on Project Progress Desk, a local interface for tracking Claude Code and Codex projects."},
+"scqa":{
+"situation":"Agentic coding tools let one developer run many projects in parallel.",
+"complication":"Project records are spread across chats, terminals, branches, providers and accounts, so progress, approaches tried and pending decisions are hard to recall.",
+"question":"How can developers see where all their agent-driven projects stand?",
+"answer":"Project Progress Desk gathers all agent projects into one overview, with progress verified by agent receipts against a checklist and an approach history to guide next steps."},
+"governingThought":"Project Progress Desk gathers all agent projects into one overview, with progress verified by agent receipts against a checklist and an approach history to guide next steps.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Tracking many agent projects across chats, sessions and providers is hard without a single view.","role":"reason","children":[
+ {"id":"K1.1","claim":"Project records are scattered across chats, terminal sessions, branches, providers and accounts.","role":"evidence","support":["Switching accounts when a quota runs out adds another place to check."],"evidenceGap":"This is the authors' description of the problem; no user study or measurement is given."},
+ {"id":"K1.2","claim":"After days away, it is hard to recall progress, approaches tried, or which agents need an answer.","role":"evidence","evidenceGap":"The paper asserts this and cites no data from its own users."}]},
+{"id":"K2","claim":"One overview shows progress, blockers and pending decisions for every project.","role":"reason","children":[
+ {"id":"K2.1","claim":"The overview fits three dozen projects on one laptop screen, one row each with name, percentage and bar.","role":"evidence","support":["Figure 1 shows the overview with counters of projects needing attention.","Clicking a counter narrows the list; hovering shows blocker, next step and latest evidence date."]},
+ {"id":"K2.2","claim":"Bar length and color are preattentive cues that support a quick scan.","role":"evidence","support":["The paper cites prior work on preattentive cues."],"evidenceGap":"No test of scan speed in the Desk itself is reported."}]},
+{"id":"K3","claim":"Receipts tie reported work to a checklist, so progress is verified and estimates stay separate.","role":"reason","children":[
+ {"id":"K3.1","claim":"The Desk accepts a receipt only if its items are on the checklist and its files sit in the project and match their hashes.","role":"evidence","support":["If a linked file later changes, the Desk keeps the last valid value and flags the project."]},
+ {"id":"K3.2","claim":"Dark bars show receipt-backed progress and the light part shows a dated earlier estimate.","role":"evidence","support":["In the example, a Codex receipt of 23 of 30 runs on a 30% item raises progress from 58.4% to 64.4%."]},
+ {"id":"K3.3","claim":"Agents report what they actually counted, and a separate agent writes the checklist.","role":"evidence","evidenceGap":"The AGENTS.md note asks agents to report honestly; the paper reports no check of how often agents misreport."}]},
+{"id":"K4","claim":"An approach history lets users decide how to continue.","role":"reason","children":[
+ {"id":"K4.1","claim":"Branches show earlier approaches with their outcomes next to unfinished work.","role":"evidence","support":["In the example, soft contact passed all eight checks but baselines, transfer and release remain open."]},
+ {"id":"K4.2","claim":"The approach history led the team to choose the implementation that met a timing requirement.","role":"example","support":["One of two implementations met the timing requirement and the other did not, so the team kept the one that met it."],"evidenceGap":"A single anecdote; no counterfactual shows the Desk changed the decision."}]},
+{"id":"K5","claim":"Daily use in the authors' lab indicates the Desk is practical.","role":"reason","children":[
+ {"id":"K5.1","claim":"About 30 lab members have used it since September 2026, across workspaces of up to 36 projects.","role":"evidence","support":["One workspace had 36 projects, ten blocked or waiting on a decision."],"evidenceGap":"Usage is self-reported autobiographical design; no usability or outcome measure is given and a controlled comparison is only planned."}]}
+],
+"notes":["Source is a demo paper, so evidence is descriptive rather than evaluative.","Users are also the developers, which risks bias toward favorable accounts.","Source says nothing on failure modes such as inaccurate checklists."]
+}

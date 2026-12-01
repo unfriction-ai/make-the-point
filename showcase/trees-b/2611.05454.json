@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.05454, Agentic Behavior Engineering: a design-by-contract methodology for enterprise LLM agents."
+  },
+  "scqa": {
+    "situation": "Enterprise teams are moving from fixed execution graphs to LLM agents that call tools and delegate to other agents.",
+    "complication": "Most changes to agent behavior originate outside the owning team and surface as production defects, and prompt patches and aggregate metrics hide regressions.",
+    "question": "How should enterprise teams specify, verify, and govern LLM agents so they stay maintainable?",
+    "answer": "Treat observable agent behavior as the version-controlled artifact: adopt a specification-only behavior contract with stable rule IDs, bound one-way to scenarios, tests, controls, and telemetry, and gate releases per scenario."
+  },
+  "governingThought": "Treat observable agent behavior as the version-controlled artifact: adopt a specification-only behavior contract with stable rule IDs, bound one-way to scenarios, tests, controls, and telemetry, and gate releases per scenario.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The main risk in enterprise agents is maintenance, not model non-determinism.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Most changes to agent behavior originate outside the owning team.",
+          "role": "evidence",
+          "support": [
+            "A provider retires a model version, a policy owner revises a rule, or an upstream source changes its schema."
+          ],
+          "evidenceGap": "The paper gives illustrative kinds of change but no data on how often they happen or how large a share they are."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Prompt patches and aggregate metrics hide regressions.",
+          "role": "evidence",
+          "support": [
+            "A long prompt is globally coupled, so a patch for one case routinely breaks another.",
+            "A release that raises accuracy from 86% to 91% while adding a 4% regression on a compliance boundary passes a composite score."
+          ],
+          "evidenceGap": "The 86% to 91% example is a hypothetical, and the claim that patches routinely break other cases rests on the author's experience."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A specification-only contract with one-way bindings makes agent behavior regressable.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Stable rule identifiers let specification and implementation change independently.",
+          "role": "evidence",
+          "support": [
+            "Rxx identifiers are never renumbered, so scenarios, tests, and traces stay valid across contract versions.",
+            "Engineering artifacts reference the contract in one direction only, and a Tier 1 lint checks every Rxx has a scenario and an evaluator."
+          ],
+          "evidenceGap": "This describes the design. The paper shows no team that used it or any drift it prevented."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Treating missing evidence as different from a verified negative prevents false conclusions.",
+          "role": "evidence",
+          "support": [
+            "In case E02 the baseline turned a missing F-A record into 0 kW and reported a false 200 kW shortage.",
+            "The contract-governed version returned insufficient_evidence naming F-A, and in E03 a verified zero correctly reported the shortage."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Authority must be enforced outside the model.",
+          "role": "evidence",
+          "support": [
+            "The model proposes actions, and deterministic code and gateways authorize and execute them."
+          ],
+          "evidenceGap": "The paper states this as a design rule and shows no test of an in-model control failing or an external one holding."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Per-scenario pass^k gating and Pareto-constrained refinement catch regressions that aggregate accuracy misses.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "pass^k gives reliable gates where single-run pass rates are flaky.",
+          "role": "evidence",
+          "support": [
+            "Inference varies run to run even at zero temperature because of floating-point non-associativity and dynamic batching.",
+            "A prohibited action in one trial out of five is still a production breach."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A candidate that raises the aggregate score can still be blocked for breaking a safety rule.",
+          "role": "example",
+          "support": [
+            "Candidate 43 raises pass^5 from 91.0% to 93.5% but approves 3 reviews containing personal data.",
+            "Tier 2 blocks it, and Candidate 44 passes with zero prohibited actions."
+          ],
+          "evidenceGap": "The paper says these numbers are constructed to show the mechanism and not measured, so they are not evidence of effect."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Classifying every production run against the contract routes each finding to the asset that must change.",
+      "role": "reason",
+      "support": [
+        "Each finding routes to Verify, Control, Ground, or Specify, and five outcome classes keep a composite score from hiding a high-risk failure."
+      ],
+      "evidenceGap": "The paper describes the Observe loop but reports no production deployment, trace classification, or routing outcome."
+    }
+  ],
+  "notes": [
+    "The only executed evidence is a small deterministic capacity-allocation suite with no LLM in the loop. The paper says neither case study is a controlled experiment against a named model.",
+    "The paper reports no measured latency or token cost for the tiers and names a controlled study as the most important follow-on work.",
+    "The paper limits applicability to high-consequence, policy-bound workloads and says creative or companionship applications may not benefit."
+  ]
+}

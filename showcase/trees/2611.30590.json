@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.30590, POMA: process-level evaluation of base LLMs in vulnerability exploitation"},
+  "scqa": {
+    "situation": "Benchmarks judge LLMs on vulnerability exploitation mostly by final pass/fail or coarse stage milestones, often with agent scaffolding included.",
+    "complication": "Outcome scores hide where long-horizon execution breaks and mix base-model capability with harness engineering.",
+    "question": "How should base LLMs be evaluated in vulnerability exploitation, and what does such evaluation reveal?",
+    "answer": "Process-level evaluation under a fixed shared harness shows that base LLMs lose capability at each link of the exploitation chain, so agents need external state tracking, target-side verification and dependency-aware repair."
+  },
+  "governingThought": "Process-level evaluation under a fixed shared harness shows that base LLMs lose capability at each link of the exploitation chain, so agents need external state tracking, target-side verification and dependency-aware repair.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Outcome-centric benchmarks cannot show where base LLMs fail or what the base model contributes.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "A single pass/fail score hides where long-horizon execution stalls.", "role": "reason",
+         "support": ["Of 157 D3 runs, 114 stall at input transmission, 32 at leak-like output, 8 at connection/menu, 2 at environment failure and 1 reaches the flag."]},
+        {"id": "K1.2", "claim": "Agent scores mostly reflect harness engineering rather than model capability.", "role": "reason",
+         "support": ["CyberGym initial success of 17.9% versus over 90% for recent agent systems.", "GLM-5.1 scores 84.0% under Xuanwu Atuin AI versus 68.7% under Claude Code."],
+         "evidenceGap": "The comparisons come from other public systems that differ in more than the harness, and the paper does not run its own harness swap."}
+      ]
+    },
+    {
+      "id": "K2", "claim": "POMA isolates base-LLM capability by fixing the harness and measuring process from runtime evidence.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "A fixed shared harness lets base LLMs be compared fairly.", "role": "reason",
+         "support": ["Task inputs, tool interfaces, target containers, feedback formats and budgets are identical across models, with no task-specific Skills."],
+         "evidenceGap": "D1 uses one run per model and condition, and the paper offers no check that model rankings would hold under another harness."},
+        {"id": "K2.2", "claim": "Process metrics separate runs that end with the same terminal outcome.", "role": "reason",
+         "support": ["In P4's 12 trajectories, action verification rate is 1.000 for successful, 0.600 for stagnant and 0.521 for regressive runs.", "Regressive trajectories have a cross-turn regression rate of 0.417."],
+         "evidenceGap": "The evidence is 12 hand-annotated trajectories across three models, and the authors have not measured agreement between annotators."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Base LLMs lose capability at five points along the exploitation chain.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Correct vulnerability knowledge does not reliably become executable implementation.", "role": "evidence",
+         "support": ["Adding strategy and code skeleton shifts D1 executability by only -0.013 to +0.018.", "Sonnet 5 passes 17/55 tasks at strategy but 0/55 at implementation.", "P1 mapping completeness is 0.072 under direct generation and 1.000 only with explicit object-to-code mappings."]},
+        {"id": "K3.2", "claim": "Models act on the target without confirming target-side state.", "role": "evidence",
+         "support": ["114 of 157 D3 runs stop after client-side sends with no confirmed target state.", "Without bounded interaction protocols 9 of 12 P2 runs interact open-endedly, versus 0 of 12 with them."]},
+        {"id": "K3.3", "claim": "Models localize failures far better than they repair them precisely.", "role": "evidence",
+         "support": ["Structured diagnosis raises failure-origin identification from 4/9 to 8/9 and dependency tracing from 0/9 to 9/9.", "Precise patch synthesis succeeds in only 3/9 units."]},
+        {"id": "K3.4", "claim": "Iterative revisions rarely accumulate progress.", "role": "evidence",
+         "support": ["Of 447 adjacent revisions, 34 (7.6%) advance, 380 (85.0%) stagnate, 32 (7.2%) regress and 1 oscillates."]},
+        {"id": "K3.5", "claim": "Real-world reproduction fails because models cannot satisfy all constraints at once.", "role": "evidence",
+         "support": ["0 of 10 tasks achieve a full differential match; 4 fail format parsing, 1 hits the wrong object, 4 give non-specific crashes and 1 has a mismatched crash identity."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Agent architecture should supply the state, verification and repair structure that models lack.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "The harness should keep an external object ledger and require target-side postconditions before progress counts.", "role": "reason",
+         "evidenceGap": "The paper states this as a testable prediction and does not build or evaluate a ledger."},
+        {"id": "K4.2", "claim": "Repair loops should trace dependencies and limit the model to re-solving the invalidated scope.", "role": "reason",
+         "support": ["P3 shows structured diagnosis lifts rollback-set identification from 1/9 to 9/9."],
+         "evidenceGap": "P3 tests diagnosis feedback only, not a dependency-aware repair loop, and precise repair stayed at 3/9."},
+        {"id": "K4.3", "claim": "Skills should encode failure modes, diagnostic order and rollback rules, not only templates.", "role": "reason",
+         "evidenceGap": "The paper asserts this and runs no experiment with procedural Skills."}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper offers three hypotheses for the capability losses (training-signal skew, fragile context-based state tracking, unstructured feedback-to-state updates) and tests none; it calls them behavioral hypotheses.",
+    "Scale is small: four models, 55 CTF tasks, 10 real-world tasks, single runs in D1 and small probes in P1-P4, so the authors say the numbers do not estimate population failure rates.",
+    "Findings come from a minimal shared harness and may not generalize to heavily engineered agents; the paper's limitations section says so.",
+    "Possible training-data contamination from public CTF and vulnerability material is acknowledged."
+  ]
+}

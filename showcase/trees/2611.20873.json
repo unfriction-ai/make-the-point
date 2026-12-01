@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.20873, Re-Reading Is Not Free: token traces and cache-aware energy estimation for LLM agents in software engineering (main text read; appendices not read)."
+  },
+  "scqa": {
+    "situation": "LLM agents now run inside software development workflows, and energy estimators mostly count tokens in isolated request-response exchanges.",
+    "complication": "Agent sessions repeatedly re-read accumulated cached context and delegate work to subagents, and neither is captured by output-based estimators or parent-level logs.",
+    "question": "How should the energy of agentic software engineering workloads be accounted for?",
+    "answer": "Energy accounting for coding agents must be workflow-level, covering cached context, context accumulation and delegated subagent work, because an output-only estimator understates this workload about 25-fold."
+  },
+  "governingThought": "Energy accounting for coding agents must be workflow-level, covering cached context, context accumulation and delegated subagent work, because an output-only estimator understates this workload about 25-fold.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Cached-context reads dominate agentic token traffic and accumulate over a session.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Cache reads make up nearly all tokens, far outweighing generated output.",
+          "role": "evidence",
+          "support": [
+            "94.8% of the 0.99 billion API-reported tokens are cached-context reads; uncached input is 0.017%.",
+            "About 260 cached tokens are read for every generated token."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Context grows with the session, not with the individual task.",
+          "role": "evidence",
+          "support": [
+            "Mean cache-read tokens per turn grow 5.3-fold over a session (70k to 372k) but only 1.4-fold within an episode.",
+            "Context grows in all 23 sessions with at least 20 turns."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A cache-aware estimator assigns this workload about 25 times the energy that an output-only estimator does.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Attention reads over the full context during decoding drive the difference.",
+          "role": "evidence",
+          "support": [
+            "Attention reads are about 90% of hybrid IT energy, 12 times the complete EcoLogits estimate on the same basis.",
+            "The cache-aware estimate is about 250 kWh against about 10 kWh for EcoLogits."
+          ],
+          "evidenceGap": "The attention term was calibrated on short uncached requests and is applied to contexts two orders of magnitude longer, so the term carrying 90% of the estimate is the least constrained by calibration and no metered energy confirms it."
+        },
+        {
+          "id": "K2.2",
+          "claim": "No modeling assumption the authors varied closes the gap between the estimators.",
+          "role": "evidence",
+          "support": [
+            "The hybrid/EcoLogits ratio never falls to 1 across the one-at-a-time sensitivity analysis.",
+            "Charging attention reads at the reference energy per bit leaves a ratio of 4.6.",
+            "Removing attention reads altogether leaves a ratio of 1.4."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Parent-level logs undercount delegated subagent tokens tenfold, though this barely changes the energy estimate here.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Parent logs report only a subagent's final internal call.",
+          "role": "evidence",
+          "support": [
+            "Over 106 foreground delegations and 1,334 internal calls, 5,970,133 tokens were reported against 59,771,362 actual, a factor of 10.0.",
+            "The undercount ratio tracks the number of internal calls (Spearman 0.99)."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "For this workload the correction changes the energy estimate by only about 5%.",
+          "role": "evidence",
+          "support": [
+            "Reconstructing delegated runs raises the hybrid estimate 4.8%, from 105.0 kWh to 110.0 kWh.",
+            "Most delegated calls ran on Haiku 4.5, which partly cancels the token undercount."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Managing context and routing work to smaller models can reduce agent energy use.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Starting each task from a fresh context would lower the energy estimate by about 60%.",
+          "role": "evidence",
+          "support": [
+            "The hybrid estimate falls from 248 to 97 kWh (-61%), and -59% to -63% across the parameter bounds.",
+            "The fresh-session counterfactual reads 76% fewer cached tokens."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Routing routine work to smaller models would save energy.",
+          "role": "evidence",
+          "support": [
+            "With token counts held fixed, Opus needs 10.2 times the energy of Haiku under the hybrid model."
+          ],
+          "evidenceGap": "The comparison holds the turns fixed, so it does not show that a smaller model completes the same tasks in the same number of calls or at all; the paper names energy per completed task as the right objective and does not measure it."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The trace is one engineer using one assistant, selected by inspection, so totals and task mix are specific to this work.",
+    "Energy and emissions are modeled, not metered, and neither estimator has been validated on long cached contexts, so the 25-fold ratio measures disagreement between two models. The token-accounting findings are measured and do not depend on that.",
+    "The fresh-context saving is an upper bound: the counterfactual holds requests fixed and omits the cost of recovering information a fresh session loses.",
+    "The recommendation of workflow-level accounting is partly an inference from one trace; the authors expect the cache-read and context-growth findings to hold for other users of the same client but have not tested other assistants."
+  ]
+}

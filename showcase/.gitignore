@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+# third-party papers; refetch with scripts/fetch_text.py
+data/papers/
+data/raw/
+data/*.log
+# raw replies; each diagram re-renders from its tree with render-pyramid.py
+trees/*.reply.md
+trees-b/*.reply.md
+trees/*.log
+trees-b/*.log
+# trial render; the final video is added when the full run completes
+video/

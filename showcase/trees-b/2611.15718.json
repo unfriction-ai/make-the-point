@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "ORBIT paper (arXiv 2611.15718): main body read through Limitations and Ethics; appendices not read."
+  },
+  "scqa": {
+    "situation": "LLMs increasingly support IT operations, and teams must choose and supervise assistants for SRE work.",
+    "complication": "Existing benchmarks rarely show why a model fails, and one accuracy number hides which abilities a model lacks.",
+    "question": "How should teams evaluate and use LLM assistants for ITOps reasoning?",
+    "answer": "Use ORBIT as a diagnostic aid to select and supervise ITOps assistants, with humans checking every diagnosis, because multiple-choice scores overstate free-text skill."
+  },
+  "governingThought": "Use ORBIT as a diagnostic aid to select and supervise ITOps assistants, with humans checking every diagnosis, because multiple-choice scores overstate free-text skill.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Multiple-choice accuracy overstates what a model can do in free text.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Every model scores far lower on open-ended and troubleshooting items than on multiple-choice items.",
+          "role": "evidence",
+          "support": [
+            "Multiple-choice accuracy is 81.5 to 89.0%, open-ended 35.6 to 54.7%, and troubleshooting 12.5 to 26.9%.",
+            "Both drops are significant for every model after Holm correction."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Part of the multiple-choice advantage may come from surface cues rather than knowledge.",
+          "role": "evidence",
+          "support": [
+            "Choosing the option with the most word overlap with the question is right on 57.9% of items.",
+            "Options alone, with the question hidden, score 30.9% and 32.7%, near the 25% chance rate."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Diagnosis of a real fault is the weakest skill, so engineers must check every diagnosis.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Diagnostic multiple-choice items are about 30 points harder than other multiple-choice items.",
+          "role": "evidence",
+          "support": [
+            "The 362 diagnostic items are 30.1 to 33.9 points harder than the other 2,151 for every model."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "No model diagnoses more than a minority of real faults in troubleshooting items.",
+          "role": "evidence",
+          "support": [
+            "Strict-judge troubleshooting accuracy is 12.5 to 26.9%.",
+            "Under the lenient root-cause rubric, the best model reaches 40.9%."
+          ],
+          "evidenceGap": "The 208 troubleshooting items were checked only by a second LLM, the judge's agreement with humans is unmeasured, and the threads predate model training, so models may recall the accepted answers."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Comparing models requires one independent judge, because self-judging distorts results.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Self-judging accepts many answers to defective items.",
+          "role": "evidence",
+          "support": [
+            "On 287 items with unmatchable references, self-judges accepted 7 to 75% of answers while the independent judge accepted 3 to 5%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Self-judging reorders models.",
+          "role": "evidence",
+          "support": [
+            "Self-judging moved Llama 3.3 70B from second to last on open-ended items."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "ORBIT's difficulty labels predict failure.",
+      "role": "reason",
+      "support": [
+        "Within multiple-choice, hard items are 29.2 to 33.5 points harder than standard items for every model (h = 0.68 to 0.80)."
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "ORBIT supports careful model selection but does not prove fitness for production.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "ORBIT's rankings have not been checked against real incident outcomes.",
+          "role": "evidence",
+          "support": [
+            "The authors have not used ORBIT to select a production model or compared its rankings with engineers' judgments on real incidents."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "The five-model comparison cannot separate models finely or show the accuracy ceiling.",
+          "role": "evidence",
+          "support": [
+            "No frontier or reasoning model is included.",
+            "Overall differences below about 3.0 points are undetectable, and all significant model differences are negligible in size."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The multiple-choice versus free-text gap mixes item difficulty, answer specificity, and judge behavior, so it does not isolate recognition versus generation; the authors say so.",
+    "Closed-book evaluation means the recorded evidence and reasoning traces, ORBIT's claimed differentiator, are not used in any experiment.",
+    "Seventy-nine percent of the multiple-choice items are retrieval items, so the multiple-choice score mostly measures documentation recall.",
+    "Only 25% of items cite public sources, and the internal repository is not released, so outsiders cannot verify most grounding."
+  ]
+}

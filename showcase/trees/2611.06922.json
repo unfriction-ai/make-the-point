@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "COLM 2026 paper introducing a user-centric feature coverage benchmark and the ECS testing framework for mobile apps."
+  },
+  "scqa": {
+    "situation": "LLM agents are increasingly used for black-box mobile app testing, and the goal is comprehensive coverage of the features users rely on.",
+    "complication": "Existing work optimizes Activity Coverage, which does not directly measure whether agents test features users care about, and feature coverage was only counted manually.",
+    "question": "How can user-centric feature coverage be measured automatically, and how can a framework achieve more of it?",
+    "answer": "Measure feature coverage automatically against review- and description-derived targets, and use ECS, which turns exploration traces into CUJs and aggregates them with persona-augmented synthetic reviews, to cover far more user-centric features than the state of the art."
+  },
+  "governingThought": "Measure feature coverage automatically against review- and description-derived targets, and use ECS, which turns exploration traces into CUJs and aggregates them with persona-augmented synthetic reviews, to cover far more user-centric features than the state of the art.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "User-centric feature coverage can be measured directly and automatically.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "App descriptions and user reviews give a usable ground-truth feature list.",
+          "role": "evidence",
+          "support": [
+            "The dataset holds 3,012 target features drawn from app descriptions and 500 reviews for each of 10 popular Play Store apps, after manual filtering of 5,779 candidates."
+          ],
+          "evidenceGap": "Descriptions and reviews are a proxy for real requirements, and the filtering step was not checked for inter-annotator agreement."
+        },
+        {
+          "id": "K1.2",
+          "claim": "The LLM-as-a-judge pipeline agrees with human judgment.",
+          "role": "evidence",
+          "support": [
+            "On 100 randomly sampled feature pairs, the judge agreed with a human 93% of the time (Cohen's kappa 0.83)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "ECS covers substantially more user-centric features than existing methods.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "ECS beats the DroidAgent baseline on feature coverage.",
+          "role": "evidence",
+          "support": [
+            "ECS reaches 64.1% total coverage against DroidAgent's 40.3%, a 23.8-point gain.",
+            "At a matched 2,056 tests, ECS reaches 58.0% against DroidAgent's 40.3%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Persona-augmented synthetic reviews drive the gain.",
+          "role": "evidence",
+          "support": [
+            "Without reviews (only CUJs), full coverage is 46.9%, against 64.1% for ECS.",
+            "With screens matched to DroidAgent's, ECS gets 45.9% against 40.3%."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Diversity of personas and of sampled CUJs is what makes aggregation work.",
+          "role": "evidence",
+          "support": [
+            "App description coverage is 70.2% with random personas and few-shot examples, against 55.7% with no persona.",
+            "Sampling 16 CUJs at random gives 58.0% total coverage, against 51.1% when all 16 come from one screen.",
+            "Fixed angry or lenient personas do not improve on random ones."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Structural exploration with static analysis and forced visits to every activity underpins the semantic gains.",
+          "role": "evidence",
+          "support": [
+            "Removing static analysis cuts activity coverage on small apps from 70.4% to 55.6%.",
+            "Removing forced exploration cuts large-app activity coverage from 39.1% to 20.4%."
+          ]
+        },
+        {
+          "id": "K2.5",
+          "claim": "The gains do not come from the judge or generator sharing a model family, or from memorized reviews.",
+          "role": "evidence",
+          "support": [
+            "ECS outperformed DroidAgent when the judge was swapped to GPT-5.4-mini or Gemini 3.1 Pro, and when generation was re-run with GPT-5.4-mini.",
+            "The coverage gap between pre-cutoff and post-cutoff targets is 3.8 points."
+          ]
+        },
+        {
+          "id": "K2.6",
+          "claim": "Covering 72.5% of app descriptions means ECS captures the most prominent features.",
+          "role": "evidence",
+          "support": [
+            "ECS reaches 72.5% coverage on app description targets, its highest source score."
+          ],
+          "evidenceGap": "The paper says description features 'likely' are the most prominent but offers no measurement of prominence."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Remaining failures point to clear directions for future work.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Statelessness and exploration discoverability explain most of the missed features.",
+          "role": "evidence",
+          "support": [
+            "ECS missed 1,081 of 3,012 features (35.9%).",
+            "Missed features include state across restarts, such as playback progress reset, and cross-screen flows, such as calendar guest sharing."
+          ],
+          "evidenceGap": "The categories come from keyword matching, which the authors say makes the counts only indicative."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The judge, embedding model, and generator are all Gemini models, so shared bias is possible despite the cross-family reruns, and the human check covers only 100 pairs.",
+    "The benchmark covers only 10 apps, and the 'user-centric' ground truth is mostly negative reviews (84.6% of targets), which may favor tests that surface failures.",
+    "Several ablation settings, such as 16 CUJs and 400 reviews, peak at the chosen values, so they may be tuned on the same benchmark they are scored on."
+  ]
+}

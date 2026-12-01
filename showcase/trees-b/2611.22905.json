@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.22905, Think Before You Code: a benchmark of LLM software engineering deliberation."
+  },
+  "scqa": {
+    "situation": "Code LLM benchmarks mostly score code correctness, repository-aware completion and end-to-end task completion.",
+    "complication": "None of them measures whether models reason like human engineers about trade-offs, feasibility and prioritization before implementation.",
+    "question": "How can we measure whether LLM software reasoning matches human engineering deliberation, and how well do current models do?",
+    "answer": "Think Before You Code fills the benchmark gap by scoring LLM issue reasoning against human GitHub discussion artifacts, and it finds that current models match human deliberation poorly."
+  },
+  "governingThought": "Think Before You Code fills the benchmark gap by scoring LLM issue reasoning against human GitHub discussion artifacts, and it finds that current models match human deliberation poorly.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing benchmarks leave a gap, because they measure code correctness and not engineering deliberation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Prior benchmarks and systems target patch, completion or task correctness rather than reasoning about design choices.",
+          "role": "evidence",
+          "support": [
+            "SWE-Bench measures patch correctness, HumanEval measures whether generated code works, and RepoCoder and CrossCodeEval measure completion accuracy.",
+            "SWE-agent, Copilot and Devin are evaluated on task completion, usefulness or productivity."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Reasoning about trade-offs, feasibility and prioritization before implementation is underexplored.",
+          "role": "reason",
+          "evidenceGap": "The paper states that no benchmark does this, but reports no systematic search to back the absence claim."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A pipeline that turns issue discussions into comparable structured artifacts can measure this deliberation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Human discussions on real GitHub issues are converted into gold artifacts with a fixed schema.",
+          "role": "evidence",
+          "support": [
+            "About 1000 issues from seven repositories, with 31 artifact types and 81 allowed tags.",
+            "Gold artifacts come from combining extractions by Gemma3, Gemma4 and Llama models."
+          ],
+          "evidenceGap": "The gold labels are produced by LLMs and no human-verified subset exists yet, which the author concedes. Label errors and bias are unmeasured."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Model thoughts are generated from the issue and retrieved code, then re-extracted into the same artifact space.",
+          "role": "evidence",
+          "support": [
+            "Retrieval fuses BM25 and CodeBERT dense ranking with Reciprocal Rank Fusion, and models see the issue body but not the human comments.",
+            "The same extraction rules apply to model output and to human comments, so structured artifacts are compared to structured artifacts."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Four complementary metric families score the match, with a coverage penalty.",
+          "role": "evidence",
+          "support": [
+            "Type, tag, metadata and semantic summary matching, using BLEURT, BERTScore and CodeBERT cosine for summaries.",
+            "Summary quality is penalized by coverage recall so narrow matches are not overrated."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Current models match human deliberation poorly, especially on trade-offs and design choices.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Overall scores are low for all nine models.",
+          "role": "evidence",
+          "support": [
+            "GPT-5.4 leads with 0.436, then DeepSeek-R1 8B with 0.422 and GPT-5 with 0.411, and no model exceeds 0.45."
+          ],
+          "evidenceGap": "The overall score averages metrics of different kinds with equal weight, so the absolute level has no stated meaning, and no human or oracle ceiling is given for comparison."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Models fail to reproduce metadata, tags and types, and do better only on summary similarity.",
+          "role": "evidence",
+          "support": [
+            "Metadata F1 is about 0.05 and soft F1 about 0.12 to 0.17, while tag and type F1 mostly sit below 0.4."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Models are blind to design choices because they are optimized for execution tasks, not deliberation.",
+          "role": "reason",
+          "support": [
+            "Per-type F1 is relatively high for problem statements and proposed solutions and drops for trade-off arguments and design decisions."
+          ],
+          "evidenceGap": "The per-type drop is measured, but the cause is asserted. No test separates deliberation weakness from extraction or schema artifacts, and the claim that models only reproduce seen code is not tested."
+        },
+        {
+          "id": "K3.4",
+          "claim": "Retrieved code context matters, and hybrid retrieval with no few-shot examples is the best cost-effective setting.",
+          "role": "evidence",
+          "support": [
+            "Without context, Type F1 averages 0.11 and BERTScore falls to 0.15 to 0.22.",
+            "BM25 alone gives higher tag and type F1, up to 0.50 for Gemini 2.5 Flash, but weaker summaries.",
+            "Few-shot raised Gemini 2.5 Flash Tag F1 from 0.36 to 0.42 but left BLEURT roughly flat."
+          ],
+          "evidenceGap": "The cost claim for few-shot is asserted without any cost figures, and BM25-only beating the hybrid on tag and type F1 is traded off against summary quality by judgment."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper cites its goal of helping LLMs solve unsolved problems without any supporting argument, and the tree leaves it out.",
+    "The benchmark measures agreement with human discussion, which assumes human comments are the correct standard of good deliberation.",
+    "Results are reported without significance tests, and the paper reports Kubernetes box plots as representative of other repositories without showing them."
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "MicroSim preprint (arXiv 2611.11486): GNN binary code similarity on Hex-Rays microcode graphs, TREX benchmark."},
+  "scqa": {
+    "situation": "Binary code similarity detection supports vulnerability search, malware triage and plagiarism detection, but compilers and optimization levels make equivalent code look very different.",
+    "complication": "Token-based and CFG-only methods degrade under these transformations, and reported performance depends heavily on the evaluation protocol.",
+    "question": "Does a graph of normalized decompiler microcode, embedded by a Siamese GNN, detect similar binary functions better than prior methods under a strict class-disjoint split?",
+    "answer": "MicroSim, a Siamese GraphGPS network over Hex-Rays microcode graphs, beats retrained Gemini, SAFE and jTrans on a class-disjoint TREX split on a single laptop GPU, and supervised-contrastive InfoNCE is the better training objective for thresholded and ranked decisions."
+  },
+  "governingThought": "MicroSim, a Siamese GraphGPS network over Hex-Rays microcode graphs, beats retrained Gemini, SAFE and jTrans on a class-disjoint TREX split on a single laptop GPU, and supervised-contrastive InfoNCE is the better training objective for thresholded and ranked decisions.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "MicroSim classifies function pairs more accurately than the retrained baselines under a strict class-disjoint split.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "GraphGPS MicroSim has the highest ROC-AUC, F1 and MCC in the head-to-head comparison.",
+          "role": "evidence",
+          "support": [
+            "ROC-AUC is 0.9972 for MicroSim (GraphGPS), against 0.9752 for SAFE, 0.9740 for jTrans, 0.9332 for Gemini and 0.9484 for Bag-of-Words.",
+            "MCC is 0.9762 for MicroSim (GraphGPS), against 0.8687 for jTrans and 0.8659 for SAFE.",
+            "No function key is shared between train and test, and all baselines are retrained on the same split and scored by the same evaluator."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Graph topology carries semantic signal beyond what a structure-free model captures.",
+          "role": "reason",
+          "support": [
+            "The two-layer GCN reaches 0.9905 ROC-AUC and 0.9288 MCC, against 0.9484 and 0.7775 for Bag-of-Words."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Capturing long-range dependencies beyond two hops is critical in aggressively optimized binaries.",
+          "role": "reason",
+          "support": [
+            "GraphGPS (3 layers, global attention, RWSE) scores 0.9972 ROC-AUC against 0.9905 for the 2-layer GCN."
+          ],
+          "evidenceGap": "The GCN-to-GraphGPS gain is attributed to long-range attention, but the encoders also differ in depth and positional encoding, and no experiment isolates distant-block interaction."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Each design choice in the microcode graph contributes to performance.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Removing control-flow edges, data-flow edges or block features lowers performance.",
+          "role": "evidence",
+          "support": [
+            "GraphGPS ROC-AUC is 0.9973 for the full graph, 0.9938 without DFG, 0.9912 without CFG and 0.7845 without block features.",
+            "GCN ROC-AUC is 0.9905 for the full graph, 0.9841 without DFG, 0.9786 without CFG and 0.5413 without block features.",
+            "Results are means with 95% confidence intervals over 3 seeds."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "CFG and DFG edges each contribute significantly and complement each other.",
+          "role": "reason",
+          "support": [
+            "For GCN, CFG-only reaches 0.9841 ROC-AUC and DFG-only 0.9786, against 0.9905 for both."
+          ],
+          "evidenceGap": "No significance test is reported for the edge ablations, and the GCN features-only variant (no edges) has higher R@1 (0.1412) than the full graph (0.1406) and higher MRR (0.2398) than CFG-only (0.2294)."
+        },
+        {
+          "id": "K2.3",
+          "claim": "A 64-dimensional block feature hash and a 256-block cap give the best balance of accuracy and cost.",
+          "role": "reason",
+          "support": [
+            "GraphGPS MRR is 0.2342 at d=16, 0.2684 at d=32, 0.2894 at d=64, 0.2921 at d=128 and 0.2935 at d=256, with 1.4x memory at the larger sizes.",
+            "A cap of c=256 uses 2.48 GB peak VRAM and retains the accuracy of c=512 (0.2901 MRR, 4.39 GB) and uncapped graphs (0.2903 MRR, 5.84 GB).",
+            "The cap affects 0.21% of function keys."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "With compute matched, the InfoNCE objective is preferable for thresholded classification and ranked retrieval, while the pairwise loss stays competitive on ROC-AUC.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The comparison controls for the number of comparisons per step.",
+          "role": "reason",
+          "support": [
+            "Both arms train identical GCN encoders for 5,000 steps with identical batch sampling (B=64, K=8) over 5 seeds.",
+            "Wall-clock times are 5,904.7 s for InfoNCE and 5,986.2 s for pairwise."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "InfoNCE is significantly better on F1, MCC, MRR and R@10, and the pairwise loss is slightly better on ROC-AUC.",
+          "role": "evidence",
+          "support": [
+            "ROC-AUC differs by -0.0095, F1 by +0.0212, MCC by +0.0410, MRR by +0.0358 and R@10 by +0.0615, all with Holm-corrected p below 0.001.",
+            "Tie-resolved MRR is 0.2642 for InfoNCE against 0.2284 for pairwise."
+          ],
+          "evidenceGap": "The abstract reports the ROC-AUC difference as -0.0256 with a 95% confidence interval of [-0.3282, +0.2770], which contradicts Table V's -0.0095 with a narrow interval and p below 0.001."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "MicroSim transfers to unseen compilers and obfuscation and is cheap to train and reproduce.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "GraphGPS MicroSim keeps high accuracy zero-shot on Clang builds and O-LLVM obfuscated builds.",
+          "role": "evidence",
+          "support": [
+            "ROC-AUC is 0.9846 for GCC-to-Clang and 0.9672 for plain-to-O-LLVM, against 0.8912 and 0.8426 for Bag-of-Words.",
+            "R@10 is 0.4115 under Clang and 0.3765 under O-LLVM."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Training takes under ten minutes on a single laptop GPU.",
+          "role": "evidence",
+          "support": [
+            "Headline GPU runs take about 8 to 9 minutes on an RTX 4050 with 6 GB.",
+            "The compute-matched ablation runs on a 16-core CPU and takes about 98 to 100 minutes because of validation every 300 steps."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Results can be reproduced without an IDA Pro license through an open Ghidra P-Code front end.",
+          "role": "evidence",
+          "support": [
+            "Authors release code, split definitions, pre-extracted graphs, checkpoints and table scripts.",
+            "A GCN trained on Ghidra graphs for 734 zlib functions reaches 0.9272 ROC-AUC and 0.7008 MRR."
+          ],
+          "evidenceGap": "The Ghidra result is a small zlib-only validation benchmark with a different metric profile, and no full-scale comparison with the IDA pipeline is shown."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Absolute retrieval quality is low: GraphGPS MRR is 0.2542 and R@1 is 0.1618, so the strong ROC-AUC does not carry over to ranked search over a pool of 126,768 candidates.",
+    "CSLS re-ranking changes MRR only from 0.2542 to 0.2559 and lowers R@10 from 0.4568 to 0.4561, so the claimed hubness mitigation is marginal.",
+    "The paper gives conflicting numbers: the abstract and Table II report 0.9972 ROC-AUC and 0.9762 MCC, the conclusion reports 0.9973 and 0.9756, and the contributions list claims re-ranked MRR of 0.3562 where Table III shows 0.2559.",
+    "Baselines are retrained by the authors with a single split and no reported seed variance or significance tests for Table II, so the margin over SAFE and jTrans rests on one run per baseline as far as the text shows.",
+    "Earlier MRR values were inflated by an evaluator bug the authors found and fixed, so they are no longer comparable.",
+    "Cross-architecture matching and heavy virtualization obfuscators are stated limitations and are not tested."
+  ]
+}

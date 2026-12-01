@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Paper 'Can Coding Agents Write and Transpile Unit Tests?' (arXiv 2611.21797v2): main text read; appendix tables only partly read."
+  },
+  "scqa": {
+    "situation": "Coding agents are trusted to execute workflows and modernize code end-to-end, and that trust rests largely on passing tests, which the agents often write themselves.",
+    "complication": "Prior work shows LLMs write unit tests for small, isolated tasks, but test quality at full-codebase scale, across languages, and in cross-language translation is little studied.",
+    "question": "Can coding agents write reliable unit tests and faithfully translate them between languages?",
+    "answer": "Agent-written, and especially agent-translated, test suites are unreliable in many scenarios and should be treated as drafts requiring careful review and measurement."
+  },
+  "governingThought": "Agent-written, and especially agent-translated, test suites are unreliable in many scenarios and should be treated as drafts requiring careful review and measurement.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Agents beat human suites on traditional metrics, but much of the advantage comes from writing more tests rather than stronger ones.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Agent suites score significantly higher than human suites on mutation score and line coverage.",
+          "role": "evidence",
+          "support": [
+            "Agent mean minus human mutation score is 0.147 with a 95% CI of [0.120, 0.174] across all projects.",
+            "Agent mean minus human line coverage is 0.142 with a 95% CI of [0.116, 0.168]."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Per test, humans are more efficient authors than two of the three agents.",
+          "role": "evidence",
+          "support": [
+            "Each human-written test covers 8.5 production lines, against 3.7 for Cursor and 2.2 for Claude Code, with only Codex ahead at 11.6.",
+            "Claude Code reaches its coverage primarily through volume."
+          ],
+          "evidenceGap": "The text says Claude Code writes roughly seven times as many tests as the human baseline, but the appendix means list 299 tests for Claude and 263 for humans, so the volume claim is not borne out by the table."
+        },
+        {
+          "id": "K1.3",
+          "claim": "The extra volume carries waste in the form of vacuous tests.",
+          "role": "evidence",
+          "support": [
+            "The vacuous-test rate climbs from Python through C++ to Rust and is highest for Claude Code on average.",
+            "Overall vacuous rate is 0.135 for Claude and 0.107 for humans."
+          ],
+          "evidenceGap": "The agent-minus-human vacuous-rate gap has a 95% CI of [-0.036, 0.026], which includes zero, so the agent-versus-human difference is not established."
+        },
+        {
+          "id": "K1.4",
+          "claim": "The volume is also costly in resources.",
+          "role": "evidence",
+          "support": [
+            "Per mutant killed, Claude Code spends 7.3x the input tokens, 6.4x the output tokens and 8.5x the wall-clock time of Codex.",
+            "Cursor sits near 2 to 5x Codex on all three measures."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The agent advantage is uneven: it shrinks on larger projects and on C++.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Test quality decays with project size, and agents decay faster than humans.",
+          "role": "evidence",
+          "support": [
+            "Agent mutation scores decay faster than human scores as project size grows.",
+            "On large projects Codex essentially matches the quality of human suites, and only Claude remains far ahead."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Agents cover Python capably but struggle with C++.",
+          "role": "evidence",
+          "support": [
+            "Every agent drops at least 14% relative to its Python performance on C++.",
+            "Mutation score for Claude falls from 0.891 in Python to 0.746 in C++."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Agentic test translation looks strong in aggregate but is inconsistent and unfaithful project by project.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Aggregate metrics mask frequent per-project regressions against the source suite.",
+          "role": "evidence",
+          "support": [
+            "Aggregate mutation score is 0.559 for C++ human suites against 0.514, 0.489 and 0.513 for the three agents.",
+            "The transpiled suite underperforms the source in edge case coverage on 58% of projects, with dropoffs reaching 45% in absolute terms.",
+            "In 55% of projects the agent kills fewer mutants, and the worst case is nearly a 70% relative dropoff."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Translation quality is capped by, and coupled to, independent test generation.",
+          "role": "evidence",
+          "support": [
+            "Free-form generation from the Rust implementation nearly always upper-bounds the translated suites.",
+            "Where unconditional generation is weak, translation is weak and unfaithful, and some translated suites fall below both the free-form suite and the human source."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The translation failure modes are properties of the task, not of any one assistant.",
+          "role": "evidence",
+          "support": [
+            "The three agents' translated suites cluster tightly on a significant majority of projects."
+          ],
+          "evidenceGap": "The source gives no figure for the 'significant majority' and no test that rules out a shared cause such as the common prompt or data."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Reasoning traces point to three failure modes that weaken agent-written suites.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Agents read repositories incompletely or knowingly omit objectives.",
+          "role": "evidence",
+          "support": [
+            "In 103 of 675 trajectories (15.3%), the agent did not read relevant source code or knowingly omitted a supported testing objective."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Agents anchor test oracles to the implementation.",
+          "role": "evidence",
+          "support": [
+            "Seventy-five of 675 trajectories (11.1%) showed a retained oracle-formation failure, such as preserving behavior the agent recognized as erroneous or weakening assertions until they no longer checked the intended property."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Agents rarely use coverage feedback.",
+          "role": "evidence",
+          "support": [
+            "In 376 of 675 trajectories (55.7%), no coverage-measurement attempt was recorded, despite repeated test execution and repair."
+          ]
+        }
+      ]
+    }
+  ],
+  "prose": "Agent-written, and especially agent-translated, test suites are unreliable in many scenarios and should be treated as drafts requiring careful review and measurement. Agents beat human suites on traditional metrics, but much of the advantage comes from writing more tests rather than stronger ones. The advantage is uneven: it shrinks on larger projects and on C++. Agentic test translation looks strong in aggregate but is inconsistent and unfaithful project by project. Reasoning traces point to three failure modes: incomplete repository reading, implementation-anchored oracles and rare use of coverage feedback.",
+  "notes": [
+    "Reasoning traces come from a single model in a single harness (Codex with GPT-5.6), so the three failure modes are not shown to hold for Claude Code or Cursor.",
+    "The trace analysis names failure modes in the weakest runs but does not show that they cause the measured gaps. A failure-aware prompt improved most metrics on 41 projects at the cost of slightly more redundancy, which is the paper's only test of this.",
+    "The corpus is open-source projects of up to 10k lines and excludes enterprise codebases, whose more mature suites could narrow the agent advantage.",
+    "Each agent is run with its native model and harness, so the paper cannot separate the effect of the harness from that of the model.",
+    "The LLM-as-judge metrics rely on a judge model and on text-pattern matching for behavior coverage, which the tree does not weigh.",
+    "Only part of the appendix was read, so figures drawn from the large-project and transpilation tables were taken from the main text."
+  ]
+}

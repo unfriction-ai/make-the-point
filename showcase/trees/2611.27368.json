@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.27368, Testing for Coordination Failures in Cooperative Multi-Agent Reinforcement Learning (DisQ)."
+  },
+  "scqa": {
+    "situation": "Value-based cooperative multi-agent RL policies can show unsafe behavior, and testing them is costly because state and action spaces grow with the number of agents.",
+    "complication": "Single-agent testing methods and adversarial CMARL testing ignore the one signal specific to cooperative agents: whether their learned expectations of the joint future agree.",
+    "question": "How can testers pick CMARL test cases that reveal failures without executing every candidate?",
+    "answer": "Select test cases with DisQ, which flags initial states where the agents' maximal Q-values diverge, because it exposes more failures per executed episode than random or genetic testing, within stated limits."
+  },
+  "governingThought": "Select test cases with DisQ, which flags initial states where the agents' maximal Q-values diverge, because it exposes more failures per executed episode than random or genetic testing, within stated limits.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The Q-value gap is a cheap and explainable signal of agent miscoordination.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The gap is computed at the initial state with one forward pass per agent and no environment interaction.",
+          "role": "evidence",
+          "support": [
+            "Selection needs only the agents' Q-values at the candidate initial state, so non-promising test cases are discarded without simulation cost."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A larger gap goes with lower rewards in the selected test cases.",
+          "role": "evidence",
+          "support": [
+            "On Simple Spread (2), the Spearman correlation between selection quantile and average reward ranges from -1.00 to -0.65 for the DisQ-guided methods under both training regimes, all p < 0.05.",
+            "Vanilla methods show no significant correlation (|rho| <= 0.60)."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The gap explains why a test case was selected and why it failed.",
+          "role": "evidence",
+          "support": [
+            "In one centralized case a gap of 4.5 exceeded the threshold of 3.79 and the episode scored -83.07 against a prediction of about -40.",
+            "In one decentralized case a gap of 9.57 exceeded the threshold of 6.79 and the episode scored -107 against a prediction of about -95."
+          ],
+          "evidenceGap": "Only two hand-picked gap states from one environment are inspected, and the observed rewards sit far from the agents' own predictions."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "DisQ improves failure detection over vanilla random and genetic testing in most configurations.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "DisQ-selected test cases lower the average reward and enrich failure episodes.",
+          "role": "evidence",
+          "support": [
+            "Average reward falls by up to 36.2% against Random Testing, with A12 <= 0.11 and Holm-adjusted p < 0.001.",
+            "Significant failure odds ratios range from 1.19 to 6.80.",
+            "In decentralized Speaker Listener, Genetic DisQ Testing reaches an odds ratio of 5.57."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "DisQ finds comparable failures with far less execution.",
+          "role": "evidence",
+          "support": [
+            "DisQ methods execute 11-39% of the episode budget (median 16%).",
+            "In decentralized Speaker Listener, Genetic DisQ Testing finds 1,008 failures in 4,444 episodes, against 1,250 failures in 25,000 for Random Testing."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The improvement is not universal.",
+          "role": "rebuttal",
+          "support": [
+            "In centralized Simple Spread (3), Random DisQ selects fewer failures than the baseline (OR = 0.67).",
+            "In Knight Wizard Zombies no method changes the reward by more than 0.3%.",
+            "In centralized Coin Collector, every non-baseline method raises the average reward while raising the failure rate."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "DisQ's advantage holds only under specific conditions.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The initial state must influence the episode outcome.",
+          "role": "evidence",
+          "support": [
+            "Initial positions explain 0.4% of reward variance in Knight Wizard Zombies against 7.0% in Simple Spread (2).",
+            "In Knight Wizard Zombies, 63-85% of failures never show a gap at any step."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The policies under test must have trustworthy value estimates.",
+          "role": "evidence",
+          "support": [
+            "For decentralized policies trained under 8,000 steps, vanilla Genetic Testing detects lower rewards than Genetic DisQ.",
+            "For intermediately trained centralized policies, Random DisQ selects fewer failures than random sampling (OR down to 0.53).",
+            "For the fully trained centralized policy, DisQ again enriches failures (OR = 1.58, p < 0.001)."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The reward must be mostly shared rather than local.",
+          "role": "evidence",
+          "support": [
+            "On Simple Spread (2), rewards of all methods converge toward zero as the local ratio grows, and the centralized DisQ variants beat Random Testing only up to a ratio of 0.9."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "The method needs per-agent Q-value access in a white-box setting.",
+          "role": "evidence",
+          "support": [
+            "Policy-gradient and common actor-critic architectures such as MAPPO and COMA expose no independent per-agent estimates, so the gap is undefined or zero by construction."
+          ],
+          "evidenceGap": "The source argues this from architecture and tests no non-DQN method."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Gap-selected failures are linked to coordination failures, though the evaluation does not isolate them.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Reward-threshold failures are enriched in observable coordination events.",
+          "role": "evidence",
+          "support": [
+            "Collisions occur in 22.1% of failure episodes against 15.9% of non-failure episodes (centralized) and 47.6% against 21.7% (decentralized).",
+            "The enrichment factors across the four comparisons range from 1.4 to 2.2."
+          ],
+          "evidenceGap": "The reward label cannot separate coordination failures from one agent acting poorly, and the wrong-landmark event is common even among non-failures."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The evaluation covers four environments, two of them new and built by the authors, and the authors list this as a threat to validity.",
+    "The genetic baseline encodes only initial agent positions and gets single-sample fitness values, so its results may understate genetic testing.",
+    "The authors state that the failure metric does not distinguish failure types, so the diversity of exposed failures is unknown.",
+    "The gap-severity sweep and the explainability cases use Simple Spread (2) only."
+  ]
+}

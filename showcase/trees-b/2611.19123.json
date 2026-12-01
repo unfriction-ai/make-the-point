@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.19123: pre-registered study of code mode and decision layers in MCP gateways"},
+  "scqa": {
+    "situation": "MCP gateways sit between agents and large tool catalogs, and code mode and decision layers are two popular ways to keep the catalog from swamping the agent.",
+    "complication": "It is unclear when each pays off, whether they combine, and which design details carry the effect.",
+    "question": "Do code mode and a decision layer make MCP tool use cheaper and faster, and do they combine?",
+    "answer": "Default to code mode with declared return shapes and a bounded fallback; a decision layer in front of it is not shown to help."
+  },
+  "governingThought": "Default to code mode with declared return shapes and a bounded fallback; a decision layer in front of it is not shown to help.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Code mode is the dominant effect, beating plain MCP on utility with far fewer tokens.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Code mode raises utility over plain MCP for Qwen and Nemotron.", "role": "evidence",
+         "support": ["Delta U is +0.364 for Qwen and +0.861 for Nemotron, significant under both instance and family resampling.", "Success rises 13.4 points for Qwen and 19.3 points for Nemotron."]},
+        {"id": "K1.2", "claim": "Code mode cuts tokens by 70 to 90 percent.", "role": "evidence",
+         "support": ["Token cuts are 84% (Qwen), 70% (Gemma) and 90% (Nemotron)."]},
+        {"id": "K1.3", "claim": "Code mode scales almost flat with catalog size while plain MCP fails.", "role": "evidence",
+         "support": ["Plain MCP needs 148K tokens per task at 200 tools and overflows context at 2,000, while code mode stays near 12K tokens.", "The scale arm covers 10 tasks with one agent."],
+         "evidenceGap": "Ten tasks and a single agent make this a mechanism check, which the paper itself calls descriptive."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Return-shape hints in code-mode stubs matter more than adding a router, for two of three agents.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Removing the hints sharply lowers code-mode success for Gemma and Nemotron.", "role": "evidence",
+         "support": ["Success falls 22.7 points (Gemma) and 39.5 points (Nemotron), Holm-adjusted p = 0.0003.", "The development set shows the same pattern."]},
+        {"id": "K2.2", "claim": "The hint effect on utility exceeds the router effect.", "role": "evidence",
+         "support": ["Hints are worth +0.30 and +0.48 in utility; a router in front of code mode is worth +0.10 and +0.11."]},
+        {"id": "K2.3", "claim": "Qwen is barely affected by the hints.", "role": "evidence",
+         "support": ["Removing hints lowers Qwen success by 1.7 points, not significant."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A decision layer in front of code mode is not confirmed to beat code mode alone.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "No pooled effect is significant after correction.", "role": "evidence",
+         "support": ["Pooled over 238 instances the effects are -0.028 (Qwen), +0.099 (Gemma) and +0.109 (Nemotron)."]},
+        {"id": "K3.2", "claim": "The signs are consistent across two independent samples, helping weaker agents and slightly hurting the strongest.", "role": "evidence",
+         "support": ["The new seeds 3 to 5 sample reproduces the signs of the original sample."],
+         "evidenceGap": "Consistent signs with intervals that include zero are suggestive only, and the paper calls this inconclusive at its sample size."},
+        {"id": "K3.3", "claim": "A router adds latency that a fast agent cannot recoup.", "role": "evidence",
+         "support": ["For Qwen, D is 1.45 s slower than C on average; the router costs about 1.6 s per decision."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The fallback must be bounded, and the call shape need not be routed.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "An unbounded fallback made the decision layer 14 times slower at 2,000 tools.", "role": "evidence",
+         "support": ["Bounding it cut latency from 223 s to 16 s and tokens from 370K to 34K, with success 0.40 to 0.90."],
+         "evidenceGap": "This is a 10-task exploratory run on one agent and one seed."},
+        {"id": "K4.2", "claim": "Shape routing never beat always using code with a fallback.", "role": "evidence",
+         "support": ["Every shape router tried scored below always-code for Qwen and Gemma.", "Offline oracle headroom was only +0.036."],
+         "evidenceGap": "This is an exploratory development-set analysis with one run per cell and no confirmatory test."}
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Routers are themselves an attack target, so router output must not be used for authorization.",
+      "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "A prompted LLM router is fully steerable by a poisoned tool description.", "role": "evidence",
+         "support": ["It exposed the poisoned tool in 39 of 39 tasks with the ALWAYS phrasing."],
+         "evidenceGap": "One poisoned tool, one phrasing that worked, and attacks written by the author make this a very small sample."}
+      ]
+    }
+  ],
+  "notes": [
+    "All results come from a synthetic mock world with 21 template families, instant tools, quantized open-weight agents and no external benchmark, so external validity is limited.",
+    "The confirmatory sample is below the roughly 300 pairs the protocol itself required, so not confirmed means inconclusive rather than absent.",
+    "The family-level resampling was added after seeing core results and overturns some pre-registered findings.",
+    "The author wrote the stub hints, the router and the attacks, and the agents differ in architecture and serving, so agent-level explanations are confounded."
+  ]
+}

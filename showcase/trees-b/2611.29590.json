@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "KernelShift (arXiv 2611.29590): benchmark of 99 Arm CPU kernels for coding agents across Neon, SVE, SVE2 and SME2."
+  },
+  "scqa": {
+    "situation": "AI coding agents increasingly optimize performance-critical code, while CPU hardware evolves through new architectural extensions that change which implementations are fast.",
+    "complication": "Exploiting a new extension often means restructuring a kernel, and it is unknown whether agents can adapt to unfamiliar instructions and programming models.",
+    "question": "How well do coding agents optimize kernels as CPU architectural extensions evolve?",
+    "answer": "Coding agents beat compilers and general-purpose libraries on established Arm extensions and can speed up real LLM inference, but they do not yet reliably adapt to new programming models such as SME2, which KernelShift is built to measure."
+  },
+  "governingThought": "Coding agents beat compilers and general-purpose libraries on established Arm extensions and can speed up real LLM inference, but they do not yet reliably adapt to new programming models such as SME2, which KernelShift is built to measure.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "On established extensions, agents find substantial headroom over compilers and general-purpose libraries but not over expert vendor kernels.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Every agent system beats the auto-vectorized compiler baseline across all four repositories.", "role": "evidence", "support": ["Every system is faster than the -O3, SVE-enabled reference across all four repositories, by 2.4–19.8×.", "Even -O3 with SVE reaches at most 0.47× of the expert references."]},
+        {"id": "K1.2", "claim": "Agents exceed general-purpose production libraries such as ncnn and llama.cpp.", "role": "evidence", "support": ["On SVE the best systems reach 2.74× the ncnn reference, 1.95× the llama.cpp reference and 1.56× the SIMD Loops reference."]},
+        {"id": "K1.3", "claim": "Agents fall behind Arm's hand-tuned KleidiAI kernels.", "role": "evidence", "support": ["On the six KleidiAI SVE kernels no system matches the vendor implementation in geometric mean.", "The best system, Claude Code with Claude Opus 4.8, reaches 0.70× and beats the reference on two kernels."]},
+        {"id": "K1.4", "claim": "Large agent speedups often reflect under-optimized reference paths rather than unusually strong agent performance.", "role": "evidence", "support": ["Median agent Speedup@40 falls as the expert reference gets stronger relative to scalar code (Spearman ρ = −0.69 over 79 kernels).", "On llama.cpp RMSNorm the reference is only 1.3× faster than scalar and agents beat it by a median 6.0×, while on q4_K_M GEMM and MoE agents reach only 0.57–0.69× of experts that are 25–29× faster than scalar."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Agents do not reliably adapt when a new extension requires a different programming model such as SME2.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Performance relative to the expert reference falls from SVE to SME2 for most models.", "role": "evidence", "support": ["On the same KleidiAI kernels the SME2-to-SVE ratios are 0.42, 0.46 and 0.41 for DeepSeek-V4-Pro, GLM-5.3 and GPT-5.6-luna.", "The Claude models stay similar, with ratios of 1.29 for Opus 4.8 and 1.03 for Sonnet 4.6."], "evidenceGap": "The comparison covers only six KleidiAI kernels per generation, and the Opus 4.8 SME2 score has a large seed spread (0.562 ±.20)."},
+        {"id": "K2.2", "claim": "Agents mostly fail to use SME2's ZA matrix tiles even when they are available.", "role": "evidence", "support": ["Of the 18 final SME2 solutions on six KleidiAI kernels, ZA tiles appear in 15 (Opus), 5 (Sonnet), 5 (GLM-5.3) and 1 (DeepSeek-V4-Pro).", "In the Apple M4 ladder, GPT-5.6-luna writes ZA code only twice across all SME2 runs and neither version passes.", "Exposing streaming SVE lowers Speedup@40 from 0.141 (Neon only) to 0.059, and full SME2 recovers only to 0.085."]},
+        {"id": "K2.3", "claim": "Incremental extensions such as SVE2 cost agents much less than the SME2 shift.", "role": "evidence", "support": ["On eight SIMD Loops kernels the SVE2-to-SVE ratios are between 0.94 and 1.05 for every model.", "On Graviton4 the Neon and SVE2 ladder arms reach 1.105× and 1.101×."]},
+        {"id": "K2.4", "claim": "Giving agents more help does not fix SME2 adaptation.", "role": "evidence", "support": ["Arm documentation raises SME2 Speedup@40 from 0.083 to 0.130, but with it no best version uses streaming SVE and 14 of 20 use Neon.", "Putting SME2 pitfalls in the prompt raises Speedup@40 to 0.167, but 5 of 20 kernels get worse."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Agent-written kernels can deliver end-to-end gains in real LLM inference.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Agent kernels speed up llama.cpp prefill and decode on two LLMs without hurting perplexity.", "role": "evidence", "support": ["Against llama.cpp's repacked i8mm fast path on Graviton4, prefill speeds up 1.30–1.57× and decode 1.04–1.10× across 1–16 threads.", "Perplexity is unchanged on both Qwen3.5-4B and Llama-3.1-8B-Instruct."]},
+        {"id": "K3.2", "claim": "The gains come from specializing kernels to the target models' shapes and hardware.", "role": "reason", "support": ["All 18 kernels use Graviton4's i8mm instructions with shape-specific tiling, layout and prefetching, and average 1.5× faster than llama.cpp's own kernels in isolation."], "evidenceGap": "The paper infers the cause from inspecting the kernels and runs no ablation that separates shape specialization from other differences."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "KernelShift offers a realistic, extensible way to test agent adaptation across hardware generations.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "The benchmark is built from real, actively developed code and real model executions.", "role": "evidence", "support": ["It has 99 kernels and about 1.6K workloads from ncnn, llama.cpp, Arm SIMD Loops and KleidiAI.", "The ncnn and llama.cpp workloads come from 11 source models, with shapes traced from vision-model runs and ShareGPT LLM inference."]},
+        {"id": "K4.2", "claim": "Kernel performance is driven mainly by tensor dimensions and operator configuration rather than activation values.", "role": "reason", "evidenceGap": "The paper states this as an assumption for keeping shapes and dropping activation values, and reports no test of it."},
+        {"id": "K4.3", "claim": "The evaluation measures performance fairly on real hardware.", "role": "evidence", "support": ["A hardware-in-the-loop evaluator on each target compiles and runs candidates, and agents and baselines are timed on the same machine under the same protocol.", "Correctness is checked before timing, runs are single-core in isolated processes, and implementations that violate constraints such as multithreading are rejected."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The SME2 evidence rests on the 20 KleidiAI kernels that have an SME2 expert reference, and the SVE-to-SME2 comparison uses only six kernels.",
+    "All experiments are on Arm CPUs and single-core, so the authors say it is unknown whether the trends hold on x86, GPUs or multi-core deployments.",
+    "The ladder and ablation results use one model and harness (nanobot with GPT-5.6-luna), so they may not generalize to other agents.",
+    "The benchmark pipeline itself is built by a coding agent, and the paper reports human verification but gives no error rate for it."
+  ]
+}

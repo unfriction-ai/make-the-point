@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "SheetAlign (arXiv 2611.26069): grounded interface, stage-isolated learning and execution consistency for spreadsheet agents on Qwen3-4B."
+  },
+  "scqa": {
+    "situation": "Locally deployed compact open-weight LLMs are wanted for spreadsheet automation that keeps sensitive data private and costs low.",
+    "complication": "Compact models struggle to ground edits in the right cells, get only whole-task feedback in training, and generate unstably.",
+    "question": "How can a compact model be made a reliable spreadsheet agent?",
+    "answer": "SheetAlign, which combines a grounded task interface, stage-isolated policy learning and execution consistency, raises Qwen3-4B from 13.5% to 32.8% average accuracy on SpreadsheetBench and reaches 30.1% on Domain-Spreadsheet."
+  },
+  "governingThought": "SheetAlign, which combines a grounded task interface, stage-isolated policy learning and execution consistency, raises Qwen3-4B from 13.5% to 32.8% average accuracy on SpreadsheetBench and reaches 30.1% on Domain-Spreadsheet.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A grounded task interface gives the largest accuracy gain, without any training.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Grounding raises the untrained model's accuracy more than any later stage.",
+          "role": "evidence",
+          "support": [
+            "On SpreadsheetBench, average accuracy rises from 13.5% to 29.2% with no training.",
+            "On Domain-Spreadsheet, the training-free interface reaches 24.9%, against 17.2% for Spreadsheet-RL."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Task-guided inspection, API grounding and diagnostic repair each contribute.",
+          "role": "evidence",
+          "support": [
+            "Removing task-guided inspection drops SpreadsheetBench hard accuracy from 23.9% to 17.2%.",
+            "Removing API grounding drops it to 20.7%, and removing diagnostic repair drops it to 20.2%.",
+            "On Domain-Spreadsheet, removing diagnostic repair cuts average accuracy from 24.9% to 20.5% and execution success from 92.1% to 82.3%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Stage-isolated learning with edit-progress rewards adds further accuracy.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A multi-signal reward beats an outcome-based reward.",
+          "role": "evidence",
+          "support": [
+            "On SpreadsheetBench, average accuracy is 29.1% for outcome-based and 29.3% for the common multi-signal policy.",
+            "On Domain-Spreadsheet, it is 22.3% and 24.0%."
+          ],
+          "evidenceGap": "The SpreadsheetBench difference is 0.2 points, below the reported seed standard deviation of 0.4, and the paper reports no variance for this comparison."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Training generation and review as separate policies improves accuracy.",
+          "role": "evidence",
+          "support": [
+            "On SpreadsheetBench, average accuracy goes from 29.3% to 30.0% with generation training and to 30.4% with review added.",
+            "On Domain-Spreadsheet, it goes from 24.0% to 25.3% and then 26.2%."
+          ],
+          "evidenceGap": "The comparison is never made against one policy trained jointly on generation and review, so the gain is not shown to come from isolating the stages."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Execution consistency selection adds further accuracy at inference.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Agreement among workbook states selects better programs than first-valid or learned selection.",
+          "role": "evidence",
+          "support": [
+            "On SpreadsheetBench with the same pool, average accuracy is 32.8% for consistency, 30.7% for first-valid and 31.4% for learned selection.",
+            "On Domain-Spreadsheet, it is 30.1%, 24.8% and 25.3%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A pool mixing the common and generation policies beats single-policy pools.",
+          "role": "evidence",
+          "support": [
+            "On SpreadsheetBench, hard accuracy is 27.1% for the mixed pool, against 26.6% for common-only and 26.8% for generation-only.",
+            "On Domain-Spreadsheet, average accuracy is 30.1%, against 28.4% and 29.0%."
+          ],
+          "evidenceGap": "The SpreadsheetBench margins of 0.3 and 0.5 points are near the reported seed standard deviation of about 0.4 points."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Selection still leaves room for improvement.",
+          "role": "evidence",
+          "support": [
+            "Oracle selection reaches 39.7% on SpreadsheetBench, 6.9 points above consistency.",
+            "On Domain-Spreadsheet the oracle reaches 40.7%, 10.6 points above."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The abstract and conclusion give the training-free SpreadsheetBench accuracy as 29.2%, while the results text says 29.5% and a 16.0 point gain. Table 1 shows 29.2%.",
+    "The ablation text labels some hard-accuracy drops as average-accuracy drops. For example, the 6.7 and 3.2 point drops for task-guided inspection and API grounding match hard accuracy in Table 3, while average accuracy drops 7.8 and 4.0.",
+    "The text says the common policy rises from 29.1% to 29.7% on SpreadsheetBench, but Table 4 shows 29.3%.",
+    "Closed-source systems such as Gemini in Google Sheets (70.5%) and Copilot Agent Mode (57.7%) score far above SheetAlign. The claim of outperforming baselines holds only for comparable open and same-backbone ones.",
+    "Consistency uses four candidates per task plus a review pass, so the final gain costs more inference compute. The paper does not report an equal-compute comparison.",
+    "Training-set and benchmark overlap is not discussed. Training tasks come from the same Spreadsheet-RL release that supplies the Domain-Spreadsheet benchmark."
+  ]
+}

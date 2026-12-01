@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Crustify paper (arXiv 2611.10394): agentic generation of safe Rust bindings for C libraries; evaluated on libgit2 and ffmpeg."},
+  "scqa": {
+    "situation": "Rust applications can use C libraries safely only through safe bindings, which have mostly been written by hand over years.",
+    "complication": "Hand-written bindings are error-prone because their unsafe internals can introduce undefined behavior, and no automated tool generates safe bindings.",
+    "question": "Can LLM agents generate sound, ergonomic safe Rust bindings for repository-level C libraries?",
+    "answer": "Crustify, an agentic co-translator built on ffibox, Wavefront and ffimap with coverage-guided testing and review, generates safe Rust bindings for repository-level C libraries with a small unsafe surface and strong testing evidence."
+  },
+  "governingThought": "Crustify, an agentic co-translator built on ffibox, Wavefront and ffimap with coverage-guided testing and review, generates safe Rust bindings for repository-level C libraries with a small unsafe surface and strong testing evidence.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Crustify's tools let agents bind a whole repository in a sound and ergonomic way.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "ffibox primitives mirror Box, Arc and Vec without ever forming a Rust reference to memory that C may alias.", "role": "reason",
+         "support": ["Owners (CBox, CArc, CVec) release through policies, and lifetime-annotated handles access fields through raw pointers.", "Unsafe code is written once in ffibox, so auditing a binding reduces to checking its unsafe trait implementations."]},
+        {"id": "K1.2", "claim": "Wavefront orders items by dependencies, including those hidden by casts and type-erased pointers.", "role": "reason",
+         "support": ["Planners added 80 and 91 missed relations and dropped 39 and 35 spurious ones in libgit2 and ffmpeg.", "Cycles are rare: only 0.39% and 0.19% of nodes lie on one."]},
+        {"id": "K1.3", "claim": "Agents derive the ownership and lifecycle contract of every pointer and type they wrap.", "role": "reason",
+         "support": ["Agents recorded ownership of 1,262 and 897 pointers.", "Review found only 3 and 11 wrong pointer records and no wrong lifecycle role, but found about 10% of lifecycle roles missed."],
+         "evidenceGap": "Review is not exhaustive, so the counts are only a lower bound on errors and do not show the remaining records are correct."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The generated bindings expose a very small unsafe surface and build consistently on ffibox.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Only 1.6% and 0.4% of public functions are unsafe by choice, and 0.1% and 0.6% have a raw pointer in their signature.", "role": "evidence",
+         "support": ["Of 2,663 and 2,637 public functions, 42 and 11 are unsafe by choice; community crates have 0.4%-0.8% unsafe by choice."]},
+        {"id": "K2.2", "claim": "The bindings rely on ffibox rather than on hand-written primitives, unlike community crates.", "role": "evidence",
+         "support": ["66.8% and 66.2% of public types implement ffibox traits.", "Hand-written Drop appears in 1.3% and 0.9% of types, against 8.5% to 28.3% in community crates."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Coverage-guided testing under sanitizers and Miri, plus agentic review, give strong evidence of soundness.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "The tests cover nearly all Rust code and far more C code than community suites.", "role": "evidence",
+         "support": ["Rust line coverage is 98.92% and 99.07%, and C coverage is 45.95% and 67.20%.", "git2-rs reaches 60.59% of Rust code, and the ffmpeg crates at most 18.73%."]},
+        {"id": "K3.2", "claim": "Review found and fixed real UB reachable from Rust, each confirmed by a reproducer.", "role": "evidence",
+         "support": ["8 and 13 UB defects were fixed, and 6 and 4 were reachable from safe Rust.", "Reviewers also found 25 UB defects in git2-rs in 1.4 hours for $44."]},
+        {"id": "K3.3", "claim": "The bindings are sound.", "role": "reason",
+         "support": ["Every suite passes under ASan, UBSan and TSan, and the workspace passes BorrowSanitizer."],
+         "evidenceGap": "Sanitizers and Miri detect UB only on executed paths, Miri runs only the 26%-29% of tests that make no FFI call, and the authors say review does not show absence of defects."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Crustify's coverage and cost make repository-level generation practical.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "With one developer in the loop, Crustify wrapped 41.9% and 42.8% of the public APIs in about 51.9 and 58.9 hours.", "role": "evidence",
+         "support": ["Costs were about $2,308 and $2,120, and concurrency saved roughly 2.2 and 2.7 times over sequential runs."]},
+        {"id": "K4.2", "claim": "The result would hold without the developer and across repeated runs.", "role": "rebuttal",
+         "evidenceGap": "The authors ran each campaign once, with one developer, while prompts and gates changed, and did not measure the developer's contribution."}
+      ]
+    }
+  ],
+  "notes": [
+    "Both campaigns were stopped before covering the full API, and git2-rs's upper-bound coverage of 65.1% exceeds Crustify's 41.9% on libgit2.",
+    "The models may have been trained on the community bindings used as baselines.",
+    "The ffmpeg result covers only libavutil, the one ffmpeg library wrapped so far.",
+    "The first-work claims are the authors' own and are not tested in the evaluation."
+  ]
+}

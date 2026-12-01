@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.38055, Escalate on Failure: single-model mode-switching cascade for local code generation on Aider Polyglot."
+  },
+  "scqa": {
+    "situation": "Local code generation is usually framed around one model, yet a practitioner wants to know how long it takes to get an answer that passes the tests, which depends on how failures are handled.",
+    "complication": "Repeated fast retries lose yield quickly, and it is unclear whether switching mode or bringing in a second model is what helps.",
+    "question": "How should failures be handled to solve the most exercises with locally served models?",
+    "answer": "After a few fast failed tries, switch the same model into reasoning mode: it solves more exercises than more fast tries do, a second model is not needed, and the gain is in exercises solved, not speed."
+  },
+  "governingThought": "After a few fast failed tries, switch the same model into reasoning mode: it solves more exercises than more fast tries do, a second model is not needed, and the gain is in exercises solved, not speed.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Switching one model into reasoning mode after four fast tries solves more exercises than ten fast tries.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Every escalation run beat the settings-matched baseline.",
+          "role": "evidence",
+          "support": [
+            "Escalation runs solved 215 to 222 of 225 against 205 (91.1%) for ten fast tries.",
+            "Paired counts show 12 to 17 exercises solved only by the escalation run against 0 to 4 only by the baseline."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Fast retries decay quickly and reasoning mode restores their yield.",
+          "role": "evidence",
+          "support": [
+            "In two-model cascade run 1, attempt success fell from 60.0% on try 2 to 20.0% on try 4, then returned to 46.4% on the first reasoning try."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "After four fast tries, reasoning tries add far more solves than further fast tries.",
+          "role": "evidence",
+          "support": [
+            "Six more fast tries solved 7 of 27 open exercises in the baseline.",
+            "Two thinking tries solved 20 of 28 in cascade run 1 and 14 of 25 in its repeat."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A second model is not needed to reach these solve counts.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Single-model runs match the two-model cascade's solve count.",
+          "role": "evidence",
+          "support": [
+            "Single-model runs solved 215 to 222, a range that contains the cascade's 219 in each of two runs.",
+            "Cascade runs against the first no-second-model run gave 5 against 2 (p = 0.45) and 6 against 3 (p = 0.51)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The second model's own contribution is small.",
+          "role": "evidence",
+          "support": [
+            "DeepSeek solved 2 exercises in run 1 and 5 in the repeat, all among exercises that had survived six attempts."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The gain is more exercises solved, not speed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Escalation does not lower the median time to a passing solution.",
+          "role": "evidence",
+          "support": [
+            "Medians were 10.9 to 14.8 s for escalation runs against 10.3 s for the baseline."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Escalation lengthens the wall clock.",
+          "role": "evidence",
+          "support": [
+            "Wall clocks ran 2 h 17 min to 5 h 00 min against 2 h 07 min for the baseline."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Escalating earlier than four fast tries gives no distinguishable accuracy gain and takes longer.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Accuracy after two or three fast tries is within run-to-run noise of four fast tries.",
+          "role": "evidence",
+          "support": [
+            "2+4 keep solved 220 and 216, 3+4 keep solved 219 and 221, against 216, 215 and 217 for 4+4 keep.",
+            "Identical 4+4 runs differed on nine exercises."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Earlier escalation sends more exercises into slow reasoning tries.",
+          "role": "evidence",
+          "support": [
+            "56 and 65 exercises were still open at the switch in 2+4 keep runs, against 24 to 26 in 4+4 keep runs.",
+            "The 2+4 fresh runs took about 5 h against about 3 h 25 min for 4+4 fresh."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "A fresh conversation at the switch is a likely modest benefit at 4+4.",
+      "role": "reason",
+      "support": [
+        "The two corrected 4+4 fresh runs solved 222 and 219 against 215 to 217 for keep.",
+        "All six paired comparisons of the fresh runs with the keep runs favour fresh."
+      ],
+      "evidenceGap": "The author says the size is not established: the six comparisons share the same three keep runs, the two fresh runs differ by three exercises, and at 2+4 one of four comparisons favours keep."
+    },
+    {
+      "id": "K6",
+      "claim": "These solve rates are in-sample and rest on few runs, so small differences are not established.",
+      "role": "rebuttal",
+      "support": [
+        "Stage boundaries were tuned on the same 225 exercises, with no held-out set.",
+        "There is one baseline run and one to three runs per variant.",
+        "Run-to-run noise is a few exercises."
+      ]
+    }
+  ],
+  "notes": [
+    "The two-model cascade always runs its second model last, after the reasoning tries, so any benefit it has is measured only on the hardest exercises and is confounded with order.",
+    "The paper labels itself a preliminary report; the p-values are nominal, uncorrected and treat exercises as independent.",
+    "The baseline had ten tries and the escalation schedules six to eight, which the author says favours the baseline.",
+    "The harness is not yet public, and possible training-data overlap with the public benchmark was not tested.",
+    "The 300 s thinking cap never fired, so the author's proposed time control is untested."
+  ]
+}

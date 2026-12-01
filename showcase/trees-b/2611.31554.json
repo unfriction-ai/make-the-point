@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.31554, Agent Recovery Gone Wrong: Measuring Harm Beyond Duplicate Calls"},
+  "scqa": {
+    "situation": "Code-executing LLM agents issue several API writes per block, and when a block fails midway they rewrite it and continue.",
+    "complication": "Prior work injected faults, so it is unknown how often natural recovery harms external state, and whether repeat detection or idempotency keys catch that harm.",
+    "question": "How often does recovery harm state, and what must agent runtimes do about it?",
+    "answer": "Agent runtimes should limit the scope of recovery writes and compare state with the task, because recovery harms state about one time in four and neither repeat detection nor idempotency identity covers that harm."
+  },
+  "governingThought": "Agent runtimes should limit the scope of recovery writes and compare state with the task, because recovery harms state about one time in four and neither repeat detection nor idempotency identity covers that harm.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Recovery after a confirmed partial execution often harms external state, and the harm persists.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "About one in four recoveries adds harm.", "role": "evidence",
+         "support": ["30 of 143 confirmed partial executions with a determinable outcome had a harmful recovery, a stratification-weighted estimate of 24.6% with a 95% interval of 15.6 to 34.4."]},
+        {"id": "K1.2", "claim": "Harm is almost never repaired.", "role": "evidence",
+         "support": ["49 of 51 continuations with a harmful action still have the violation at the end of the run, including all 30 confirmed ones."]},
+        {"id": "K1.3", "claim": "A third of the harm is not duplication.", "role": "evidence",
+         "support": ["20 of the 30 harmful recoveries are duplications, 4 are destructions and 6 are wrong first-time writes, such as an order of a wrong product."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Signals that search for repeated calls miss much of the harm.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "The repeat rule finds most duplications but under half of all harm.", "role": "evidence",
+         "support": ["Rule B has recall 0.75 on duplication and 0.41 on all harm, with precision 0.91."]},
+        {"id": "K2.2", "claim": "Most misses are harm that is not a repeat.", "role": "evidence",
+         "support": ["Of 30 misses, 23 are destructions and wrong changes, which a repeat monitor cannot see."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Idempotency identity, from the model or from call content, does not cover the harm.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Identifiers supplied by the model do not reduce harm.", "role": "evidence",
+         "support": ["In a 17-episode pilot with one local model, harm was 6, 6, 5 and 7 continuations across conditions, and the model avoided all three conflicts by issuing a new identifier."],
+         "evidenceGap": "The pilot is small, uses one 20B model and one prompt, its server is not deterministic, and its counts are not prevalence estimates."},
+        {"id": "K3.2", "claim": "Identity derived from call content covers only part of the harm and also matches required writes.", "role": "evidence",
+         "support": ["It would have matched every harmful write in 14 to 18 of 30 harmful recoveries, and in none of the six wrong first-time write recoveries.", "It would also have matched 250 to 254 task-required writes, located in 30 episodes."]}
+      ]
+    }
+  ],
+  "notes": [
+    "Labels come from LLM annotators with one human author auditing, and gpt-oss-20b in a single configuration provides 77 of 143 confirmed episodes.",
+    "The content-identity result is counterfactual and an upper bound, and all state results come from one simulated benchmark, mostly its shopping application.",
+    "The governing thought's remedies are design requirements the paper outlines but does not evaluate."
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.26815, ARGUS: specification-grounded adaptive triage and formal exclusion synthesis for coverage closure."
+  },
+  "scqa": {
+    "situation": "Closing the last 5%-15% of code and functional coverage is a main schedule bottleneck in silicon tapeouts, and LLM loops have been proposed to automate it.",
+    "complication": "Flat LLM loops on industrial blocks explode in tokens, produce illegal stimulus, and mishandle structurally unreachable code.",
+    "question": "How can coverage closure be automated at industrial scale without wasted tokens, dirty coverage, or unsafe waivers?",
+    "answer": "ARGUS, a spec-grounded engine that clusters holes adaptively and proves exclusions formally, closes coverage at industrial scale with far fewer tokens and no false exclusions."
+  },
+  "governingThought": "ARGUS, a spec-grounded engine that clusters holes adaptively and proves exclusions formally, closes coverage at industrial scale with far fewer tokens and no false exclusions.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Block Contracts mined from specifications and SVAs keep synthesized stimulus legal.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Without the spec contract, stimulus generation stalls or breaks invariants.",
+          "role": "evidence",
+          "support": [
+            "On aes_cipher_core, a control signal that deviates from the sparse encoding triggers a fatal alert.",
+            "On i2c_core, reaching StretchAcqFull needs 64 back-to-back target transactions with exact timing.",
+            "On Layout-3D-Subsys, the no-spec variant produced 8 of 31 scoreboard-failing tests that violate Cmax <= Cpack."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A 3-step sanity gate before regression merge yields zero dirty merges.",
+          "role": "evidence",
+          "support": [
+            "The gate runs compile-only checks, a single-test smoke run with zero UVM errors, and a single-VDB delta triage before merging."
+          ],
+          "evidenceGap": "The paper states zero dirty merges but reports no count of attempted merges or rejected tests, so the gate's effect is not measured."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Adaptive tau-switched triage cuts LLM token cost by 27.2x to over 180x.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Macro-clustering collapses correlated holes into few root-cause queries.",
+          "role": "evidence",
+          "support": [
+            "Initial query counts fall 35.2x on uart_core (1,304 to 37), 88.7x on i2c_core (2,750 to 31) and 126.1x on aes_cipher_core (7,064 to 56)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Token savings grow with block scale and reach 95.7x on a 343,122-point design.",
+          "role": "evidence",
+          "support": [
+            "Full ARGUS cuts tokens 27.2x, 36.4x, 64.8x, 33.9x and 95.7x across the five benchmarks against a flat LLM loop."
+          ],
+          "evidenceGap": "The flat-loop baseline token counts are labeled estimates, not measured runs, so the ratios rest on modeled baselines."
+        },
+        {
+          "id": "K2.3",
+          "claim": "A fast-path parser triages a 2,626-module subsystem in 0.265 seconds.",
+          "role": "evidence",
+          "support": [
+            "Raw URG streaming took 81 agent steps, about 15 minutes and about 36,000 tokens.",
+            "ARGUS emits a digest of under 200 tokens, a reduction of more than 180x."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Formal invariant exclusion synthesis safely removes structurally unreachable holes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Unreachable points fall into identifiable invariant classes that can be proven.",
+          "role": "evidence",
+          "support": [
+            "Examples include compile-time SecMasking=0 tie-offs, ADDR_WIDTH[15:7] padding, loop bounds and IDLE/DONE one-hot mutual exclusion.",
+            "Table IV lists 5 invariant categories with per-class breakdowns across 21,071 exclusions."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "All 21,071 audited exclusions are sound, with zero false exclusions.",
+          "role": "evidence",
+          "support": [
+            "The author states 100% of synthesized .el exclusions were audited and none excluded a reachable point."
+          ],
+          "evidenceGap": "The audit is self-reported. The paper does not say how reachability was independently checked, such as with a formal tool, so the zero-false-exclusion figure rests on the author's assertion."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "ARGUS reaches 99.32% to 100% effective coverage closure across open-source and industrial benchmarks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Staged macro and micro stimulus plus exclusions closes all five core benchmarks to 100% effective coverage.",
+          "role": "evidence",
+          "support": [
+            "Tables I and II show each benchmark moving from 43%-63% total coverage at stage 0 to 100% after exclusions.",
+            "Raw coverage before exclusions stays at 62.48% to 78.23% on the toggle-heavy benchmarks."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Enterprise runs close Industrial-Fetch-Top to 99.32% and Industrial-DRAM-Arb to 99.67%.",
+          "role": "evidence",
+          "support": [
+            "Fetch-Top reaches 100% Line, Branch and FSM, and 99.76% Condition coverage.",
+            "Formal exclusion of 9 dead write-return slices brought DRAM-Arb to 99.67%."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "ARGUS outperforms commercial formal reachability tools on large hierarchies.",
+          "role": "evidence",
+          "evidenceGap": "Table V compares tools qualitatively and the paper reports no head-to-head run of VC Formal or JasperGold on the same designs, so the claim that they time out is asserted."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Much of the 100% closure comes from exclusions: raw coverage before exclusions is far lower, so the headline figure depends on the soundness of those exclusions.",
+    "The industrial benchmarks are proprietary and cannot be reproduced, and no baseline is run on them beyond estimated token counts.",
+    "On Layout-MultiPipe-Top all 13,879 residual holes become exclusions, so that row measures exclusion volume more than stimulus synthesis."
+  ]
+}

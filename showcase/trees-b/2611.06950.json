@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.06950, KG-AST for Cheaper CI/CD: budgeted test selection and AI bug review"
+  },
+  "scqa": {
+    "situation": "CI and AI review spend the same budget on every commit, although only 4% to 35% of commits per project introduce a bug.",
+    "complication": "A fixed budget of heavy tests or AI reviews is largely spent on safe changes.",
+    "question": "Given a fixed budget of heavy tests or AI reviews, which commits should receive it?",
+    "answer": "Rank commits by a git-only risk score and spend heavy testing and AI review on the riskiest fifth, using the code graph only after selection; the Poincaré embedding adds nothing."
+  },
+  "governingThought": "Rank commits by a git-only risk score and spend heavy testing and AI review on the riskiest fifth, using the code graph only after selection; the Poincaré embedding adds nothing.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A git-only risk score concentrates heavy work on bug-introducing commits better than the usual heuristic.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "In 20 Java projects the riskiest 20% of commits covers 64.6% of bug-introducing commits, 15.1 points above testing the biggest change first.",
+          "role": "evidence",
+          "support": [
+            "Coverage was 64.6% for the model, 49.5% for biggest-change and 19.6% for random.",
+            "The 95% interval on the gain is +11.6 to +18.4, and the model wins in 19 of 20 projects."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "One cross-language model serves all 11 languages.",
+          "role": "evidence",
+          "support": [
+            "On 155 projects, coverage at 20% ranges from 49.2% (TypeScript) to 63.7% (Java), and every language beats biggest-change by 3.8 to 13.2 points.",
+            "A model that never saw a language performs about as well as one trained on it."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The result is stable under changes to features, tuning and labels, and saturates with about twelve training projects.",
+          "role": "evidence",
+          "support": [
+            "Coverage at 20% across variants stays between 61.1% and 62.9% against a 62.7% baseline.",
+            "Coverage rises from 56.2% with 2 training projects to 61.2% with 12 and 62.1% with all 29."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The code graph is useful after selection, for AI review context and for picking a small test set.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Graph context improves AI review of a selected commit, mainly when the fix stays within methods the commit touched.",
+          "role": "evidence",
+          "support": [
+            "The exact-find rate rises from 26% with the diff alone to 32% with graph context across 98 later-fixed bugs.",
+            "The gain is +0.143 when the fix touches only methods the commit changed, and none when it touches other methods."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Many AI review findings that did not match a later fix are real defects.",
+          "role": "evidence",
+          "support": [
+            "Two AI judges agreed on 34 of 36 sampled findings, and about half of the sampled findings were judged real by both."
+          ],
+          "evidenceGap": "The sample is 36, the judges are AI models of the same family as the reviewer, and no human checked them."
+        },
+        {
+          "id": "K2.3",
+          "claim": "A static call-graph selector runs a small part of the suite yet includes a test written for the fix.",
+          "role": "evidence",
+          "support": [
+            "Depth 2 plus the naming convention runs a median 2.3% of the suite (mean 8.0%) and includes the fix's own test in 85.1% of 67 fix commits, against 23.2% for random selection of the same size."
+          ],
+          "evidenceGap": "The ground truth is the tests the fix itself changed, which is not independent of the code the fix touched, and the set covers only fix commits that changed unit tests."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The Poincaré embedding adds nothing measurable to selection or review.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Poincaré features do not improve commit-risk AUC.",
+          "role": "evidence",
+          "support": [
+            "AUC was 0.856 for the baseline and 0.849 with Poincaré features, the same as the Euclidean control at 0.849."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Poincaré ranking does not beat the plain graph slice in AI review.",
+          "role": "evidence",
+          "support": [
+            "Exact-find rate was 0.30 with Poincaré distance against 0.32 with graph context.",
+            "On local cases Poincaré minus graph is −0.119 [−0.238, −0.024]."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The title promises cheaper CI/CD, but no CI minutes or money were measured, and the budget is a share of commits.",
+    "About two thirds of the model's coverage over random comes from commit size alone, so the gain over the biggest-change heuristic comes from change content, message cues and history.",
+    "Coverage assumes a heavy test or review of a bug-introducing commit catches its bug, and AI review missed about 65% of later-fixed defects in all four context slices.",
+    "Labels are SZZ labels, noisy and unverified by humans, and projects sharing an organisation may inflate leave-one-project-out results.",
+    "The source does not release its code."
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Paper: What Makes Good Data for Training Coding Agents? A Systematic Study on SWE-Gym (arXiv 2611.30207); main body read, appendix partly."
+  },
+  "scqa": {
+    "situation": "RL trains coding agents on tasks whose hidden tests decide the reward, and task collections admit a task after checking only that the reference fix passes the tests and the original code fails them.",
+    "complication": "That check does not show that every correct fix obtains the reward or that only correct fixes do, and common filters read a pass rate without checking the labels.",
+    "question": "What makes a task good training data for a coding agent?",
+    "answer": "A good training task is one whose tests reward exactly the correct fixes, so the reward labels must be audited by execution instead of read off pass rates or training reward."
+  },
+  "governingThought": "A good training task is one whose tests reward exactly the correct fixes, so the reward labels must be audited by execution instead of read off pass rates or training reward.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Unsolved often means mislabelled: never-solved tasks are mostly ones whose tests reject correct fixes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Never-solved tasks are far more often flawed than sometimes-solved ones.",
+          "role": "evidence",
+          "support": [
+            "In Orig, 74% of never-solved tasks are FN-flawed versus 20% of sometimes-solved ones.",
+            "The contrast holds with only verdicts confirmed by both families (68% versus 13%) and under PAIChecker's human labels (61% versus 21%)."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The false-negative verdicts are real, not artifacts of the judges.",
+          "role": "evidence",
+          "support": [
+            "After the missing requirement is stated, the base model's pass count on repaired tasks rises by 2.1 of eight, versus 0.0 on unchanged re-measured tasks.",
+            "Both human annotators judged 33 of 45 flagged assertions left open, including all 8 from never-solved tasks."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "False positives are also common at every difficulty level.",
+          "role": "evidence",
+          "support": [
+            "26.1% of the 1,854 distinct passing patches on Clean's tasks are false positives under a conservative rule.",
+            "False positives are 19-36% of passing patches at every pass count."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Pass-rate filters keep the label errors that train the policy.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The flawed tasks that a never-solved filter removes carry almost no gradient.",
+          "role": "evidence",
+          "support": [
+            "The 57 never-solved FN-flawed tasks are 11.1% of Orig's groups but 0.9% of its gradient-carrying groups.",
+            "Their training reward stays at 0.8%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The flawed tasks that survive the filter contribute a fifth of the gradient.",
+          "role": "evidence",
+          "support": [
+            "The 85 sometimes-solved FN-flawed tasks are 16.6% of Orig's tasks and 19.5% of its gradient-carrying groups.",
+            "Dropping never-solved tasks removes 40% of FN-flawed tasks but only 4% of their gradient-carrying groups."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Audited tasks train better policies, and a pass-rate filter does not substitute for the audit.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "At equal size and matched difficulty, Clean beats Orig on both held-out benchmarks.",
+          "role": "evidence",
+          "support": [
+            "Clean scores 2.4 pp above Orig on Verified-397 and 2.7 pp on SWE-bench Pro, over three seeds.",
+            "Averaged over both benchmarks, every Clean run gains more than every Orig run."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Filtering by pass rate gives no comparable gain.",
+          "role": "evidence",
+          "support": [
+            "Orig+Filter is 1.1 pp above Orig on Verified-397 and 2.1 pp below it on Pro.",
+            "Gain over the base model averaged over both benchmarks is +0.9 pp for Orig+Filter, +1.4 for Orig, and +3.9 for Clean."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Training reward cannot rank datasets, and hardening against false positives changes the policy only undetectably.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "New tests lower training reward without the policy adapting to them.",
+          "role": "evidence",
+          "support": [
+            "New tests that catch a quarter of false positives lower reward on hardened tasks by about 13 pp, but re-grading Clean's own patches lowers it by about as much.",
+            "The Clean+FP policy passes the new tests only 0.4 and 1.8 pp more often than the Clean policy would."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Held-out pass@1 does not change detectably with hardening.",
+          "role": "evidence",
+          "support": [
+            "Clean+FP minus Clean is -0.1 pp on Verified-397 and +1.1 pp on Pro."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Training reward is computed with the labels under study, so it cannot show which labels are better.",
+          "role": "reason",
+          "support": [
+            "Orig+Filter attains the highest training reward of all sets but shows no held-out gain over Orig on average."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Clean and Orig differ in which tasks the audit removes, repairs, and replaces, and only 42 Clean tasks have a repaired statement, so K3 measures these effects jointly and cannot separate them.",
+    "The study uses one base model, scaffold, RL recipe, and task source, with three seeds per set and 80 training steps, and the Clean and Orig runs overlap on each benchmark.",
+    "Three seeds cannot show that Clean+FP and Clean are equivalent, and held-out tests accept false positives, so K4.2 cannot show fewer wrong patches.",
+    "The verdicts are LLM judgments backed by execution, and humans checked only 105 items, not every task.",
+    "The governing thought generalizes from SWE-Gym to what makes data good, but the paper studies only reward-label correctness, with size and difficulty controlled."
+  ]
+}

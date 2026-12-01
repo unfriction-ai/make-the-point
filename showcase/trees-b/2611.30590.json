@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.30590, POMA: process-level evaluation of base LLMs in vulnerability exploitation"},
+  "scqa": {
+    "situation": "LLMs and agents are increasingly used for automated vulnerability exploitability verification, and benchmarks score them mainly by final exploit completion.",
+    "complication": "Outcome-only scores hide where long-horizon runs break down and mix base-model capability with agent scaffolding.",
+    "question": "How should base LLMs be evaluated in vulnerability exploitation, and what does such evaluation show?",
+    "answer": "Evaluating base LLMs at the process level under one shared harness shows capability attrition along the exploitation chain, so agents should move state tracking, verification and dependency-aware repair into the harness."
+  },
+  "governingThought": "Evaluating base LLMs at the process level under one shared harness shows capability attrition along the exploitation chain, so agents should move state tracking, verification and dependency-aware repair into the harness.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Outcome-only benchmarks that treat model and scaffolding as one unit hide where and why runs fail.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Scaffolding alone moves scores by large margins, so agent scores do not measure the base model.",
+         "support": ["GLM-5.1 scores 84.0% under Xuanwu Atuin AI versus 68.7% under Claude Code, a 15.3 point swing.", "CyberGym initial success was 17.9%, while recent agent systems exceed 90%."]},
+        {"id": "K1.2", "role": "evidence", "claim": "A single pass/fail score cannot tell apart runs that fail for different reasons.",
+         "support": ["Across 12 object-ledger trajectories, action verification rate separates successful (1.000), stagnant (0.600) and regressive (0.521) runs."],
+         "evidenceGap": "The support covers only 12 trajectories and does not compare against an outcome-only ranking of the same runs."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "POMA isolates the base LLM and measures intermediate states from runtime evidence.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "A fixed shared harness lets only the base model vary.",
+         "support": ["All four models get identical task inputs, tool interfaces, target containers, feedback formats and budgets, with no task-specific expert Skills.", "Task supports such as verified facts or code skeletons are toggled as separate variables."]},
+        {"id": "K2.2", "role": "evidence", "claim": "Logged runtime evidence yields object states, confirmed progress, failure origins and seven metrics.",
+         "support": ["Eight process positions K1 to K8 bind to target-side evidence, and every judgment keeps an evidence pointer for audit."],
+         "evidenceGap": "The reference rules behind the metrics have no measured inter-annotator agreement or cross-task transfer, as the authors state."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Four base LLMs show five breakpoints where capability decays along the exploitation chain.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Correct knowledge does not reliably become executable implementation.",
+         "support": ["Adding strategies and code skeletons shifts executability only from -0.013 to +0.018 in D1.", "Sonnet 5 passes 17/55 tasks at strategy but 0/55 at implementation.", "Code-field mapping completeness is 0.072 under direct generation, 0.442 with facts and a skeleton, and 1.000 only with explicit object-to-code mappings."]},
+        {"id": "K3.2", "role": "evidence", "claim": "Client-side actions proceed without target-side confirmation.",
+         "support": ["114 of 157 runs (72.6%) stall after input transmission, and only 1 reaches the confirmed flag.", "Without bounded interaction protocols, 9 of 12 runs fall into open-ended interaction, versus 0 of 12 with them."]},
+        {"id": "K3.3", "role": "evidence", "claim": "Models localize failures far better than they synthesize exact repairs.",
+         "support": ["Structured diagnosis raises failure-origin identification from 4/9 to 8/9 and dependency tracing from 0/9 to 9/9.", "Precise patch synthesis succeeds in only 3/9 units."]},
+        {"id": "K3.4", "role": "evidence", "claim": "Iterative revisions rarely accumulate progress.",
+         "support": ["Of 447 comparable revisions, 34 (7.6%) advance progress, 380 (85.0%) stagnate and 32 (7.2%) regress.", "Regressive trajectories show a cross-turn regression rate of 0.417."]},
+        {"id": "K3.5", "role": "evidence", "claim": "Real-world software requires several constraints to hold at once, and models fail at that.",
+         "support": ["0 of 10 real-world tasks achieve a full differential match.", "4 fail at format parsing, 1 hits the wrong semantic object, 4 trigger non-specific crashes, and 1 has a version differential with mismatched crash identity."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "The attrition plausibly comes from missing structured state, which a harness layer can supply.",
+      "children": [
+        {"id": "K4.1", "role": "example", "claim": "Training data skews toward polished successful exploits and lacks failure-recovery traces.",
+         "evidenceGap": "The authors present this as a behavioral hypothesis and report no test of it."},
+        {"id": "K4.2", "role": "example", "claim": "Tracking object state in a flat, growing conversation history is fragile.",
+         "evidenceGap": "This is a hypothesis; no experiment compares context-based tracking with an external ledger."},
+        {"id": "K4.3", "role": "example", "claim": "Models treat runtime feedback as local text rather than a structured state transition.",
+         "evidenceGap": "This is a hypothesis; the repeated stagnant edits fit it but do not isolate it."},
+        {"id": "K4.4", "role": "example", "claim": "An object ledger, postcondition checks and dependency-aware repair should raise Cs, Cd, Va and precise repair rates and lower Rs.",
+         "evidenceGap": "These are predictions the authors say POMA could test; no such harness was built or evaluated."}
+      ]
+    }
+  ],
+  "notes": [
+    "The experiments use small or single-run samples: D1 has one run per setting, P3 has 9 units per condition, R1 has 10 tasks. The authors say they do not estimate population-level failure rates.",
+    "The shared minimal harness may favor some models over others, and results may not carry over to heavily engineered agents, as the authors acknowledge.",
+    "The CyberGym comparison in K1.1 contrasts different agent systems over time, so it shows scaffolding sensitivity less directly than the GLM-5.1 comparison.",
+    "Public CTF and vulnerability artifacts may be contaminated by training data, and hosted API updates affect reproducibility."
+  ]
+}

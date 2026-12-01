@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.24324, Reducing Inference Cost of Coding Agents with Timeout Cascades"},
+  "scqa": {
+    "situation": "Coding agents are expensive to run, and the common default is to run every task on the largest available model.",
+    "complication": "Small open-weight models have improved a lot but still trail large models, so replacing the large model outright loses accuracy.",
+    "question": "How can coding agents cut inference cost without losing accuracy?",
+    "answer": "Run a small model first under a timeout and escalate to a large model only when needed: this cuts GPU-hour cost by about 16% across all tasks and up to 33% on easy tasks without lowering the resolve rate, and it nearly matches an oracle task router."
+  },
+  "governingThought": "Run a small model first under a timeout and escalate to a large model only when needed: this cuts GPU-hour cost by about 16% across all tasks and up to 33% on easy tasks without lowering the resolve rate, and it nearly matches an oracle task router.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Recent small models are capable enough to serve as first-stage coding agents.", "role": "reason",
+      "support": ["Sub-40B models went from near-zero to a 61.2% resolve rate on SWE-bench Verified, and the best, Qwen3.5-35B-A3B, solves a substantial share of tasks."]
+    },
+    {
+      "id": "K2", "claim": "The small-large gap is concentrated in hard tasks, so small models handle easy and medium tasks well.", "role": "reason",
+      "support": ["GLM-4.7-Flash resolves 62% of easy tasks versus 77% for GLM-4.7, 36% versus 68% on medium, and 2% versus 36% on hard.", "Easy and medium tasks are 91% of SWE-bench Verified."],
+      "evidenceGap": "The comparison covers one model pair, and the medium-task gap of 32 points is nearly as large as the hard-task gap of 34 points, so the data does not show the gap concentrating in hard tasks."
+    },
+    {
+      "id": "K3", "claim": "A small-model-first timeout cascade reduces GPU-hour cost without sacrificing accuracy.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "The cascade lowers total GPU-hour cost.", "role": "evidence",
+         "support": ["At a 120-minute timeout, all-task cost drops from 2585 to 2160 GPU-hours, a 16.4% reduction.", "Easy-task cost drops from 821 to 546 GPU-hours, a 33.5% reduction."]},
+        {"id": "K3.2", "claim": "The cascade keeps the large-model resolve rate.", "role": "evidence",
+         "support": ["The cascade resolves 73.4% of tasks versus 71.2% for the large model alone."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "The simple timeout cascade nearly matches an oracle-style task router, so a learned router is unnecessary.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "The router's extra saving over the cascade is small.", "role": "evidence",
+         "support": ["The best cascade point cuts cost by 16.4% and the oracle router by 17.9%, a gain of 1.5 points."]},
+        {"id": "K4.2", "claim": "Timeout works because it acts as a free implicit difficulty signal.", "role": "reason",
+         "evidenceGap": "The paper asserts that tasks the small model can solve tend to finish early, and reports no measurement of runtime against difficulty or outcome."}
+      ]
+    },
+    {
+      "id": "K5", "claim": "The cascade trades wall-clock time for GPU-hour cost, so it suits asynchronous workflows.", "role": "reason",
+      "support": ["Average runtime per task is 41.6 minutes for the large model alone, 65.5 minutes for the cascade at a 30-minute timeout, and 84.5 minutes at 120 minutes."]
+    }
+  ],
+  "notes": [
+    "The cascade and router results come from trace-driven simulation on 466 of 500 tasks, with single runs and one model pair (GLM-4.7-Flash and GLM-4.7) on one benchmark.",
+    "The cascade's small resolve-rate edge over the large model may be run-to-run variance, as the authors acknowledge.",
+    "GPU-hours are charged per task without amortizing shared GPUs, so absolute totals overstate real hardware use, though the relative reductions use the same convention.",
+    "DeepSeek models were excluded from the benchmark for cost reasons."
+  ]
+}

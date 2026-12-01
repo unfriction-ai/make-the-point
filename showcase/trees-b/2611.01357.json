@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.01357, ProofPatch: a tool for reviewing Lean statements and keeping reviews valid as formalizations change."
+  },
+  "scqa": {
+    "situation": "The Lean kernel checks that a proof establishes its statement, but whether the statement says what was intended is left to human reviewers.",
+    "complication": "Language models write formal statements in bulk and agents edit developments continuously, so reviews are harder and go stale without notice when a definition changes.",
+    "question": "How can reviewers judge Lean statements and keep their decisions valid as the development changes?",
+    "answer": "ProofPatch gives reviewers kernel evidence about Lean statements and keeps their decisions valid across changes by recording them against elaborated terms rather than source text."
+  },
+  "governingThought": "ProofPatch gives reviewers kernel evidence about Lean statements and keeps their decisions valid across changes by recording them against elaborated terms rather than source text.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Elaborated terms are a better basis for keeping reviews valid than source text.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Notation and formatting changes leave a decision intact.",
+          "role": "evidence",
+          "support": [
+            "54 statements changed their text but not their elaborated term, mostly through new notation or deprecated aliases, and the gate does not send them back.",
+            "A diff sends those 54 to the reviewer."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A changed definition reaches every theorem that uses it, even when the theorem's text is unchanged.",
+          "role": "evidence",
+          "support": [
+            "Of the 118 receipts the gate sends back, 78 belong to theorems whose statement text did not change.",
+            "One Mathlib commit changed a decidability instance behind a definition, affecting 26 theorems that a line diff shows nothing on."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Text-based methods either miss real changes or flood the reviewer.",
+          "role": "evidence",
+          "support": [
+            "Over 229 Mathlib revision pairs and 12,898 synthetic receipts, the gate sends back 118 with no needless or missed receipts.",
+            "The statement diff misses 78 of the 118, and text closure misses 47.",
+            "Text closure with context misses one but sends back 1,831, more than 15 times as many as the gate.",
+            "Along the kernel's own dependency graph, text alone still misses 38 and text with context sends back 1,612."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Targeted kernel challenges give reviewers evidence they can rely on.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "When the evidence flags a statement as unfaithful, it is usually right.",
+          "role": "evidence",
+          "support": [
+            "On 1,527 labeled statements, strict evidence flags 47 and is wrong on two, a precision of 0.96.",
+            "Broad evidence flags 85 and is wrong on ten, a precision of 0.88.",
+            "All 41 counterexamples from random testing are confirmed by the kernel."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The evidence errs in different places from an LLM judge, so it adds a check.",
+          "role": "evidence",
+          "support": [
+            "On graduate-level statements the judge flags 78 and is right on 40, while the evidence flags eight and is right on seven.",
+            "Used as a veto over the judge, the evidence changes seven verdicts and improves five."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The gate holds both people and LLM agents to the contracts reviewers set.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "No agent change to a locked statement, and no file with a sorry, got through.",
+          "role": "evidence",
+          "support": [
+            "In 344 agent runs, no file with a sorry or a changed locked statement was accepted.",
+            "The gate refused all five problem files under the default prompt and all eight under a second prompt."
+          ],
+          "evidenceGap": "Only 13 files reached the gate with a violation, and every run used one open-weight model, Qwen3.5-122B, so the zero is a small count for a single model."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Receipts and locks carry precise guarantees about what a kept decision implies.",
+          "role": "evidence",
+          "support": [
+            "Proposition 1 says an accepted patch leaves every locked statement definitionally equal to the locked one.",
+            "Proposition 2 says a kept receipt implies an unchanged informal statement and environment and an equal elaborated statement and closure, up to hash collisions."
+          ],
+          "evidenceGap": "Both propositions come with proof sketches only, not a full or mechanized proof."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The tool is fast enough for routine use.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Each step a reviewer repeats is quick, and only the first load of a file is slow.",
+          "role": "evidence",
+          "support": [
+            "A challenge returns in 0.4 s at the median and a gate comparison takes 10 ms once both revisions are indexed.",
+            "The first elaboration of a file that imports Mathlib takes 13.5 s at the median, paid once per file and session."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "No real review state exists for the revision pairs, so receipts and locks are synthetic and on every theorem. The counts of receipts sent back are upper bounds for a real reviewer.",
+    "Recall of the kernel evidence is only 5 to 8 percent, so a missing flag says little about faithfulness. Statements that are true but about the wrong thing are left to the reviewer.",
+    "Statement labels come from their sources, with one annotator for most of the ProofNetVerif items, and the judge and agent use one model.",
+    "The paper reports no study of human reviewers using the tool, so the claim that reviewers can rely on the evidence rests on label precision."
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Systematic mapping study of 42 papers on LLM-based NPCs in video games (arXiv 2611.05427)."},
+  "scqa": {
+    "situation": "NPCs have long been driven by scripted rule-based systems, and LLMs now promise NPCs that converse openly and adapt to new situations.",
+    "complication": "The field lacks a unified picture of what has been built, how well it works, and at what cost.",
+    "question": "What LLM-based approaches exist for lifelike NPC dialogue and behaviour, how are they evaluated, and what stands between them and commercial use?",
+    "answer": "LLM-based NPC research shows architectural diversity but lacks shared evaluation, reproducibility and safety infrastructure, and six structural barriers block commercial adoption, so the field should prioritise a shared benchmark, cross-session memory and hybrid designs."
+  },
+  "governingThought": "LLM-based NPC research shows architectural diversity but lacks shared evaluation, reproducibility and safety infrastructure, and six structural barriers block commercial adoption, so the field should prioritise a shared benchmark, cross-session memory and hybrid designs.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Current systems are architecturally diverse but mostly simple prompt pipelines with shallow grounding.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Single-agent prompt pipelines are the most common architecture.",
+         "support": ["24 of 42 papers use a single-agent prompt pipeline.", "17 of 20 player-facing papers (85%) prefer single-agent prompt pipelines."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Long-term memory, reflection and retrieval are rare, while short-term memory and world-state grounding are near-universal.",
+         "support": ["Short-term memory appears in 60% of papers and world-state grounding in 69%.", "Long-term memory appears in 31%, reflection in 38% and RAG in 14%."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "The field lacks shared evaluation and reproducibility infrastructure.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "No shared believability benchmark exists, so results cannot be compared across studies.",
+         "support": ["Papers use incompatible instruments including GUESS-18, PXI Mini, GEQ, SUS, MSE, NMMSP, success rate and BLEU/ROUGE.", "16 papers include no baseline of any kind.", "User studies have medians of about 25 to 30 participants."]},
+        {"id": "K2.2", "role": "evidence", "claim": "Fewer than 30% of papers are transparent enough for independent replication.",
+         "support": ["31% release source code and 24% release full prompts.", "43% (18 papers) release nothing.", "32 papers withhold system prompts and few-shot templates."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Safety is handled mostly by prompt engineering rather than runtime guardrails.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Only two papers implement runtime guardrail components, while persona prompts are the usual remedy.",
+         "support": ["Persona and role constraint via system prompt appears in 37 of 42 papers.", "Constrained decoding appears in two papers and a moderation API filter in one.", "Hallucination is the most reported safety concern (13 papers)."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Six structural barriers block commercial adoption.",
+      "children": [
+        {"id": "K4.1", "role": "reason", "claim": "Latency is the biggest practical hurdle.",
+         "support": ["End-to-end response times for cloud-hosted frontier models range from 2.6 s to 15 s.", "Player-Driven Emergence reports 15 s as detrimental, and 40% of its participants name latency as a pain point.", "Only seven papers report numerical latency."]},
+        {"id": "K4.2", "role": "reason", "claim": "Consistency and quality assurance break down because LLM outputs are non-deterministic.",
+         "support": ["Toward Dynamic NPC reports that short personality prompts cannot cover all scenarios and that GPT fills gaps with unintended violence."],
+         "evidenceGap": "One paper's observation illustrates the problem, and the study does not measure how often outputs break content review."},
+        {"id": "K4.3", "role": "reason", "claim": "Cost at player scale is a significant financial burden.",
+         "support": ["A title with one million daily players at 50 exchanges each makes 50 million API calls per day."],
+         "evidenceGap": "The figure is the authors' own illustration from public API pricing, and no reviewed paper quantifies cost."},
+        {"id": "K4.4", "role": "reason", "claim": "Multiplayer synchronisation is unsolved because all reviewed architectures assume a single player.",
+         "evidenceGap": "The study offers no evidence from the corpus on multiplayer behaviour and reasons from the single-player assumption alone."},
+        {"id": "K4.5", "role": "reason", "claim": "Content-rating compliance cannot be guaranteed because LLMs can say almost anything.",
+         "support": ["Players in the Vaudeville study actively jailbroke NPCs and shared working exploits.", "GROMIT acknowledges the same problem and leaves the fix to future work."],
+         "evidenceGap": "Only two papers document jailbreaking, and neither measures its effect on content ratings."},
+        {"id": "K4.6", "role": "reason", "claim": "Localisation multiplies cost because frontier LLMs work worse in non-English languages and each language needs its own pipeline.",
+         "support": ["The Japanese escape game study identifies ELYZA and rinna as fine-tuning candidates."],
+         "evidenceGap": "The claim that frontier models perform worse in non-English languages is asserted, and the one study cited does not measure it."}
+      ]
+    },
+    {
+      "id": "K5", "role": "reason",
+      "claim": "Hybrid designs offer the clearest path to commercial viability.",
+      "support": ["BPST removes LLM inference from the game loop through offline pre-generation.", "Killer on Board pairs a behaviour tree with a local LLM."],
+      "evidenceGap": "Only two papers in the corpus test hybrid designs, and the paper itself calls their mitigations partial."
+    }
+  ],
+  "notes": [
+    "The paper's claim that long-term memory is the most critical unsolved problem is stated as an opinion and is not a separate node in the tree.",
+    "Corpus is 42 papers from three databases, mixing player-facing NPC studies with broader agent research, so percentages describe the mixed corpus.",
+    "The claim that none of the remaining developments requires a research breakthrough is asserted without evidence."
+  ]
+}

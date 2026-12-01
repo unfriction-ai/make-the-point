@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.23296, Ask the Peers: Ranking NFR Coverage Gaps for Requirements Review"},
+  "scqa": {
+    "situation": "Reviewers can inspect what a requirements specification documents, but a missing or thin NFR category leaves little evidence to inspect.",
+    "complication": "Peer projects could serve as a reference, but it is unclear which form of peer evidence carries the ranking signal and whether it matters more than the ranking mechanism.",
+    "question": "What evidence and ranker should be used to rank NFR coverage gaps, and how far can the rankings be trusted?",
+    "answer": "For count-changing NFR coverage gaps, structured peer category evidence matters more than ranker sophistication, and the resulting rankings should guide analyst inspection rather than judge completeness."
+  },
+  "governingThought": "For count-changing NFR coverage gaps, structured peer category evidence matters more than ranker sophistication, and the resulting rankings should guide analyst inspection rather than judge completeness.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Peer category statistics drive ranking performance more than ranker sophistication.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Methods that use peer category statistics are effectively tied at the top under complete removal despite different mechanisms.",
+         "support": ["Count deficit, Ratio deficit, the Statistics-aware LLM and the Stat-guided LLM reranker score 0.875–0.889 mean AUROC, a spread of 0.014 that is smaller than the variation across datasets."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Supplying peer statistics to a direct LLM ranker produces the largest evidence gain.",
+         "support": ["Zero-shot to Statistics-aware LLM adds +0.166 mean AUROC under complete removal and +0.152 under underrepresentation.", "Only this contrast holds the ranking mechanism fixed while changing the evidence."]},
+        {"id": "K1.3", "role": "evidence", "claim": "Target text alone cannot show whether a present category is unusually thin.",
+         "support": ["The Zero-shot LLM falls to chance under underrepresentation (0.487 AUROC) and is at or below chance on every dataset."]},
+        {"id": "K1.4", "role": "evidence", "claim": "A larger peer corpus does not guarantee a stronger reference; peer agreement on expected coverage matters more than peer count.",
+         "support": ["Performance falls from PROMISE to PROMISE+ for six of seven methods under complete removal, although PROMISE+ has about 5.3 times more projects.", "Statistics-based methods improve from PURE-Transport to PURE-Business."],
+         "evidenceGap": "The dataset comparisons vary peer-set size, domain and target count together, and PROMISE is contained in PROMISE+, so the paper itself calls them sensitivity analyses and cannot isolate peer agreement as the cause."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Ranking performance is limited when a category is present but thin, and it varies by category.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "Every configuration weakens when a category is present but underrepresented.",
+         "support": ["The best underrepresentation AUROC is 0.73 (Count deficit), against 0.875–0.889 for the leaders under complete removal.", "Count deficit leads there because it degrades less, not because it improves."]},
+        {"id": "K2.2", "role": "evidence", "claim": "No configuration is best for every NFR category, and recoverability tracks how commonly a category is documented.",
+         "support": ["Security and Maintainability are the most recoverable and Legal the least.", "Mean AUROC correlates with peer coverage at rho = 0.59 across 38 category–dataset combinations.", "Look and Feel is above chance only for kNN retrieval and GEOGAP."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "The rankings should guide analyst inspection rather than determine requirements completeness.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "The findings apply only to count-changing gaps, and the protocols favour the count-based methods.",
+         "support": ["Both protocols create gaps by reducing category counts, which favours Count and Ratio deficit.", "Gaps that leave counts unchanged, such as missing conditions or quality levels, are out of scope."]},
+        {"id": "K3.2", "role": "evidence", "claim": "A low rank does not prove adequate coverage.",
+         "support": ["At f = 0.50 the methods are close together, their order is unstable, and several fall below chance on PROMISE+."],
+         "evidenceGap": "The claim that category-level methods miss quality levels, exceptions, subtopics and domain-specific constraints is asserted, not tested, since count-preserving gaps were not evaluated."},
+        {"id": "K3.3", "role": "evidence", "claim": "Count deficit is a transparent and inexpensive first check when labelled peer requirements are available.",
+         "evidenceGap": "The paper gives no cost measurement or analyst study. It rests on Count deficit's accuracy on injected gaps and on the absence of an LLM or embedding model."}
+      ]
+    }
+  ],
+  "notes": [
+    "All gaps are synthetic, created by removing requirements from existing projects, so the paper has no evidence on real omissions or on how practising analysts use the rankings.",
+    "The paper reports point estimates without significance testing, uses one LLM and prompt setup, and uses one seeded injection per target.",
+    "The PURE subsets were labelled with LLM assistance and author review, which may favour the LLM-based methods."
+  ]
+}

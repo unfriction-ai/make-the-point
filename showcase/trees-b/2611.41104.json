@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.41104: evaluation of TERE4AI, an EU AI Act requirements tailoring tool, on two open source systems with five experts and a judge model."},
+  "scqa": {
+    "situation": "Turning the EU AI Act into software requirements is largely manual and needs legal and technical knowledge that developers often lack.",
+    "complication": "Existing LLM approaches produce generic, system-independent requirements, and few tools have been thoroughly assessed.",
+    "question": "How well can TERE4AI tailor the Act's requirements to a specific system from its documentation?",
+    "answer": "TERE4AI can generate EU AI Act requirements that are consistent with the Act's cited wording and specific to a system, but the evidence is narrow and developers must still review them."
+  },
+  "governingThought": "TERE4AI can generate EU AI Act requirements that are consistent with the Act's cited wording and specific to a system, but the evidence is narrow and developers must still review them.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Experts rated the sampled tailored requirements high on every criterion.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "The majority rated all 37 sampled requirements correct and complete.",
+         "support": ["At least three of five experts scored correctness and completeness 4 or 5 for all 37.", "No expert gave a score of 1."]},
+        {"id": "K1.2", "role": "evidence", "claim": "The majority also rated nearly all clear and specific to the system.",
+         "support": ["35 of 37 were rated clear and 36 of 37 specific, with one having no majority on specificity."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Experts agreed that the requirements support the HLEG requirements they inherit.",
+      "support": ["For 36 of 37 requirements the majority answered yes; 167 of 178 individual answers were yes."],
+      "evidenceGap": "Experts saw the HLEG requirements shown, accepted them without seeing the evidence behind each alignment, and the alignments are LLM-generated and not expert-validated."
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "A judge model matched the experts' majority on most requirements, though no more often than a constant high rating would.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "The judge sided with the majority on all 37 for correctness and completeness.",
+         "support": ["It was on the same side for 37 of 37 on both, and 31 of 37 on clarity and 30 of 36 on specificity."]},
+        {"id": "K3.2", "role": "evidence", "claim": "Always answering high would have matched the majority as often or more.",
+         "support": ["A constant high answer would have matched 37, 37, 35 and 36 times.", "Alpha intervals between judge and experts include zero for the three scores."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "The output still needs human review before use.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "Requirements built on optional or conditional norms tend to read as generic.",
+         "support": ["Six requirements were marked not specific by at least one expert, all built on an optional or conditional norm.", "The tool picks applicable Articles but does not check whether each norm applies."]},
+        {"id": "K4.2", "role": "evidence", "claim": "Whether some provisions apply needs legal expertise.",
+         "support": ["One expert noted that applicability of some provisions needs confirmation.", "The experts are not lawyers."]},
+        {"id": "K4.3", "role": "evidence", "claim": "Traceability from requirements to code is not yet established.",
+         "support": ["Five of 18 sampled hiring-tool requirements name Python files that no expert opened."]}
+      ]
+    }
+  ],
+  "notes": [
+    "Alpha among experts was near or below zero; almost all scores were 4 or 5, so the ratings show the output rated high but do not rank requirements.",
+    "Only two open source systems, chosen because their documentation states the deciding facts, one generator, one judge, and Articles 9 to 15 were assessed, with no baseline.",
+    "The authors chose the systems, wrote the guideline and recruited the experts; a sixth expert's partial ratings were excluded by a rule set after the workbooks returned.",
+    "The study makes no claim of legal compliance, and whether cited norms are the right ones or are missing was not rated."
+  ]
+}

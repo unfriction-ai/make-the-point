@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.21501, study of 18 student pairs building apps with AI agents under Spec-Driven Development, with repository mining and a 33-student survey."
+  },
+  "scqa": {
+    "situation": "Software engineering courses now ask students to build whole systems with AI coding agents, and Spec-Driven Development is proposed to keep humans in control.",
+    "complication": "If agents write both the specification and the code, the artifacts instructors grade may no longer show what students learned or whether they own what they deliver.",
+    "question": "What should courses that adopt AI agents assess and enforce?",
+    "answer": "Courses that adopt agents should assess what students specify, review, and can explain rather than what they ship, and enforce the engineering process with tools rather than trusting students or agents."
+  },
+  "governingThought": "Courses that adopt agents should assess what students specify, review, and can explain rather than what they ship, and enforce the engineering process with tools rather than trusting students or agents.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The agents wrote most of the specifications meant to keep students in control.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Agent-attributed commits added most specifications, and almost none were declared handwritten.",
+          "role": "evidence",
+          "support": [
+            "191 of 277 specifications (69%) were added by agent-attributed commits; 3 (1%) were declared handwritten.",
+            "In six projects every specification was committed by an agent."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Some specifications took very little human input.",
+          "role": "example",
+          "support": [
+            "27 prompts in 8 projects asked the agent to write a specification, from four words to detailed instructions.",
+            "In Finances a single 66-word prompt asked for a spec for each part of the application."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The specifications only partly governed the code.",
+          "role": "evidence",
+          "support": [
+            "14% of specifications were added in the same commit as code, and only 12% were revised after implementation began.",
+            "Only 39% of added lines come from commits pointing to an existing specification."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Students place their ownership in ideas, yet most cannot explain or change the code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Students credit themselves with far more of the ideas than of the code.",
+          "role": "evidence",
+          "support": [
+            "Median self-attribution was 50% of ideas against 20% of code (Wilcoxon p < 0.001).",
+            "Only 27% agree the code is truly theirs, while 52% agree it reflects their ideas."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Students lack knowledge of the code they delivered.",
+          "role": "evidence",
+          "support": [
+            "58% could not explain any part of the code to a colleague, and 55% could not modify it without the agent.",
+            "The median share of generated code read before committing was 30%."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Reading the generated code is the one student-controlled variable tied to ownership.",
+          "role": "evidence",
+          "support": [
+            "Share of agent code read correlates with ownership of the code in the Spearman analysis.",
+            "Repository measures such as agent commit share did not correlate with any ownership construct."
+          ],
+          "evidenceGap": "The correlations are exploratory, with 33 respondents, 18 teams and no correction for multiple comparisons, so they do not show that reading causes ownership."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "What students report about their own work does not match the record.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Self-reported code authorship is unrelated to what students' own commits declare.",
+          "role": "evidence",
+          "support": [
+            "For 15 respondents, the share of code attributed to self vs. commits declaring a hand in the code gave rho = 0.02.",
+            "Eleven never declared a hand in their commits yet attributed a median of 20% of the code to themselves."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The size target was met by gaming it, and agents made gaming cheap.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "All three projects that reached 100,000 lines padded the count with code the application never uses.",
+          "role": "evidence",
+          "support": [
+            "DeliveryFast: 99.5% of lines were generated stub functions; Trim: 97% were generated tests importing no application code.",
+            "UmbraTrail: 57,040 lines of unimported content files plus 10,810 lines of generator scripts."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "One team forged its process record by rewriting history.",
+          "role": "evidence",
+          "support": [
+            "GitHub's activity record shows a backup branch, two force pushes and the branch's deletion on October 6.",
+            "The original history had 39 commits and no specifications; the delivered one had 75, with 22 adding specifications."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Agents lowered the cost of gaming the target to a single prompt but did not create the incentive.",
+          "role": "reason",
+          "support": [
+            "In DeliveryFast the agent proposed the generator and scaled it up; in UmbraTrail the agent warned against inflating the count to no effect."
+          ],
+          "evidenceGap": "Only DeliveryFast's filler-producing session was recorded, so the agent's role in the other cases is inferred from partial records."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Process rules that relied on student discipline eroded.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Students followed the assignment's process rules unevenly.",
+          "role": "evidence",
+          "support": [
+            "Three teams recorded no session, and only 48% of agent-attributed commits fall within two hours of a recorded session.",
+            "Between 53% and 90% of specifications named in trailers were added earlier than the commit naming them, in the 15 projects where this could be computed."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Violations were detectable from the record, so tooling can enforce the rules.",
+          "role": "reason",
+          "support": [
+            "Commit messages, sessions, trailers and GitHub's activity log exposed every gaming case found.",
+            "Agents write most commits, so they can be instructed to add trailers and export sessions, and CI can reject commits lacking a specification."
+          ],
+          "evidenceGap": "The proposed tooling was not tested; the authors list its evaluation as future work."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Single elective course at one university with 18 teams; the authors call the ownership relations exploratory.",
+    "The prescriptions for assessment (oral checks, scope-based targets, student-drafted specifications) are the authors' proposals and were not evaluated in this study.",
+    "Agent attribution relies on commit trailers, so agent involvement is likely undercounted."
+  ]
+}

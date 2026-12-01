@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "COLM 2026 paper on user-centric feature coverage benchmark and the ECS mobile testing framework."
+  },
+  "scqa": {
+    "situation": "LLM agents are increasingly used for black-box mobile app testing, where the goal is comprehensive coverage of the features users rely on.",
+    "complication": "Most studies measure Activity Coverage, which counts screens visited and does not directly measure whether agents test the features users care about.",
+    "question": "How can user-centric feature coverage be measured automatically, and how can a framework achieve more of it?",
+    "answer": "Persona-augmented synthetic reviews built on Critical User Journeys let ECS cover far more user-centric features than the state-of-the-art baseline, as measured by a new automated benchmark of 3,012 real-user features."
+  },
+  "governingThought": "Persona-augmented synthetic reviews built on Critical User Journeys let ECS cover far more user-centric features than the state-of-the-art baseline, as measured by a new automated benchmark of 3,012 real-user features.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "User-centric feature coverage can be measured automatically against a benchmark built from real reviews and app descriptions.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The dataset gives a usable list of 3,012 target features for 10 popular apps.",
+          "role": "evidence",
+          "support": [
+            "Features were gathered from Play Store app descriptions and 500 reviews per app, giving 5,779 candidates.",
+            "Manual filtering with a six-category taxonomy removed non-software complaints, leaving 3,012 target features."
+          ],
+          "evidenceGap": "Reviews and descriptions are a proxy for ground truth, and the authors did not measure inter-annotator agreement on the filtering step."
+        },
+        {
+          "id": "K1.2",
+          "claim": "The translate-retrieve-judge pipeline agrees with human judgment.",
+          "role": "evidence",
+          "support": [
+            "On 100 randomly sampled feature pairs, the LLM judge agreed with manual judgment 93% of the time (Cohen's kappa 0.83).",
+            "ECS outperformed DroidAgent when the judge was re-run with GPT-5.4-mini and Gemini 3.1 Pro."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "ECS covers substantially more target features than DroidAgent.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "ECS wins on overall feature coverage, both in full and at a matched number of tests.",
+          "role": "evidence",
+          "support": [
+            "ECS (Full) reaches 64.1% total coverage against 40.3% for DroidAgent, a gain of 23.8 points.",
+            "At the matched 2,056 tests, ECS reaches 58.0% against 40.3%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The gain does not come from visiting more screens.",
+          "role": "evidence",
+          "support": [
+            "Restricted to the screens DroidAgent visited, ECS reaches 45.9% against 40.3%."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The synthetic-review step, with diverse personas and cross-screen CUJs, drives the gain.",
+          "role": "reason",
+          "children": [
+            {
+              "id": "K2.3.1",
+              "claim": "Aggregating CUJs into synthetic reviews beats using single CUJs.",
+              "role": "evidence",
+              "support": [
+                "Full ECS reaches 64.1% total coverage against 46.9% for Only CUJs (Full).",
+                "ECS leads on App Description (72.5%) and Negative Review (60.9%) coverage, while Only CUJs leads on Positive Reviews at matched K."
+              ]
+            },
+            {
+              "id": "K2.3.2",
+              "claim": "Diverse personas improve coverage, and fixed emotional personas do not.",
+              "role": "evidence",
+              "support": [
+                "App Description coverage is 70.2% with random personas and few-shot examples, against 55.7% with no persona and few-shot examples.",
+                "Fixed angry or lenient personas show no improvement over that setting."
+              ]
+            },
+            {
+              "id": "K2.3.3",
+              "claim": "Sampling CUJs from across the whole app works better than sampling from one screen.",
+              "role": "evidence",
+              "support": [
+                "Total coverage is 58.0% with 16 random CUJs, against 51.1% with 16 CUJs from one activity."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Static analysis, the knowledge base and forced exploration lift activity coverage, which feeds richer CUJs.",
+          "role": "evidence",
+          "support": [
+            "On large apps, activity coverage is 39.1% for ECS against 14.9% for DroidAgent.",
+            "Removing static analysis costs 14.8 points on small apps, and removing forced exploration costs 18.7 points on large apps."
+          ]
+        },
+        {
+          "id": "K2.5",
+          "claim": "ECS captures the most prominent features of an app.",
+          "role": "evidence",
+          "support": [
+            "ECS covers 72.5% of the features in app descriptions."
+          ],
+          "evidenceGap": "The paper says description features 'likely' are the most prominent. Coverage of descriptions is measured, and prominence is assumed."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "ECS still misses 35.9% of features, mainly because of statelessness and exploration discoverability.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Statelessness prevents the agent from capturing features that need cross-session state.",
+          "role": "evidence",
+          "support": [
+            "Missed examples include playback progress resetting on re-launch (179 cases), camera roll sync (114) and session persistence (53).",
+            "Each exploration trace is processed as an independent session."
+          ],
+          "evidenceGap": "Categories came from keyword matching, which the authors say makes the counts only indicative, and no experiment tests statefulness as the cause."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Discoverability limits keep cross-screen and gesture features out of reach.",
+          "role": "evidence",
+          "support": [
+            "Calendar event sharing with guests (142 cases) needs a sequence across screens that screen-by-screen exploration does not produce.",
+            "The agent's actions are limited to taps and typed input, so pinch-to-zoom is not produced."
+          ],
+          "evidenceGap": "The categories came from keyword matching, and no ablation shows these structural limits cause the misses."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The judge, translator and embedder are all Gemini models, so same-family bias remains a risk. The authors ran robustness checks with other judges and generators.",
+    "The human agreement check covers only 100 pairs.",
+    "The benchmark covers 10 apps and 5,000 reviews, and app versions may differ from the reviewed ones.",
+    "The paper attributes the gain to simulating real users who build knowledge across screens, but the ablations show correlation, not that mechanism."
+  ]
+}

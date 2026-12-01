@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "ORBIT: an evidence-grounded benchmark for evaluating LLMs on IT operations reasoning (arXiv 2611.15718), main body and limitations."
+  },
+  "scqa": {
+    "situation": "LLMs are used to support IT operations, and teams must choose and supervise assistants.",
+    "complication": "Existing benchmarks rarely show why a model fails, and one accuracy number hides which abilities a model lacks.",
+    "question": "What can an evidence-grounded ITOps benchmark tell teams about selecting and supervising LLM assistants?",
+    "answer": "ORBIT is a diagnostic aid, not a deployment test: five LLMs do well on multiple-choice items but poorly on free-text fault diagnosis, so teams should compare assistants on more than multiple-choice accuracy, use one independent judge, and have engineers check every diagnosis."
+  },
+  "governingThought": "ORBIT is a diagnostic aid, not a deployment test: five LLMs do well on multiple-choice items but poorly on free-text fault diagnosis, so teams should compare assistants on more than multiple-choice accuracy, use one independent judge, and have engineers check every diagnosis.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "ORBIT records the evidence behind answers and removes defective items.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Most items carry a reference answer and a recorded source.",
+          "role": "evidence",
+          "support": [
+            "2,803 of 3,178 unique items (88.2%) have at least one recorded source.",
+            "96% of the 3,019 evaluation items have a recorded source."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "An audit removed defective template items and the troubleshooting format was rebuilt from practitioner threads.",
+          "role": "evidence",
+          "support": [
+            "The audit excluded 367 items with template defects.",
+            "From 438 sampled threads with accepted answers, 208 rebuilt troubleshooting items passed a cross-vendor check."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Multiple-choice accuracy overstates what a model can do in free text.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Every model scores far lower on open-ended and troubleshooting items than on multiple-choice items.",
+          "role": "evidence",
+          "support": [
+            "Multiple-choice accuracy is 81.5–89.0%, open-ended 35.6–54.7%, and troubleshooting 12.5–26.9%.",
+            "The multiple-choice to open-ended drop is significant for every model (pHolm < 10^-24, h = 0.59–1.16)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Model ranking changes with the format.",
+          "role": "evidence",
+          "support": [
+            "Granite 4.0 H Small is last on multiple-choice and troubleshooting items but first on open-ended items.",
+            "Llama 3.3 70B is third on multiple-choice items and last on open-ended items."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The multiple-choice score mostly measures documentation recall.",
+          "role": "evidence",
+          "support": [
+            "Retrieval items make up 79% of multiple-choice items, and models score 90.4–97.1% on them.",
+            "Word overlap with the question alone picks the correct option on 57.9% of multiple-choice items."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "The gap reflects a difference between recognizing and generating answers.",
+          "role": "reason",
+          "support": [
+            "The authors say the results fit such a gap."
+          ],
+          "evidenceGap": "The authors admit the gap is not isolated: the formats are different item sets with different scorers, so item difficulty, answer specificity, and judge behavior also contribute. A controlled test on the same items was not run."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Models fail most on diagnosis and other hard items.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Hard-labeled multiple-choice items are about 30 points harder than standard ones.",
+          "role": "evidence",
+          "support": [
+            "The gap is 29.2 to 33.5 points for every model (pHolm < 10^-19, h = 0.68–0.80).",
+            "Hard-item accuracy is 51.2–60.5%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Diagnostic multiple-choice items are 30.1 to 33.9 points harder than the other multiple-choice items.",
+          "role": "evidence",
+          "support": [
+            "The 362 diagnostic items trail the other 2,151 for every model (pHolm < 10^-45, h = 0.72–0.85)."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Troubleshooting accuracy is far below accuracy on multi-hop open-ended items.",
+          "role": "evidence",
+          "support": [
+            "Troubleshooting accuracy is 24.4 to 50.5 points below that on the 235 multi-hop open-ended items, significantly for every model (h = 0.54–1.11)."
+          ],
+          "evidenceGap": "The authors say the two sets come from different pipelines, so the contrast bounds rather than isolates the effect of diagnosis."
+        },
+        {
+          "id": "K3.4",
+          "claim": "No model diagnoses more than a minority of real faults, even under a lenient rubric.",
+          "role": "evidence",
+          "support": [
+            "Under the root-cause rubric, troubleshooting accuracy is 18.3–40.9%.",
+            "Under the strict prompt it is 12.5–26.9%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Comparing models needs one independent judge.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "A lenient judge inflates scores.",
+          "role": "evidence",
+          "support": [
+            "A lenient pilot judge accepted 90–97% of open-ended answers for every model, roughly 40 to 50 points above a strict prompt."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Models that judge their own answers accept answers to defective items.",
+          "role": "evidence",
+          "support": [
+            "On 287 items whose references could not be matched, self-judges accepted 7 to 75% of answers and the independent judge accepted 3 to 5%."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Self-judging reorders the models.",
+          "role": "evidence",
+          "support": [
+            "Self-judging moved Llama 3.3 70B from second to last on open-ended items."
+          ]
+        },
+        {
+          "id": "K4.4",
+          "claim": "The chosen independent judge puts all models on a common scale.",
+          "role": "reason",
+          "support": [
+            "A more lenient second judge from another vendor agrees with it on 75.7% of open-ended and 89.6% of troubleshooting verdicts.",
+            "Claude Sonnet 5.5 judges every model, and it is not itself evaluated."
+          ],
+          "evidenceGap": "Agreement of the judge with human graders is not measured, and the second judge agrees only moderately on open-ended answers (κ = 0.53)."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The evidence supports careful selection and supervision of assistants, not fitness for production.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "ORBIT has not been tied to outcomes on real incidents.",
+          "role": "evidence",
+          "support": [
+            "The authors have not used ORBIT to select a production model or compared its rankings with engineers' judgments on real incidents.",
+            "They have not linked accuracy to diagnosis time or fix success."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "The experiments are closed-book and do not use the recorded evidence or reasoning traces.",
+          "role": "evidence",
+          "support": [
+            "Models see the question and options but no evidence, and open-book evaluation was not run."
+          ]
+        },
+        {
+          "id": "K5.3",
+          "claim": "ORBIT separates task types far more reliably than it separates these five models.",
+          "role": "evidence",
+          "support": [
+            "The smallest detectable difference is about 3.0 points overall, 11.4 on open-ended, and 10.4 on troubleshooting items.",
+            "All significant overall model differences are negligible (h < 0.2), while every multiple-choice to open-ended drop exceeds h = 0.5."
+          ]
+        },
+        {
+          "id": "K5.4",
+          "claim": "Evidence is only partly checkable and the items may be memorized.",
+          "role": "evidence",
+          "support": [
+            "Only 798 items (25%) cite public pages, and 2,005 cite an unreleased internal repository.",
+            "The troubleshooting threads date from 2009 to 2022, before the evaluated models were trained."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Only the main body and limitations were read; appendices after the reference list were not read, so detail they hold is not in the tree.",
+    "The 208 rebuilt troubleshooting items were checked by a second LLM, not by experts, and a 30-item expert review is pending.",
+    "Reasoning-type and cohort labels are LLM-assigned and not checked against human labels, and 62.6% of items are lookups.",
+    "Only five mid-2025 models from one hosting platform are evaluated, with no frontier or reasoning model, so the accuracy ceiling is unknown.",
+    "The tree reads the paper's lessons as one set of findings plus a scope limit; the paper presents the scope limit as intended use."
+  ]
+}

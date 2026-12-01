@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "KernelShift (arXiv 2611.29590): benchmark of 99 Arm CPU kernels evaluating coding agents across Neon, SVE, SVE2 and SME2."
+  },
+  "scqa": {
+    "situation": "Hardware evolves through new CPU architectural extensions, and AI coding agents are increasingly used to optimize performance-critical kernels.",
+    "complication": "New extensions such as SME2 can require restructuring a kernel around an unfamiliar programming model, so code tuned for older instructions can be correct but suboptimal.",
+    "question": "Can coding agents adapt their kernel optimization strategies as hardware evolves?",
+    "answer": "Coding agents beat compilers and general-purpose libraries on established Arm extensions, but they do not yet reliably adapt to new programming models such as SME2's matrix tiles."
+  },
+  "governingThought": "Coding agents beat compilers and general-purpose libraries on established Arm extensions, but they do not yet reliably adapt to new programming models such as SME2's matrix tiles.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "On established extensions, agents find substantial optimization headroom.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Agents beat the auto-vectorized compiler baseline everywhere.",
+          "role": "evidence",
+          "support": [
+            "Every system is faster than the -O3 SVE-enabled reference across all four repositories, by 2.4-19.8x.",
+            "Even -O3 with SVE reaches at most 0.47x of the expert references."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Agents exceed general-purpose production libraries.",
+          "role": "evidence",
+          "support": [
+            "On SVE the best systems reach 2.74x the ncnn reference, 1.95x llama.cpp and 1.56x SIMD Loops (Table 2)."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Agent-written kernels carry over to end-to-end LLM inference.",
+          "role": "evidence",
+          "support": [
+            "Against llama.cpp's repacked i8mm fast path, agent kernels speed up prefill by 1.30-1.57x and decode by 1.04-1.10x across 1-16 threads on Qwen3.5-4B and Llama-3.1-8B-Instruct.",
+            "Perplexity is unchanged on both models."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "Some of the large speedups reflect under-optimized references, not unusually strong agents.",
+          "role": "rebuttal",
+          "support": [
+            "Median agent Speedup@40 falls as the expert reference gets stronger relative to scalar code (Spearman rho = -0.69 over 79 kernels).",
+            "llama.cpp RMSNorm's reference is only 1.3x faster than scalar, and agents beat it by a median 6.0x."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Highly tuned vendor kernels remain out of reach.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "No evaluated system matches Arm's hand-tuned KleidiAI kernels.",
+          "role": "evidence",
+          "support": [
+            "On the six KleidiAI SVE kernels the best system, Claude Code with Claude Opus 4.8, reaches 0.70x and beats the reference on two kernels.",
+            "For q4_K_M GEMM and MoE, where experts are already 25-29x faster than scalar, agents reach only 0.57-0.69x."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Agents struggle when a new extension requires a different programming model, as SME2 does.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Performance relative to the expert falls from SVE to SME2 for most models.",
+          "role": "evidence",
+          "support": [
+            "On the same six KleidiAI kernels, SME2-to-SVE ratios are 0.42, 0.46 and 0.41 for DeepSeek-V4-Pro, GLM-5.3 and GPT-5.6-luna, while the Claude models stay similar.",
+            "GLM-5.3, the strongest model on SVE, falls to less than half."
+          ],
+          "evidenceGap": "The comparison rests on six kernels per generation, and two of five models do not drop. The SVE and SME2 runs use different machines and different expert references."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Agents do not use SME2's ZA matrix tiles well, and exposing SME2 does not help in a controlled ladder.",
+          "role": "evidence",
+          "support": [
+            "On Apple M4 with GPT-5.6-luna, Speedup@40 is 0.141 for Neon only, 0.059 with streaming SVE and 0.085 with full SME2.",
+            "No final SME2-tier kernel uses ZA outer products, and the agent writes ZA code only twice across all SME2 runs, with neither version passing.",
+            "Of 18 final SME2 solutions per model on the six KleidiAI kernels, 15 (Opus), 5 (Sonnet), 5 (GLM-5.3) and 1 (DeepSeek-V4-Pro) use ZA tiles."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Capable agents can use ZA, so the failure is uneven across models.",
+          "role": "rebuttal",
+          "support": [
+            "On gemm_bf16_n512_k512, Claude Opus 4.8 uses MOPA/ZA accumulation and reaches 0.94x the expert, while Claude Sonnet 4.6 and DeepSeek-V4-Pro reach 0.06x and 0.05x."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Incremental extensions such as SVE2 are adopted with little loss.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Moving from SVE to SVE2 barely changes agent performance.",
+          "role": "evidence",
+          "support": [
+            "On eight SIMD Loops kernels that need SVE2-only instructions, SVE2-to-SVE ratios are between 0.94 and 1.05 for every model.",
+            "On Graviton4, Neon and SVE2 reach 1.105x and 1.101x."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Prompting aids do not yet fix the SME2 gap.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Arm documentation raises SME2 scores without producing better SME2 code.",
+          "role": "evidence",
+          "support": [
+            "Speedup@40 rises from 0.083 to 0.130, but with documentation no best version uses streaming SVE (6 without) and 14 of 20 use Neon (7 without).",
+            "Documentation does not improve SVE performance."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Listing SME2 pitfalls in the prompt helps on average but is unreliable.",
+          "role": "evidence",
+          "support": [
+            "Speedup@40 doubles from 0.083 to 0.167 on the 20 KleidiAI SME2 kernels, but 5 of the 20 kernels get worse."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The SME2 evidence rests on 20 KleidiAI kernels from one vendor, as the limitations section states, and the cross-generation tables use few kernels (6 and 8) and 3 seeds.",
+    "The experiments cover Arm CPUs only, on a single core, so the findings may not hold for x86, GPUs or multi-core deployment.",
+    "The headline speedups are measured against the references the benchmark selected, and the paper itself shows that weaker references inflate agent gains.",
+    "I read the main text and appendices up to Table 9; the remaining appendices (failure analysis, trajectories) were not reviewed."
+  ]
+}

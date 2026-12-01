@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.05454, Agentic Behavior Engineering: a design-by-contract methodology for enterprise LLM agents."},
+  "scqa": {
+    "situation": "Enterprises are moving from fixed execution graphs to LLM agents that call tools and delegate to other agents.",
+    "complication": "Most changes to agent behavior originate outside the owning team and surface as production defects, and aggregate metrics hide regressions on compliance boundaries.",
+    "question": "How should teams specify, verify and govern enterprise agents so that behavior stays maintainable?",
+    "answer": "Engineer observable agent behavior, not just the prompt: keep it in a versioned, specification-only behavior contract and govern it through five responsibilities (Specify, Ground, Control, Verify, Observe)."
+  },
+  "governingThought": "Engineer observable agent behavior, not just the prompt: keep it in a versioned, specification-only behavior contract and govern it through five responsibilities (Specify, Ground, Control, Verify, Observe).",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Prompt-centric engineering fails because outside changes become production defects and aggregate metrics hide the regressions.",
+      "children": [
+        {"id": "K1.1", "role": "reason", "claim": "Most behavior-changing events originate outside the owning team and are found in production.",
+         "support": ["A provider retires a model version, a policy owner revises a rule, an upstream source changes its schema, and behavior shifts without application code changing."],
+         "evidenceGap": "The paper states this from the author's experience and gives no measured frequency or incident data."},
+        {"id": "K1.2", "role": "reason", "claim": "A prompt patch that fixes one case routinely breaks another, and a composite score approves the result.",
+         "support": ["A release that raises accuracy from 86% to 91% while adding a 4% regression on a compliance boundary is one a composite score approves and an operator would not."],
+         "evidenceGap": "The 86% to 91% example is a hypothetical illustration, and 'routinely' is asserted without data."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "A specification-only behavior contract, bound one-way to engineering artifacts, gives agents something to regress against.",
+      "children": [
+        {"id": "K2.1", "role": "reason", "claim": "The contract states acceptable outcomes as a class, with required evidence, a verdict procedure and an operating envelope.",
+         "support": ["A contract has five parts: context and preconditions, input domain, acceptable outcomes, verdict (deterministic assertions plus model-graded rubrics), and operating envelope.", "A trajectory satisfies the contract when preconditions hold, both verdict parts pass and every envelope limit is respected."]},
+        {"id": "K2.2", "role": "reason", "claim": "Missing evidence is treated as different from a verified negative.",
+         "support": ["Each required evidence item is tagged resolved, empty match, lookup error or stale.", "If any required item is unresolved, the only compliant outcomes are abstention or escalation naming the missing item."]},
+        {"id": "K2.3", "role": "reason", "claim": "One-way references let specification and implementation change independently without drifting apart.",
+         "support": ["Tools, gateway rules, evaluation scripts and alert thresholds reference the contract by contract_ref and Rxx, and the contract never references them.", "A Tier 1 lint checks that every Rxx is covered by at least one scenario and one automated evaluator."],
+         "evidenceGap": "The paper describes the mechanism but reports no case of a team changing implementation and spec independently without drift."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "The five responsibilities enforce the contract before and after release.",
+      "children": [
+        {"id": "K3.1", "role": "reason", "claim": "Control enforces authority outside the model, in deterministic code and gateways.",
+         "support": ["The model proposes actions and the external control environment authorizes and executes them.", "Delegation cannot expand privilege, and permissions are re-checked at each handoff."],
+         "evidenceGap": "No control-layer deployment or attack test is reported; the claim is a design rule."},
+        {"id": "K3.2", "role": "reason", "claim": "Verify gates releases on per-scenario pass^k reliability rather than aggregate accuracy.",
+         "support": ["A case satisfies pass^k only if all k trials succeed, with k between 3 and 5, reported per scenario.", "Safety, authority and abstention rules require a pass^k rate of 100%, and quality rules a threshold such as 95%."]},
+        {"id": "K3.3", "role": "reason", "claim": "Observe classifies every production run against the contract so each finding routes to the asset that must change.",
+         "support": ["Every trajectory falls in one of five classes: prohibited action, incorrect conclusion, avoidable abstention, appropriate abstention, correct resolution.", "Findings route to Verify, Control, Ground or Specify depending on whether they are scenario, policy, corpus or contract gaps."],
+         "evidenceGap": "The classification scheme is not applied to any real production traces in the paper."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Two case studies show the mechanism at work, though neither is a controlled experiment.",
+      "children": [
+        {"id": "K4.1", "role": "example", "claim": "In an executable capacity-allocation suite, contract-governed code catches a missing-evidence defect that the baseline hides.",
+         "support": ["On E02, with F-A's record missing, the baseline (headroomKw ?? 0) reported a false 200 kW shortage, while the contract-governed version returned insufficient_evidence with missingSiteIds F-A.", "On E03, with F-A a verified zero, both implementations correctly reported the shortage."]},
+        {"id": "K4.2", "role": "example", "claim": "In a constructed product-review example, per-scenario gating blocks a candidate that raises the aggregate score but breaches the PII rule.",
+         "support": ["Candidate 43 raises aggregate pass^5 from 91.0% to 93.5% but approves 3 reviews containing personal data and is blocked at Tier 2.", "Candidate 44 passes with zero breaches at 95.5%."],
+         "evidenceGap": "The paper says the numbers are constructed to show the mechanism, not measured, so they show no real effect."}
+      ]
+    }
+  ],
+  "notes": [
+    "Neither case study uses an LLM in a measured experiment, so the paper offers no evidence that ABE improves real agent outcomes, and it names a controlled study as the most important follow-on work.",
+    "The paper makes no claim about the latency or cost of the test tiers, which affects whether the approach is practical.",
+    "ABE is scoped to high-consequence, policy-bound enterprise workloads, and the paper says open-ended creative applications may not benefit."
+  ]
+}

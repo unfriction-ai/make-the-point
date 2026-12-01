@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.20873, Re-Reading Is Not Free: token traces and cache-aware energy estimation for LLM agents."},
+  "scqa": {
+    "situation": "LLM agents are embedded in software engineering workflows, and their energy footprint is estimated from token counts.",
+    "complication": "Existing estimators treat isolated request-response exchanges and ignore cached context and delegated subagent work, while real agentic traces are dominated by both.",
+    "question": "How should the energy of agentic software engineering workloads be accounted for?",
+    "answer": "Energy estimation for LLM agents must account for cached-context re-reading and delegated subagent work, because output-based estimators miss most of the modeled energy and parent logs hide most delegated tokens."
+  },
+  "governingThought": "Energy estimation for LLM agents must account for cached-context re-reading and delegated subagent work, because output-based estimators miss most of the modeled energy and parent logs hide most delegated tokens.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Agentic workloads are dominated by cached-context reads, and context accumulates over a session.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Cache reads make up 94.8% of API-reported tokens.", "role": "evidence",
+         "support": ["Of 992,549,044 tokens in 42 sessions, 940,461,095 are cache reads and uncached input is 0.017%.", "About 260 cached tokens are read per generated token."]},
+        {"id": "K1.2", "claim": "Context grows with the session rather than with the task.", "role": "evidence",
+         "support": ["Mean cache-read tokens per turn grow 5.3-fold over a session (70k to 372k) but 1.4-fold within an episode.", "Context grows in all 23 sessions with at least 20 turns."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "An output-only estimator misses this load, so a cache-aware estimator gives about 25 times the energy.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "The cache-aware hybrid estimate is about 250 kWh against about 10 kWh for EcoLogits.", "role": "evidence",
+         "support": ["Central values are 248 kWh and 9.89 kWh, a ratio of 25.1; carbon is 96.2 against 3.97 kg CO2 eq."]},
+        {"id": "K2.2", "claim": "Attention reads over cached context drive the gap.", "role": "evidence",
+         "support": ["At the low bound, attention reads are about 90% of hybrid IT energy, 12 times the whole EcoLogits estimate.", "EcoLogits has no input that responds to context."],
+         "evidenceGap": "The attention term was calibrated on short uncached requests of 8B to 72B models and is evaluated at contexts two orders of magnitude longer, outside its validated range."},
+        {"id": "K2.3", "claim": "No modeling assumption the authors varied closes the gap.", "role": "evidence",
+         "support": ["The ratio never falls to 1 in the one-at-a-time sensitivity table.", "Charging attention at the reference energy per bit leaves 4.6; removing attention reads altogether leaves 1.4."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Parent-session logs undercount delegated subagent tokens tenfold.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Only a subagent's final internal call is reported to the parent.", "role": "evidence",
+         "support": ["Over 106 foreground delegations and 1,334 internal calls, 5,970,133 tokens were reported against 59,771,362 actual.", "Every delegation is undercounted, and the ratio tracks the number of internal calls (Spearman 0.99)."]},
+        {"id": "K3.2", "claim": "Token-volume studies are fully exposed, while the energy estimate here shifts only about 5%.", "role": "evidence",
+         "support": ["Delegated tokens are 0.6% of the logged trace but at least 6.4% in reality.", "Reconstruction raises the hybrid estimate from 105.0 to 110.0 kWh, partly because delegated calls ran on Haiku."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Managing context can cut estimated energy substantially.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Starting each task from a fresh context would lower the estimate by about 60%.", "role": "evidence",
+         "support": ["The hybrid estimate falls from 248 to 97 kWh (-61%), and cached tokens read fall 76%.", "EcoLogits registers no change."],
+         "evidenceGap": "This is a counterfactual that holds the recorded calls fixed; no run tests the saving or the task success lost by dropping context."}
+      ]
+    }
+  ],
+  "notes": [
+    "Neither EcoLogits nor the hybrid estimator is validated against metered energy for long cached contexts, so the 25-fold ratio measures disagreement between two models, not real energy.",
+    "The trace is one engineer using one assistant, selected by inspection, so totals and task mix may not generalize.",
+    "The fresh-context saving is an upper bound, and the energy effect of model routing is not part of this tree."
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.29227, SatMend: LLM agents for automated software repair in satellite constellations with intermittent ground contact."
+  },
+  "scqa": {
+    "situation": "Satellite constellations run onboard software in several related versions, and repairs must reach targets through intermittent ground contact before a maintenance deadline.",
+    "complication": "Automated software repair across related versions with contact-constrained delivery and onboard verification is underexplored, and general-purpose repair agents recover few applications in that setting.",
+    "question": "How can ground-based LLM agents restore more faulty satellite applications before the deadline?",
+    "answer": "SatMend, which keeps persistent sessions across related versions and submits validated candidates while repair continues, restores far more faulty satellite applications within the deadline than existing repair methods."
+  },
+  "governingThought": "SatMend, which keeps persistent sessions across related versions and submits validated candidates while repair continues, restores far more faulty satellite applications within the deadline than existing repair methods.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "SatMend restores more faulty applications, earlier and with more dependent services recovered, than every baseline.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Within 600 s it restores 192 of 224 faulty applications, against at most 124 for any baseline.",
+          "role": "evidence",
+          "support": [
+            "Totals are 192 for SatMend, 124 for RepairAgent, 115 for SWE-Search, 77 for Agentless, 40 for SWE-agent, 36 for Table-FDIR and 18 for Watchdog-FDIR.",
+            "SatMend has the highest or joint-highest count in all six configurations and restores every faulty application in five of them."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Its recoveries arrive earlier, so more repairs land in the first contact interval.",
+          "role": "evidence",
+          "support": [
+            "At 90 s, when the initial contact interval ends, SatMend has restored 173 faulty applications against 72 for RepairAgent."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "It recovers more of the affected services and shortens their outage.",
+          "role": "evidence",
+          "support": [
+            "With a normal gateway it restores all affected services, with a mean outage of 84.8 s.",
+            "With a faulty gateway it restores 91.67% with a 94.2 s mean outage, against 71.61% and 221.1 s for RepairAgent."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "State-anomaly recovery is the remaining gap.",
+          "role": "rebuttal",
+          "support": [
+            "All 32 unrecovered SatMend applications have state anomalies: no recovery operation was attempted for 16, and attempted operations failed for the other 16.",
+            "Of 84 state-anomaly applications SatMend restores 52, against 56 for SWE-Search."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Persistent sessions across related versions cut repeated interaction cost and raise completed recovery.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Joint sessions cost less than starting a fresh session per version.",
+          "role": "evidence",
+          "support": [
+            "With 16 satellites and a normal gateway, workflow time falls from 144.9 s to 81.6 s and sessions from six to two, with full recovery in both variants.",
+            "With 32 satellites and a faulty gateway, time falls from 177.2 s to 111.4 s and sessions from eight to two."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Joint sessions also raise completed recovery when execution opportunities are limited.",
+          "role": "evidence",
+          "support": [
+            "With 32 satellites and a faulty gateway, recovery rises from 15 to 32 applications."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The gain comes from preserving shared diagnostic context across versions.",
+          "role": "reason",
+          "support": [
+            "The authors say the ablation supports processing related versions continuously within component sessions."
+          ],
+          "evidenceGap": "The ablation changes session count and structure together, so it does not isolate reused diagnostic context as the cause."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Submitting validated candidates while repair continues turns ground preparation into recovery before the deadline.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Delaying delivery of identical candidates lowers recovery.",
+          "role": "evidence",
+          "support": [
+            "Recovery falls in five of six configurations when code deployment waits for the last candidate evaluation.",
+            "S32-F falls from 32 recovered applications to eight, and S64-N from 64 to 32."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "In the S16-F case study, early preparation and delivery finish inside the first contact interval.",
+          "role": "evidence",
+          "support": [
+            "SatMend restores the gateway at 27.9 s, validates all code candidates by 54.8 s and completes full recovery at 78.9 s.",
+            "RepairAgent validates all candidates at 232.9 s and fully recovers at 246.3 s, while SWE-Search validates at 551.8 s and leaves applications unrecovered."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "SatMend achieves this with less model effort than the baselines.",
+      "role": "reason",
+      "support": [
+        "Across six configurations it uses 12 model sessions and a 119.5 s mean workflow time, against 42 sessions and 197.7 s for RepairAgent.",
+        "It uses 0.681 million uncached input tokens and 22.5 thousand output tokens, against 1.889 million and 40.5 thousand for RepairAgent."
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Evidence-guided action selection lets one workflow handle both code faults and state anomalies.",
+      "role": "reason",
+      "support": [
+        "SatMend recovers 100% in all three configurations with a 25% state-anomaly fraction.",
+        "At a 50% fraction it fully restores the 16- and 32-satellite configurations and reaches 50.00% with 64 satellites, against 26.56% for SWE-Search."
+      ],
+      "evidenceGap": "No ablation removes the evidence-guided selection, and 16 of the 32 unrecovered state cases never had a recovery operation attempted."
+    }
+  ],
+  "notes": [
+    "The testbed has five repair units drawn from public F Prime components, and all faults are known in advance, so the results may not carry over to unknown faults or other flight software.",
+    "Baselines are adapted to a shared C++ interface and tool set, and the paper reports no repeated runs or variance for model-based methods.",
+    "Both ablations cover only one or two configurations (joint sessions) or fixed artifacts from SatMend runs (delivery timing).",
+    "Some baseline token counts are lower bounds because some sessions returned incomplete usage records."
+  ]
+}

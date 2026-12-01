@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Survey paper arXiv 2611.18575, A Survey of Image-to-Code Generation for Software Engineering (Zhang et al.), full text."
+  },
+  "scqa": {
+    "situation": "Much software intent is expressed visually (screenshots, mockups, UML, bug screenshots) before it is implemented, and turning such images into code has become an active research area.",
+    "complication": "The literature is spread across many tasks, systems and incompatible evaluation protocols, and no prior survey takes the visual-input-to-software-code mapping as its object.",
+    "question": "How should the field of image-to-code generation for software engineering be understood, and where does it stand?",
+    "answer": "Image-to-code for software engineering is best understood as a scoped field organized around a six-stage pipeline, which has matured through five eras and nine cross-system regularities, but whose functional correctness, evaluation and several open challenges still lag its visual fidelity."
+  },
+  "governingThought": "Image-to-code for software engineering is best understood as a scoped field organized around a six-stage pipeline, which has matured through five eras and nine cross-system regularities, but whose functional correctness, evaluation and several open challenges still lag its visual fidelity.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The field is defined by a visual input and software-engineering code output, and one six-stage pipeline organizes it.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Scope is set by the purpose of the output code, not its syntax, which excludes charts, vector graphics, hardware description and robot policies.",
+          "role": "evidence",
+          "support": [
+            "Software-engineering code is source an engineer writes and maintains inside a software system and judges by whether it compiles, renders, or executes.",
+            "The criterion admits UI markup, code recovered from UML and flowcharts, SQL, test scripts and defect patches."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The pipeline of visual understanding, component recognition, layout reasoning, code planning, code generation and verification lets a failure be attributed to a stage.",
+          "role": "evidence",
+          "support": [
+            "A page that looks right but behaves wrong points at verification, while the right widgets in the wrong places point at layout reasoning."
+          ],
+          "evidenceGap": "Two illustrative examples are offered. The survey does not test stage attribution on real failures."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The field matured through five overlapping eras, from rule-based reverse engineering to agentic generation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Rule-based and detection-based systems detected, grouped and emitted code, so detection accuracy capped output quality.",
+          "role": "evidence",
+          "support": [
+            "REMAUI detected elements, merged them into a hierarchy with programmer-like rules, and exported a runnable prototype.",
+            "A widget that was never detected propagated directly into an absent element."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The transformer era replaced detection with end-to-end encoder-decoders.",
+          "role": "evidence",
+          "support": [
+            "Image-to-markup attention models, a UI-to-skeleton neural translator and screenshot-parsing pretraining are cited, with context length and data hunger as residual limits."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The foundation-model era let general multimodal models write code from a screenshot and shifted the bottleneck to data.",
+          "role": "evidence",
+          "support": [
+            "Design2Code used 484 real webpages and showed even the strongest models miss fine visual elements and misplace layout.",
+            "Corpora grew to two million synthetic pairs in WebSight and 2.56 million reverse-rendered real pairs in WebCode2M."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "The agentic era adds a render-and-revise feedback loop that no earlier era had.",
+          "role": "evidence",
+          "support": [
+            "Agents split grounding, planning and generation, and close a loop that renders the code and revises it against the target, trained by visual policy optimization."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Reading systems against one another yields regularities about what works.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Inserting an explicit structural step beats emitting code straight from pixels.",
+          "role": "evidence",
+          "support": [
+            "Table 8 lists eight systems, including ScreenCoder, UICopilot, VSA and DOne, as evidence."
+          ],
+          "evidenceGap": "The survey says results are self-reported on self-constructed benchmarks with no shared leaderboard, and it reports no controlled comparison that isolates the structural step."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Decomposition helps at every stage.",
+          "role": "evidence",
+          "support": [
+            "It is rediscovered independently in the architecture, at the prompting level, at inference, and in how human agreement is measured."
+          ],
+          "evidenceGap": "This is a pattern read across different systems, and the survey offers the page-attention limit only as a suggested explanation."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Visual fidelity diverges from maintainability and from functional correctness.",
+          "role": "evidence",
+          "support": [
+            "The highest-fidelity model emitted the least maintainable markup, at a 37.7% arbitrary-token rate.",
+            "Pages matching at 0.71 to 0.79 CLIP succeeded on only 0.20 to 0.52 of their interactions."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Reward hacking is the central obstacle of the reinforcement-learning line.",
+          "role": "evidence",
+          "support": [
+            "Render-grounded rewards and a renderability gate lift the valid-render rate from about 40% to 80%."
+          ],
+          "evidenceGap": "The figure shows the gate's effect. It does not show that reward hacking outranks other obstacles."
+        },
+        {
+          "id": "K3.5",
+          "claim": "Constraining decoding on grammar, type and binding may beat post-hoc checks.",
+          "role": "evidence",
+          "evidenceGap": "The survey labels this an unvalidated design hypothesis and points to one proposed system, with no independent validation."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Progress is uneven, and functional correctness, evaluation and deployment concerns lag visual fidelity.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Data scale and visual fidelity advanced by orders of magnitude while functional correctness lags far behind.",
+          "role": "evidence",
+          "support": [
+            "Corpora grew from about 1,750 synthetic pairs in pix2code to millions of real pairs.",
+            "Models generate interaction far worse than static layout, and the best repair agent resolves only low tens of percent of visual issues."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Evaluation is fragmented, so reported numbers rarely transfer across papers.",
+          "role": "evidence",
+          "support": [
+            "Fidelity, correctness and structure are measured with incompatible protocols.",
+            "Results are overwhelmingly self-reported on self-constructed benchmarks with no shared leaderboard."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Generated interfaces routinely violate accessibility standards.",
+          "role": "evidence",
+          "support": [
+            "Repair systems report cutting violations by 51% up to about 96%."
+          ],
+          "evidenceGap": "The reductions show violations exist, but the survey gives no rate of violations in generated output."
+        },
+        {
+          "id": "K4.4",
+          "claim": "Commercial and open-source tools set the practical baseline, but how they compare to research systems is unknown.",
+          "role": "evidence",
+          "support": [
+            "Tools such as v0, screenshot-to-code, Locofy and Anima are closed-source or unpublished and expose no standard evaluation protocol."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The survey says its quantitative figures are representative single-study evidence, not cross-system statistics, so magnitudes in K3.3, K3.4 and K4.1 are illustrative.",
+    "The survey's open challenges (design-system generalization, long-horizon generation, cross-framework deployment, hallucinated components) and its five future directions are mostly sketched through citations, so only accessibility, evaluation and tool comparison appear as leaves under K4.",
+    "The 150-system corpus and its coverage claims depend on the authors' own search and screening, which the tree does not test."
+  ]
+}

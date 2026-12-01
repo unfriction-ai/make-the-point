@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.11486, MicroSim: contrastive Siamese GNN on Hex-Rays microcode graphs for binary code similarity."
+  },
+  "scqa": {
+    "situation": "Binary code similarity detection supports vulnerability search, malware triage and plagiarism detection, but compilers and optimization levels make equivalent code look different.",
+    "complication": "Token and CFG-only methods degrade under these transformations, and reported performance depends heavily on the evaluation protocol.",
+    "question": "Does a microcode graph with a contrastive Siamese GNN detect similar binary functions better than existing methods under a strict class-disjoint split?",
+    "answer": "A Hex-Rays microcode graph encoded by a contrastive Siamese GraphGPS network detects binary function similarity better than Gemini, SAFE, jTrans and BoW baselines under a strict class-disjoint split, on a single laptop GPU."
+  },
+  "governingThought": "A Hex-Rays microcode graph encoded by a contrastive Siamese GraphGPS network detects binary function similarity better than Gemini, SAFE, jTrans and BoW baselines under a strict class-disjoint split, on a single laptop GPU.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "MicroSim beats the retrained baselines on the TREX cross-optimization benchmark.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "MicroSim with GraphGPS scores highest on every pairwise and retrieval metric.",
+          "role": "evidence",
+          "support": [
+            "GraphGPS reaches 0.9972 ROC-AUC and 0.9762 MCC, against 0.9752 and 0.8659 for SAFE, 0.9740 and 0.8687 for jTrans, 0.9332 and 0.7318 for Gemini, and 0.9484 and 0.7775 for BoW.",
+            "GraphGPS MRR is 0.2542 and R@10 is 0.4568, against 0.2134 and 0.3716 for the best baseline."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Graph topology carries semantic signal, and long-range attention is critical in aggressively optimized binaries.",
+          "role": "reason",
+          "support": [
+            "The GCN reaches 0.9905 ROC-AUC against 0.9484 for BoW, and GraphGPS reaches 0.9972."
+          ],
+          "evidenceGap": "The comparison shows GraphGPS beats the GCN overall. It does not break results down by optimization level, so it does not show that long-range dependencies in aggressively optimized code drive the gain."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The representation transfers zero-shot to other compilers and to obfuscated builds.",
+      "role": "reason",
+      "support": [
+        "GraphGPS keeps 0.9846 ROC-AUC (0.4115 R@10) on GCC versus Clang builds and 0.9672 ROC-AUC (0.3765 R@10) on O-LLVM obfuscation, ahead of GCN and BoW."
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The supervised-contrastive InfoNCE loss is preferable to the pairwise loss for thresholded and ranked decisions.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "With compute matched, InfoNCE is significantly better on F1, MCC, MRR and R@10.",
+          "role": "evidence",
+          "support": [
+            "Over 5 seeds and 5,000 steps each, the InfoNCE minus pairwise gaps are +0.0212 F1, +0.0410 MCC, +0.0358 MRR and +0.0615 R@10, all Holm-corrected p below 0.001.",
+            "Training times were 5,904.7 s for InfoNCE and 5,986.2 s for pairwise."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The pairwise loss stays competitive, with slightly higher ROC-AUC.",
+          "role": "evidence",
+          "support": [
+            "Pairwise reaches 0.9929 ROC-AUC against 0.9834 for InfoNCE, a gap of -0.0095 with 95% CI [-0.0102, -0.0088]."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "CFG edges, DFG edges and hashed block features each contribute to performance.",
+      "role": "reason",
+      "support": [
+        "On GraphGPS over 3 seeds, full CFG plus DFG gives 0.9973 ROC-AUC. CFG only gives 0.9938, DFG only gives 0.9912, features only gives 0.9884, and removing block features gives 0.7845.",
+        "On the GCN, removing block features drops ROC-AUC from 0.9905 to 0.5413."
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Ranked retrieval is much weaker than pair classification, and hubness explains part of the gap.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Raw GraphGPS embeddings show hubness and cross-key duplicates that displace true positives.",
+          "role": "evidence",
+          "support": [
+            "GraphGPS MRR is only 0.2542 and R@1 is 0.1618 despite 0.9972 ROC-AUC.",
+            "k-occurrence skewness is 21.4, and 3.42% of test functions compile to identical microcode across binaries."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "CSLS re-ranking mitigates hubness.",
+          "role": "evidence",
+          "support": [
+            "CSLS raises GraphGPS MRR from 0.2542 to 0.2559 and R@1 from 0.1618 to 0.1639, while R@10 falls from 0.4568 to 0.4561."
+          ],
+          "evidenceGap": "The MRR gain is 0.0017 and R@10 does not improve. The paper reports no significance test for this change and does not show that hubness is what limits retrieval."
+        }
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "The approach is cheap to run and reproducible without a commercial license.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K6.1",
+          "claim": "Headline models train in about 8 to 9 minutes on one laptop GPU.",
+          "role": "evidence",
+          "support": [
+            "Training uses an RTX 4050 with 6 GB for 5,000 steps, and the block cap of 256 keeps peak VRAM at 2.48 GB."
+          ]
+        },
+        {
+          "id": "K6.2",
+          "claim": "An open Ghidra P-Code front end makes the pipeline reproducible without IDA Pro.",
+          "role": "evidence",
+          "support": [
+            "On a 734-function zlib validation benchmark, a GCN trained on the Ghidra graphs reaches 0.9272 ROC-AUC and 0.7008 MRR.",
+            "The authors release code, split definitions, pre-extracted graphs and checkpoints."
+          ],
+          "evidenceGap": "The Ghidra check covers one small package, one GCN and no GraphGPS, and its ROC-AUC is below the IDA headline figures. It does not show the open front end matches MicroSim at scale."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The abstract and conclusion disagree with the tables on headline numbers: the abstract gives 0.9972 ROC-AUC and 0.9762 MCC, the conclusion gives 0.9973 and 0.9756, and Table II gives 0.9972 and 0.9762.",
+    "The abstract reports the pairwise ROC-AUC gap as -0.0256 with CI [-0.3282, +0.2770], while Table V reports -0.0095 with CI [-0.0102, -0.0088], and the abstract's MRR rise from 0.2542 to 0.2559 sits beside a different figure of 0.2894 to 0.3562 in the contributions.",
+    "The Table III retrain rows for temperature (MRR about 0.93 to 0.95) are inconsistent with the 0.25 MRR of the other rows and are not explained.",
+    "The objective ablation uses GCN encoders on a CPU for 98 to 100 minutes, so its conclusions are shown for the GCN and not for the GraphGPS headline model.",
+    "The baselines were retrained by the authors on their own split, so the comparison depends on their implementation and tuning of Gemini, SAFE and jTrans.",
+    "Cross-architecture matching and heavy virtualization obfuscators are stated limitations."
+  ]
+}

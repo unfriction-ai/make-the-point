@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Fu, Beitler, Houck, DevEx is for Humans, AX is for Agents: Measuring Context Health in Agentic Software Work (arXiv 2611.33480)"
+  },
+  "scqa": {
+    "situation": "Coding agents succeed or fail in the context humans give them, yet most evaluations measure only output.",
+    "complication": "Industry data shows AI spend per developer rising from $63 to $1,314 while the innovation ratio moved only from 57% to 59%, and the CAFE(S) framework for context quality has no measurement.",
+    "question": "Can context health in agent sessions be measured, and does the measure work?",
+    "answer": "Agent Experience (AX), a rubric-guided language-model rating of session transcripts on Clarity, Actionability, Fidelity and Efficiency, is a feasible way to measure context-related friction, but the evidence is exploratory and the scores are not yet validated."
+  },
+  "governingThought": "Agent Experience (AX), a rubric-guided language-model rating of session transcripts on Clarity, Actionability, Fidelity and Efficiency, is a feasible way to measure context-related friction, but the evidence is exploratory and the scores are not yet validated.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Poor context goes together with worse AI outcomes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Developers who report context problems rate AI as less useful in every activity examined.",
+          "role": "evidence",
+          "support": [
+            "In the Stack Overflow survey, respondents reporting context problems were less likely to rate AI very useful in all seven activities.",
+            "Ratios ranged from 0.718 for communication to 0.876 for documentation, and six of seven unadjusted intervals excluded one."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Injected context defects raised token use.",
+          "role": "evidence",
+          "support": [
+            "Every defect condition used more tokens than the clean baseline, a mean increase of 91.1%, from 39.7% to 196.3%."
+          ],
+          "evidenceGap": "Each condition was run once against a single baseline, and corrective documentation was reachable in the shared workspace, so the increase cannot be attributed to the injected defects."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "AX produces differentiated ratings that use the response scale and separate the dimensions.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Baseline ratings on 882 sessions varied across sessions and dimensions.",
+          "role": "evidence",
+          "support": [
+            "Mean scores were 3.60 for Clarity, 3.34 for Actionability, 4.09 for Fidelity and 3.74 for Efficiency.",
+            "Dimension correlations ran from 0.404 to 0.678, so the ratings are associated but not identical."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Aggregate scores held steady when the question perspective changed.",
+          "role": "evidence",
+          "support": [
+            "All four means differed by less than 0.05 points between second-person and first-person wording.",
+            "Exact agreement at session level ranged from 63.7% to 78.8%."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "A manual review found AX scores and explanations sound.",
+          "role": "evidence",
+          "support": [
+            "One researcher reviewed 15 random sessions and all passed on score, explanation and suggested improvement."
+          ],
+          "evidenceGap": "A single reviewer who saw AX's output beside the transcripts did the review. It is open to confirmation bias and gives no inter-rater reliability."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "AX ratings tracked deliberately injected context defects.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Five evaluator models flagged far more targeted dimensions than non-targeted ones.",
+          "role": "evidence",
+          "support": [
+            "They flagged 50–85% of targeted dimensions and 14.3–35.7% of non-targeted dimensions."
+          ],
+          "evidenceGap": "The flag rule was chosen after the fact. Condition labels were visible to four of five evaluators. The author who designed the defects also played the user, and the delivered defects departed from the intended ones."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Fidelity defects were detected most consistently and Actionability defects least.",
+          "role": "evidence",
+          "support": [
+            "Fidelity was flagged in 22 of 25 targeted assessments and Actionability in 13 of 25.",
+            "Completion criteria were supplied later in each Actionability condition, which may explain part of the gap."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Clarity and Actionability flags pair up asymmetrically.",
+          "role": "evidence",
+          "support": [
+            "With Clarity targeted, non-targeted Actionability was flagged in 11 of 15 assessments.",
+            "With Actionability targeted, non-targeted Clarity was flagged in 2 of 15."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Actionability is both the biggest opportunity for teams and the main target for improving the instrument.",
+      "role": "reason",
+      "support": [
+        "59.6% of pilot Actionability ratings were at or below 3, against 26.6% for Fidelity.",
+        "Evaluators detected Actionability defects least in the scenario."
+      ],
+      "evidenceGap": "The scenario detection gap partly reflects how the Actionability interventions were delivered, and the pilot corpus is not shown to represent agent use generally."
+    },
+    {
+      "id": "K5",
+      "claim": "AX scores depend on configuration, so they are only comparable within a fixed setup.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Response scale, item count and evaluator model shift absolute scores.",
+          "role": "evidence",
+          "support": [
+            "On the three-point scale, 79.5% of Actionability ratings fell in the middle category.",
+            "The two-question configuration lowered the Clarity, Actionability and Fidelity means.",
+            "GPT-6 Luna's Fidelity mean differed from the Auto configuration by about one scale point, though that run also changed transcript handling."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Repeatability across independent runs is not established.",
+          "role": "evidence",
+          "support": [
+            "Runs 1–3 had identical scores, but the retained records did not show whether they came from fresh model calls."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The survey is cross-sectional and unadjusted, so it supports the relevance of context but not a causal effect.",
+    "The scenario study used one task, one executor, one researcher and one run per condition, so its results are descriptive.",
+    "The paper's own tests do not show that better AX scores improve outcomes. The proposed feedback loop is untested.",
+    "Security, the S in CAFE(S), is excluded from the instrument."
+  ]
+}

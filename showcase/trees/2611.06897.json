@@ -1,0 +1,32 @@
+{
+ "version":1,"mode":"analyze",
+ "source":{"kind":"text","ref":"paper.txt","excerpt":"MCP-Eco dataset paper (arXiv 2611.06897): linked MCP servers, consumers, and development activity."},
+ "scqa":{
+  "situation":"MCP lets LLM agents use external tools, and its ecosystem has server projects and consuming projects that declare servers in configuration files.",
+  "complication":"Existing datasets do not link servers to the repositories that declare them, omit development history, and give capability lists from only one channel.",
+  "question":"What dataset would let researchers and practitioners study the MCP ecosystem across servers, consumers, and development activity?",
+  "answer":"MCP-Eco is a relational dataset that links candidate MCP servers to consuming repositories through parsed configuration declarations, and it is a consistent but not yet semantically validated base for research and practice."
+ },
+ "governingThought":"MCP-Eco is a relational dataset that links candidate MCP servers to consuming repositories through parsed configuration declarations, and it is a consistent but not yet semantically validated base for research and practice.",
+ "horizontalLogic":"inductive",
+ "keyLine":[
+  {"id":"K1","claim":"Prior MCP datasets leave three gaps that MCP-Eco is built to close.","role":"reason","children":[
+   {"id":"K1.1","claim":"Prior resources cover client implementations, not the projects that adopt servers through configuration, so none links a server to its declaring repositories.","role":"reason","support":["Prior resources list host and client implementations, which speak the protocol."]},
+   {"id":"K1.2","claim":"Prior resources capture repository metadata at one point in time and omit the pull requests, reviews, issues, and commits through which projects change.","role":"reason","support":["MCPCorpus, MCPZoo, and the measurement study are described as point-in-time metadata resources."],"evidenceGap":"The paper asserts the gap for all prior work in one sentence and does not show it resource by resource."},
+   {"id":"K1.3","claim":"Where prior resources list capabilities, each comes from one channel, so advertised and observed interfaces cannot be compared.","role":"reason","evidenceGap":"The paper names no resource and gives no example for this limit."}
+  ]},
+  {"id":"K2","claim":"MCP-Eco links servers, consumers, capabilities, and development records at scale while keeping provenance.","role":"reason","children":[
+   {"id":"K2.1","claim":"The release is large and spans both sides of the ecosystem.","role":"evidence","support":["16,880,899 records across 19 Parquet tables.","78,302 candidate server projects and 16,165 candidate consuming repositories.","9,200 parsed declarations, of which 5,975 resolve to 5,138 distinct repository–server pairs."]},
+   {"id":"K2.2","claim":"Provenance fields let users filter, compare, and audit.","role":"reason","support":["Capability rows are tagged probe or glama, declarations carry match_method, candidates carry discovery_source, and consumer pull requests carry relevance_signal.","Development records cover 1.73M pull requests, 620K reviews, 991K issues, and 9.34M commits."]}
+  ]},
+  {"id":"K3","claim":"The linked records support research on interface design, configuration practice, and maintenance, and help practitioners inspect integrations.","role":"reason","children":[
+   {"id":"K3.1","claim":"A practitioner can inspect tool schemas and an existing configuration when planning an integration.","role":"example","support":["A query joins the probed GitHub server tools to a RedisInsight mcp.json declaration."],"evidenceGap":"This is one illustrative query by the authors, not a test with practitioners."},
+   {"id":"K3.2","claim":"A researcher can pair tool interfaces with developer reports to study tool coordination.","role":"example","support":["The arXiv server's search_papers, download_paper, and read_paper tools link to a historical issue about asynchronous conversion."],"evidenceGap":"This is one authored case, with no study built on the dataset."}
+  ]},
+  {"id":"K4","claim":"The dataset is consistent but not yet validated for semantic accuracy, and its counts do not describe the whole ecosystem.","role":"rebuttal","children":[
+   {"id":"K4.1","claim":"Validation shows the artifact is internally consistent but does not measure accuracy.","role":"evidence","support":["The authors verified file integrity, reproduced table counts, and checked schema constraints.","Precision of server discovery, consumer classification, and declaration matching remains to be evaluated."]},
+   {"id":"K4.2","claim":"Coverage and matching limits restrict what the counts show.","role":"evidence","support":["Declaration counts measure configured linkage, not runtime use.","Probing reaches only servers reachable without credentials or local setup.","Token-based matching can resolve a bare argument to the wrong candidate and can hide real links."]}
+  ]}
+ ],
+ "notes":["The paper claims research opportunities but reports no analysis that uses the dataset.","K4 is a limits claim, so it is a rebuttal-type sibling to the three reasons and not a further reason for the dataset's value."]
+}

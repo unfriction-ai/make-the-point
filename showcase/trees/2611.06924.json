@@ -1,0 +1,33 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.06924, Replay Is a Family of Assertions: Fork-Safety in Event-Sourced Agent Runtimes"},
+"scqa":{
+"situation":"Event-sourced agent runtimes commonly claim deterministic replay, cheap forking, and lineage because the log is the source of truth.",
+"complication":"These claims bundle distinct assertions, and reactive scheduling and irreversible external effects break the naive reading.",
+"question":"What must an event-sourced agent runtime specify before its replay and fork claims are sound?",
+"answer":"Replay and forking are families of assertions, so a runtime should license each fork cut per named property, with explicit scheduling and effect evidence, instead of claiming one guarantee."},
+"governingThought":"Replay and forking are families of assertions, so a runtime should license each fork cut per named property, with explicit scheduling and effect evidence, instead of claiming one guarantee.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"\"Replay\" bundles seven distinct assertions, none of which automatically implies the others.","role":"reason","children":[
+ {"id":"K1.1","claim":"A fixed ordered log projects deterministically, but this is only the trivial base case.","role":"reason","support":["Proposition 1 holds for a fixed ordered log and pure reducer, and says nothing about how the log was produced or whether effects may run again."]},
+ {"id":"K1.2","claim":"Log-derived replay grades and sealed-artifact verification are different properties.","role":"evidence","support":["All 5,540 Synthetic Players logs grade Observed and none is verified from the run log alone, although the capsule verifier passes for 4,919 archived runs."]}]},
+{"id":"K2","claim":"Reactive settlement is neither terminating nor confluent in general, and declared write sets do not fix this.","role":"reason","children":[
+ {"id":"K2.1","claim":"A self-triggering behavior never reaches quiescence.","role":"example","support":["Counterexample 1 reports StepBoundReached for every bound from 1 through 100."]},
+ {"id":"K2.2","claim":"Overlapping writers yield different projected states under different schedules.","role":"example","support":["Canonical order ends with winner=2, reversed activation order with winner=1, and both quiesce."]},
+ {"id":"K2.3","claim":"Disjoint declared writes still allow read/trigger interference.","role":"example","support":["Counterexample 3 records observed-right=0 under canonical event order and 1 under reversed order, with all declared write sets disjoint."]},
+ {"id":"K2.4","claim":"FIFO production ordering can hide this non-confluence.","role":"reason","support":["ActiveGraph v1.10.0 uses a FIFO queue and registration order, which gives a repeatable execution but is not evidence that other legal orders agree."],"evidenceGap":"The authors had no inventory of production behavior dependencies, so they cannot say whether the masked dependence occurs in a real run."}]},
+{"id":"K3","claim":"Fork safety must be assessed relative to a named property because a prefix copy cannot undo discarded-suffix effects.","role":"reason","children":[
+ {"id":"K3.1","claim":"The same cut can be Sound for one property and Unsound for another.","role":"reason","support":["Across 317,296 cuts, all are Sound for ProjectionReplay, 36,251 are Unsound for ExternalContinuation, and 142,894 are Unsound for CounterfactualWorld."]},
+ {"id":"K3.2","claim":"Effect evidence must be split along footprint, replay source, and lifecycle.","role":"reason","support":["A model call can be OneShot in cost and also Recorded, so replay serves the result with no second call while the original call's cost remains."]},
+ {"id":"K3.3","claim":"Observed forks preserve the compared prefix fields but never cross an effect boundary.","role":"evidence","support":["All 121 observed forks show zero mismatches across 16,625 retained-prefix events, and none retains a classified external request."]},
+ {"id":"K3.4","claim":"One public offline fixture shows a committed recorded oracle result crossing a fork with no second call.","role":"example","support":["The generator observes no second fixture-oracle call, and the verifier checks receipt and log hashes and an HMAC assertion under a published fixture key."],"evidenceGap":"It is a single deterministic offline oracle with a published key, and the verifier does not inspect the asserted environment, so it shows the mechanism but not real-provider or production behavior."}]},
+{"id":"K4","claim":"Runtime fork APIs should return a receipt, a refusal, or a conditional obligation instead of a safe Boolean.","role":"reason","children":[
+ {"id":"K4.1","claim":"A cut through a Requested lifecycle must be refused absent an owner-selected recovery policy.","role":"reason","support":["The effect may be running, committed without acknowledgement, or failed, and a missing response is not a safe cancellation."]},
+ {"id":"K4.2","claim":"The findings generalize beyond ActiveGraph to other agent runtimes.","role":"reason","evidenceGap":"The corpus, forks, and bridge all descend from ActiveGraph, and the authors state that no LangGraph, Temporal, or other independent trace has been normalized."}]}
+],
+"notes":[
+"The paper states its novelty claim as intentionally small and concedes the reducer shape, active-rule non-confluence, sagas, and durable workflows as precedents.",
+"Evidence is finite checked properties, not mechanized proofs, and the authors give no minimal side condition for confluence.",
+"K4.2 is the author's own conceptual generalization, kept because the paper treats the recommendations as language-neutral."
+]}

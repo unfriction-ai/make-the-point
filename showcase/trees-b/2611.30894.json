@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Catalan et al., survey (N=36) and interviews (N=4) on software engineers' perceptions of chain-of-thought messages in coding agents."
+  },
+  "scqa": {
+    "situation": "Coding agents can show their chain-of-thought (CoT) as a separate message to give software engineers transparency and explainability.",
+    "complication": "CoT messages can be verbose and complex, adding cognitive load, and little is known about how software engineers experience them.",
+    "question": "How do software engineers experience CoT messages, and how should the messages be redesigned to support them?",
+    "answer": "CoT messages are useful to software engineers for transparency, scrutability and trust, but they are unwieldy by default, so coding agents should build a shared mental model with the user, situate explanation design in the interaction context, and add voice communication."
+  },
+  "governingThought": "CoT messages are useful to software engineers for transparency, scrutability and trust, but they are unwieldy by default, so coding agents should build a shared mental model with the user, situate explanation design in the interaction context, and add voice communication.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The CoT message is a useful explainability tool for software engineers.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Engineers turn to the CoT message when the agent's output contains errors or hallucinations.",
+          "role": "evidence",
+          "support": [
+            "P11 scanned the CoT message to learn why the agent behaved as it did when it output nothing else.",
+            "P6 said the CoT message is detrimental when the output is correct but becomes an important explainability tool when the output contains errors."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The CoT message supports transparency, scrutability and trust toward the agent's outputs.",
+          "role": "evidence",
+          "support": [
+            "The survey found the CoT message useful for tasks such as bugfixing and code generation."
+          ],
+          "evidenceGap": "The paper states this finding but reports no survey figures or participant quotes for trust or transparency, and the quoted evidence mostly concerns scrutability."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "By default, the CoT message is not worth the cognitive effort of reading it.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Verbosity makes the CoT message hard to comprehend.",
+          "role": "evidence",
+          "support": [
+            "P13 and P18 said it is too much text and too long.",
+            "P3 said they get too lazy to read everything."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Users see the CoT message as detached from the conversation.",
+          "role": "evidence",
+          "support": [
+            "P6 described the CoT message as the agent monologue-ing, like it is talking to itself.",
+            "P14 said the agent is just there, doing its own thing.",
+            "P3 and P25 reported circular CoTs that repeat the same content in rearranged words."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The CoT message often does not match the user's expertise.",
+          "role": "evidence",
+          "support": [
+            "P14, P26, P24 and P17 cited new technical material, lack of knowledge, mismatched expectations and a missing technical reference point.",
+            "P17, a DevOps engineer, found that the agent's reasoning did not match what he would expect of a DevOps engineer."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Some engineers value CoT as an internal method but ignore the message and rely on their own reasoning.",
+          "role": "evidence",
+          "support": [
+            "P5 said it has nothing to do with me.",
+            "P6 said they would rather think about it themselves than guide the AI to do chain of thought.",
+            "P11 said the final answer is more important to them."
+          ]
+        },
+        {
+          "id": "K2.5",
+          "claim": "Coding agents perform so well on software engineering benchmarks that their output is mostly reliable.",
+          "role": "reason",
+          "evidenceGap": "The authors assert this as the reason the message is not worth reading by default. They cite no benchmark results and no participant reported it."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Three design considerations would make CoT messages usable for software engineers.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A getting-to-know phase would build a shared mental model of the user and the agent, and so reduce the misalignment.",
+          "role": "reason",
+          "support": [
+            "Prior work on team shared mental models holds that interaction between team members is the primary cause of building them.",
+            "Participants reported ad hoc fixes such as re-prompting and prompting a persona."
+          ],
+          "evidenceGap": "The authors say they believe a missing team shared mental model caused the misalignment. The proposed phase was not built or tested with users."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Planning-phase CoT should be a hierarchical summary with on-demand detail, plus a toggle to a step-by-step flowchart.",
+          "role": "reason",
+          "support": [
+            "In the planning phase, CoT messages are more likely to be text-heavy.",
+            "Prior work found that interactive visual representations of CoT increased trust, control and understanding."
+          ],
+          "evidenceGap": "Only 19.4% of respondents wanted visualizations for the non-code parts of the CoT message. The wireframe was not evaluated, and the prior studies used standalone LLMs, not coding agents."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Execution-phase CoT should link visibly to the code it produced, which also counters the sense of detachment.",
+          "role": "reason",
+          "support": [
+            "P6 suggested visual links of answers back to the chain of thought, and P10 suggested grouping of relevant contexts and reasoning.",
+            "An earlier artifact that links discussion to notebook content addressed a similar disconnect."
+          ],
+          "evidenceGap": "The earlier artifact was evaluated in one formative study of one type of data science problem. The authors' claim that these links generalize rests on the variety of vignettes, not on a test of the design."
+        },
+        {
+          "id": "K3.4",
+          "claim": "Voice communication would spread CoT across visual and auditory channels and strengthen its attachment to the interaction.",
+          "role": "reason",
+          "support": [
+            "The Cognitive Theory of Multimedia Learning and the Media Naturalness Theory suggest that understanding improves when information is spread across channels and when speech replaces text.",
+            "Pair programming involves spoken thinking aloud."
+          ],
+          "evidenceGap": "The case rests on two general theories and an analogy to pair programming. No participant asked for voice, and the authors only say it may improve the perceived flow."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The sample is small: 36 survey responses and 4 interviews of 15 minutes each, drawn from one company and one university in Asia.",
+    "Participants read vignettes in a planning-phase agent only, and the authors assert without testing that the findings generalize to the execution phase.",
+    "The design considerations are proposals from the authors' reading of the themes. None was built or evaluated with users.",
+    "The finding that CoT is useful rests on weaker evidence than the finding that it is unwieldy, and the paper's own quotes show some users ignore it entirely."
+  ]
+}

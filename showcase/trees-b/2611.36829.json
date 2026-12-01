@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.36829, Description-Guided IR for SmartThings routine generation"
+  },
+  "scqa": {
+    "situation": "SmartThings routines are generated from natural-language requests by a service LLM, but the routine JSON needs deep nesting and explicit value types.",
+    "complication": "An IR schema designed from routine JSON can reproduce that complexity, and a library tuned with a high-performance LLM may fail with the service LLM.",
+    "question": "How can a library reliably generate SmartThings routines with the service LLM?",
+    "answer": "Design the IR schema from natural-language behavior descriptions that omit JSON structure, and refine the library with the service LLM's outputs plus developer review."
+  },
+  "governingThought": "Design the IR schema from natural-language behavior descriptions that omit JSON structure, and refine the library with the service LLM's outputs plus developer review.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Description-Guided IR yields more accurate routine generation than direct generation or an IR designed from routine JSON.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Descriptions keep behavior but drop the payload's nesting and type wrappers, so the IR stays simple for the service LLM.",
+          "role": "reason",
+          "support": [
+            "Figure 1: Baseline IR nests device actions inside the daily limit, while Description-Guided IR puts limit and actions at the same level.",
+            "In one case a Baseline IR library required {\"text\":\"dry\"}, the service LLM generated \"dry\", and translation failed; a Description-Guided library accepted the scalar and passed."
+          ],
+          "evidenceGap": "Support is an illustrative figure and one anecdote. The paper says its results compare complete libraries and do not isolate the effect of descriptions."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Offline accuracy was highest with Description-Guided IR across all three service model settings.",
+          "role": "evidence",
+          "support": [
+            "Flash-Lite/medium: 98.00% versus 95.00% for Baseline IR and 84.67% for Direct Generation.",
+            "Flash/low: 96.00%, 95.67% and 86.33%. Flash/minimal: 92.00%, 91.33% and 87.33%.",
+            "Mean accuracy was 98% with Description-Guided IR, 95% with Baseline IR and 85% with direct generation."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Description-Guided IR gave more consistent results than direct generation across independent development runs.",
+          "role": "evidence",
+          "support": [
+            "Description-Guided IR had narrower observed accuracy ranges than Direct Generation in all three settings, for example 97 to 99 versus 82 to 86 with Flash-Lite/medium."
+          ],
+          "evidenceGap": "There were only three runs per setting, and the Flash/low and Flash/minimal gains over Baseline IR were under one point with overlapping run accuracies."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Refining the library with the intended service LLM's outputs is needed because a library tuned with the high-performance LLM alone transfers poorly.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Libraries developed with Opus only lost accuracy when generating with the service LLM.",
+          "role": "evidence",
+          "support": [
+            "With three Opus-only libraries fixed, switching IR payload generation from Opus to Flash-Lite reduced accuracy by 4.00 percentage points."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Libraries refined with service LLM outputs scored higher with that model.",
+          "role": "evidence",
+          "support": [
+            "Independently developed libraries refined with Flash-Lite outputs scored 4.67 points higher with Flash-Lite (Table 3)."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Automated refinement compensates for weak initial libraries.",
+          "role": "evidence",
+          "support": [
+            "With Flash-Lite/medium, accuracy after bootstrapping ranged from 44% to 95% and rose to 97 to 99% after automated refinement."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Developer review is necessary to fix problems that automated library edits cannot resolve.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Developer review corrected erroneous expected outputs, which the automated loop cannot edit.",
+          "role": "example",
+          "support": [
+            "A request and expected routine mistakenly used a dehumidifier as the motion sensor; the developer adopted the AI's proposal and corrected both."
+          ],
+          "evidenceGap": "A single case is offered, and the paper says the loop's effectiveness is outside its quantitative evaluation."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Developer review settled conflicting interpretations of device specifications and requirements through shared rules.",
+          "role": "example",
+          "support": [
+            "The AI proposed converting 25 to 77 for a Fahrenheit display setting; the developer set a rule that unitless values follow the device specification.",
+            "Conflicts among sources caused repeated revisions."
+          ],
+          "evidenceGap": "One example and an assertion. The paper reports no comparison of outcomes with and without developer review."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The approach works in production use.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The library is deployed in SmartThings Pet Care Assistant and makes routine generation robust to failure.",
+          "role": "evidence",
+          "support": [
+            "Launched in September 2026, it uses the deployed schema, prompt, examples and translator.",
+            "If generation refuses a plan, the assistant replans once, and a failing routine is omitted without blocking the rest."
+          ],
+          "evidenceGap": "The paper reports no production accuracy or usage results. The offline evaluation excludes service operation and the end-to-end assistant."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The abstract is garbled in the source; the main points were taken from the summary paragraph and the body.",
+    "The Final Evaluation Dataset may include semantically similar requests to the development data, and generalization to other domains or unseen environments was not tested.",
+    "The authors state the scores do not establish the best each method could reach, and more co-design could improve Direct Generation and Baseline IR.",
+    "Description-Guided IR had higher latency than Baseline IR in all three configurations."
+  ]
+}

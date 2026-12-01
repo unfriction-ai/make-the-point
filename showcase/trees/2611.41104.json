@@ -1,0 +1,30 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.41104, evaluation of TERE4AI on two open source systems with five AI ethics experts and a judge model"},
+"scqa":{
+"situation":"Translating the EU AI Act into software requirements is largely manual and needs legal and technical knowledge that developers rarely have.",
+"complication":"Existing tools extract obligations or produce system-agnostic requirements, which tend to be generic, and most have not been thoroughly assessed.",
+"question":"How well can TERE4AI tailor the Act's requirements to a specific system from its documentation?",
+"answer":"TERE4AI can generate requirements that are consistent with the Act's cited wording and specific to a system, though the evidence is limited to two systems and ratings that barely discriminate."},
+"governingThought":"TERE4AI can generate requirements that are consistent with the Act's cited wording and specific to a system, though the evidence is limited to two systems and ratings that barely discriminate.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Expert majorities rated the sampled tailored requirements high on every criterion.","role":"reason","children":[
+ {"id":"K1.1","claim":"All 37 sampled requirements were rated correct and complete by the majority.","role":"evidence","support":["At least three of five experts rated correctness and completeness 4 or 5 for all 37.","No expert gave a score of 1."]},
+ {"id":"K1.2","claim":"Nearly all were rated clear and specific to the system.","role":"evidence","support":["The majority rated 35 of 37 at 4 or 5 on clarity.","The majority found 36 of 37 specific to the system; one had no majority."]}]},
+{"id":"K2","claim":"The HLEG requirements inherited from the cited norms were largely accepted.","role":"reason","children":[
+ {"id":"K2.1","claim":"The majority said the requirement supports every HLEG requirement shown for 36 of 37.","role":"evidence","support":["Of 178 answers, 167 were yes and 11 were no.","The experts saw the HLEG requirements but not the evidence behind each alignment."]}]},
+{"id":"K3","claim":"A judge model largely matched the experts' majority.","role":"reason","children":[
+ {"id":"K3.1","claim":"The judge agreed with the majority on all 37 for correctness and completeness.","role":"evidence","support":["Same side of the threshold for 37 of 37 on both criteria.","A judge rating every item high would have matched equally often."]},
+ {"id":"K3.2","claim":"The judge agreed less often on clarity and specificity.","role":"evidence","support":["Same side for 31 of 37 on clarity and 30 of 36 on specificity."]}]},
+{"id":"K4","claim":"Each tailored requirement stays traceable to the Act.","role":"reason","support":["Each requirement cites norms from a closed set, and each norm resolves to the wording of the Act.","Experts rated each requirement against the wording it cites."],"evidenceGap":"Whether the cited norms are the right ones, and whether norms are missing, was not rated."},
+{"id":"K5","claim":"The tool derives a usable risk level from documentation before generating requirements.","role":"reason","support":["All five experts read the hiring tool as high risk, as the tool did.","For the segmentation tool, three experts read high risk, one prohibited and one could not tell."],"evidenceGap":"Agreement is clear for one system only. Two experts said the documentation alone does not support the rule that decided the segmentation tool's risk level."}
+],
+"notes":[
+"Krippendorff's alpha among experts was near zero or negative on correctness and completeness, so the ratings show experts rated high, not that they rank requirements alike.",
+"Nearly all scores were 4 or 5, so the ratings cannot separate strong requirements from weak ones, and the judge shows no gain over a constant answer.",
+"Only two hand-picked open source systems and Articles 9 to 15 were rated, with one generator, one judge and one build, and no baseline.",
+"Experts are not lawyers, so correctness means agreement with the cited wording, not legal applicability. Six requirements built on optional or conditional norms were flagged as generic.",
+"The authors chose the systems, wrote the guideline and recruited the experts. A sixth expert was excluded by a rule set after the ratings came back."
+]
+}

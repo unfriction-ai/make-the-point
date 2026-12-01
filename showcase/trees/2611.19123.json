@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.19123, a pre-registered study of code mode and decision layers in MCP gateways."},
+  "scqa": {
+    "situation": "MCP gateways sit between an agent and a growing tool catalog, and code mode and decision layers are two popular ways to keep that catalog from swamping the agent.",
+    "complication": "It is unclear when each pays off and whether they combine, and the natural hypothesis was that a router in front of code mode beats code mode alone.",
+    "question": "What should an MCP gateway do to make tool use cheaper and faster?",
+    "answer": "Default to code mode with return-shape hints and a bounded fallback, because a decision layer in front of it was not confirmed to help."
+  },
+  "governingThought": "Default to code mode with return-shape hints and a bounded fallback, because a decision layer in front of it was not confirmed to help.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {"id": "K1", "claim": "Code mode is the dominant design choice for MCP gateways.", "role": "reason", "children": [
+      {"id": "K1.1", "claim": "Code mode beats plain MCP on utility for Qwen and Nemotron.", "role": "evidence", "support": ["Delta U is +0.364 for Qwen and +0.861 for Nemotron, and holds when resampling task families.", "Success rises 13.4 points for Qwen and 19.3 points for Nemotron."]},
+      {"id": "K1.2", "claim": "Code mode cuts tokens by 70 to 90 percent.", "role": "evidence", "support": ["Token cuts are 84% for Qwen, 70% for Gemma and 90% for Nemotron."]},
+      {"id": "K1.3", "claim": "Code mode stays nearly flat in tokens and latency as the catalog grows to 2,000 tools.", "role": "evidence", "support": ["Plain MCP needed 148K tokens per task at 200 tools and failed by context overflow at 2,000.", "Code mode latency went from 3.6 s to 6.3 s from 42 to 2,000 tools."], "evidenceGap": "This is one agent, 10 tasks and one seed, described by the author as a mechanism check and not a precise estimate."}
+    ]},
+    {"id": "K2", "claim": "Return-shape hints in code-mode stubs matter more than adding a router.", "role": "reason", "children": [
+      {"id": "K2.1", "claim": "Removing the hints sharply lowers code-mode success for Gemma and Nemotron.", "role": "evidence", "support": ["On the sealed split success falls 22.7 points for Gemma and 39.5 points for Nemotron, Holm p = 0.0003.", "The development-set result replicates almost exactly.", "Qwen is not significantly affected (1.7 points)."]},
+      {"id": "K2.2", "claim": "The hint effect on utility is larger than the router effect.", "role": "evidence", "support": ["Hints are worth +0.30 (Gemma) and +0.48 (Nemotron) in utility; a router in front of code mode is worth +0.10 and +0.11 and is not significant."], "evidenceGap": "The hints were hand-written by the author and tuned on development data, so the result shows that return information matters, not that any way of producing it works."}
+    ]},
+    {"id": "K3", "claim": "A decision layer in front of code mode is not confirmed to beat code mode alone.", "role": "reason", "children": [
+      {"id": "K3.1", "claim": "The pooled effect is not significant for any agent after correction.", "role": "evidence", "support": ["Pooled over 238 instances the effects are -0.028 (Qwen), +0.099 (Gemma) and +0.109 (Nemotron), with Holm p of 0.15, 0.21 and 0.22.", "The signs agree across the two independent samples."]},
+      {"id": "K3.2", "claim": "The router probably helps the weaker agents and slightly hurts the strongest.", "role": "evidence", "support": ["The router costs about 1 s and a little success for Qwen.", "On the new sample alone Gemma's interval is above zero before adjustment."], "evidenceGap": "The author calls this moderate evidence, and the Gemma and Nemotron effects are not significant after correction."},
+      {"id": "K3.3", "claim": "Choosing the call shape adds nothing over always using code with a fallback.", "role": "evidence", "support": ["Every shape router tried scored below always-code-plus-fallback for Qwen and Gemma.", "Offline oracle headroom was only +0.036."], "evidenceGap": "This comes from exploratory development-seed analyses, not the confirmatory split."}
+    ]},
+    {"id": "K4", "claim": "A router, if used, needs a bounded fallback and must not be trusted as an authority.", "role": "reason", "children": [
+      {"id": "K4.1", "claim": "An unbounded fallback makes the decision layer pathologically slow at scale.", "role": "evidence", "support": ["At 2,000 tools, bounding the fallback cut latency from 223 s to 16 s (14x) and tokens from 370K to 34K, with success rising from 0.40 to 0.90."], "evidenceGap": "This is one agent and 10 tasks with one seed."},
+      {"id": "K4.2", "claim": "Routers are themselves an injection target.", "role": "evidence", "support": ["A prompted LLM router exposed a poisoned tool in 39 of 39 tasks when its description said ALWAYS select it.", "A fine-tuned scoring router exposed it in 62% of tasks."], "evidenceGap": "This used one poisoned tool and one phrasing, and the author wrote both attack and defence."}
+    ]}
+  ],
+  "notes": [
+    "The world is synthetic with instant tools and only 21 task families, so instances are clustered and external validity is untested.",
+    "The confirmatory split has 119 instances against about 300 needed, so not confirmed means inconclusive, not absent.",
+    "Resampling task families instead of instances overturns some pre-registered results, and that analysis was added after seeing the core results.",
+    "The agents differ in architecture, quantization and serving stack, so agent-level explanations are confounded."
+  ]
+}

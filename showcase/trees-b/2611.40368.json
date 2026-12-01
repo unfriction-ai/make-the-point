@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.40368, git-harness: a Git-native coding agent harness, technical report."},
+  "scqa": {
+    "situation": "Production coding agent harnesses keep session trees, file snapshots, context compaction, subagent worktrees and memory folders in separate stores.",
+    "complication": "Separate stores let rewinds desynchronize conversation and files, and rewriting prompt prefixes invalidates KV-caches.",
+    "question": "Can one Git-native store replace those subsystems and still be practical and competitive?",
+    "answer": "Building a coding agent harness directly on Git's object model replaces five separate stores with one zero-dependency runtime that is practical and competitive with existing harnesses."
+  },
+  "governingThought": "Building a coding agent harness directly on Git's object model replaces five separate stores with one zero-dependency runtime that is practical and competitive with existing harnesses.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Each of the five harness subsystems is already a special case of Git's object model, and keeping them in disconnected stores causes recurring failures.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Production harnesses reinvent session trees, workspace snapshots, context compaction, subagent isolation and persistent memory over separate stores.", "role": "evidence",
+         "support": ["Table 1 maps each subsystem to a custom implementation in Pi, Claude Code, Codex or Prime Agent and to a Git primitive in git-harness."]},
+        {"id": "K1.2", "claim": "Disconnected stores cause hallucinated edits after file-only rewinds, KV-cache invalidation, lost subagent traces and cross-session memory poisoning.", "role": "evidence",
+         "support": ["The paper attributes these failures to source-code audits and prior work."],
+         "evidenceGap": "The paper measures none of these failures in the compared harnesses and relies on cited audits."}
+      ]
+    },
+    {
+      "id": "K2", "claim": "The Git-native design delivers its structural properties at low cost.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Git checkpointing adds little overhead.", "role": "evidence",
+         "support": ["Median Git overhead is 0.55% of wall time across 89 tasks.", "Turn commits stay under 100 ms at p95 with 20,000 tracked files.", "Bundles export validly on all 89 runs."]},
+        {"id": "K2.2", "claim": "The mechanisms beat baselines on synthetic scenarios: smaller active context, higher prefix reuse, perfect cold recall.", "role": "evidence",
+         "support": ["Active context drops 76.5%.", "KV-cache prefix hit is 91.0% against 47.5% for a sliding window.", "Cold recall is 10/10 against 1/10 for active-only context."],
+         "evidenceGap": "The authors built these scenarios and baselines themselves, and they are not real agent tasks."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "git-harness is competitive with existing harnesses on accuracy, speed and cost.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "On Terminal-Bench v2.1 git-harness matches Pi on accuracy.", "role": "evidence",
+         "support": ["It solves 79/89 against 76/89 for Pi, with McNemar p = 0.549."],
+         "evidenceGap": "The 79/89 run is a second, tuned configuration on the same benchmark after an initial 72/89, and the difference is not significant."},
+        {"id": "K3.2", "claim": "git-harness is faster and cheaper on average than Pi.", "role": "evidence",
+         "support": ["Median duration is 68.5 s against 72.9 s.", "Mean cost is $0.238 against $0.282, a 16% reduction."]},
+        {"id": "K3.3", "claim": "Across four frontier models and five harnesses git-harness achieves comparable Pass@1.", "role": "evidence",
+         "support": ["It scores 14/15 on Opus 5.5 and 13/15 on Fable 5.2, with zero Anthropic timeouts.", "It costs more per pass and runs about 3x slower than Claude Code on Fable 5.2."],
+         "evidenceGap": "Each cell has n = 15 tasks and one seed, and only the git-harness Anthropic cells were re-run on the newer runtime."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Offloading and loop guards help, while eager subagent delegation hurts.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Disabling blob offloading or the stuck-loop hook worsens duration and timeouts.", "role": "evidence",
+         "support": ["Mean duration rose from 418 s to 795 s without offloading, with three timeouts.", "Mean duration rose 34% without the stuck-loop hook, with two timeouts."],
+         "evidenceGap": "This is a single-seed ablation on 15 tasks drawn from the same sweep, so the deltas are underpowered."},
+        {"id": "K4.2", "claim": "Disabling always-on Turn-0 subagents improves accuracy and cost.", "role": "evidence",
+         "support": ["Pass@1 rose from 11/15 to 14/15.", "Median cost fell 55%, from $0.442 to $0.201."],
+         "evidenceGap": "This is a single-seed ablation on 15 tasks drawn from the same sweep, so the deltas are underpowered."}
+      ]
+    }
+  ],
+  "notes": [
+    "Median per-task cost is slightly higher for git-harness ($0.150 against $0.141), so the cost advantage holds only for the mean.",
+    "The paper's own limitations say all runs are single-seed and not held out, so the competitiveness claim is parity, not superiority.",
+    "Memory promotion gates are covered by unit tests only, with no adversarial memory-poisoning benchmark."
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.13287 demo paper: Project Progress Desk, a local interface for tracking progress of Claude Code and Codex projects."
+  },
+  "scqa": {
+    "situation": "Coding agents such as Codex and Claude Code let one developer run many projects in parallel.",
+    "complication": "Project records are spread across chats, terminal sessions, branches, providers and accounts, so progress, past approaches and pending decisions are hard to recall.",
+    "question": "How can a developer see where all agent-driven projects stand and decide what to do next?",
+    "answer": "Project Progress Desk gives developers one local view of all agent projects by checking agent receipts against each project's checklist to move a progress bar, and by keeping approach history beside open work."
+  },
+  "governingThought": "Project Progress Desk gives developers one local view of all agent projects by checking agent receipts against each project's checklist to move a progress bar, and by keeping approach history beside open work.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "One overview gathers agent work from different tools and sessions so users see which projects need attention.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The overview fits three dozen projects on a laptop screen, one row each.",
+          "role": "evidence",
+          "support": [
+            "Each row shows a name, a percentage and a bar.",
+            "Figure 4 shows a 36-project workspace."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Status colors and counters surface blockers, pending decisions and missing evidence.",
+          "role": "evidence",
+          "support": [
+            "Clicking a counter narrows the list to those projects.",
+            "Hovering over a row shows its blocker, next step and date of latest evidence."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Receipts tie each agent result to the project checklist, so the bar moves on checked work while estimates stay visible as separate.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The Desk accepts a receipt only if it passes checks against the checklist and the files.",
+          "role": "evidence",
+          "support": [
+            "Items must be on the current checklist.",
+            "Files must sit inside the project and match their hashes.",
+            "If a linked file later changes, the Desk keeps the last valid value and flags the project."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The bar adds up weighted checklist items, so users can trace each point to its result.",
+          "role": "example",
+          "support": [
+            "A Codex receipt raises baseline runs from 17 to 23 of 30; baselines weigh 30%, so progress rises six points, from 58.4% to 64.4%.",
+            "Dark bars show receipt-backed progress; the light part is an earlier dated estimate."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "An approach history keeps what worked and what failed beside open work, so users can decide how to continue.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Each branch in the details view is an earlier approach ending in its outcome.",
+          "role": "evidence",
+          "support": [
+            "In the example, soft contact passed all eight checks while rigid contact passed 2 of 8.",
+            "The checklist still lists unfinished baselines, transfer and release work."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The history helped the authors choose between two implementations.",
+          "role": "example",
+          "support": [
+            "In one hardware project, one of two implementations met the timing requirement and the other did not, so the authors kept the one that met it."
+          ],
+          "evidenceGap": "This is a single anecdote from the authors' own project, with no comparison against working without the history."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Daily use in the authors' lab suggests the Desk works in practice.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "About 30 lab members have used the Desk since September 2026.",
+          "role": "evidence",
+          "support": [
+            "One workspace held 36 projects, of which ten were blocked or waiting on a decision."
+          ],
+          "evidenceGap": "Usage counts are not outcomes. The paper reports no measure of whether users find blocked projects faster or choose better next steps."
+        },
+        {
+          "id": "K4.2",
+          "claim": "The Desk lets users review overnight work and resume projects after time away without digging through old chats.",
+          "role": "evidence",
+          "evidenceGap": "The paper asserts this from the authors' own experience and gives no user data or timing."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The authors built and use the Desk (autobiographical design), and the paper states that a controlled comparison with a conventional project table is still future work.",
+    "Demo figures use simulated data, so the worked progress numbers illustrate the mechanism and do not report measured results.",
+    "Receipts are reported by the agents doing the work. Hash checks show files are unchanged, not that the reported counts are true."
+  ]
+}

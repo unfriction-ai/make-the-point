@@ -1,68 +1,196 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "MetaRigor (arXiv 2611.27713): LLM workflow framework for verifiable end-to-end meta-analysis; main text read, appendices only partly."},
-  "scqa": {
-    "situation": "LLM agents increasingly automate stages of systematic review and meta-analysis.",
-    "complication": "Reports, studies and target results do not map one-to-one, so a correct number can be attached to the wrong result and the error flows into later stages.",
-    "question": "How can an automated meta-analysis pipeline stay verifiable from evidence acquisition to final manuscript?",
-    "answer": "Keeping explicit result identity, decision boundaries and provenance across every stage, as MetaRigor does, improves the accuracy and verifiability of LLM-driven evidence synthesis."
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.27713",
+    "excerpt": "Full text of MetaRigor paper (main body and Appendices A-H), pasted inline."
   },
-  "governingThought": "Keeping explicit result identity, decision boundaries and provenance across every stage, as MetaRigor does, improves the accuracy and verifiability of LLM-driven evidence synthesis.",
+  "scqa": {
+    "situation": "LLM agents now automate several stages of meta-analysis, from evidence acquisition through manuscript writing.",
+    "complication": "Correct numbers are not enough: results can be bound to the wrong comparison, population, outcome or time point, and such errors silently propagate to statistics, risk of bias assessment and the final report.",
+    "question": "How can an LLM-driven evidence synthesis workflow stay verifiable end to end?",
+    "answer": "Keeping explicit result identity, decision boundaries and source provenance intact across every stage, as MetaRigor does, makes LLM-driven meta-analysis more accurate and verifiable end to end than general-purpose agents or existing pipelines."
+  },
+  "governingThought": "Keeping explicit result identity, decision boundaries and source provenance intact across every stage, as MetaRigor does, makes LLM-driven meta-analysis more accurate and verifiable end to end than general-purpose agents or existing pipelines.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
-      "id": "K1", "role": "reason",
-      "claim": "Misaligned result identity is the core failure in automated meta-analysis because it propagates downstream.",
+      "id": "K1",
+      "claim": "Result identity is the weak point of automated meta-analysis, because a misbound result corrupts every later stage.",
+      "role": "reason",
       "children": [
-        {"id": "K1.1", "role": "reason", "claim": "A correct number does not guarantee the right result, since one outcome is reported under many comparisons, populations, time points and analysis conditions.",
-         "support": ["Information from one study can be spread across the primary report, supplements, registry records and later publications.", "The same outcome may be reported under different comparisons, populations, time points and analysis conditions."]},
-        {"id": "K1.2", "role": "example", "claim": "Traced outputs show identity mismatches and numerical errors reaching statistical inputs and final reports.",
-         "support": ["OpenHands CLI assigned in-hospital mortality (42/178 vs. 44/174) to the 90-day mortality target; MetaRigor chose 68/177 vs. 71/171.", "meta-pipe reported 58 events against a reference value of 36 for one trial, and the error carried into statistics and the manuscript."],
-         "evidenceGap": "Two hand-picked cases from the traced reviews illustrate propagation; they do not show how often it happens."}
+        {
+          "id": "K1.1",
+          "claim": "Extracting a correct number does not mean the protocol's target result was identified.",
+          "role": "evidence",
+          "support": [
+            "The same outcome may be reported under different comparisons, populations, time points and analysis conditions.",
+            "One study's information is spread over the primary report, supplements, registry records and later publications."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Identity and numerical errors observed in baseline outputs travelled into statistics and final reports.",
+          "role": "example",
+          "support": [
+            "For the 90-day mortality target in SELECT2, OpenHands CLI delivered in-hospital counts of 42/178 vs 44/174 instead of 68/177 vs 71/171, and its final table kept them.",
+            "meta-pipe reported 58 intervention events for RESCUE-Japan LIMIT where the reference is 36, and the value reached statistical calculations and manuscript inputs."
+          ],
+          "evidenceGap": "Propagation is shown through a few hand-picked cases from one review; the paper gives no rate for how often identity errors reach the final report."
+        }
       ]
     },
     {
-      "id": "K2", "role": "reason",
-      "claim": "MetaRigor preserves identity and bounds decisions through three mechanisms.",
+      "id": "K2",
+      "claim": "MetaRigor preserves identity and provenance by design, through three mechanisms.",
+      "role": "reason",
       "children": [
-        {"id": "K2.1", "role": "reason", "claim": "Study × Target units index every result by study, comparison, population, outcome, time point and analysis conditions.",
-         "support": ["Partial, missing and ambiguous results are kept as such rather than merged across time points or populations.", "Unresolved study identities stay unresolved instead of being forced into a packet."]},
-        {"id": "K2.2", "role": "reason", "claim": "Task Contracts and programmatic rules split work between model interpretation and program execution.",
-         "support": ["Models interpret study context; programs enumerate candidates, compute, verify sources and run formalized rules such as RoB 2 aggregation and GRADE imprecision.", "GRADE overall certainty is bounded by a program-computed downgrade interval [L, U] that the model's proposed value must satisfy."]},
-        {"id": "K2.3", "role": "reason", "claim": "Source Anchors bind each output to a retrievable source location.",
-         "support": ["Each anchor stores source identifier, location, retrieved text and hashes; parse, boundary and retrieval failures are logged as issues."]}
+        {
+          "id": "K2.1",
+          "claim": "Study × Target units keep each result tied to its study, comparison, population, outcome, time point and analysis conditions.",
+          "role": "evidence",
+          "support": [
+            "Reports are consolidated into Study Packets, and unresolved identities stay unresolved instead of being forced together.",
+            "Partial, missing and ambiguous results are allowed rather than filled in across time points or populations."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Task Contracts and programmatic rules split authority: models interpret context, programs execute formalizable rules.",
+          "role": "evidence",
+          "support": [
+            "Each contract fixes the object of judgment, admissible facts, delivery requirements and validation rules.",
+            "Programs handle candidate enumeration, computation, source verification, RoB aggregation, the imprecision check and the certainty downgrade interval."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Source Anchors bind every output to a retrievable source location.",
+          "role": "evidence",
+          "support": [
+            "Each anchor stores source identifier, location, retrieved text and hash values.",
+            "Claim Closure for the full system is 95.70% in DE and 100.00% in EC, but 74.67% in RoB; RoB Reference Recall is 50.85%."
+          ],
+          "evidenceGap": "Anchors show that a source exists, not that it supports the judgment, and RoB closure and evidence recall are only moderate."
+        }
       ]
     },
     {
-      "id": "K3", "role": "reason",
-      "claim": "Controlled and end-to-end evaluations show MetaRigor outperforming baselines.",
+      "id": "K3",
+      "claim": "With upstream inputs fixed, MetaRigor beats the baselines at most stages.",
+      "role": "reason",
       "children": [
-        {"id": "K3.1", "role": "evidence", "claim": "Stage-level results lead on most primary metrics.",
-         "support": ["DE F1 86.29%, recall 87.18%, field accuracy 88.89%.", "RoB high-risk recall 69.23% versus 30.77% (Codex CLI), 46.15% (OpenHands CLI) and 7.69% (meta-pipe).", "EC domain agreement 80.20% with downgrade MAE 0.413."]},
-        {"id": "K3.2", "role": "evidence", "claim": "Generated manuscripts score highest in human evaluation.",
-         "support": ["Human score 86.00 versus 77.50 (OpenHands CLI), 68.13 (meta-pipe) and 57.25 (Codex CLI).", "Luna and DeepSeek judges also ranked MetaRigor first."]},
-        {"id": "K3.3", "role": "evidence", "claim": "A seven-case end-to-end run shows the best factual F1.",
-         "support": ["MetaRigor got 1,539 of 2,133 reference facts right: F1 77.01%, precision 82.56%, recall 72.15%.", "That F1 is 9.78, 25.18 and 28.67 points above Codex CLI, OpenHands CLI and meta-pipe."]}
+        {
+          "id": "K3.1",
+          "claim": "In data extraction it has the highest F1, recall and field accuracy.",
+          "role": "evidence",
+          "support": [
+            "F1 86.29%, recall 87.18% and field accuracy 88.89%, against Codex CLI at 84.62%, 84.62% and 85.99%.",
+            "Manalyzer reaches 98.44% precision but only 32.31% recall."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "In risk of bias assessment it finds far more high-risk results.",
+          "role": "evidence",
+          "support": [
+            "High-risk recall is 69.23%, against 30.77% for Codex CLI, 46.15% for OpenHands CLI and 7.69% for meta-pipe.",
+            "Domain agreement is 71.25%, against 68.13% for Codex CLI."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "In certainty of evidence it agrees most closely with reference judgments.",
+          "role": "evidence",
+          "support": [
+            "Domain agreement is 80.20%, against 62.20% for Codex CLI, and downgrade MAE is 0.413, against 0.590 for Codex CLI."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "In evidence acquisition it reaches the best F1 and the lowest screening burden.",
+          "role": "evidence",
+          "support": [
+            "Title and abstract F1 is 67.61% and full-text F1 is 76.19%, with NNR 1.92 and 1.58.",
+            "It recovers 88.00% of study families and 93.10% of companion reports."
+          ],
+          "evidenceGap": "EA compares each system's own configuration, including different models, on only five cases, so the gain cannot be credited to one component."
+        },
+        {
+          "id": "K3.5",
+          "claim": "Its manuscripts are rated highest on factual fidelity, protocol adherence, coverage and traceability.",
+          "role": "evidence",
+          "support": [
+            "Human score is 86.00, against 77.50 for OpenHands CLI, 68.13 for meta-pipe and 57.25 for Codex CLI.",
+            "Luna and DeepSeek judges also rank it first, at 88.25 and 94.63."
+          ],
+          "evidenceGap": "The set is 10 manuscripts with two human reviewers, and the DeepSeek judge shares a model family with the DeepSeek generator used by every system."
+        }
       ]
     },
     {
-      "id": "K4", "role": "reason",
-      "claim": "The Task Contract and Code Logic each carry weight, at different stages.",
+      "id": "K4",
+      "claim": "The advantage persists end to end, where upstream errors compound.",
+      "role": "reason",
       "children": [
-        {"id": "K4.1", "role": "evidence", "claim": "Removing the Task Contract hurts extraction, RoB and manuscript quality.",
-         "support": ["DE F1 fell from 86.29% to 81.61%.", "RoB domain agreement fell from 71.25% to 48.75%.", "MS composite fell from 89.63 to 71.96."]},
-        {"id": "K4.2", "role": "evidence", "claim": "Removing Code Logic hurts risk-of-bias detection, certainty rating and manuscript quality.",
-         "support": ["RoB high-risk recall fell from 69.23% to 15.38%.", "EC downgrade MAE rose from 0.413 to 0.600.", "MS composite fell to 71.63."]}
+        {
+          "id": "K4.1",
+          "claim": "Across seven cases and 2,133 reference facts it has the best factual F1.",
+          "role": "evidence",
+          "support": [
+            "F1 is 77.01% with precision 82.56% and recall 72.15%.",
+            "Codex CLI scores 67.23%, OpenHands CLI 51.83% and meta-pipe 48.34%, so the lead over the strongest baseline is 9.78 points."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The lead does not come from manuscript writing alone.",
+          "role": "evidence",
+          "support": [
+            "Excluding MS facts, F1 is 74.89% against 69.85% for Codex CLI, 52.55% for OpenHands CLI and 44.21% for meta-pipe."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Ablations show the task constraints and programmatic rules each matter, at different stages.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Removing Task Contracts hurts extraction, RoB and manuscripts.",
+          "role": "evidence",
+          "support": [
+            "DE F1 falls from 86.29% to 81.61%, RoB domain agreement from 71.25% to 48.75%, and the MS composite from 89.63 to 71.96."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Removing Code Logic hurts RoB high-risk detection and certainty calibration.",
+          "role": "evidence",
+          "support": [
+            "RoB high-risk recall falls from 69.23% to 15.38%, EC downgrade MAE rises from 0.413 to 0.600, and the MS composite drops to 71.63.",
+            "Without Task Contracts, 4 of 8 calculator results that matched the reference were overwritten with mismatching labels at final generation."
+          ]
+        },
+        {
+          "id": "K5.3",
+          "claim": "Screening quality depends on pairing two different models.",
+          "role": "evidence",
+          "support": [
+            "Dual DeepSeek reaches title and abstract F1 of 22.94% and Dual Luna 62.34%, against 67.61% for the mixed pair."
+          ]
+        }
       ]
     }
   ],
   "notes": [
-    "Reference annotations came from two researchers on the authors' own benchmark, and the code is hosted anonymously.",
-    "Sample sizes differ widely by stage: RoB uses 7 cases, the end-to-end test 7 cases, MS 10 manuscripts, EC 100 analyses.",
-    "Wins are not uniform: Codex CLI is close on DE F1 (84.62%), and Manalyzer has higher DE precision (98.44%) with far lower recall.",
-    "The causal link from identity preservation to better scores rests on ablations of the Task Contract and Code Logic, not on isolating Study × Target or Source Anchors.",
-    "The paper lists limits itself: RoB aggregation does not handle multiple Some-concerns domains jointly warranting High risk, and the EC imprecision rule covers only binary RR/OR outcomes.",
-    "Only the main text and the start of the appendices were read; later appendices (G, H) were not."
+    "The benchmark, baselines and ablations were all run by the MetaRigor authors, and stage sample sizes are small: 10 DE cases, 7 RoB cases and 13 high-risk reference objects.",
+    "Baselines are general-purpose agents and pipelines run on one cheap model (deepseek-v4-flash), so the comparison tests workflow design under that model only; the GPT-6.1 Terra supplement covers DE, RoB and EC only.",
+    "The paper's own limits include a simplified RoB overall rule, an imprecision branch for binary RR or OR outcomes only, and no accuracy estimate for the duplicate-downgrade synthesis step.",
+    "MetaRigor is not best everywhere: meta-pipe has higher EC recall in the end-to-end stage table, and its RoB and EC absolute scores are modest (63.66 and 64.00 F1).",
+    "The five key-line reasons mix a problem statement, a design description and three kinds of results, so they are not strictly parallel."
   ]
 }

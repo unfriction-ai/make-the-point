@@ -1,47 +1,100 @@
 {
- "version": 1,
- "mode": "analyze",
- "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.41278, SWE-GPU-Bench: benchmark paper with main text and appendices A-E"},
- "scqa": {
-  "situation": "GPU benchmarks for language models test isolated kernels, while real GPU software is changed inside large multi-language repositories.",
-  "complication": "No existing benchmark measures repository-level GPU maintenance across bug fixes, features and performance work with GPU execution.",
-  "question": "Can language models solve real-world GPU software engineering tasks, and where do they fail?",
-  "answer": "SWE-GPU-Bench, a verified benchmark of 417 real pull-request tasks from 30 GPU repositories, shows that even the best agents resolve only about 58% of tasks, because functional correctness rather than compilation is now the bottleneck."
- },
- "governingThought": "SWE-GPU-Bench, a verified benchmark of 417 real pull-request tasks from 30 GPU repositories, shows that even the best agents resolve only about 58% of tasks, because functional correctness rather than compilation is now the bottleneck.",
- "horizontalLogic": "inductive",
- "keyLine": [
-  {"id": "K1", "claim": "Existing benchmarks do not cover repository-level GPU software engineering.", "role": "reason", "children": [
-   {"id": "K1.1", "claim": "GPU kernel benchmarks evaluate isolated kernels or operators.", "role": "evidence", "support": ["KernelBench and TritonBench test whether a model can generate a kernel or operator from a specification, abstracting away host bindings, build systems and cross-file dependencies."]},
-   {"id": "K1.2", "claim": "Repository-level benchmarks such as SWE-bench do not exercise GPU builds or hardware.", "role": "evidence", "support": ["GPU repositories span CUDA, C++, CMake, Bazel and Python, and tests need a matching CUDA toolkit, compiler flags and GPU hardware.", "Table 4 marks SWE-bench, SWE-bench-Live and SWE-Perf as lacking multi-language builds and GPU execution."]},
-   {"id": "K1.3", "claim": "The existing repository-level GPU benchmarks are narrow in scope.", "role": "evidence", "support": ["ParEval-Repo covers code translation of HPC applications.", "ISO-Bench covers performance optimization of inference engines."]}
-  ]},
-  {"id": "K2", "claim": "SWE-GPU-Bench is a realistic and execution-verified benchmark.", "role": "reason", "children": [
-   {"id": "K2.1", "claim": "Its tasks come from merged pull requests in production GPU repositories and need multi-file, cross-language edits.", "role": "evidence", "support": ["417 tasks from 30 repositories including CCCL, DeepSpeed, TensorFlow and FlashInfer.", "Over a quarter of tasks edit more than four files and over half span two or more languages.", "Tasks cover bug fixes, features and performance optimizations."]},
-   {"id": "K2.2", "claim": "Every task is verified by clean fail-to-pass replay and manual audit.", "role": "evidence", "support": ["Tests must fail on the base commit with the test patch and pass once the gold patch is applied, in an agent-free GPU container.", "Human reviewers audit every candidate that passes replay for solution leakage, test targeting and consistency."]}
-  ]},
-  {"id": "K3", "claim": "Agents that iterate with the build and test toolchain outperform single-pass generation.", "role": "reason", "children": [
-   {"id": "K3.1", "claim": "Every model evaluated in both settings resolves more tasks as an agent than in the oracle setting.", "role": "evidence", "support": ["GPT-6-Astra rises from 49.2% to 58.3% and GPT-5.6-Sol from 38.5% to 56.7%.", "GPT-5.1-Codex rises from 12.9% to 33.0% and DeepSeek-V3.2 from 8.1% to 26.5%.", "The oracle setting gives the model the exact files the gold patch edits."]},
-   {"id": "K3.2", "claim": "The gain comes from iterative execution feedback.", "role": "evidence", "support": ["DeepSeek-V4.1-Flash more than doubles from 24.3% to 55.3% when it moves from single-pass oracle to agent."], "evidenceGap": "The comparison also changes harness, prompt and token budget, with about 64 times more tokens per agent task, and no ablation isolates feedback from exploration or compute."}
-  ]},
-  {"id": "K4", "claim": "Compilation is largely solved, so functional test execution is the main bottleneck.", "role": "reason", "children": [
-   {"id": "K4.1", "claim": "The latest frontier models reach nearly 100% compilation accuracy.", "role": "evidence", "support": ["GPT-6-Astra, GPT-6.1-Sol and DeepSeek-V4.1-Flash reach 100.0% compile in both settings.", "Earlier models reached at most 49.6% in the oracle setting and 58.5% in the agent setting."]},
-   {"id": "K4.2", "claim": "Even the strongest agent configurations resolve only about 58% of tasks.", "role": "evidence", "support": ["GPT-6-Astra and GPT-6.1-Sol in Codex CLI resolve 58.3% and 58.0%.", "The next best, GPT-5.6-Sol in Codex CLI, resolves 56.7%."]},
-   {"id": "K4.3", "claim": "On Perf-Replay the correctness gate blocks nearly all patches before speedup is measured.", "role": "evidence", "support": ["Of 39 tasks, the four agents pass tests on only 3, 2, 2 and 1 tasks.", "Mean performance gains of passing patches are 2.4% to 4.3%, against 6.4% for the gold patch."]}
-  ]},
-  {"id": "K5", "claim": "Resolution rates fall as tasks become more complex.", "role": "reason", "children": [
-   {"id": "K5.1", "claim": "Feature and performance tasks resolve less often than bug fixes.", "role": "evidence", "support": ["Kimi K2.5 resolves 23.8% of bug fixes versus 14.4% of features in the oracle setting.", "Kimi K2.5 resolves 34.0% versus 25.6% in the agent setting."]},
-   {"id": "K5.2", "claim": "Tasks that edit five or more files resolve less often than tasks that edit one or two.", "role": "evidence", "support": ["DeepSeek-V3.1 drops from 17.7% to 4.0% in the oracle setting.", "GPT-5.1-Codex drops from 37.5% to 21.4% in the agent setting."]},
-   {"id": "K5.3", "claim": "Multi-language tasks resolve less often than single-language tasks.", "role": "evidence", "support": ["GPT-5.1-Codex falls from 42.0% on one language to 12.5% on four or more in the agent setting, and from 26.7% to 10.0% in the oracle setting."]},
-   {"id": "K5.4", "claim": "Single-pass edits across many files fail because of cross-file signature and type mismatches.", "role": "evidence", "evidenceGap": "The paper asserts this mechanism and reports no error analysis of the failed patches."}
-  ]}
- ],
- "notes": [
-  "Earlier baselines are scored on a retained subset of tasks from older runs, so denominators differ across model generations and the cross-generation compile comparison is not like for like.",
-  "Each configuration is a single pass@1 run, and the paper reports no variance or confidence intervals.",
-  "Pretraining contamination is not quantified, and the LLM-distilled problem statements are audited by the authors' own reviewers.",
-  "Perf-Replay has only 39 tasks and model-specific passing sets, which the authors say supports preliminary observations only.",
-  "All tasks are validated on A100 and H100 GPUs only, and the benchmark excludes large refactors and environment setup.",
-  "The tree mixes a benchmark-design argument with an empirical-results argument, so the key-line groups are not strictly one kind."
- ]
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "SWE-GPU-Bench paper (arXiv 2611.41278): abstract, body, appendices, checklist."},
+  "scqa": {
+    "situation": "GPU code benchmarks test isolated kernels, but real GPU software is built and changed inside multi-language repositories.",
+    "complication": "No existing benchmark measures repository-level GPU maintenance with GPU-executed tests across bug fixes, features and performance work.",
+    "question": "Can language models solve real-world GPU software engineering tasks, and how should we measure it?",
+    "answer": "SWE-GPU-Bench, 417 execution-verified tasks from merged pull requests in 30 GPU repositories, shows that even the best coding agents resolve only about 58% of tasks, with functional correctness rather than compilation as the bottleneck."
+  },
+  "governingThought": "SWE-GPU-Bench, 417 execution-verified tasks from merged pull requests in 30 GPU repositories, shows that even the best coding agents resolve only about 58% of tasks, with functional correctness rather than compilation as the bottleneck.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing benchmarks do not capture repository-level GPU software engineering.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Kernel benchmarks test isolated kernels or operators, not integration into a repository.",
+          "role": "evidence",
+          "support": ["KernelBench and TritonBench test generation of a kernel or operator from a specification.", "Real changes span CUDA kernels, C++ host code, Python bindings, build files and tests."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Repository-level benchmarks either skip GPUs or are narrow in scope.",
+          "role": "evidence",
+          "support": ["SWE-bench targets Python projects, and GSO tasks execute on CPUs.", "ParEval-Repo covers small-scale code translation and ISO-Bench covers inference-engine tuning."]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "SWE-GPU-Bench is a realistic benchmark whose tasks are verified by execution.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Tasks come from real merged pull requests across the GPU software stack and need multi-file, cross-language edits.",
+          "role": "evidence",
+          "support": ["417 tasks from 30 repositories including CCCL, DeepSpeed, TensorFlow and FlashInfer.", "Over a quarter of tasks edit more than four files, and over half edit two or more languages."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Every task is checked by clean fail-to-pass replay in a GPU container and audited by humans.",
+          "role": "evidence",
+          "support": ["Tests must fail on the base commit with the test patch and pass once the gold patch is applied.", "Reviewers audit every replay-passing candidate for solution leakage and test relevance."],
+          "evidenceGap": "The paper does not report how many candidates the audit rejected or how often leakage was found."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The Perf-Replay subset adds correctness-gated speedup measurement.",
+          "role": "evidence",
+          "support": ["39 tasks with benchmark commands that run only on patches passing the tests.", "Agents resolve 1 to 3 of 39 tasks, so the gains are called preliminary."],
+          "evidenceGap": "The subset is small and each model's gain covers a different handful of tasks, so it cannot show how well the speedup measure works across models."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Frontier models still solve only about 58% of tasks, and functional correctness is the bottleneck.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The best agent configurations resolve 58.3% and 58.0% of tasks.",
+          "role": "evidence",
+          "support": ["GPT-6-Astra and GPT-6.1-Sol in Codex CLI reach 58.3% and 58.0%.", "The best oracle result is 49.2%."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Iterative execution feedback lifts resolution well above single-pass generation.",
+          "role": "evidence",
+          "support": ["GPT-5.6-Sol rises from 38.5% to 56.7%, and DeepSeek-V4.1-Flash from 24.3% to 55.3%.", "Agents use about 64 times more tokens per task than the oracle setting."],
+          "evidenceGap": "Agent and oracle runs differ in harness and in being agentic at all, and older models were scored on different task subsets, so feedback is not isolated as the cause."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Compilation is nearly solved for recent models, so passing tests is the main bottleneck.",
+          "role": "evidence",
+          "support": ["GPT-6-Astra, GPT-6.1-Sol and DeepSeek-V4.1-Flash compile 100.0% of patches but resolve at most 58.3%.", "Earlier models such as GPT-5.2 compile 48.3% in the oracle setting."]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Resolution falls on harder task shapes: features, performance work, many files and many languages.",
+          "role": "evidence",
+          "support": ["Kimi K2.5 resolves 34.0% of agent bug fixes but 25.6% of features.", "GPT-5.1-Codex falls from 37.5% on 1 to 2 files to 21.4% on 5 or more files in the agent setting."],
+          "evidenceGap": "The breakdowns cover four older models on their prior-run subsets, not the recent frontier models."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Results are single pass@1 runs with no error bars, so small gaps between models, such as 58.3% against 58.0%, are not significant.",
+    "Models were scored on different task subsets, so the table is not an exact like-for-like comparison.",
+    "The authors themselves list as limitations that environment setup is pre-configured and that tasks were validated on A100 and H100 GPUs only.",
+    "Pretraining contamination from public pull requests is acknowledged and not quantified."
+  ]
 }

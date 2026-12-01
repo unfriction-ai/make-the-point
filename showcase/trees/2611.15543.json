@@ -1,65 +1,61 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.15543, isloss: a rule-based oracle for conversation-information loss in LLM API translation (abstract, introduction, Sec. 2.1-2.3 read)."},
+  "source": {"kind": "text", "ref": "arXiv:2611.15543", "excerpt": "Paper on isloss, a rule-based oracle for detecting silent information loss in LLM API translation."},
   "scqa": {
-    "situation": "Applications and agents reach LLMs from different providers through translators that convert requests and replies between API formats.",
-    "complication": "A translated request can be accepted by the target API while silently altering roles, tool interactions, error states or generation controls, and schema validation cannot see it.",
-    "question": "How can silent information loss at the translation boundary be detected, and does it matter?",
-    "answer": "Successful API translation is not evidence that a conversation was preserved, but a deterministic rule-based oracle, isloss, can detect the loss and show that it is common and consequential."
+    "situation": "Applications and agents reach LLMs from different providers through translators, gateways and compatibility layers that convert between API formats.",
+    "complication": "A translated request can be schema-valid and accepted while silently dropping or altering roles, tool errors and controls, and schema validation or JSON diffs cannot tell.",
+    "question": "Can conversation-information loss at the translation boundary be tested, and how common and consequential is it?",
+    "answer": "Successful API translation is not evidence of conversation preservation, so translators and evaluations should check preservation with a deterministic oracle like isloss."
   },
-  "governingThought": "Successful API translation is not evidence that a conversation was preserved, but a deterministic rule-based oracle, isloss, can detect the loss and show that it is common and consequential.",
+  "governingThought": "Successful API translation is not evidence of conversation preservation, so translators and evaluations should check preservation with a deterministic oracle like isloss.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Existing validation cannot detect silent information loss.",
+      "claim": "Schema validation and structural diffs cannot reveal silent information loss, so a dedicated oracle is needed.",
       "role": "reason",
       "children": [
-        {"id": "K1.1", "claim": "Schema validation passes payloads whose instructions were deleted or demoted.", "role": "evidence", "support": ["Deleted and demoted system instructions still satisfy the OpenAI Chat schema.", "A tool-error flag dropped in translation still yields a well-formed payload."]},
-        {"id": "K1.2", "claim": "Project tests do not guard against the loss.", "role": "evidence", "support": ["Among 41 classes of request-side changes, unit tests in the four best-tested projects treat the changed output as expected in 26 cases (63.4%).", "An audit of eleven translator codebases finds no property-based, differential or reference-implementation tests."]},
-        {"id": "K1.3", "claim": "Comparing source and target JSON directly is too strict.", "role": "reason", "evidenceGap": "The paper says legitimate dialect differences would be flagged, but the portion read gives no measured false-alarm rate for a naive JSON diff."}
+        {"id": "K1.1", "claim": "Deleted or demoted instructions still yield schema-valid payloads.", "role": "evidence", "support": ["Deleting a message or changing its role leaves a structurally valid OpenAI Chat sequence.", "LiteLLM's unit tests assert its system-to-user rewrite as expected output, and @musistudio/llms has no unit tests."]},
+        {"id": "K1.2", "claim": "Existing tests do not guard against these changes.", "role": "evidence", "support": ["Among 41 classes of request-side changes in the four best-tested projects, unit tests treat the changed output as expected in 26 (63.4%).", "An audit of eleven translator codebases finds no property-based, differential or reference-implementation tests."]}
       ]
     },
     {
       "id": "K2",
-      "claim": "isloss detects information loss reliably without model calls or a reference translation.",
+      "claim": "isloss detects information loss deterministically, without a reference translation or model calls.",
       "role": "reason",
       "children": [
-        {"id": "K2.1", "claim": "It maps payloads into a shared representation and applies 27 preservation rules.", "role": "evidence", "support": ["ConvIR captures authorship, authority, content order, tool links, error flags and explicit generation controls.", "It separates avoidable loss from target-API limitations and records whether the translator warns."]},
-        {"id": "K2.2", "claim": "On held-out tests it catches most planted faults with few false alarms.", "role": "evidence", "support": ["It detects 95 of 125 planted faults (76.0%).", "It flags 2 of 100 permitted changes (2.0%).", "Reviewers confirm 31 of 54 request-side candidates as defects, and 23 of the 28 classed as avoidable."]}
+        {"id": "K2.1", "claim": "It detects most planted faults with few false alarms.", "role": "evidence", "support": ["On primary held-out tests it finds 95 of 125 planted faults (76.0%) and flags 2 of 100 allowed changes (2.0%).", "On the extended set it finds 160/220 (72.7%) with 5/170 false alarms (2.9%).", "It finds 45 of 57 reproduced public bugs (78.9%)."]},
+        {"id": "K2.2", "claim": "Human reviewers confirm its avoidable-loss findings.", "role": "evidence", "support": ["23 of 24 avoidable candidates with an agreed grade are confirmed defects (95.8%); 23/28 overall.", "Only 6 of 16 agreed unavoidable-loss cases are confirmed."]},
+        {"id": "K2.3", "claim": "Without a reference translation it beats the tested LLM judges.", "role": "evidence", "support": ["isloss has J = 0.740; the two Gemini judges reach J = 0.516 and 0.704 without a reference.", "With a reference, normalised diff and Gemini judges score higher (J = 0.842, 0.804, 0.840)."]}
       ]
     },
     {
       "id": "K3",
-      "claim": "Silent information loss is common in existing translators.",
+      "claim": "Silent information loss is common in existing translators, gateways and client paths.",
       "role": "reason",
       "children": [
-        {"id": "K3.1", "claim": "Requests pass static checks yet lose avoidable information.", "role": "evidence", "support": ["127 of 685 completed translations (18.5%) across six configurations of five codebases introduce an avoidable change to prompt, role or tool information."]},
-        {"id": "K3.2", "claim": "Reply streams break official client SDKs.", "role": "evidence", "support": ["203 of 558 translated reply streams (36.4%) cause an exception or silent corruption in at least one tested official OpenAI SDK."]}
+        {"id": "K3.1", "claim": "A substantial share of requests that pass static target checks silently lose avoidable information.", "role": "evidence", "support": ["127 of 685 completed translations (18.5%; 95% CI 15.01-22.06%) across six configurations of five codebases.", "Across 170 shapes, gateways Bifrost, new-api and CLIProxyAPI change meaning in 978 of 1,020 cells (95.9%)."]},
+        {"id": "K3.2", "claim": "Reply and stream translation also loses or corrupts information.", "role": "evidence", "support": ["391 of 1,115 reply cells (35.1%) change meaning, 278 avoidably.", "203 of 558 reply streams (36.4%) cause an exception or silent corruption in at least one official OpenAI SDK."]},
+        {"id": "K3.3", "claim": "The problems persist across releases rather than being transient bugs.", "role": "evidence", "support": ["Every one of 50 consecutive LiteLLM releases changes the meaning of at least 31 of 51 shapes.", "2,630 of 2,745 flagged cells (95.8%) remain flagged in later source snapshots.", "Maintainers fixed 7 of the 26 issues the authors reported; 17 remained open."]}
       ]
     },
     {
       "id": "K4",
-      "claim": "Translation-induced loss changes model behaviour.",
+      "claim": "Translation-induced changes can alter model behaviour when tasks depend on the affected information.",
       "role": "reason",
       "children": [
-        {"id": "K4.1", "claim": "Dropping the tool-error flag removes compliance.", "role": "example", "support": ["Compliance falls from 30/30 to 0/30 on each of two Gemini models."]},
-        {"id": "K4.2", "claim": "Deleting or demoting a mid-conversation system instruction changes refusals.", "role": "example", "support": ["Deletion drops refusals on gemini-3.5-flash-lite from 11/11 to 0/11 at both insertion positions.", "Demotion has model- and position-dependent effects."]},
-        {"id": "K4.3", "claim": "Nine of ten tested mechanisms show measurable behavioural effects.", "role": "evidence", "support": ["Targeted live-model experiments across six models.", "One prediction, for Sonnet in the Anthropic-target probe, was not met."]}
+        {"id": "K4.1", "claim": "Most tested mechanisms change a measured outcome in targeted live probes.", "role": "evidence", "support": ["Nine of ten tested mechanisms change at least one outcome across six models.", "Dropping the tool-error flag cuts compliance from 30/30 to 0/30 on both Gemini models.", "Deleting a mid-conversation system instruction cuts refusals from 11/11 to 0/11 on gemini-3.5-flash-lite."]},
+        {"id": "K4.2", "claim": "Effects are task- and model-dependent, not universal.", "role": "rebuttal", "support": ["A 100-item GSM8K control shows no statistically detectable accuracy drop.", "Demotion of a system instruction to user text has model- and position-dependent effects.", "The Sonnet notice-removal probe (10/30 to 0/30) and the thinking-block removal probe miss their pre-specified predictions."]},
+        {"id": "K4.3", "claim": "Translation changes may confound published model and agent evaluations.", "role": "reason", "evidenceGap": "The authors state they have not measured changes in published benchmark scores or leaderboard rankings; the claim is an extrapolation."}
       ]
-    },
-    {
-      "id": "K5",
-      "claim": "The findings matter in deployed software.",
-      "role": "reason",
-      "support": ["Maintainers fixed seven of the 26 issue reports submitted, and the authors re-verified each fix."],
-      "evidenceGap": "The visible support shows that maintainers acknowledged bugs, not that real traffic is affected. The release-history and gateway-capture evidence was not read in detail."
     }
   ],
   "notes": [
-    "Only the abstract, introduction and Sec. 2 were read; later evaluation sections and appendices were not checked.",
-    "The 18.5% rate is measured on a synthetic request suite, and the authors say it does not estimate prevalence in real traffic.",
-    "The oracle checks only explicitly represented conversation information, and it misses 24% of planted faults."
+    "The 18.5% primary rate is measured on a constructed 51-shape synthetic suite, not real traffic; recorded agent traffic gives a lower 4.1-6.6%.",
+    "Only 13 of the 51 source shapes (25.5%) are accepted live by claude-sonnet-4-6, so many synthetic source requests are not ones a live endpoint would take.",
+    "isloss misses about a quarter of planted faults, and avoidability judgments rest on author interpretation of vendor specs, with 17 mappings unspecified or contradictory.",
+    "The paper's appendix scorecard shows many pre-specified predictions missed (for example 14 of 59 isloss and recall predictions); the tree reports the main-text claims, not that scorecard.",
+    "The K4.2 rebuttal node qualifies K4.1 rather than being a parallel reason, which slightly loosens MECE."
   ]
 }

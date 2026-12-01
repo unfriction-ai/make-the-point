@@ -1,40 +1,186 @@
 {
-"version":1,"mode":"analyze",
-"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.03197: empirical study of LLM-based test repair for source–test co-evolution on a 500-case Java benchmark, five RQs."},
-"scqa":{
-"situation":"Tests break as source code evolves, and LLMs are a promising way to repair them automatically.",
-"complication":"Existing LLM techniques handle single-focal-method changes and each fixes one context and pipeline design, so it is unclear which design choices matter in realistic, more complex co-evolution.",
-"question":"Which design choices and model behaviors determine whether LLMs can repair broken tests in realistic source–test co-evolution?",
-"answer":"Effective LLM test repair comes from combining complementary context types, adding feedback-driven self-repair rounds, and guiding the model with reasoning actions distilled from successful repairs; these findings also lift a coding agent."},
-"governingThought":"Effective LLM test repair comes from combining complementary context types, adding feedback-driven self-repair rounds, and guiding the model with reasoning actions distilled from successful repairs; these findings also lift a coding agent.",
-"horizontalLogic":"inductive",
-"keyLine":[
-{"id":"K1","claim":"Combining symptoms, code changes and supportive context works better than any one alone.","role":"reason","children":[
- {"id":"K1.1","claim":"Failure logs alone perform poorly.","role":"evidence","support":["With only the failure log, Qwen3-Coder reached 23.0% exec and 36.2% comp."]},
- {"id":"K1.2","claim":"Adding the code-under-test changes to the failure log sharply improves repair.","role":"evidence","support":["Qwen3-Coder's exec rose by 113% with hunk-level, 137% with method-level and 155% with file-level changes."]},
- {"id":"K1.3","claim":"More context is not always better; redundancy and model capacity matter.","role":"evidence","support":["Information overload appeared when excessive support context was supplied, so the best number of support items depends on the model."],"evidenceGap":"The text reports this effect for a few model and setting combinations, not a systematic breadth of cases."}
-]},
-{"id":"K2","claim":"Pipelines that use feedback from earlier attempts beat plain prompting, and the first self-check round gives most of the gain.","role":"reason","children":[
- {"id":"K2.1","claim":"Retrieved in-context examples do not help and may hurt.","role":"evidence","support":["Few-shot examples retrieved from the earlier SUT version did not improve repair and sometimes degraded it."]},
- {"id":"K2.2","claim":"Multi-attempt repair and iterative refinement both help, with refinement ahead.","role":"evidence","support":["Iterative refinement achieved larger gains than a second independent attempt for all three LLMs, most pronounced in the first iteration."]}
-]},
-{"id":"K3","claim":"Reasoning actions distilled from LLM traces guide models to repair tests more effectively at lower cost.","role":"reason","children":[
- {"id":"K3.1","claim":"Reasoning mode improves repair in every context setting.","role":"evidence","support":["DeepSeek-V3.2 with reasoning gained exec between 4.93% and 7.89% across four context configurations."]},
- {"id":"K3.2","claim":"Successful repairs follow a four-stage process of 14 common action patterns.","role":"evidence","support":["Two annotators open-coded traces of successful repairs from one model, DeepSeek-V3.2, and reached a consensus taxonomy."]},
- {"id":"K3.3","claim":"Strategies built on the taxonomy carry over to other LLMs at low extra cost.","role":"evidence","support":["The multistage strategy raised exec by 11.0% for GPT-5.4 and 10.6% for Qwen3-Coder with Method-level + Failure log, at most 5.7% extra cost."],"evidenceGap":"The same strategy slightly decreases performance for some model and context pairings, and larger gains cost more and depend on the model."}
-]},
-{"id":"K4","claim":"Repair success falls as scenarios get more complex, though richer context offsets some of the drop.","role":"reason","children":[
- {"id":"K4.1","claim":"Larger test patches lower success.","role":"evidence","support":["Success decreases by 29.2% on average when test patch lines exceed 10."]},
- {"id":"K4.2","claim":"Richer context mitigates the drop, while narrow context competes in simple cases.","role":"evidence","support":["Hunk-level context beat method-level context for all three LLMs with multistage prompting in some analyses."],"evidenceGap":"The text calls the advantage model-dependent, and it vanishes when change scale is counted by changed methods."}
-]},
-{"id":"K5","claim":"The findings transfer to coding agents, lifting Codex on challenging cases by 66.7%.","role":"reason","children":[
- {"id":"K5.1","claim":"Supplying symptom, cause and support context raised Codex's correct repairs.","role":"evidence","support":["On 27 challenging cases, Codex rose from 12 (44.4%) to 20 (74.1%) correct repairs, a 29.6 point gain with a 95% CI of 11.1 to 48.1 points."],"evidenceGap":"The sample is 27 cases from 6 projects, and the relative gain has a wide interval of 16.7% to 175.0%."},
- {"id":"K5.2","claim":"Context helps the agent locate the right repair target and relevant change.","role":"evidence","support":["Case studies show the agent did not always locate the critical information on its own and succeeded once given clear context."],"evidenceGap":"This rests on manually analyzed case studies, not a measured comparison."}
-]}
-],
-"notes":[
-"The study is limited to Java, Maven and JUnit, and the reasoning taxonomy comes from one model's traces.",
-"Exec pass rate does not guarantee semantic equivalence with developer intent; the LLM judge only catches degenerate oracle weakening.",
-"The agent experiment uses only cases GPT-5.4 had failed, a selected subset, so the 66.7% figure may not generalize to typical cases."
-]
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.03197",
+    "excerpt": "Full paper: Finding the Pivots to Repair Broken Source-Test Evolution Using LLMs (empirical study, 500-case Java benchmark, RQ1-RQ5)."
+  },
+  "scqa": {
+    "situation": "Source changes routinely break unit tests, and LLMs are a promising way to repair them automatically.",
+    "complication": "Existing LLM test-repair techniques each fix one context and pipeline design on single-focal-method changes, so it is unclear which design choices matter in realistic multi-method, multi-class co-evolution.",
+    "question": "Which design choices and model behaviors determine whether an LLM can repair a broken test in realistic source-test co-evolution?",
+    "answer": "LLM test repair succeeds when you supply complementary symptom, cause and support context, use feedback-driven rather than example-driven pipelines, and guide the model with the distilled reasoning stages, and these findings also lift coding agents."
+  },
+  "governingThought": "LLM test repair succeeds when you supply complementary symptom, cause and support context, use feedback-driven rather than example-driven pipelines, and guide the model with the distilled reasoning stages, and these findings also lift coding agents.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Combining failure symptoms, source changes and supporting code context repairs more tests than any one alone, but more context is not always better.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The failure log alone is a weak repair signal.",
+          "role": "evidence",
+          "support": [
+            "With only the failure log, Qwen3-Coder reaches 23.0% exec and 36.2% comp.",
+            "Adding CUT changes to the log raises Qwen3-Coder exec by 113% (hunk-level), 137% (method-level) and 155% (file-level)."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Adding all three context types gives the best results across all three models.",
+          "role": "evidence",
+          "support": [
+            "Best exec with file-level changes, log and top-5 support: 62.2% DeepSeek-V3.2 and 69.0% GPT-5.4; Qwen3-Coder peaks at 62.6% with top-3 support.",
+            "Adding the log to Cause-only context improves exec by 16.0% (DeepSeek-V3.2), 5.40% (Qwen3-Coder) and 8.45% (GPT-5.4)."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Redundant context and limited model capacity cap the gains from extra context.",
+          "role": "evidence",
+          "support": [
+            "With support context added, DeepSeek-V3.2 and GPT-5.4 do worse with method-level than hunk-level changes.",
+            "Qwen3-Coder peaks at top-3 support, while GPT-5.4 keeps improving at top-5."
+          ],
+          "evidenceGap": "The redundancy and context-capacity explanations are the authors' hypotheses ('likely'); no ablation isolates them."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Feedback-driven pipelines help, while few-shot examples do not.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Few-shot in-context examples give no gain over zero-shot repair and can hurt.",
+          "role": "evidence",
+          "support": [
+            "No benefit across all three LLMs and all four context configurations.",
+            "DeepSeek-V3.2 exec falls from 0.608 to around 0.25 with file-level changes plus log."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Multi-attempt repair gives steady gains.",
+          "role": "evidence",
+          "support": [
+            "Pass@k (k=1,2,3) improves for all three LLMs in all context settings."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Iterative refinement with execution feedback gives larger gains, mostly in the first round.",
+          "role": "evidence",
+          "support": [
+            "Gains exceed those of multi-attempt repair for all three LLMs, and are largest at the first iteration."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Reasoning helps, and its distilled structure can be prompted into non-reasoning models at lower cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Enabling reasoning mode improves DeepSeek-V3.2 in every context configuration.",
+          "role": "evidence",
+          "support": [
+            "Exec gain ranges from 4.93% (hunk-level plus log) to 7.89% (file-level plus log)."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Successful reasoning traces follow a four-stage process of 14 recurring action patterns.",
+          "role": "evidence",
+          "support": [
+            "Stages: log-guided failure triage, CUT delta analysis, repair planning, repair generation.",
+            "All four stages appear in over 90% of successful traces; six patterns appear in over 70% of successes in every configuration.",
+            "Patterns A, C and F appear in over 60% of successes but are missing from about 20%-30% of failures."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Taxonomy-guided single-stage prompting improves repair at marginal extra cost.",
+          "role": "evidence",
+          "support": [
+            "It improves exec and comp for GPT-5.4 and Qwen3-Coder in all four configurations, at most 5.7% extra cost.",
+            "With method-level plus log, exec rises 11.0% for GPT-5.4 and 10.6% for Qwen3-Coder.",
+            "Multi-stage prompting matches or beats DeepSeek-V3.2's thinking mode on exec for hunk- and method-level context at lower cost, but lowers Qwen3-Coder's results."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Repair gets harder as co-evolution scenarios grow more complex, and richer context partly offsets this.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Exec declines as the test patch needs more adaptation.",
+          "role": "evidence",
+          "support": [
+            "Holds for all three LLMs, prompting strategies and context configurations.",
+            "DeepSeek-V3.2 drops 29.2% on average when the test patch changes more than 10 lines."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "File-level context holds up better than hunk- and method-level context when many CUT methods change.",
+          "role": "evidence",
+          "support": [
+            "For DeepSeek-V3.2, hunk- and method-level exec degrades as changed methods increase while file-level exec keeps growing at a decreasing rate."
+          ],
+          "evidenceGap": "Shown in detail for DeepSeek-V3.2 only; the other models are described as 'similar' without numbers in the text."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Hunk-level changes work well when the CUT change is small.",
+          "role": "evidence",
+          "support": [
+            "With 1-3 changed CUT lines and multi-stage prompting, hunk-level beats method-level for all three LLMs, and beats file-level by 16.6% for DeepSeek-V3.2.",
+            "The advantage is model-dependent and fades when scale is measured in changed methods."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The context findings lift a coding agent on challenging cases.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Providing the three contexts raises Codex's repair success from 44.4% to 74.1% on 27 challenging cases.",
+          "role": "evidence",
+          "support": [
+            "12 of 27 correct repairs without context, 20 of 27 with it: +29.6 percentage points (95% CI +11.1 to +48.1), a 66.7% relative gain."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "The context steers the agent to the right repair target and preserves test intent.",
+          "role": "evidence",
+          "support": [
+            "In an iotdb case, context led Codex to fix the fixture setup rather than rewrite assertions.",
+            "In a pinpoint case, context kept the original bootstrap scenario instead of rewriting the test around a different context class."
+          ],
+          "evidenceGap": "Rests on two illustrative case studies from a manual analysis of cases the context fixed."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The taxonomy-guided prompts were not compared with a control prompt of similar length and structure that lacks the taxonomy, so the gains may come from structured prompting generally.",
+    "Reasoning-pattern frequencies show association with success, not that the patterns cause it; the 'critical instructions' reading is the authors' inference.",
+    "The agent result uses 27 cases from 6 projects, selected as ones GPT-5.4 failed with plain prompts; the confidence interval on the relative gain is wide (+16.7% to +175.0%).",
+    "Findings come from 500 Java/Maven/JUnit cases and one reasoning model's traces; pass rate does not prove semantic equivalence, and the oracle-weakening judge catches only degenerate repairs."
+  ]
 }

@@ -3,132 +3,134 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "Farooq et al., Assessing Vision-Language Models for Early Prediction of Unsafe Situations in Robotics (arXiv 2611.24146): offline zero-shot evaluation of three VLMs on three robot case studies."
+    "ref": "arXiv:2611.24146",
+    "excerpt": "Farooq et al., Assessing Vision-Language Models for Early Prediction of Unsafe Situations in Robotics; full paper text pasted in the prompt."
   },
   "scqa": {
-    "situation": "Navigation robots work among people and obstacles and must detect failures early, and VLMs are advocated for generalizing to unseen situations.",
-    "complication": "Evidence that VLMs can predict robot failures before they occur is limited, and prior VLM work targets task execution, planning, testing, and control.",
-    "question": "Can general-purpose VLMs support early robot-safety monitoring, and which configuration suits which goal?",
-    "answer": "General-purpose VLMs can support early robot-safety monitoring, but the best model and configuration depend on whether the priority is accurate safety-state assessment, reliable confidence and uncertainty, or timely warning."
+    "situation": "Navigation robots work among people and obstacles and must detect failures early; VLMs are advocated for generalizing to unseen situations.",
+    "complication": "Evidence that VLMs can predict robot safety problems before they occur is limited.",
+    "question": "Can general-purpose VLMs support early robot-safety monitoring, and which model and configuration should be used?",
+    "answer": "General-purpose VLMs can support early robot-safety monitoring, but the best model and configuration depend on whether the priority is accurate safety-state assessment, reliable confidence, or timely warning."
   },
-  "governingThought": "General-purpose VLMs can support early robot-safety monitoring, but the best model and configuration depend on whether the priority is accurate safety-state assessment, reliable confidence and uncertainty, or timely warning.",
+  "governingThought": "General-purpose VLMs can support early robot-safety monitoring, but the best model and configuration depend on whether the priority is accurate safety-state assessment, reliable confidence, or timely warning.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Qwen is the strongest model for classifying the current safety state and for reliable confidence and uncertainty.",
+      "claim": "Qwen is the best choice for assessing the current safety state with trustworthy confidence.",
       "role": "reason",
       "children": [
         {
           "id": "K1.1",
-          "claim": "Qwen has the most consistent classification advantage, especially in accuracy.",
+          "claim": "Qwen classifies safety states more accurately than InternVL and LLaVA.",
           "role": "evidence",
           "support": [
-            "Qwen is the only model that significantly beats both competitors in accuracy, at all 16 ITf histories and 15 of 16 ITfol histories.",
-            "Across 800 matched bag-input-history configurations the ordering is Qwen > LLaVA > InternVL for both accuracy and Macro-F1, with all pairwise tests significant after Holm correction."
+            "Across 800 matched configurations the ordering is Qwen > LLaVA > InternVL, with rank-biserial effects of 0.804 over LLaVA and 0.859 over InternVL for accuracy.",
+            "Qwen is the only model that beats both competitors in accuracy, at all 16 ITf histories and 15 of 16 ITfol histories."
           ]
         },
         {
           "id": "K1.2",
-          "claim": "Qwen's confidence and uncertainty estimates track prediction correctness best.",
+          "claim": "Qwen's confidence and uncertainty estimates track whether its predictions are correct.",
           "role": "evidence",
           "support": [
-            "Qwen follows the expected correlation direction at every history under both input types, while InternVL reverses direction at many histories.",
-            "All six reliability metrics, including ECE and MCE, give the aggregate ordering Qwen > LLaVA > InternVL."
+            "Qwen follows the expected direction at every history; under ITf, MSP correlation with correctness ranges from 0.294 to 0.352.",
+            "InternVL shows opposite-direction correlations in many settings, reaching about -0.47 to -0.52 at H26-H32 under ITf.",
+            "All six reliability metrics give the aggregate ordering Qwen > LLaVA > InternVL."
           ]
         }
       ]
     },
     {
       "id": "K2",
-      "claim": "InternVL gives the strongest early-warning behavior, even with visual input only.",
+      "claim": "InternVL is the best choice when timely warning before unsafe events is the priority.",
       "role": "reason",
       "children": [
         {
           "id": "K2.1",
-          "claim": "InternVL configurations reach the highest warning coverage.",
+          "claim": "InternVL configurations warn before nearly all unsafe events.",
           "role": "evidence",
           "support": [
-            "InternVL ITf H06 and ITfol H30 each warn before 84 of 86 unsafe events (97.67%), against 78 of 86 (90.70%) for the best selected Qwen history."
+            "InternVL ITf H06 and ITfol H30 reach 84/86 (97.67%) warning coverage, versus 78/86 (90.70%) for the best selected Qwen configuration."
           ]
         },
         {
           "id": "K2.2",
-          "claim": "InternVL ITf H02 yields the most actionable warnings.",
+          "claim": "A short visual-only InternVL history gives the most actionable warnings.",
           "role": "evidence",
           "support": [
-            "It produces 9 of 86 actionable warnings at A = 1 s and 19 of 86 (22.09%) at A = 5 s, the most at every tested A.",
-            "Too-early warnings remain the most common outcome."
+            "InternVL ITf H02 yields 9/86 (10.47%) actionable warnings at A = 1 s, rising to 19/86 (22.09%) at A = 5 s, the most at every tested A.",
+            "Qwen ITfol H06 reaches 15/86 (17.44%) at A = 5 s."
           ],
-          "evidenceGap": "At most about one in five events gets an actionable warning, the margin over other configurations is a few events out of 86, and the actionable window depends on assumed braking and margin parameters."
+          "evidenceGap": "Even the best configuration yields actionable warnings for only about one in five events, and too-early warnings are the most common outcome."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The potentially unsafe label works as an early signal even though the unsafe class itself is almost never recognized.",
+          "role": "evidence",
+          "support": [
+            "Unsafe recall never exceeds 1.06% in any configuration.",
+            "Several configurations nonetheless warn before most of the 86 unsafe events."
+          ],
+          "evidenceGap": "Coverage counts any earlier potentially-unsafe prediction and no false-alarm rate is reported; the blur-and-occlusion explanation for weak unsafe recognition is speculation."
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "The benefit of robot-state input and of longer history depends on the model and the metric.",
+      "claim": "Adding odometry and LiDAR and lengthening the visual history help only in model-specific ways.",
       "role": "reason",
       "children": [
         {
           "id": "K3.1",
-          "claim": "Adding odometry and LiDAR helps some models and metrics but not others.",
+          "claim": "Robot-state information raises class-balanced performance for Qwen but often lowers accuracy.",
           "role": "evidence",
           "support": [
-            "Only 15 of 96 model-history-metric ITf vs ITfol comparisons are significant.",
-            "For InternVL, ITfol improves Macro-F1 at H10, H18, H22, and H24; for Qwen, no Macro-F1 difference is significant.",
-            "For LLaVA, ITf gives higher accuracy at H24, H26, H30, and H32."
-          ]
+            "Qwen ITfol has the highest Macro-F1 at 15 of 16 histories, reaching 44.87% at H32 versus 40.88% for ITf.",
+            "ITf keeps higher accuracy; it is significantly better for Qwen only at H04, and only 15 of 96 input-type comparisons are significant."
+          ],
+          "evidenceGap": "No bag-level Macro-F1 difference between input types is significant for Qwen, so the Macro-F1 benefit is descriptive."
         },
         {
           "id": "K3.2",
-          "claim": "No single history length is best across models and input types.",
+          "claim": "No single history length is best; the preferred length depends on model, input type and metric.",
           "role": "evidence",
           "support": [
-            "Longer histories (H30-H32) are clearly supported only for Qwen ITfol accuracy.",
-            "InternVL favors H02, H14, and H16 under ITf and H14 under ITfol.",
-            "Macro-F1 history effects are significant only for InternVL, and Qwen ITf accuracy has no significant pairwise differences.",
-            "The strongest classification histories are not the best warning histories: Qwen H32 has 76.74% coverage."
+            "Qwen ITfol accuracy favors the longest histories, H30-H32, while InternVL ITf favors H02, H14 and H16.",
+            "History length significantly affects Macro-F1 only for InternVL; Qwen and LLaVA show no significant effect."
           ]
         }
       ]
     },
     {
       "id": "K4",
-      "claim": "Warnings before the unsafe event carry useful safety information even though direct recognition of the unsafe state is very weak.",
+      "claim": "Strong classification does not translate into strong early warning, so configuration must follow the objective.",
       "role": "reason",
       "children": [
         {
           "id": "K4.1",
-          "claim": "Direct recognition of the unsafe class is very poor in every configuration.",
+          "claim": "The history with the strongest Qwen classification evidence gives weaker warning coverage.",
           "role": "evidence",
           "support": [
-            "Unsafe recall never exceeds 1.06% across all configurations.",
-            "Qwen ITf at H32 has 0% unsafe recall and 30.94% potentially unsafe recall."
+            "Qwen H32 has the most significant accuracy wins (four) but only 66/86 (76.74%) warning coverage."
           ]
         },
         {
           "id": "K4.2",
-          "claim": "Preceding observations already contain evidence of developing risk.",
+          "claim": "InternVL's better warnings come with less stable confidence estimates.",
           "role": "evidence",
           "support": [
-            "Several configurations warn before 90% or more of the 86 unsafe events."
+            "InternVL has the strongest early-warning behavior but correlations between confidence and correctness that change sign across input types and histories."
           ]
-        },
-        {
-          "id": "K4.3",
-          "claim": "Unsafe-moment frames are hard to classify because of rapid camera motion, occlusion, or blur at contact.",
-          "role": "evidence",
-          "evidenceGap": "The authors offer this only as one possible explanation and did not test it."
         }
       ]
     }
   ],
+  "prose": "General-purpose VLMs can support early robot-safety monitoring, but the best model and configuration depend on the priority. Qwen is best for assessing the current safety state with trustworthy confidence. InternVL is best for timely warning. Robot-state input and history length help only in model-specific ways. Strong classification does not translate into strong early warning.",
   "notes": [
-    "Absolute performance is modest: pooled accuracy is about 73% at best and Macro-F1 at most about 45%, so 'can support' rests on early-warning coverage rather than on strong classification.",
-    "The study has no baseline such as a conventional detector or a fine-tuned model, so the generalization advantage that motivates VLMs is not tested.",
-    "Evaluation is offline on recorded trajectories with 25 bags, 86 unsafe events, and ground truth built from distance thresholds that differ across case studies; the PAL data are confidential.",
-    "The unsafe class is only 4.06% of frames, and the warning rule counts any potentially unsafe prediction as a warning, so false-alarm cost is not reported.",
-    "Qwen and InternVL are compared on different RQ4 configuration sets (24 preselected configurations), which limits a head-to-head early-warning comparison."
+    "The paper's own limits weaken the headline: unsafe recall is at most 1.06%, so the models essentially fail to recognize the unsafe class.",
+    "Only 86 unsafe events underlie the warning analysis, so differences of a few events change the percentages.",
+    "Qwen's Macro-F1 advantage is weaker than its accuracy advantage: it beats both competitors in Macro-F1 at 11 ITfol histories and none under ITf.",
+    "The study is offline, zero-shot, uses three 7-8B open models, and tops out at H32, so results may not carry to live robots or other models."
   ]
 }

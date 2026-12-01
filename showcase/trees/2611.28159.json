@@ -1,164 +1,42 @@
 {
-  "version": 1,
-  "mode": "analyze",
-  "source": {
-    "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.28159, LintBench: LLMs generating Android Lint checks from natural language descriptions (truncated read through the conclusion)."
-  },
-  "scqa": {
-    "situation": "Static analyzers such as Android Lint accept custom checks, but writing one demands framework knowledge and detection logic.",
-    "complication": "Prior LLM check generators need more than a description, such as patches, CVE records, or visible tests, and no work measures description-only generation.",
-    "question": "How far can LLMs go in generating Android Lint checks from a natural language description alone, and what knowledge do they need?",
-    "answer": "From a description alone, LLMs reach only 65% on LintBench, execution-guided repair plus API retrieval lifts this to 85%, and getting the issue-detection logic right remains the open challenge."
-  },
-  "governingThought": "From a description alone, LLMs reach only 65% on LintBench, execution-guided repair plus API retrieval lifts this to 85%, and getting the issue-detection logic right remains the open challenge.",
-  "horizontalLogic": "inductive",
-  "keyLine": [
-    {
-      "id": "K1",
-      "claim": "Prompting alone plateaus at a low ceiling, mostly because checks fail to compile.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K1.1",
-          "claim": "The best prompt setting solves only 64.6% of checks at five samples.",
-          "role": "evidence",
-          "support": [
-            "Zero-shot pass@1 ranges from 13.3% (Kimi) to 34.3% (Gemini).",
-            "Best pass@5 rises from 61.1% (zero-shot) to 64.6% (Gemini with scaffolding)."
-          ]
-        },
-        {
-          "id": "K1.2",
-          "claim": "API hallucination is the dominant compile failure.",
-          "role": "evidence",
-          "support": [
-            "It accounts for 53% of zero-shot compile failures and 31% of all generations.",
-            "It falls from 41% of Kimi's generations to 17% for Claude but never vanishes."
-          ]
-        },
-        {
-          "id": "K1.3",
-          "claim": "Richer prompts (few-shot examples, structural scaffolding) do not break the ceiling.",
-          "role": "evidence",
-          "support": [
-            "Scaffolding raises pass@1 for three of four models but lowers it for Claude (33.1% to 26.4%).",
-            "Few-shot examples raise pass@1 only for Qwen and Kimi."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "K2",
-      "claim": "Execution-guided repair drives most of the gain, and retrieved API knowledge adds compile-stage gains, mainly for weaker models.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K2.1",
-          "claim": "The repair loop accounts for most of the improvement over prompting.",
-          "role": "evidence",
-          "support": [
-            "Repair-only is associated with higher odds of compiling (OR 2.34) and of passing given compilation (OR 1.82).",
-            "Repair-only already reaches 93.8% and 95.6% compilation for Claude and Gemini."
-          ],
-          "evidenceGap": "The repair-versus-prompting comparison changes temperature and sampling too (five samples at T=0.8 against one run at T=0.2), so the paper says it does not isolate the effect of repair."
-        },
-        {
-          "id": "K2.2",
-          "claim": "The API reference raises the compile rate but not the pass rate among checks that compile.",
-          "role": "evidence",
-          "support": [
-            "It more than doubles the odds of compiling (OR 2.88, 95% CI [1.93, 4.30]).",
-            "Its effect on pass given compile is null (OR 1.09, CI [0.94, 1.27]).",
-            "Without it 54 of 452 runs never compile, and with it only 17."
-          ]
-        },
-        {
-          "id": "K2.3",
-          "claim": "Retrieval helps weaker models more than stronger ones.",
-          "role": "evidence",
-          "support": [
-            "Adding the API reference raises pass by 14.1 points for Kimi and 6.2 for Qwen, but 1.8 for Gemini.",
-            "Repair-only compile rate is lowest for Kimi and Qwen (77.0%, 74.3%)."
-          ],
-          "evidenceGap": "The API-by-performance interaction is not significant (OR 0.76, 95% CI [0.55, 1.06]), so the pattern is descriptive across four models and one run per cell."
-        },
-        {
-          "id": "K2.4",
-          "claim": "The developer guide adds little, and stacking both sources does not compose.",
-          "role": "evidence",
-          "support": [
-            "The guide has a smaller compile effect (OR 1.52) and none at the logic stage (OR 1.06).",
-            "It clears the 0.6 similarity threshold for only 9% of prompts, against 100% for the API index.",
-            "Combining both sources does not significantly go beyond the API reference alone."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "K3",
-      "claim": "The residual failures are in issue-detection logic, not framework knowledge.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K3.1",
-          "claim": "Most compiled-but-failing checks under-detect, missing issues they should report.",
-          "role": "evidence",
-          "support": [
-            "87% (383 of 441) are false negatives, and 85–89% across all four models.",
-            "Gemini's 16 remaining failures are 100% under-detection, and Claude's 26 are 85%."
-          ]
-        },
-        {
-          "id": "K3.2",
-          "claim": "Retrieval and extra repair calls do not fix these logic failures.",
-          "role": "evidence",
-          "support": [
-            "Logic-stage failures stay flat across settings (108–116 compiled checks).",
-            "Gemini's 16 compiled-but-failing checks extended to ten calls: none passed on calls six through ten."
-          ]
-        },
-        {
-          "id": "K3.3",
-          "claim": "The remaining logic gap shrinks only with model coding capability.",
-          "role": "evidence",
-          "support": [
-            "Model performance raises the odds of passing given compilation (OR 1.41).",
-            "The repair rate of compiled-but-failing checks rises from 29.8% (Qwen) to 55.0% (Gemini)."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "K4",
-      "claim": "The repair-and-retrieval pipeline is cheap per solved check, and retrieval does not raise that cost.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K4.1",
-          "claim": "Cost per solved check spans $0.12–0.35 and the cheapest model is not the best performer.",
-          "role": "evidence",
-          "support": [
-            "Claude costs $0.12–0.15 per solved check, while top-performing Gemini costs $0.21–0.23."
-          ]
-        },
-        {
-          "id": "K4.2",
-          "claim": "Retrieval is roughly cost-neutral because a higher solve count offsets longer context.",
-          "role": "evidence",
-          "support": [
-            "For Claude the full configuration is the cheapest per success ($0.120).",
-            "The API reference is at least as cost-effective as the developer guide, for example Qwen $0.27 against $0.35."
-          ]
-        }
-      ]
-    }
-  ],
-  "notes": [
-    "The source text was read through the conclusion; the reference list was not read in full.",
-    "The paper's practical-implications claim, that a developer can review a candidate instead of writing a check, is not in the tree because the paper says reduced authoring effort was not measured against a human baseline.",
-    "All results rest on one framework (Android Lint), four models, and one repair run per cell, and the repair study used the held-out tests for feedback, so the paper itself flags external-validity, contamination, and overfitting risks.",
-    "The key line mixes findings on accuracy, mechanism, residual failure, and cost, so the siblings group as parallel findings rather than a strict MECE partition."
-  ]
+ "version": 1, "mode": "analyze",
+ "source": {"kind": "text", "excerpt": "LintBench paper (arXiv 2611.28159): LLM generation of Android Lint checks from natural-language descriptions."},
+ "scqa": {
+  "situation": "Static analyzers such as Android Lint let developers add custom checks, but writing one demands detailed framework knowledge.",
+  "complication": "Prior LLM check synthesizers need more than a description (bug-fix patches, CVE records, or visible tests), and no work measures what a description alone can achieve or what knowledge is needed.",
+  "question": "How far can LLMs go in generating Android Lint checks from a natural-language description alone, and what knowledge do they need?",
+  "answer": "From a description alone, LLMs reach up to 85% test-passing on LintBench once execution-guided repair and retrieved API knowledge are added, but getting issue-detection logic right remains the open challenge."
+ },
+ "governingThought": "From a description alone, LLMs reach up to 85% test-passing on LintBench once execution-guided repair and retrieved API knowledge are added, but getting issue-detection logic right remains the open challenge.",
+ "horizontalLogic": "inductive",
+ "keyLine": [
+  {"id": "K1", "claim": "LintBench makes a description-only evaluation possible with a held-out test oracle.", "role": "reason", "children": [
+   {"id": "K1.1", "claim": "Holding tests out avoids reward-hacking of the oracle that exposed tests allow.", "role": "reason", "support": ["Prior work such as AutoChecker supplies developer-written tests to the model for repair.", "The authors cite work on reward hacking to argue tests must stay hidden."]},
+   {"id": "K1.2", "claim": "The 113 checks are realistic and filtered to require non-trivial detection logic.", "role": "evidence", "support": ["Checks come from the production AOSP Lint suite with their own tests.", "Mutation filtering drops checks whose tests pass on an empty stub detector.", "Human validation rejected 35 of 152 checks as under-specified or dependent on sibling tests."]}
+  ]},
+  {"id": "K2", "claim": "Prompting alone plateaus at 64.6% pass@5, with failures concentrated at compilation.", "role": "reason", "children": [
+   {"id": "K2.1", "claim": "Compile failures dominate, mainly API hallucination.", "role": "evidence", "support": ["Zero-shot compile@1 is 24.6% for Kimi and 26.5% for Qwen, against 55-63% for Claude and Gemini.", "API hallucination accounts for 53% of zero-shot compile failures."]},
+   {"id": "K2.2", "claim": "Few-shot examples and scaffolding barely move the ceiling.", "role": "evidence", "support": ["Best pass@5 rises only from 61.1% zero-shot to 64.6% with scaffolding.", "Scaffolding lowers Claude's pass@1 from 33.1% to 26.4%."]}
+  ]},
+  {"id": "K3", "claim": "Execution-guided repair drives most of the gain, and retrieval adds a compile-stage boost.", "role": "reason", "children": [
+   {"id": "K3.1", "claim": "The repair loop raises both compile and pass odds over matched-budget prompting.", "role": "evidence", "support": ["Repair-only compile OR is 2.34 and pass-given-compile OR is 1.82.", "Gemini rises to 80.5% pass with repair alone."], "evidenceGap": "The authors concede the comparison changes sampling and temperature too (five samples at T=0.8 versus one run at T=0.2), so it does not isolate repair."},
+   {"id": "K3.2", "claim": "API-reference retrieval helps compilation, most for weaker models.", "role": "evidence", "support": ["API reference raises compile odds (OR 2.88).", "Kimi's pass rate rises 14.1 points and Qwen's 6.2, against 7.1 for Claude and 1.8 for Gemini."]},
+   {"id": "K3.3", "claim": "Retrieval has no effect on passing once a check compiles, and the developer guide and stacking add little.", "role": "evidence", "support": ["Pass-given-compile OR is 1.09 for API reference and 1.06 for developer guide, both with intervals spanning 1.", "The developer guide clears the similarity threshold for only 9% of prompts."]}
+  ]},
+  {"id": "K4", "claim": "Residual failures are mostly under-detection, so issue-detection logic is the bottleneck.", "role": "reason", "children": [
+   {"id": "K4.1", "claim": "87% of compiled-but-failing checks are false negatives.", "role": "evidence", "support": ["383 of 441 compiled-but-failing checks miss the issue, and the pattern holds at 85-89% across models.", "Gemini's 16 remaining failures are all under-detection."]},
+   {"id": "K4.2", "claim": "Longer repair does not close the gap.", "role": "evidence", "support": ["Extending Gemini's 16 failing checks to ten calls fixed none.", "The fifth call adds only about four percentage points overall."], "evidenceGap": "The ten-call extension covers one model's 16 checks, and the authors say effects on other models are unmeasured."},
+   {"id": "K4.3", "claim": "Checks spanning multiple scanner interfaces and HARD-tier checks are harder.", "role": "evidence", "support": ["Multi-scanner checks pass at 55.3% (OR 0.48, p=0.017).", "HARD-tier checks pass at 50.0% against 68.6% for Easy (OR 0.46)."]}
+  ]},
+  {"id": "K5", "claim": "Description-only generation is practical on cost.", "role": "reason", "children": [
+   {"id": "K5.1", "claim": "Cost per solved check is low and retrieval is roughly cost-neutral.", "role": "evidence", "support": ["Cost per solved check spans $0.12-0.35.", "Claude is the cheapest in every configuration at $0.12-0.15 though not the top performer.", "Longer retrieval context is offset by a higher solve count."]},
+   {"id": "K5.2", "claim": "A developer can review a working candidate instead of writing a check from scratch.", "role": "evidence", "evidenceGap": "The authors state that reduced authoring or review effort was not measured against a human baseline."}
+  ]}
+ ],
+ "notes": [
+  "Repair used the held-out tests for feedback, so the 85% figure is not a purely test-free result.",
+  "Passing relies on loosened assertions that do not check location, multiplicity, wording, or extra reports, and clean-input coverage varies by check.",
+  "Contamination is possible since AOSP detectors are public, and screening used a single author with no agreement measured.",
+  "The study covers one framework and four models, and repair runs are single runs per configuration."
+ ]
 }

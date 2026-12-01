@@ -1,35 +1,151 @@
 {
-"version":1,"mode":"analyze",
-"source":{"kind":"text","ref":"paper.txt","excerpt":"Ververs, Dadkhah, Prechelt, arXiv 2611.26668: role-split between developers and coding agents, and notions of collaboration (main body read through conclusions)."},
-"scqa":{
-"situation":"Coding agents such as Claude Code have become mainstream and increasingly competent, so their role in development can grow.",
-"complication":"It is unclear how developers split roles with the agent, what they mean by collaboration, and whether their views are shared.",
-"question":"How do developers split roles with a coding agent, and what does collaboration mean to them?",
-"answer":"Developers still hold accountability and the core human steps, but give agents much more involvement than in 2025, and they hold three differing notions of collaboration, so each developer and team will need to redefine roles relative to the agent again and again."},
-"governingThought":"Developers still hold accountability and the core human steps, but give agents much more involvement than in 2025, and they hold three differing notions of collaboration, so each developer and team will need to redefine roles relative to the agent again and again.",
-"horizontalLogic":"inductive",
-"keyLine":[
-{"id":"K1","claim":"In 2025, early adopters used the agent in supporting roles only, with accountability firmly human.","role":"reason","children":[
-{"id":"K1.1","claim":"All four studied practitioners treated accountability as non-delegable.","role":"evidence","support":["All four practitioners frame responsibility as a professional obligation that cannot be delegated to the agent, regardless of who wrote the code.","Their framings differ: non-transferable ownership, code proven to work, final human judgment before shipping, and architectural stewardship with selective verification."]},
-{"id":"K1.2","claim":"Humans performed intent formation, design operationalization, and evaluation, while the agent supported.","role":"evidence","support":["The nine categories group into three human role clusters: intent formation, design operationalization, and evaluation.","Architecture, technology-stack, and boundary decisions stayed human, and agents drafted specs or brainstormed but held no decision authority."]}]},
-{"id":"K2","claim":"In 2026 the role-split is fundamentally the same, but agents are much more involved.","role":"reason","children":[
-{"id":"K2.1","claim":"Accountability attitudes are unchanged.","role":"evidence","support":["Users and non-users overwhelmingly agree that developers need to be held accountable for the agent's mistakes (question R01)."]},
-{"id":"K2.2","claim":"Agents now take a larger share of steps that were purely human in 2025.","role":"evidence","support":["Many items on the strongly human side of Table 2 have large fractions of responses at levels 2 and 3.","For users, only 2 of the Step 1 predictions were rejected, and both were purely human tasks in 2025 that are now shared (T07 and T13)."],"evidenceGap":"The 2025 and 2026 data come from different methods and different people (four blogs versus a non-representative survey), so the shift is inferred from predictions and not measured on the same population."},
-{"id":"K2.3","claim":"More experience with agents leads developers to hand over more work.","role":"evidence","support":["91% of users agree AI tools make them more productive (G01).","68% report using them for more and more things as they gain experience (G04).","Five of the seven attitude items rise with the usage index, though the individual-level trend is not particularly strong (r = 0.58)."],"evidenceGap":"The data are a single cross-sectional survey, so they show an association between usage and trust and cannot show that experience causes the handover."},
-{"id":"K2.4","claim":"Non-users are much more reserved about handing work to agents.","role":"evidence","support":["Non-users lean much more heavily to the human side on nearly all task-allocation items.","None of the A predictions is confirmed for non-users, and non-users would mostly delegate only small, well-defined tasks."]}]},
-{"id":"K3","claim":"Developers' notion of collaboration has three facets.","role":"reason","children":[
-{"id":"K3.1","claim":"Most think in terms of separate human-only, agent-only, and collaborative work steps with defined conditions and goals.","role":"evidence","support":["Respondents' codes fall into conditions, means, and goals families for both COLLAB and DIVIDE.","The most frequent means of collaboration is question-and-answer, followed by human authority and approval.","Even for a simple familiar task (DC01), roughly a third of users prefer to collaborate."]},
-{"id":"K3.2","claim":"Some add personal preferences that carry no engineering justification.","role":"evidence","support":["Five preference codes together occur in 14 of the 154 free-text responses.","One respondent wrote that they never want to write a single line again; another likes being the one who makes the software."]},
-{"id":"K3.3","claim":"Some hold a holistic view that covers the entire development process.","role":"evidence","support":["Respondents Q11 and Q12 lay out whole phased processes and label even steps that look like delegation as collaboration.","Other respondents describe the fraction of work the agent does or how their own role has shifted."],"evidenceGap":"The paper says only 'some' respondents hold this view and gives no count, and the authors admit they do not understand the border between the local and holistic views well."}]},
-{"id":"K4","claim":"Views are diverging, which will cause friction in teams.","role":"reason","children":[
-{"id":"K4.1","claim":"Developers' views have become more diverse than the early adopters' shared view.","role":"evidence","support":["Step 2 shows large individual variation in what agents are used for and how much, and a chasm between users and non-users in general attitude.","Concern about over-reliance (G02) does not change with usage: 58% agree and 30% disagree."]},
-{"id":"K4.2","claim":"Differing views and agent-centric team processes are likely to produce tension and conflict.","role":"evidence","evidenceGap":"The authors state this as an expectation and a conjecture, and the study gathered no data on teams or conflicts."},
-{"id":"K4.3","claim":"The expected growth in agent involvement will continue as agent capabilities increase.","role":"evidence","evidenceGap":"This is a forecast from the authors with no data beyond the 2025 to 2026 comparison."}]}
-],
-"notes":[
-"The sample is non-representative: no base population, 63% of country respondents are German, and many are power users. The authors call the work exploratory and rely on a German versus non-German comparison to argue the bias is small.",
-"Of 413 records, 171 were removed as incomplete, straight-lining, or failing the attention check, leaving 242.",
-"Step 3 coding was done largely by a coding agent under human direction; the authors accept imprecise codings because frequencies are not of interest.",
-"The 2025 evidence rests on four hand-picked practitioners with a stated neutral standpoint.",
-"I read the main body through the conclusions and the start of the appendices only, not the rest of the appendix material."]
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.26668", "excerpt": "Ververs, Dadkhah, Prechelt: three-step mixed-methods study of developer/coding-agent role-splits and notions of collaboration (main article, pages 1-32, plus Appendix A)."},
+  "scqa": {
+    "situation": "Coding agents have become mainstream and are increasingly competent, so their role in software development can grow.",
+    "complication": "Productivity gains need drastic changes in development style, and it is unclear how developers split roles with an agent or what they mean by collaborating with it.",
+    "question": "How do developers split roles between themselves and a coding agent, and what does collaboration with the agent mean to them?",
+    "answer": "Developers still keep intent, evaluation and accountability for themselves, but agents now do much more of the work, and developers hold three different notions of collaboration that will likely cause team friction, so roles must be redefined repeatedly."
+  },
+  "governingThought": "Developers still keep intent, evaluation and accountability for themselves, but agents now do much more of the work, and developers hold three different notions of collaboration that will likely cause team friction, so roles must be redefined repeatedly.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "In 2025, early adopters kept the agent in a supporting role and kept accountability firmly human.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The four practitioners performed intent formation, design operationalization and critical evaluation themselves.",
+          "role": "evidence",
+          "support": [
+            "Open coding of blog posts and a live-coding session by Hashimoto, Ronacher, Steinberger and Willison gave nine categories grouped into three human role clusters.",
+            "Agents may draft specs or brainstorm but hold no decision authority; they perform what may be the larger volume of work in a supporting role."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "All four treat accountability as a non-delegable professional obligation.",
+          "role": "evidence",
+          "support": [
+            "Ronacher: ownership is non-transferable regardless of AI authorship; Willison: ownership means delivering code proven to work.",
+            "Hashimoto: ownership is exercised through final human judgment before shipping; Steinberger: ownership through architectural stewardship with selective verification."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "In 2026 the role-split is fundamentally the same but gradually quite different, with much more agent involvement.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The 2025 role-split predictions largely hold for 2026 agent users.",
+          "role": "evidence",
+          "support": [
+            "All predictions in the top and bottom parts of the 171-user table are confirmed; only 2 are rejected (context curation and task chunking, both now shared) and 2 inconclusive.",
+            "Items like what counts as acceptable AI use (mean 1.40) and final shipping judgment (1.71) stay strongly human; mechanical refactors and throwaway prototypes lean agent."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Accountability attitudes are unchanged: developers must answer for agent mistakes.",
+          "role": "evidence",
+          "support": [
+            "Users and non-users answered nearly unanimously that developers need to be held accountable for the agent's mistakes."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Agent involvement has grown because users find agents productive and trust them more with experience.",
+          "role": "reason",
+          "support": [
+            "91% of users agree AI tools make them more productive, and 68% say the more experience they gain, the more work they let the tools do.",
+            "Many items on the strongly human side have large fractions of answers at levels 2 and 3 (mostly human, or human and agent equally)."
+          ],
+          "evidenceGap": "A single 2026 cross-section is compared with predictions drawn from four blogs, not with an earlier survey, so growth and its attributed cause are inferred rather than measured."
+        },
+        {
+          "id": "K2.4",
+          "claim": "Non-users are much more reserved about handing work to agents.",
+          "role": "evidence",
+          "support": [
+            "Among 69 non-users the task ordering is similar but leans much more human; none of the agent-side predictions is confirmed.",
+            "Five of seven attitude items rise with usage, so attitudes depend on actual agent use."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Developers' notion of collaboration has three facets: activity-centered, personal preference, and holistic.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The mainstream facet divides work into human-only, agent-only and collaborative steps with defined conditions, means and goals.",
+          "role": "evidence",
+          "support": [
+            "Most frequent means are question-and-answer with the agent, human final say, and approval of agent suggestions; DIVIDE is chosen when the task is clear and checkable.",
+            "Even for an easy, checkable task roughly a third of users prefer COLLAB; for an unfamiliar, subtle task 78% do."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A minority add personal preferences that carry no engineering justification.",
+          "role": "evidence",
+          "support": [
+            "Five preference codes, such as wanting to be the one who makes the software or work satisfaction, occur in only 14 of 154 responses.",
+            "One respondent wants never to write a line of code again; another finds it more satisfying to articulate the end goal alone."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Some respondents hold a holistic view that covers the whole development process.",
+          "role": "evidence",
+          "support": [
+            "Holistic responses sketch a full phased process, state what fraction of work the agent does, or describe a role shift towards orchestrator or product owner.",
+            "One respondent labels guardrail setup and agent review as COLLAB although the coders marked them DIVIDE, showing a process-level view."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Diverging views will likely cause team friction, so defining one's role relative to the agent must be a recurring activity.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Developers hold fundamentally rather than gradually different views of collaboration.",
+          "role": "evidence",
+          "support": [
+            "Collaboration-style answers are polarized, with few in the middle, and 67% of non-users would divide even an easy task.",
+            "Users and non-users show a chasm in general attitude to agents."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The holistic view and some personal styles may clash with the team process agentic coding will demand.",
+          "role": "evidence",
+          "evidenceGap": "The authors state this as a conjecture; no team-level or conflict data was collected."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Agent capabilities will keep rising, so the human share of core steps will keep shrinking.",
+          "role": "evidence",
+          "evidenceGap": "This is an expectation by the authors; nothing in the data tracks change over time."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The respondent sample is a convenience sample, 63% German, with no base population, so results are rough and not representative.",
+    "Step 3 coding was largely performed by an agent and the authors admit some codings are imprecise; frequencies are therefore only indicative.",
+    "The claim of increased agent involvement is the paper's central 2026 finding but rests on comparing survey data with blog-derived predictions.",
+    "The paper's closing conjecture that togetherness between developer and agent is a goal most would endorse is not part of the tree."
+  ]
 }

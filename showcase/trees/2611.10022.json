@@ -1,133 +1,33 @@
 {
-  "version": 1,
-  "mode": "analyze",
-  "source": {
-    "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.10022, SkillCache: one-trace skill specialization into capsules driven by a plan executor; evaluated on 87 SkillsBench tasks."
-  },
-  "scqa": {
-    "situation": "LLM agents handle recurring requests with reusable skills, but the model must interpret the skill and reconstruct its orchestration on every invocation.",
-    "complication": "That repeated orchestration adds tokens, calls and latency, and compiling the skill ahead of time without execution evidence is brittle.",
-    "question": "Can agents automatically compile skill orchestration into an executable fast path without human intervention?",
-    "answer": "Compiling one completed invocation into a replay-qualified capsule that a plan executor drives cuts tokens on repeated requests by about three quarters at comparable reward, which compiling from the skill and request alone does not reliably do."
-  },
-  "governingThought": "Compiling one completed invocation into a replay-qualified capsule that a plan executor drives cuts tokens on repeated requests by about three quarters at comparable reward, which compiling from the skill and request alone does not reliably do.",
-  "horizontalLogic": "inductive",
-  "keyLine": [
-    {
-      "id": "K1",
-      "claim": "Specializing a skill from the request and skill alone does not reliably reduce tokens.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K1.1",
-          "claim": "Zero-shot compile plus execution uses more tokens than direct skill use.",
-          "role": "evidence",
-          "support": [
-            "On 84 tasks without a timeout, zero-shot uses 1.24x the direct tokens per task in geometric mean, and 58 of 84 tasks use more.",
-            "Counting execution alone, zero-shot uses 0.71x the direct tokens, so the compile call outweighs the saving."
-          ]
-        },
-        {
-          "id": "K1.2",
-          "claim": "The compiler guesses runtime bindings incorrectly, and failed programs are expensive to recover.",
-          "role": "reason",
-          "support": [
-            "On 32 tasks a compiled program failed observably and the model recovered through direct skill use; with the compile call these tasks use 1.34x the direct tokens.",
-            "On 10 tasks a program returned a wrong answer without an error, and 9 of these scored 0."
-          ],
-          "evidenceGap": "The failure modes come from a post-hoc reading of trajectories, and no controlled test isolates wrong binding guesses as the cause of the extra tokens."
-        }
-      ]
-    },
-    {
-      "id": "K2",
-      "claim": "A capsule compiled from one completed trace cuts tokens while keeping reward.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K2.1",
-          "claim": "Warm execution of the same request uses far fewer tokens at comparable reward.",
-          "role": "evidence",
-          "support": [
-            "Across 87 SkillsBench tasks, tokens fall 80.9% with Sonnet 4.6 and 74.3% with Opus 4.8, averaged over three runs.",
-            "Mean reward moves from 0.538 to 0.546 with Sonnet and from 0.692 to 0.690 with Opus.",
-            "Warm execution uses fewer tokens on 84, 86 and 85 of 87 tasks with Sonnet across the three runs."
-          ]
-        },
-        {
-          "id": "K2.2",
-          "claim": "Capsules stay effective when the request changes.",
-          "role": "evidence",
-          "support": [
-            "Across instance, rename and reword probes, tokens fall 70 to 87% with both models and mean reward changes by +0.01 to +0.15.",
-            "On instance probes, where the original answer would fail, tokens fall 82% with Sonnet and 72% with Opus while reward stays comparable."
-          ]
-        },
-        {
-          "id": "K2.3",
-          "claim": "Capsules transfer across models.",
-          "role": "evidence",
-          "support": [
-            "Opus capsules raise the mean reward of three open-weight models by 0.16 to 0.25, close to Opus's own 0.690.",
-            "The same models use 72 to 81% fewer tokens than with the skills alone, significant at p < 0.005 in a task-by-task sign test."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "K3",
-      "claim": "Each design element contributes to the savings.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K3.1",
-          "claim": "The executor-driven design saves tokens beyond the capsule alone.",
-          "role": "evidence",
-          "support": [
-            "The executor-driven design uses 26% and 21% fewer tokens than agent-driven execution of the same capsules with Sonnet and Opus.",
-            "It needs fewer model calls on 77 and 70 of 87 tasks."
-          ]
-        },
-        {
-          "id": "K3.2",
-          "claim": "The capsule representation saves tokens beyond reusing the cold execution.",
-          "role": "evidence",
-          "support": [
-            "Warm SkillCache uses 81% fewer tokens than cold with Sonnet, against 54% for the raw trace and 67% for the written procedure.",
-            "With all three agent-driven, the capsule uses 44% and 22% fewer tokens than the raw trace and written procedure with Sonnet."
-          ]
-        },
-        {
-          "id": "K3.3",
-          "claim": "Replay during qualification lowers token use.",
-          "role": "evidence",
-          "support": [
-            "Against the first candidate that passed the first two gates, the published capsule uses 59% fewer tokens with Sonnet and 36% fewer with Opus.",
-            "The published capsule uses fewer tokens on 56 of 65 and 66 of 79 task runs."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "K4",
-      "claim": "The one-time compilation cost is repaid after about one to two reuses.",
-      "role": "reason",
-      "support": [
-        "Compiling all 87 tasks costs $67 with Sonnet and $116 with Opus, and one reuse saves $64 and $79.",
-        "Compilation is repaid after 1.1 reuses with Sonnet and 1.5 with Opus in aggregate, and after a median of 1.3 and 2.2 reuses per task.",
-        "In tokens, compilation plus the first warm execution uses 45% fewer than cold with Sonnet and 16% fewer with Opus."
-      ]
-    }
-  ],
-  "notes": [
-    "All experiments use SkillsBench and the Claude Code harness, so the claims are not shown for other benchmarks or harnesses.",
-    "The evaluation supplies each task's capsule and does not test retrieval or cache invalidation.",
-    "Replay runs programs only with the original request's values, so a capsule that hard-codes request-dependent values can pass qualification; three Sonnet capsules did this and gave wrong answers on instance probes.",
-    "Replay's reward gains (0.406 against 0.368, 0.625 against 0.597) are not significant, so the replay claim rests on tokens only.",
-    "The abstract reports a 12 to 25 percentage point reward gain for cross-model transfer, while Section 7.4 reports 0.16 to 0.25.",
-    "Cross-query probes cover 24 of the 44 tasks whose cold execution succeeded in the first Sonnet run, a selected subset.",
-    "Reward is comparable rather than improved, so the efficiency claim is tied to unchanged reward, which was within run-to-run noise."
-  ]
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"arXiv:2611.10022","excerpt":"Paper on SkillCache: one-trace skill specialization into capsules driven by a plan executor, evaluated on 87 SkillsBench tasks."},
+"scqa":{
+"situation":"LLM agents repeatedly serve the same type of request with reusable skills, but the model re-interprets the skill and re-orchestrates every tool call on each invocation.",
+"complication":"Compiling the skill and request into a fast path without execution evidence guesses runtime bindings wrongly, so it often costs more tokens than direct skill use.",
+"question":"How much skill orchestration can agents compile away automatically, and how?",
+"answer":"Compile one completed skill invocation into a replay-qualified capsule of programs and steps that a plan executor drives, which cuts warm-run tokens by 74-81% at comparable reward."},
+"governingThought":"Compile one completed skill invocation into a replay-qualified capsule of programs and steps that a plan executor drives, which cuts warm-run tokens by 74-81% at comparable reward.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Specializing a skill from the request and skill alone does not reliably reduce tokens.","role":"reason","children":[
+{"id":"K1.1","claim":"Zero-shot compile plus execution uses more tokens than direct skill use.","role":"evidence","support":["Geometric-mean ratio is 1.24× direct tokens, and 58 of 84 tasks use more.","Execution alone uses 0.71× direct tokens, but the compile call outweighs the saving."]},
+{"id":"K1.2","claim":"Wrong runtime-binding guesses cause program failures that are expensive to recover from.","role":"evidence","support":["On 32 tasks a compiled program failed observably, and with the compile call these use 1.34× direct tokens.","On 10 tasks a program returned a wrong answer without an error, and 9 of these scored 0."]},
+{"id":"K1.3","claim":"Running zero-shot capsules with the plan executor does not close the gap to one-trace capsules.","role":"evidence","support":["With the compile call, executor-driven zero-shot capsules use fewer tokens on 30 of 84 tasks, against 67 of 87 for one-trace capsules."]}]},
+{"id":"K2","claim":"Grounding a capsule in one execution and replaying it before reuse cuts tokens at comparable reward.","role":"reason","children":[
+{"id":"K2.1","claim":"Warm execution uses far fewer tokens than cold execution while reward stays within noise.","role":"evidence","support":["Tokens fall 80.9% with Sonnet 4.6 and 74.3% with Opus 4.8 across 87 SkillsBench tasks, averaged over three runs.","Mean reward moves from 0.538 to 0.546 with Sonnet and from 0.692 to 0.690 with Opus."]},
+{"id":"K2.2","claim":"The one-time compilation cost is repaid after about one or two reuses.","role":"evidence","support":["Compiling all 87 tasks costs 67 dollars with Sonnet and 116 dollars with Opus, and one reuse saves 64 and 79 dollars.","Compilation is repaid after 1.1 reuses with Sonnet and 1.5 with Opus in aggregate."]},
+{"id":"K2.3","claim":"Replay qualification before admission improves the published capsules.","role":"evidence","support":["The replayed capsule uses 59% fewer tokens with Sonnet and 36% fewer with Opus than the first candidate that passed the first two gates.","Reward is 0.406 against 0.368 with Sonnet and 0.625 against 0.597 with Opus, but neither paired sign test is significant."],"evidenceGap":"Replay is tested only on the 65 and 79 task runs where it changed the capsule, and its reward benefit is not statistically significant."}]},
+{"id":"K3","claim":"Both the capsule representation and the executor-driven design contribute to the savings.","role":"reason","children":[
+{"id":"K3.1","claim":"The plan executor saves tokens beyond the capsule itself.","role":"evidence","support":["Executor-driven execution uses 26% fewer tokens with Sonnet and 21% fewer with Opus than agent-driven execution of the same capsules.","It needs fewer model calls on 77 and 70 of 87 tasks."]},
+{"id":"K3.2","claim":"The capsule representation saves tokens even when everything is agent-driven.","role":"evidence","support":["Agent-driven capsules use 44% and 22% fewer tokens than the raw trace and written procedure baselines with Sonnet, and 38% and 32% fewer with Opus."]}]},
+{"id":"K4","claim":"Capsules stay effective when the request changes and when another model runs them.","role":"reason","children":[
+{"id":"K4.1","claim":"Capsules keep their token savings and reward under controlled request changes.","role":"evidence","support":["Tokens fall 70 to 87% for every probe type with both models, and mean reward changes by +0.01 to +0.15.","Three Sonnet capsules that hard-code request-dependent values gave wrong answers on instance probes."]},
+{"id":"K4.2","claim":"Capsules compiled by a strong model raise open-weight models' reward while cutting their tokens.","role":"evidence","support":["Opus capsules raise DeepSeek-V4-Flash, DeepSeek-V4-Pro and Kimi-K3 mean reward by 0.16 to 0.25 and cut tokens by 72 to 81%, with p < 0.005 in task-by-task sign tests."]}]},
+{"id":"K5","claim":"Compiling a completed execution into executor-driven programs could also benefit recurring agent tasks without skills or in other harnesses.","role":"reason","evidenceGap":"All experiments use SkillsBench and the Claude Code harness, so the authors offer this as future work without testing it."}
+],
+"notes":[
+"The abstract reports a 12-25 percentage point reward gain for open-weight models, while the body reports 0.16 to 0.25, so the lower bound is inconsistent.",
+"Same-request warm runs reuse each capsule on the task it was compiled from, so they measure repeat cost rather than generalization. Generalization rests on probes built from 24 tasks whose cold run succeeded.",
+"Comparable reward means no significant difference within run-to-run noise, not a formal equivalence test.",
+"Amortization assumes the same kind of request recurs, and the study does not test capsule retrieval or cache invalidation."]
 }

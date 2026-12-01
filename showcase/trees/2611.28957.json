@@ -3,16 +3,16 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.28957, Micro Operational Robustness of LLMs on Code Generation (abstract, Sections 1-4.4.1 read)."
+    "ref": "arXiv:2611.28957",
+    "excerpt": "Paper on scenario domain analysis for micro operational robustness of LLMs on code generation, with proofs, experiments on four LLMs, and appendices."
   },
   "scqa": {
-    "situation": "LLMs are now commonly used to generate code from natural-language task descriptions, so their robustness to wording changes matters.",
-    "complication": "Existing robustness evaluation techniques are unsuitable because the space of natural-language descriptions is discrete and sparse.",
-    "question": "How can the sensitivity of LLMs to small changes in coding task descriptions be measured, and what does it show?",
-    "answer": "Scenario domain analysis is a sound, effective and efficient way to measure micro operational robustness of LLM code generation, and it shows Gemini-Pro to be the most robust of four LLMs and robustness to fall for more complex tasks and more advanced topics."
+    "situation": "LLMs are widely used to generate code from natural-language task descriptions, so their robustness to how a task is worded matters for usability.",
+    "complication": "Existing robustness evaluations are macro-level or built for continuous inputs, while natural-language descriptions form a discrete, sparse input space where micro robustness has not been measured.",
+    "question": "How can the micro operational robustness of LLMs on code generation be measured, and what does it show?",
+    "answer": "Scenario domain analysis is a sound, effective and cheap way to measure the micro operational robustness of LLMs on code generation, and it finds that LLMs start failing after 2 to 3 words are swapped for near neighbours."
   },
-  "governingThought": "Scenario domain analysis is a sound, effective and efficient way to measure micro operational robustness of LLM code generation, and it shows Gemini-Pro to be the most robust of four LLMs and robustness to fall for more complex tasks and more advanced topics.",
+  "governingThought": "Scenario domain analysis is a sound, effective and cheap way to measure the micro operational robustness of LLMs on code generation, and it finds that LLMs start failing after 2 to 3 words are swapped for near neighbours.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
@@ -22,101 +22,125 @@
       "children": [
         {
           "id": "K1.1",
-          "claim": "Two quantities, minimal distance to failure and maximal safe distance, are needed because they can differ in discrete spaces.",
+          "claim": "Two quantities are needed, because discrete and sparse spaces can leave a gap between minimal distance to failure and maximal safe distance.",
           "role": "evidence",
           "support": [
-            "Theorem 1 shows the maximal safe distance is at most the minimal distance to failure, and the two are always equal in continuous or dense domains but can have a gap in discrete and sparse ones."
+            "The paper proves the maximal safe distance never exceeds the minimal distance to failure, and that no input lies strictly between them.",
+            "The two coincide for continuous or dense domains, but can differ for discrete and sparse ones."
           ]
         },
         {
           "id": "K1.2",
-          "claim": "The exploration algorithm is correct when mutant generation is valid and eventually relatively complete.",
+          "claim": "The exploration algorithm is correct whenever the mutant generator is valid and eventually relatively complete.",
           "role": "evidence",
           "support": [
-            "Theorems 3 to 5 and the Corollary state that incremental processing equals whole-set processing and that the estimates are accurate when the mutant set covers the minimal distance to failure."
+            "Theorems 3 to 5 show incremental mutant processing gives the same first failure and last success as processing all mutants at once, and that the first-failure distance equals the minimal distance to failure."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The Ro and R* estimates are highly accurate, with an error rate under 5%.",
+          "role": "evidence",
+          "support": [
+            "The average ratio of the gap between Ro and R* to their mean is 0.0495 across metrics and models.",
+            "Theorem 6 shows the gap between last success and first failure shrinks as the mutant set grows."
           ],
-          "evidenceGap": "The paper itself says validity and completeness of mutant sets can only be validated informally, so the conditions the proof needs are not shown to hold in the experiments."
+          "evidenceGap": "A small gap between Ro and R* shows the two bounds are close on the sampled mutants, not that they match the true values, which also depends on mutant completeness the paper cannot verify."
         }
       ]
     },
     {
       "id": "K2",
-      "claim": "The method is effective: it gives meaningful measurements that distinguish LLMs and scenarios.",
+      "claim": "The method is effective: it separates LLMs and scenarios.",
       "role": "reason",
       "children": [
         {
           "id": "K2.1",
-          "claim": "Gemini-Pro is the most robust of the four LLMs, followed by Codex, with Llama2 and Falcon last.",
+          "claim": "Ro and R* rank the four LLMs, with Gemini-Pro the most robust.",
           "role": "evidence",
           "support": [
-            "Paired two-tailed t-tests on Ro with RoBERTa at 95% confidence found Gemini-Pro significantly stronger than Codex, Llama2 and Falcon, and Codex significantly stronger than Falcon.",
-            "Codex and Llama2, and Falcon and Llama2, were not significantly different."
+            "Ro under RoBERTa is 1.0365 for Gemini-Pro, 1.0879 for Codex, 1.1945 for Llama2 and 1.2046 for Falcon.",
+            "Paired t-tests under RoBERTa find Gemini-Pro significantly better than the other three and Codex better than Falcon."
           ],
-          "evidenceGap": "The tests do not separate Codex, Llama2 and Falcon fully, and apart from Levenshtein-Char versus Llama2, no other metric can separate Gemini-Pro from the rest, so a full best-to-worst ranking rests on RoBERTa alone."
+          "evidenceGap": "Codex versus Llama2 and Falcon versus Llama2 are not significantly different, and no other metric except Levenshtein-Char for one pair separates Gemini-Pro from the rest, so a full ranking with confidence is not established."
         },
         {
           "id": "K2.2",
-          "claim": "Robustness decreases as the cyclomatic complexity of the coding task increases.",
+          "claim": "Robustness falls as task complexity rises.",
           "role": "evidence",
           "support": [
-            "Pearson correlations between cyclomatic complexity and Ro with RoBERTa are 0.9594 for Gemini-Pro, 0.9924 for Codex, 0.9368 for Falcon and 0.9404 for Llama2, with the same pattern across the other similarity metrics."
+            "Under RoBERTa, the Pearson correlation between cyclomatic complexity and Ro is 0.9924 for Codex, 0.9594 for Gemini-Pro, 0.9368 for Falcon and 0.9404 for Llama2.",
+            "The same trend holds across the other similarity metrics."
           ]
         },
         {
           "id": "K2.3",
-          "claim": "Robustness is lower for advanced topics such as multi-threading, regular expressions and data structures than for array and string tasks.",
+          "claim": "Robustness is lower on advanced topics such as multi-threading, regular expressions and data structures than on array and string tasks.",
           "role": "evidence",
           "support": [
-            "Figure 6 shows robustness scores that vary across six topics and are poorer on the advanced topics."
+            "Ro was computed on six topic subsets and varies across topics for every model, as plotted for RoBERTa and Euclidean."
           ],
-          "evidenceGap": "The claim rests on reading a figure and is described as expected; no statistical test or table of values for the topic comparison is given."
-        },
-        {
-          "id": "K2.4",
-          "claim": "The metrics are interpretable: changing about two to three words to their 2nd to 3rd nearest neighbours is enough to break a correct output.",
-          "role": "evidence",
-          "support": [
-            "Table 6 reports average n of about 2.5 to 2.9 and average k of about 2.1 to 2.3 at the first failure across the four LLMs and ten metrics."
-          ]
+          "evidenceGap": "No significance tests or per-topic effect sizes are reported, and the topic subsets are small, as few as 5 to 8 tasks in some topics."
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "The method is efficient enough for practical use.",
+      "claim": "The method is cheap enough for practical use.",
       "role": "reason",
       "children": [
         {
           "id": "K3.1",
-          "claim": "It needs far fewer LLM queries than adversarial robustness methods.",
+          "claim": "It needs very few LLM queries per test case.",
           "role": "evidence",
           "support": [
-            "The average number of LLM queries per test case is between about 13 and 17 for every LLM and metric."
-          ],
-          "evidenceGap": "No adversarial method is run or cited with query counts, so the comparison to them is asserted rather than measured."
+            "Average queries per test case range from 13.29 to 16.63 across models and metrics.",
+            "The state-of-the-art fuzzer BASFuzz needs 148 to 286 queries per adversarial example."
+          ]
         },
         {
           "id": "K3.2",
-          "claim": "Computation time and memory are affordable.",
+          "claim": "Compute time and memory are affordable even for the slowest distance metrics.",
           "role": "evidence",
           "support": [
-            "Distance calculation takes about 1 minute (BLEU, ChrF) to about 16 minutes (RoBERTa, Cosine, Euclidean) per test case.",
-            "Generating code, test data and running tests takes about 350 seconds, and memory use is under 7MB per test case."
-          ]
+            "Memory is under 7 MB per test case and distance calculation takes about 1 to 16 minutes per test case depending on metric.",
+            "Each code-generation and testing step takes about 350 seconds."
+          ],
+          "evidenceGap": "At about 14 queries of roughly 350 seconds each, one test case takes over an hour, and the paper itself calls large experiments time-consuming, so affordability is asserted rather than measured against a budget."
         }
       ]
     },
     {
       "id": "K4",
-      "claim": "The conclusions should generalise to other LLMs, programming languages and benchmarks.",
+      "claim": "LLMs start generating non-equivalent code after 2 to 3 words are replaced by their 2nd to 3rd nearest neighbours.",
       "role": "reason",
-      "evidenceGap": "The authors state confidence but give no data: only Java tasks from one benchmark and four LLMs were tested, and they admit further experiments are needed."
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "At the first failure, the average paraphrase changes about 2 words and uses replacements ranked about 2.5 to 2.9 in the neighbourhood.",
+          "role": "evidence",
+          "support": [
+            "Averaged over metrics, k is 2.17 for Codex, 2.25 for Gemini-Pro, 2.12 for Llama2 and 2.04 for Falcon.",
+            "Averaged over metrics, n is 2.88 for Codex, 2.84 for Gemini-Pro, 2.52 for Llama2 and 2.52 for Falcon."
+          ],
+          "evidenceGap": "The GloVe neighbours used as replacements are not true synonyms, for example write to read, and character to protagonist, so failures may come from changed task meaning rather than brittleness."
+        },
+        {
+          "id": "K4.2",
+          "claim": "The code at a tipping point usually moves much further from the reference solution.",
+          "role": "evidence",
+          "support": [
+            "Average edit-distance differences between first-failure and last-success programs are positive and well above zero for AST, DFG and PDG distances on all LLMs.",
+            "The paper notes exceptions where the failing program is closer to the reference."
+          ]
+        }
+      ]
     }
   ],
   "notes": [
-    "Only the abstract and the sections up to the external threats to validity were read; the internal threats, related work, conclusion and appendix proofs were not.",
-    "Functional equivalence of generated programs is judged pragmatically from generated test data, so Fail is an approximation.",
-    "The four LLMs tested (Gemini Pro 1.0, Codex, Llama2-13B, Falcon) are older models, so the ranking may not describe current LLMs.",
-    "Results depend on the chosen distance metric and on the GloVe-based paraphrase generator, which the paper says defines the scenario."
+    "Failure is defined as code functionally different from the code generated for the original description, not as incorrect code, so a model consistently wrong on a task counts as robust on it.",
+    "Mutant validity and completeness are only validated informally, and the results depend on the chosen scenario, GloVe neighbourhood and similarity metric.",
+    "All experiments use Java tasks and four LLMs, yet the paper says the conclusions should generalise to all languages and scenarios.",
+    "The paper is internally inconsistent in places: the conclusion says 3rd to 4th closest words while Observation 10 says 2nd to 3rd, Table 8 labels times as ms though the text implies seconds, and Table 10 RoBERTa mean differences, such as Gemini-Pro versus Llama2 at about -0.071, do not match the gaps implied by Table 4, about -0.158."
   ]
 }

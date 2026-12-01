@@ -3,207 +3,183 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.11469, RealEmbedBench: a benchmark of 5,142 samples evaluating six LLMs on application-layer embedded software tasks."
+    "ref": "arXiv:2611.11469",
+    "excerpt": "Full paper text: RealEmbedBench, a benchmark of 5,142 samples for LLMs on embedded application-layer tasks."
   },
   "scqa": {
-    "situation": "LLMs code well in general, and embedded software matters in automotive, industrial control and IoT.",
-    "complication": "Existing embedded benchmarks target hardware-in-the-loop and low-level driver work, so application-layer development is unmeasured.",
+    "situation": "LLMs code well on general benchmarks, and embedded software matters in automotive, industrial control and IoT.",
+    "complication": "Existing embedded benchmarks target hardware-in-the-loop and driver work, leaving application-layer tasks untested.",
     "question": "How do LLMs perform on application-layer embedded tasks, and what should developers and model trainers do about it?",
-    "answer": "RealEmbedBench fills the missing application-layer gap in embedded LLM evaluation, and its results tell developers to supply local code context and weigh translation direction, and tell model trainers to add real state-machine implementation data."
+    "answer": "RealEmbedBench shows that LLM performance on embedded application-layer tasks hinges on project context, on turning state-machine designs into code, and on translation direction, so developers should supply rich project context (especially the local code window) and pick models per translation direction, while trainers should add real state-machine implementation data."
   },
-  "governingThought": "RealEmbedBench fills the missing application-layer gap in embedded LLM evaluation, and its results tell developers to supply local code context and weigh translation direction, and tell model trainers to add real state-machine implementation data.",
+  "governingThought": "RealEmbedBench shows that LLM performance on embedded application-layer tasks hinges on project context, on turning state-machine designs into code, and on translation direction, so developers should supply rich project context (especially the local code window) and pick models per translation direction, while trainers should add real state-machine implementation data.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Existing benchmarks leave application-layer embedded development unmeasured, and the three chosen tasks come from real developer needs.",
+      "claim": "Existing benchmarks leave application-layer embedded software untested, and RealEmbedBench targets tasks grounded in developer evidence.",
       "role": "reason",
       "children": [
         {
           "id": "K1.1",
-          "claim": "Prior embedded benchmarks target hardware-in-the-loop or low-level driver work, and general benchmarks ignore embedded constraints.",
+          "claim": "Prior embedded benchmarks cover hardware-in-the-loop or low-level driver work, not application-layer software.",
           "role": "evidence",
           "support": [
             "EmbedAgent evaluates hardware-in-the-loop tasks on the Wokwi platform.",
             "Englhardt et al. study low-level driver development with physical validation.",
-            "Table III marks none of the seven compared benchmarks as covering embedded focus, context, cross-OS translation and state machines together."
-          ],
-          "evidenceGap": "The comparison covers seven benchmarks on columns that match this paper's own tasks, and the paper reports no systematic survey backing the claim that nothing else covers the application layer."
+            "Table III marks no compared benchmark as covering cross-OS translation or state machine comprehension."
+          ]
         },
         {
           "id": "K1.2",
-          "claim": "Code generation and completion, state machine work, and cross-OS translation were the most frequent developer pain points.",
+          "claim": "Code generation and completion, state machine work, and cross-OS translation are the most common developer pain points.",
           "role": "evidence",
           "support": [
-            "Of 125 retained Stack Overflow and Reddit posts, 33 (26.4%), 28 (22.4%) and 23 (18.4%) fell into these three categories.",
-            "In interviews with 12 developers, 10 called state machine work core, 9 wanted context-aware generation, and 8 called cross-OS translation recurring."
+            "Of 125 retained posts, these categories made up 26.4%, 22.4% and 18.4%.",
+            "Of 12 interviewed developers, 10 named state machines, 9 context-aware generation and 8 cross-OS translation as frequent work."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The benchmark is built from real open-source projects with manual review.",
+          "role": "evidence",
+          "support": [
+            "It draws on 15 actively maintained open-source projects and holds 5,142 samples.",
+            "Reviewers corrected over 320 missing context items, removed over 130 boilerplate functions, and corrected or removed over 30 questionable translation pairs."
           ]
         }
       ]
     },
     {
       "id": "K2",
-      "claim": "The benchmark is built from real projects with manual quality control.",
+      "claim": "Project context, especially the local code window, drives code generation quality.",
       "role": "reason",
       "children": [
         {
           "id": "K2.1",
-          "claim": "The samples come from popular, actively maintained open-source projects with length-stratified sampling.",
+          "claim": "Removing all context causes the largest performance drop for all six models.",
           "role": "evidence",
           "support": [
-            "15 projects across 10 subdomains were ranked by stars and forks and filtered by recent updates.",
-            "Functions were sampled in five LOC intervals with target ratios of 20%, 30%, 30%, 15% and 5%.",
-            "The benchmark totals 5,142 samples: 1,426 generation, 3,026 completion, 80 state machine and 610 cross-OS pairs."
-          ]
+            "gemini-3.1-pro falls from 0.7076 to 0.4149, deepseek-v3.2 from 0.5388 to 0.3260, and gpt-5.2 from 0.5095 to 0.2466."
+          ],
+          "evidenceGap": "For starcoder, NoCtx scores 0.3676 against 0.3823 with full context, and its CodeWinEsc score of 0.3082 is lower than NoCtx, so the claim does not hold for all six models."
         },
         {
           "id": "K2.2",
-          "claim": "Manual review makes the LLM-generated artifacts and aligned pairs correct.",
+          "claim": "Removing the local code window causes the largest and most consistent drop among single-context removals.",
           "role": "evidence",
           "support": [
-            "Two reviewers corrected more than 320 missing context items and removed more than 130 trivial functions.",
-            "Two reviewers checked more than 650 aligned function pairs and corrected or removed more than 30.",
-            "Consistency across the three state machine modalities exceeded 98% after revision."
-          ],
-          "evidenceGap": "The paper reports no inter-reviewer agreement and does not say how the 98% was measured. DeepSeek-v3.2 wrote the descriptions, PlantUML models, requirements and test inputs, and each cross-OS pair has only about three test cases."
+            "Table X shows CodeWinEsc relative decreases of 13.8% to 16.9% across models, e.g. gemini-3.1-pro from 0.7076 to 0.5929.",
+            "Removing call dependencies, global data or type definitions lowers scores by smaller margins, e.g. gemini-3.1-pro scores 0.6712, 0.6739 and 0.6857."
+          ]
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "Project context, above all the local code window, drives code generation performance.",
+      "claim": "Models can model state machines but fail to turn those models into faithful code.",
       "role": "reason",
       "children": [
         {
           "id": "K3.1",
-          "claim": "Removing all context lowers every model's score, sharply for most models.",
+          "claim": "Models produce valid and fairly complete PlantUML state machines from requirements.",
           "role": "evidence",
           "support": [
-            "gemini-3.1-pro falls from 0.7076 to 0.4149 with no context.",
-            "deepseek-v3.2 falls from 0.5388 to 0.3260 and gpt-5.2 from 0.5095 to 0.2466.",
-            "starcoder falls only from 0.3823 to 0.3676."
+            "Five general models reach PlantUML compilation rates of 0.9523 to 0.9601.",
+            "Their node coverage ranges from 0.7183 to 0.7598."
           ]
         },
         {
           "id": "K3.2",
-          "claim": "The local code window is the most important single context type.",
+          "claim": "Code generated from PlantUML or requirements is much weaker than the modeling results.",
           "role": "evidence",
           "support": [
-            "Removing the local code window gave the largest single-type drop for all six models.",
-            "gemini-3.1-pro falls from 0.7076 to 0.5929, deepseek-v3.2 from 0.5388 to 0.4642 and gpt-5.2 from 0.5095 to 0.4235."
-          ]
+            "PlantUML-to-code scores range from 0.3750 to 0.4177 and requirement-to-code from 0.3706 to 0.4379 for the five general models."
+          ],
+          "evidenceGap": "The comparison sets coverage and compile rates against CodeBLEU, which are different metrics, so the gap between modeling and coding is not like-for-like."
         },
         {
           "id": "K3.3",
-          "claim": "Call dependencies matter next, while imports, global data and type definitions have smaller effects.",
+          "claim": "Implementation failures follow four recurring patterns.",
           "role": "evidence",
           "support": [
-            "For gemini-3.1-pro, removing call dependencies gives 0.6712, global data 0.6739, type definitions 0.6857 and imports 0.6907."
+            "In 50 incorrect cases, API usage mismatch appeared in 38%, misplaced condition evaluation in 32%, transition logic simplification in 22%, and state structure over-complication in 14%."
           ]
-        },
-        {
-          "id": "K3.4",
-          "claim": "The local window matters because embedded code follows strict conventions and file-level patterns.",
-          "role": "rebuttal",
-          "support": [
-            "Figure 13 shows one generated example that stays locally plausible but departs from the surrounding pattern."
-          ],
-          "evidenceGap": "The paper offers this as a likely reason and shows one illustrative case. No experiment tests the mechanism."
         }
       ]
     },
     {
       "id": "K4",
-      "claim": "Models handle state machine modeling reasonably but fall short when turning models into executable code.",
+      "claim": "Cross-OS translation performance depends strongly on the translation direction.",
       "role": "reason",
       "children": [
         {
           "id": "K4.1",
-          "claim": "Models produce valid and fairly complete PlantUML state machines from requirements.",
+          "claim": "The best model changes from one source-target pair to the next.",
           "role": "evidence",
           "support": [
-            "Compilation rates for the five general models range from 0.9523 to 0.9601.",
-            "Node coverage for those models ranges from 0.7183 to 0.7598 and edge coverage from 0.5601 to 0.6914."
-          ],
-          "evidenceGap": "Coverage of 0.56 to 0.76 is called reasonable without a baseline. The reference PlantUML was itself derived from code by DeepSeek-v3.2."
+            "gemini-3.1-pro leads on RT-Thread to FreeRTOS (0.788), FreeRTOS to RT-Thread (0.786) and Zephyr to RT-Thread (0.917).",
+            "glm-4.7 leads on NuttX to RT-Thread (1.000) and Unix to RT-Thread (0.903), and deepseek-v3.2 on FreeRTOS to Zephyr (0.824)."
+          ]
         },
         {
           "id": "K4.2",
-          "claim": "Models score much lower on PlantUML-to-code and requirement-to-code tasks.",
+          "claim": "Opposite directions behave very differently, and Harmony to RT-Thread is the hardest direction.",
           "role": "evidence",
           "support": [
-            "PlantUML-to-code scores for the five general models range from 0.3750 to 0.4177.",
-            "Requirement-to-code scores for those models range from 0.3706 to 0.4379."
+            "RT-Thread to Harmony reaches 1.000 for all six models.",
+            "Harmony to RT-Thread scores 0.000 for five models, 1.000 for glm-4.7, and averages 0.1667."
           ],
-          "evidenceGap": "These are CodeBLEU similarity scores on 80 samples and are set against coverage metrics on a different scale. The generated code is never executed, so the two groups are not directly comparable."
+          "evidenceGap": "Table VI lists a single task for Harmony to RT-Thread and for RT-Thread to Harmony, so each of these pass rates rests on one sample."
         },
         {
           "id": "K4.3",
-          "claim": "Implementation failures come from recurring patterns such as API mismatch and misplaced condition checks.",
+          "claim": "glm-4.7 may succeed on Harmony to RT-Thread because of more exposure to HarmonyOS training data.",
+          "role": "evidence",
+          "evidenceGap": "The paper offers this as a possibility and presents no training-data evidence or ablation."
+        },
+        {
+          "id": "K4.4",
+          "claim": "Failures come from incomplete preservation of target-side semantics.",
           "role": "evidence",
           "support": [
-            "Among 50 incorrect cases, API usage mismatch appears in 38%, misplaced condition evaluation in 32%, transition logic simplification in 22% and state structure over-complication in 14%.",
-            "The paper traces the 38% API case to a call to an invented is_wifi_enabled() in place of direct access to the wifi_enabled member."
+            "In 300 unsuccessful cases, omitting available target functions appeared in 19.21%, misusing target functions in 11.70%, and mistranslating return values in 7.80%."
           ]
         }
       ]
     },
     {
       "id": "K5",
-      "claim": "Cross-OS translation performance depends strongly on the source and target OS pair.",
+      "claim": "No single model leads every task, so model choice should follow the task.",
       "role": "reason",
       "children": [
         {
           "id": "K5.1",
-          "claim": "Opposite directions of the same OS pair differ sharply, and the best model changes by direction.",
+          "claim": "gemini-3.1-pro leads code generation, code completion and three state machine metrics.",
           "role": "evidence",
           "support": [
-            "RT-Thread to Harmony reaches 1.000 for all models, while Harmony to RT-Thread scores 0.000 for most models.",
-            "gemini-3.1-pro is best on RT-Thread to FreeRTOS (0.788), glm-4.7 on NuttX to RT-Thread (1.000), and deepseek-v3.2 on FreeRTOS to Zephyr (0.824)."
-          ],
-          "evidenceGap": "Table VI lists only one task between RT-Thread and Harmony, and 0 to 4 tasks for several other Harmony pairs. Scores of 0.000 and 1.000 there rest on one or a few samples."
+            "It scores 0.7076 on generation and 0.6915 on completion.",
+            "It leads PlantUML compilation (0.9601), PlantUML-to-code (0.4177) and requirement-to-code (0.4379)."
+          ]
         },
         {
           "id": "K5.2",
-          "claim": "Harmony to RT-Thread is the hardest direction overall.",
+          "claim": "Other models lead translation and PlantUML node coverage.",
           "role": "evidence",
           "support": [
-            "Five of six models score 0.000 and only glm-4.7 scores 1.000, an average pass rate of 0.1667."
-          ],
-          "evidenceGap": "The average comes from the same single-task cell, so one sample drives the headline figure."
-        },
-        {
-          "id": "K5.3",
-          "claim": "No model wins every direction, and glm-4.7 has the best average.",
-          "role": "evidence",
-          "support": [
-            "glm-4.7 averages 0.7833, ahead of deepseek-v3.2 at 0.7529 and gemini-3.1-pro at 0.7481."
+            "glm-4.7 has the best average translation score at 0.7833, ahead of deepseek-v3.2 (0.7529) and gemini-3.1-pro (0.7481).",
+            "deepseek-v3.2 leads PlantUML node coverage at 0.7598."
           ]
-        },
-        {
-          "id": "K5.4",
-          "claim": "Translation failures follow recurring patterns of lost target-OS semantics.",
-          "role": "evidence",
-          "support": [
-            "Among 300 unsuccessful translations, omitting available functions accounts for 19.21%, misusing target functions 11.70% and mistranslating return values 7.80%.",
-            "In the Linux-to-Zephyr example, the model built a futex-based lock instead of calling k_sem_take(m, K_FOREVER)."
-          ]
-        },
-        {
-          "id": "K5.5",
-          "claim": "glm-4.7 may do well on Harmony to RT-Thread because of more HarmonyOS training data.",
-          "role": "rebuttal",
-          "evidenceGap": "The paper gives this as a possibility and cites no data on any model's training corpus."
         }
       ]
     }
   ],
   "notes": [
-    "The text says code generation scores range from 0.4823 to 0.7076, but the lowest value in Table VIII is 0.3823.",
-    "The text says all six models drop most with no context and that the local-window drop is 13.8% to 16.9%. For starcoder, removing the local window (0.3823 to 0.3082, about 19%) hurts more than removing all context (0.3676).",
-    "The Table XII patterns cover about 38.7% of the 300 failures, and the implications section names different patterns, such as parameter interpretation and implicit constraints.",
-    "The recommendation that trainers add real state machine implementation data is not tested by any experiment in the paper.",
-    "DeepSeek-v3.2 generated benchmark artifacts and is also an evaluated model, and the paper does not examine possible favoritism."
+    "The paper gives the CodeGen score range as 0.4823 to 0.7076, but Table VIII has a minimum of 0.3823.",
+    "starcoder's CodeWinEsc drop is about 19.4%, outside the stated 13.8% to 16.9% range.",
+    "DeepSeek-v3.2 generated the function descriptions, PlantUML models, requirements and test inputs, and is also an evaluated model, so self-preference is possible.",
+    "The state machine error percentages sum to 106%, so cases carry multiple labels; the three cross-OS patterns explain only 38.71% of the 300 analyzed failures.",
+    "The state machine set has only 80 samples, and many translation directions in Table VI have fewer than 5 tasks.",
+    "The source gives no error analysis by model and no human baseline for any task."
   ]
 }

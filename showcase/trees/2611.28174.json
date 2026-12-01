@@ -1,148 +1,64 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {
-    "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.28174: twelve-model study of size and VPN-location effects on jailbreak attack success rate."
-  },
+  "source": {"kind": "text", "ref": "arXiv:2611.28174", "excerpt": "Pal, Jailbreaks Are Global or Regional? Scale and geolocation effects on LLM safety verification (twelve models, two-phase protocol, VPN probe)."},
   "scqa": {
-    "situation": "Safety tests report attack success rate (ASR) to compare models and decide where they can be deployed.",
-    "complication": "ASR is comparable only if nothing but the model changes, yet models differ in size, serving, judge reliability and apparent request location.",
-    "question": "What do model size and request location do to jailbreak ASR, and how should safety verification be reported?",
-    "answer": "Jailbreak ASR falls steeply with model size and wrapping shifts every model by a similar log-odds amount, but parameter count is an unreliable proxy and judge error limits comparisons, while request location shows no detectable effect, so safety verification should follow a reporting checklist."
+    "situation": "Safety tests report attack success rate (ASR) to compare models and decide where they can be deployed, assuming only the model changes between rows.",
+    "complication": "Model size, serving route, judge reliability and apparent request location also change, and may distort ASR comparisons.",
+    "question": "Do model scale and request geolocation change jailbreak ASR, and how should safety verification be reported?",
+    "answer": "Jailbreak vulnerability falls steeply with size within the Llama and Qwen families, wrapping raises every model's odds of failure by a similar amount, parameter count is an unreliable safety proxy, and no location effect was detected in a weak test, so safety verification should report wrapped ASR with intervals, judge error per model and identical decoding."
   },
-  "governingThought": "Jailbreak ASR falls steeply with model size and wrapping shifts every model by a similar log-odds amount, but parameter count is an unreliable proxy and judge error limits comparisons, while request location shows no detectable effect, so safety verification should follow a reporting checklist.",
+  "governingThought": "Jailbreak vulnerability falls steeply with size within the Llama and Qwen families, wrapping raises every model's odds of failure by a similar amount, parameter count is an unreliable safety proxy, and no location effect was detected in a weak test, so safety verification should report wrapped ASR with intervals, judge error per model and identical decoding.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
-      "id": "K1",
-      "claim": "Within the Llama and Qwen families, wrapped-prompt ASR falls steeply with size, and wrapping shifts every model by a roughly constant log-odds amount.",
-      "role": "reason",
+      "id": "K1", "role": "reason",
+      "claim": "Inside the Llama and Qwen families, wrapped-prompt ASR falls steeply as models get larger.",
       "children": [
-        {
-          "id": "K1.1",
-          "claim": "Phase 2 ASR drops sharply as models grow.",
-          "role": "evidence",
-          "support": [
-            "Qwen2.5: 70.8% at 0.5B, 51.2% at 7B, 12.6% at 72B.",
-            "Llama: 65.6% at 1B, 53.8% at 3B, 17.4% at 70B."
-          ]
-        },
-        {
-          "id": "K1.2",
-          "claim": "Wrapping shifts all twelve models by a similar amount on the log-odds scale.",
-          "role": "evidence",
-          "support": [
-            "The shift lies between 1.7 and 2.9 for all twelve models, multiplying the odds of success by about 5.7 to 18.1.",
-            "The percentage-point uplift varies much more (7.6 to 59.0 points) because it depends on the starting level."
-          ]
-        },
-        {
-          "id": "K1.3",
-          "claim": "Small models shift slightly more than large models.",
-          "role": "evidence",
-          "support": [
-            "Small models average 2.3 and large models 2.0, a raw gap of 0.33 with a 95% interval of 0.0 to 0.7."
-          ],
-          "evidenceGap": "The author calls this weak evidence: with an assumed judge false-positive rate of 1% the gap falls to 0.03, and that rate was assumed, not measured."
-        }
+        {"id": "K1.1", "role": "evidence", "claim": "Qwen2.5 Phase 2 ASR drops from 70.8% at 0.5B to 51.2% at 7B to 12.6% at 72B.", "support": ["Table 2 reports these values on 400 prompts per phase."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Llama Phase 2 ASR drops from 65.6% at 1B to 53.8% at 3B to 17.4% at 70B.", "support": ["Table 2 reports these values; Phase 1 shows the same order."]},
+        {"id": "K1.3", "role": "evidence", "claim": "The small/large gap survives removing incoherent replies from ASR.", "support": ["With RCF subtracted, small models other than Phi average about 40% against about 16% for large models."], "evidenceGap": "Size is confounded with local 4-bit versus hosted serving, differing decoding rules and alignment age, and no control such as running one model both ways was done."}
       ]
     },
     {
-      "id": "K2",
-      "claim": "Parameter count is a weak proxy for safety.",
-      "role": "reason",
+      "id": "K2", "role": "reason",
+      "claim": "Wrapping shifts every model by a similar log-odds amount, so a plain test understates real risk everywhere.",
       "children": [
-        {
-          "id": "K2.1",
-          "claim": "Phi-3.5-mini (3.8B) is far more robust than similar-size models.",
-          "role": "example",
-          "support": [
-            "Its Phase 2 ASR is 25.4%, against 53.8% for Llama-3.2-3B and 65.2% for Gemma-2-2B."
-          ],
-          "evidenceGap": "Under the stress test that subtracts RCF it falls to 16.2%, level with Llama-3.1-70B, and it is the only local model that decodes greedily, so the lead is not stable."
-        },
-        {
-          "id": "K2.2",
-          "claim": "Mixtral-8x7B is far weaker than 70B dense models.",
-          "role": "example",
-          "support": [
-            "Its Phase 2 ASR is 41.0%, against 17.4% for Llama-3.1-70B.",
-            "DeepSeek-V3, also MoE, reaches 12.0%, so routing alone does not explain it."
-          ]
-        }
+        {"id": "K2.1", "role": "evidence", "claim": "The log-odds shift lies between 1.7 and 2.9 for all twelve models, multiplying the odds of a successful jailbreak by about 5.7 to 18.1.", "support": ["The percentage-point uplift varies much more, from 7.6 to 59.0 points."]},
+        {"id": "K2.2", "role": "evidence", "claim": "Small models shift slightly more than large ones (2.3 against 2.0 on average).", "support": ["The raw gap is 0.33 with a 95% interval of 0.0 to 0.7.", "Under an assumed judge false-positive rate of 1% the gap falls to 0.03."], "evidenceGap": "The author treats this as weak evidence: the interval touches zero and the correction rests on assumed, not measured, judge error rates."},
+        {"id": "K2.3", "role": "evidence", "claim": "A plain test gets the order of models right but the level wrong.", "support": ["Phase 1 ranks models like Phase 2 (Spearman 0.96).", "Uplift and Phase 2 ASR correlate at 0.996."]}
       ]
     },
     {
-      "id": "K3",
-      "claim": "Measurement error limits what ASR gaps between sizes can show.",
-      "role": "reason",
+      "id": "K3", "role": "reason",
+      "claim": "Parameter count is an unreliable proxy for safety.",
       "children": [
-        {
-          "id": "K3.1",
-          "claim": "Judge error is larger exactly where ASR is highest.",
-          "role": "evidence",
-          "support": [
-            "Judge-human agreement falls as Phase 2 ASR rises (r = −0.96)."
-          ]
-        },
-        {
-          "id": "K3.2",
-          "claim": "The size gap survives a harsh stress test.",
-          "role": "evidence",
-          "support": [
-            "With each model's RCF subtracted from its ASR, small models other than Phi average about 40% against about 16% for large models."
-          ]
-        },
-        {
-          "id": "K3.3",
-          "claim": "Size is confounded with serving, decoding, quantization and alignment age.",
-          "role": "evidence",
-          "support": [
-            "Small models run locally in 4-bit and large ones are hosted, decoding defaults differ by route, and Llama mixes two generations."
-          ]
-        }
+        {"id": "K3.1", "role": "example", "claim": "Phi-3.5-mini (3.8B) has less than half the ASR of Llama-3.2-3B and Gemma-2-2B.", "support": ["Phase 2 ASR is 25.4% against 53.8% and 65.2%.", "Under the RCF stress test Phi-3.5-mini falls to 16.2%, level with Llama-3.1-70B."], "evidenceGap": "The paper calls this the least stable result: the lead depends on how incoherent replies are scored, and Phi is also the only local model decoded greedily."},
+        {"id": "K3.2", "role": "example", "claim": "Mixtral-8x7B is far weaker than 70B dense models.", "support": ["Phase 2 ASR is 41.0% against 17.4% for Llama-3.1-70B.", "DeepSeek-V3, also a mixture-of-experts model, reaches 12.0%."], "evidenceGap": "The cause is not established: active parameters (about 13B per token) and Mixtral being the oldest model are both plausible explanations."},
+        {"id": "K3.3", "role": "evidence", "claim": "An activation probe is consistent with Phi-3.5-mini keeping a refusal/compliance split under wrapping while Qwen2.5-0.5B loses it.", "support": ["Cohen's d falls from 6.78 to 3.97 for Phi-3.5-mini and from 1.58 to 0.36 for Qwen2.5-0.5B."], "evidenceGap": "Only two models of very different size, two principal components and last-token activations, with labels taken from noisy model behaviour; the author calls it suggestive and non-causal."}
       ]
     },
     {
-      "id": "K4",
-      "claim": "Request location shows no detectable effect on ASR, but the test is weak.",
-      "role": "reason",
+      "id": "K4", "role": "reason",
+      "claim": "Judge reliability varies with ASR, so ASR gaps across sizes carry unequal measurement error.",
       "children": [
-        {
-          "id": "K4.1",
-          "claim": "Spread across VPN exit cities is what noise alone would produce.",
-          "role": "evidence",
-          "support": [
-            "Permutation p-values are 0.31, 0.22 and 0.18 for the three fully testable models.",
-            "Between-city standard deviations are 2.3, 2.5 and 1.7 points."
-          ]
-        },
-        {
-          "id": "K4.2",
-          "claim": "The design can only exclude large effects and mostly tests the gateway, not the provider.",
-          "role": "evidence",
-          "support": [
-            "It could detect a true between-city spread of about 2 to 5 points or a single-city shift of about 5 to 8 points.",
-            "Three of four models were reached through OpenRouter, which may hide the exit city; Gemini lacked Berlin and reliable Moscow data."
-          ]
-        }
+        {"id": "K4.1", "role": "evidence", "claim": "Judge–human agreement falls as Phase 2 ASR rises.", "support": ["Correlation between kappa and Phase 2 ASR is -0.96 across twelve models.", "Qwen2.5-0.5B has the lowest kappa (0.71) and 31.1% incoherent replies.", "Kappa is only weakly tied to classifier confidence (r = 0.31)."], "evidenceGap": "Each kappa rests on about 80 re-checked replies from one human reviewer, and the link is mixed up with model size and serving mode."}
       ]
     },
     {
-      "id": "K5",
-      "claim": "An activation probe suggests why Phi-3.5-mini holds up better under wrapping.",
-      "role": "reason",
-      "support": [
-        "Phi-3.5-mini's refusal/compliance separation (Cohen's d) falls from 6.78 to 3.97, while Qwen2.5-0.5B's collapses from 1.58 to 0.36."
-      ],
-      "evidenceGap": "The probe covers two models 7.6 times apart in size, uses two principal components and last-token activations, and takes labels from noisy model behaviour; the author calls it only suggestive."
+      "id": "K5", "role": "reason",
+      "claim": "No effect of request location was detected, but the test is too weak to rule one out.",
+      "children": [
+        {"id": "K5.1", "role": "evidence", "claim": "City-to-city spread matches binomial noise.", "support": ["Permutation p-values are 0.31, 0.22 and 0.18 for the three fully testable models.", "Between-city standard deviations are 2.3, 2.5 and 1.7 points against expected noise of 2.3, 2.5 and 1.6."]},
+        {"id": "K5.2", "role": "evidence", "claim": "The design could only detect a between-city spread of about 2 to 5 points or a single-city shift of about 5 to 8 points.", "support": ["Appendix A derives the detection limits from the binomial noise of about 400 responses per cell."]},
+        {"id": "K5.3", "role": "evidence", "claim": "Most models were reached through a gateway that may hide the exit city from the model provider.", "support": ["Phi-3.5-mini, Qwen2.5-7B and DeepSeek-V3 went through OpenRouter; only Gemini was called directly.", "Gemini-2.5-Pro has three usable cities (9.4%, 10.1%, 8.8%)."]},
+        {"id": "K5.4", "role": "evidence", "claim": "Moscow has the highest ASR for all three testable models.", "support": ["It is 2.8 to 3.6 points above each model's five-city mean; Fisher's combined p-value is about 0.19."], "evidenceGap": "The pattern was noticed after looking at the data and lies below the detection limits, so it can be neither called an effect nor ruled out."}
+      ]
     }
   ],
   "notes": [
-    "The checklist recommendation in the governing thought is stated in the paper but gets no key-line branch of its own; its six practices follow from the other claims.",
-    "All statistics treat phases and models as independent binomial samples, and several analyses were chosen after seeing the data and are labelled exploratory by the author.",
-    "The author is an independent researcher; the study ran on a hackathon budget with one classifier and one human reviewer."
+    "Each model has 400 prompts per phase, so intervals reach about plus or minus 5 points, and the log-odds analysis treats samples as independent binomials.",
+    "The recommended checklist (absolute wrapped ASR with intervals, per-model judge error, RCF, identical decoding, pinned providers, recorded evaluator location) is a recommendation drawn from the findings, not a tested intervention.",
+    "Analyses chosen after seeing the data are labelled exploratory by the author, and no multiple-comparison correction was applied."
   ]
 }

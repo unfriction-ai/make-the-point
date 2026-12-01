@@ -1,148 +1,69 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {
-    "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.39113: empirical study of MCP bug fixes, the MCP-RepairBench benchmark, and an MCP-aware repair agent evaluation."
-  },
+  "source": {"kind": "text", "excerpt": "arXiv 2611.39113, Repairing Model Context Protocol Software: Fix Patterns, Benchmark, and Agent Evaluation (full paper inlined)"},
   "scqa": {
-    "situation": "MCP servers connect language models to external tools, and prior work has shown where they fail.",
-    "complication": "Little is known about how developers repair MCP servers or how well automated systems can do it.",
-    "question": "How are MCP bugs repaired, and how well can an automated agent repair them?",
-    "answer": "MCP repairs follow recurring patterns at integration boundaries, and a behavior-validated benchmark shows an MCP-aware agent resolves 41 of 60 real tasks while configuration, packaging and cross-file repairs remain hard."
+    "situation": "MCP servers connect language models to external tools, and prior work has mapped where they fail.",
+    "complication": "Little is known about how developers repair MCP faults or how well automated systems can repair them.",
+    "question": "How are MCP bugs repaired, and how far can an automated agent get on real repair tasks?",
+    "answer": "MCP repairs concentrate at a few integration boundaries, and on a new behavioral benchmark an MCP-aware agent with evaluator feedback resolves far more real tasks than a generic baseline, though configuration, packaging, exact-response and cross-file repairs remain hard."
   },
-  "governingThought": "MCP repairs follow recurring patterns at integration boundaries, and a behavior-validated benchmark shows an MCP-aware agent resolves 41 of 60 real tasks while configuration, packaging and cross-file repairs remain hard.",
+  "governingThought": "MCP repairs concentrate at a few integration boundaries, and on a new behavioral benchmark an MCP-aware agent with evaluator feedback resolves far more real tasks than a generic baseline, though configuration, packaging, exact-response and cross-file repairs remain hard.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
-      "id": "K1",
-      "claim": "Developer fixes for MCP bugs form recurring groups concentrated at a few integration boundaries.",
-      "role": "reason",
+      "id": "K1", "role": "reason",
+      "claim": "Developer repairs of MCP bugs cluster at a few integration boundaries and are mostly small.",
       "children": [
-        {
-          "id": "K1.1",
-          "claim": "197 localizable repairs fall into 10 repair groups and 60 action patterns.",
-          "role": "evidence",
-          "support": [
-            "The taxonomy came from independent open coding and affinity diagramming of 221 fix-bearing issues, of which 197 could be localized to one repair operation."
-          ]
-        },
-        {
-          "id": "K1.2",
-          "claim": "Four groups account for most repairs.",
-          "role": "evidence",
-          "support": [
-            "Startup and Environment (22.3%), Tool Execution (16.2%), Tool Schema and Discovery (14.7%) and Documentation (14.2%) cover 133 of 197 coded repairs (67.5%)."
-          ]
-        },
-        {
-          "id": "K1.3",
-          "claim": "Most fixes are small, and patch structure differs across repair groups.",
-          "role": "evidence",
-          "support": [
-            "Fixes change a median of two files and 59 lines.",
-            "Repair groups differ significantly in all four structural metrics, but not in completion latency or merged-PR duration."
-          ]
-        },
-        {
-          "id": "K1.4",
-          "claim": "The repair groups reflect integration-boundary failures rather than only application logic.",
-          "role": "reason",
-          "support": [
-            "The authors read the largest groups as server setup, host configuration, and server-tool interactions, matching earlier fault locations."
-          ],
-          "evidenceGap": "This is the authors' interpretation of group labels, not a measured test, and the open-coding stage reports no intercoder-agreement coefficient."
-        }
+        {"id": "K1.1", "role": "evidence", "claim": "Four repair groups account for most coded repairs.",
+         "support": ["Startup and Environment, Tool Execution, Tool Schema and Discovery, and Documentation cover 133 of 197 coded repairs (67.5%).", "The 197 repairs form 10 repair groups and 60 action patterns; no single action dominates (most frequent: 15 repairs)."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Most fixes are localized, with a few very large outliers.",
+         "support": ["Across 221 fixes the medians are two files and 59 LOC.", "79 fixes change one file and 102 change at most 50 LOC, while one fix changes 121 files and nine exceed 3,000 LOC."]},
+        {"id": "K1.3", "role": "evidence", "claim": "Repair groups differ in patch structure but not in repair timing.",
+         "support": ["Kruskal–Wallis tests are significant for changed LOC, files, entropy and commits (p from 0.0014 to 0.0195).", "Completion latency (p = 0.4379) and merged-PR duration (p = 0.5515) do not differ significantly across groups."]}
       ]
     },
     {
-      "id": "K2",
-      "claim": "MCP-RepairBench provides a reproducible, behavior-based way to evaluate automated MCP repair.",
-      "role": "reason",
+      "id": "K2", "role": "reason",
+      "claim": "MCP-RepairBench offers reproducible, behavior-based evaluation of real MCP repairs.",
       "children": [
-        {
-          "id": "K2.1",
-          "claim": "The benchmark consists of 60 real repair tasks from 25 repositories with pinned buggy and fixed revisions.",
-          "role": "evidence",
-          "support": [
-            "It was built from a separate corpus of bug reports, so Phase I issues are not reused as tasks.",
-            "It has 48 runtime-behavior evaluators and 12 configuration/package evaluators."
-          ]
-        },
-        {
-          "id": "K2.2",
-          "claim": "Tasks went through staged review to keep inputs fair and evaluators valid.",
-          "role": "evidence",
-          "support": [
-            "Task descriptions were checked for sufficiency and solution leakage, and 19 were revised.",
-            "Candidate cases were reviewed for fix, contract, evaluator, preservation and license validity, and 16 replacements were made along the way."
-          ]
-        },
-        {
-          "id": "K2.3",
-          "claim": "Evaluators separate buggy from fixed states repeatably and allow repairs that differ from the developer patch.",
-          "role": "evidence",
-          "support": [
-            "Five offline runs on buggy and fixed states of every task produced all 600 expected verdicts.",
-            "Preservation checks guard against deletion or hard-coding where applicable."
-          ]
-        }
+        {"id": "K2.1", "role": "evidence", "claim": "The benchmark draws real faults from a corpus separate from the taxonomy data.",
+         "support": ["It has 60 tasks from 25 repositories, selected from 220 verified issue–fix pairs mined from a new corpus.", "Phase I issue–fix pairs are not reused as evaluation tasks."]},
+        {"id": "K2.2", "role": "evidence", "claim": "Evaluators check required behavior and preservation rather than matching the developer patch.",
+         "support": ["48 tasks use runtime-behavior evaluators and 12 use configuration/package evaluators.", "Preservation checks guard against deletion, hard-coding and one-surface repairs, and repairs may differ from the developer diff."]},
+        {"id": "K2.3", "role": "evidence", "claim": "The released environments give repeatable verdicts.",
+         "support": ["Five offline executions of buggy and fixed states for every task gave all 600 expected verdicts."]}
       ]
     },
     {
-      "id": "K3",
-      "claim": "An MCP-aware repair agent with evaluator feedback resolves many tasks and outperforms a generic baseline.",
-      "role": "reason",
+      "id": "K3", "role": "reason",
+      "claim": "An MCP-aware agent with evaluator feedback resolves substantially more tasks than a generic baseline under matched limits.",
       "children": [
-        {
-          "id": "K3.1",
-          "claim": "The agent resolves 34 of 60 tasks on the first attempt and 41 of 60 within three attempts.",
-          "role": "evidence",
-          "support": [
-            "API cost was $4.25 at pass@1 and $8.94 at pass@3.",
-            "The second and third trajectories added five and two repairs, so returns diminish."
-          ]
-        },
-        {
-          "id": "K3.2",
-          "claim": "The agent beats a baseline using the same model and per-attempt resource limits.",
-          "role": "evidence",
-          "support": [
-            "The baseline resolved 18 tasks at pass@1 and 26 at pass@3.",
-            "The agent also had a lower cost per successful repair."
-          ],
-          "evidenceGap": "The agent and baseline differ in prompts, controllers, tools and feedback access, so the gain cannot be credited to MCP-specific tools alone."
-        },
-        {
-          "id": "K3.3",
-          "claim": "Success depends on the underlying model.",
-          "role": "evidence",
-          "support": [
-            "Results with GPT-4.1-mini differed from those with GPT-5.4-mini, so repair success is sensitive to the model."
-          ]
-        }
+        {"id": "K3.1", "role": "evidence", "claim": "The agent outperforms the baseline at pass@1 and pass@3.",
+         "support": ["34/60 versus 18/60 at pass@1, and 41/60 versus 26/60 at pass@3, using the same model and per-trajectory limits.", "Exact McNemar tests give p < 0.001 at both; every baseline pass@1 success is also an agent success."]},
+        {"id": "K3.2", "role": "evidence", "claim": "The agent costs less per successful repair despite higher total cost.",
+         "support": ["Pass@1 cost per repair is $0.125 versus $0.174; pass@3 is $0.218 versus $0.284.", "Total pass@3 cost is $8.943 versus $7.386."]},
+        {"id": "K3.3", "role": "evidence", "claim": "Evaluator feedback is part of many successes, and success depends on the model.",
+         "support": ["17 of 34 first-trajectory successes came after at least one failed evaluator query.", "With GPT-4.1-mini the agent resolves 15 at pass@1 and 24 at pass@3 versus 34 and 41 with GPT-5.4-mini."]}
       ]
     },
     {
-      "id": "K4",
-      "claim": "Hard cases remain, mostly where repair spans several artifacts or exact behavioral requirements.",
-      "role": "reason",
+      "id": "K4", "role": "reason",
+      "claim": "Configuration, packaging, exact-response and cross-file repairs remain hard for the agent.",
       "children": [
-        {
-          "id": "K4.1",
-          "claim": "Unresolved tasks recur around configuration, packaging, exact response requirements and cross-file coordination.",
-          "role": "evidence",
-          "support": [
-            "Most unsuccessful trajectories still produced a candidate patch.",
-            "Recurring failures involve overlooked configuration interfaces, incomplete error or output handling, removal of required behavior, and inconsistent changes across files."
-          ]
-        }
+        {"id": "K4.1", "role": "evidence", "claim": "Configuration/package tasks are resolved far less often than runtime-behavior tasks.",
+         "support": ["Pass@1: 2/12 configuration/package versus 32/48 runtime-behavior; pass@3: 5/12 versus 36/48."]},
+        {"id": "K4.2", "role": "evidence", "claim": "Failed trajectories usually edit code but miss part of the required behavior.",
+         "support": ["24 of 26 unresolved first trajectories produced a nonempty patch; 49 of 57 failed trajectories on the 19 unsolved tasks hit the 30-response limit.", "Four mechanisms recur: overlooked configuration interfaces, incomplete error/output handling, removing the symptom instead of repairing it, and inconsistent changes across files."]},
+        {"id": "K4.3", "role": "evidence", "claim": "The agent rarely uses its specialized probes.",
+         "support": ["inspect_mcp_project was used in 59 tasks; inspect_mcp_configuration and probe_mcp_stdio in three each; probe_mcp_http never."]}
       ]
     }
   ],
   "notes": [
-    "The agent and benchmark use one model family and a purposively selected, not random, set of 60 tasks, so the results may not generalize to all MCP bugs.",
-    "The repair taxonomy has no intercoder-agreement coefficient, which the authors list as a limitation."
+    "The agent-versus-baseline comparison covers whole systems that differ in prompts, tools, controller and evaluator feedback, so the paper does not attribute the gain to MCP-specific tools; no ablation is reported.",
+    "One author conducted both benchmark audit stages, so evaluator and task-description review is weaker than independent review.",
+    "Taxonomy frequencies describe the 197 localizable repairs, not all 221 fixes, and no intercoder agreement coefficient is reported.",
+    "Benchmark tasks were chosen for coverage rather than prevalence, so the composition (for example 24 Startup and Environment tasks) does not estimate real-world frequency."
   ]
 }

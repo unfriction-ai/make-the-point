@@ -1,29 +1,70 @@
 {
-"version":1,"mode":"analyze",
-"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.29242, Edit-Induced Dependency Mismatch in coding agents (main body read; appendices only skimmed)"},
-"scqa":{
-"situation":"Coding agents complete repository tasks by repeatedly reading, editing and testing, and are scored by original task evaluations.",
-"complication":"An edit can impose new obligations on unchanged consumer code, and agents may keep relying on stale dependency judgments, so gaps can survive in patches that pass.",
-"question":"Do passing task scores show that agent edits were fully propagated, and what should be measured and done instead?",
-"answer":"A passing task score does not show that an agent's edit was fully propagated to existing consumers, so task scores, terminal propagation states and recovery should be measured separately, and agents should re-derive dependency obligations after each edit."},
-"governingThought":"A passing task score does not show that an agent's edit was fully propagated to existing consumers, so task scores, terminal propagation states and recovery should be measured separately, and agents should re-derive dependency obligations after each edit.",
-"horizontalLogic":"inductive",
-"keyLine":[
-{"id":"K1","claim":"Edit-induced dependency mismatches are common in the audited DeepSWE runs, in passing and failing runs alike.","role":"reason","children":[
- {"id":"K1.1","claim":"Terminal mismatches appear in a sizeable share of the audited corpus.","role":"evidence","support":["473 of 2,879 runs (16.4%) carry a terminal diagnosis, 546 events across 37 tasks.","All retained terminal events have execution support."]},
- {"id":"K1.2","claim":"Terminal mismatches occur in originally passing runs as well as failing ones.","role":"evidence","support":["146 of 1,286 passing runs and 327 of 1,593 failing runs have a terminal diagnosis."]},
- {"id":"K1.3","claim":"Recovery within a run can coexist with a terminal omission.","role":"evidence","support":["83 of the 473 terminally diagnosed runs also recorded recovery events."]},
- {"id":"K1.4","claim":"The diagnoses hold up under independent review.","role":"evidence","support":["Three blinded reviewers agreed unanimously on the primary category for 97% of runs and on complete event tuples for 89%.","Two external experts confirmed 466 of the 473 diagnosed runs."]}
-]},
-{"id":"K2","claim":"Original task evaluations do not fully detect these mismatches.","role":"reason","children":[
- {"id":"K2.1","claim":"A Kysely patch passes every original check yet loses the new NULLS modifier in an existing transformer.","role":"example","support":["All 276 original checks pass for both the original and repaired patch.","Additional consumer-path checks go from 0/6 to 6/6 after copying the nulls field."]},
- {"id":"K2.2","claim":"Other successful patches show the same blind spot across benchmarks.","role":"example","support":["Execution replays on Sphinx 7440, SymPy 12419 and xarray 6461 from SWE-bench Verified found consumer defects in originally passing patches."],"evidenceGap":"Only three SWE-bench cases appear in the main text, chosen purposively for localizability and executability, so they show the gap exists but not how often."}
-]},
-{"id":"K3","claim":"Agents keep relying on outdated dependency judgments after an edit.","role":"reason","children":[
- {"id":"K3.1","claim":"In termenv the agent accepted a stale judgment again during later review.","role":"example","support":["After the edit it stated that preserveResets only affects Truncate, then later accepted that 'Only Truncate uses preserveResets. That's fine.' while ordinary rendering stayed unsynchronized."]},
- {"id":"K3.2","claim":"In Helm the agent noticed a gap but wrongly judged that a later stage would cover it.","role":"example","support":["The later merge stage could not recover array elements already discarded earlier, so the final state stayed unsynchronized."],"evidenceGap":"Single hand-picked trajectory; the paper presents no rate for how often retained judgments cause omissions."}
-]},
-{"id":"K4","claim":"Prompting the agent to re-derive dependency obligations after each edit reduces terminal omissions.","role":"reason","support":["Terminal-omission run share is 2.4% with explicit dependency review, versus 9.6% with general checking and 10.1% for the normal-continuation baseline."]}
-],
-"notes":["The intervention comparison uses archived normal-continuation runs as baseline, and the paper says it cannot separate the cognitive effect of trusting a prior judgment from model capacity or workflow constraints.","The paper states the shares describe a fixed corpus and do not estimate a broader mismatch rate; replay cases were selected for executability.","Only the main body was read in full; appendices (FeatureBench, Codex audit, intervention setup) were not reviewed, so their detail is not reflected."]
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.29242", "excerpt": "Edit-Induced Dependency Mismatch paper (main text and appendices)"},
+  "scqa": {
+    "situation": "Coding agents modify repositories through repeated read-edit-test cycles, and each edit can impose new obligations on unchanged consumer code.",
+    "complication": "Agents may keep relying on outdated dependency judgments, leaving consumer defects that original task evaluations may fail to detect.",
+    "question": "How should edit-induced dependency mismatches in coding agents be identified, reduced, and measured?",
+    "answer": "Edit-induced dependency mismatch is a real, execution-verifiable defect class that benchmark scores miss, and prompting agents to re-derive dependency obligations after each edit reduces it, so task scores, terminal omissions, and recovery should be measured separately."
+  },
+  "governingThought": "Edit-induced dependency mismatch is a real, execution-verifiable defect class that benchmark scores miss, and prompting agents to re-derive dependency obligations after each edit reduces it, so task scores, terminal omissions, and recovery should be measured separately.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Terminal omissions are common in the audited runs and coexist with recovery.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Human audit found terminal diagnoses in 473 of 2,879 DeepSWE runs, all with execution support.", "role": "evidence",
+         "support": ["16.4% of runs with all diagnoses; 10.1% with all events undisputed in scope.", "Diagnoses occur in both originally passing (146) and failing (327) runs.", "Two external experts confirmed 466 of 473 runs."],
+         "evidenceGap": "The labels rest on the authors' own audit, and 157 runs carry only scope-disputed events; the shares describe a fixed corpus from one model, not a population rate."},
+        {"id": "K1.2", "claim": "Recovery within a trajectory can coexist with terminal omissions in the same run.", "role": "evidence",
+         "support": ["83 runs have both a terminal diagnosis and recovery events; 370 runs contain recovery events."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Original task evaluations do not fully detect these mismatches.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Patches that pass all original tests still lose semantics along existing consumer paths.", "role": "evidence",
+         "support": ["Kysely: both original and repaired patch pass all 276 original checks, while consumer-path checks go from 0/6 to 6/6.", "SWE-bench Verified replays of Sphinx 7440, SymPy 12419 and xarray 6461 show the same pattern."],
+         "evidenceGap": "Replay cases were purposively selected for localizability and executability, so they show existence, not frequency."},
+        {"id": "K2.2", "claim": "Synchronizing the diagnosed consumers restores target behavior while listed controls keep passing.", "role": "evidence",
+         "support": ["Five fixed DeepSWE patches: targets go from 0/N to N/N with controls preserved and no new failures in original-test reruns.", "Expr repair also changed string output for environment-supplied errors (18/22 compatibility checks preserved)."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Retained dependency judgments plausibly explain omissions, and re-deriving them reduces omissions.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "In focal trajectories, an old dependency judgment persisted through later review and produced a wrong inference.", "role": "evidence",
+         "support": ["termenv: the agent saw the old renderer, then twice judged that only Truncate uses preserveResets.", "Helm: the agent noted the gap but wrongly assumed a later merge stage would compensate."],
+         "evidenceGap": "A few selected cases; the paper says it does not isolate a cognitive cause of trusting prior judgments."},
+        {"id": "K3.2", "claim": "A dependency-review prompt after each edit cuts terminal omissions from about 10% to 2.4%.", "role": "evidence",
+         "support": ["Undisputed-scope omission runs: 290 baseline (10.1%), 276 general check (9.6%), 69 dependency review (2.4%), each over 2,879 runs.", "Task success was 1 percentage point higher than baseline."],
+         "evidenceGap": "Single model and benchmark, and the paper does not isolate mechanism from workflow effects; the baseline is archived rather than rerun."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The phenomenon appears across benchmarks, models and agent frameworks.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "SWE-bench Verified runs show terminal omissions among failing patches.", "role": "evidence",
+         "support": ["2 of 38 failing runs are human-confirmed propagation omissions (Sphinx 9461, Astropy 13398)."]},
+        {"id": "K4.2", "claim": "Qwen3.8-Flash on FeatureBench shows terminal diagnoses and recoveries.", "role": "evidence",
+         "support": ["Three terminal diagnoses (Meson, MLflow, Seaborn) and five recovery events in four runs, all execution-supported."],
+         "evidenceGap": "Only 46 submitted runs were adjudicated, by a manual process without the DeepSWE agreement procedure; no rate can be inferred."}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper explicitly declines to estimate overall mismatch rates, model rankings or causal effects of indexes and frameworks.",
+    "Pre-adjudication agreement (97% primary category, 89% event tuple) is reported but no chance-corrected statistic is given.",
+    "Supplementary execution support was added after the fact for 367 of 546 events that were originally source-only diagnoses.",
+    "The 2.4% result is the headline intervention claim and was measured on the same corpus used to define the diagnoses."
+  ]
 }

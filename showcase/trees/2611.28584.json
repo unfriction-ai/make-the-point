@@ -1,58 +1,55 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {
-    "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.28584, Right Verdict, Right Reason? An execution-grounded study of whether LLM vulnerability detectors understand vulnerabilities (515 C/C++ functions, 13 models, 195 post-cutoff CVEs)."
-  },
+  "source": {"kind": "text", "ref": "arXiv 2611.28584", "excerpt": "Full paper: Right Verdict, Right Reason? An Execution-Grounded Study of Whether LLM Vulnerability Detectors Understand Vulnerabilities"},
   "scqa": {
-    "situation": "LLMs are increasingly used to detect vulnerabilities, and their benchmark scores are often read as evidence that they understand the vulnerabilities they report.",
-    "complication": "A correct verdict can rest on the wrong reason, such as memorized CVEs, surface features such as an added bounds check, or a bias toward answering vulnerable.",
+    "situation": "LLM vulnerability detectors return verdicts and explanations, and their benchmark scores are often read as evidence that they understand the vulnerabilities they report.",
+    "complication": "A correct verdict can rest on the wrong reason, such as memorized CVEs, surface features, or a bias toward answering vulnerable.",
     "question": "When an LLM detector is right, is it right for the reason that makes the function vulnerable?",
-    "answer": "LLM detectors understand vulnerabilities only in part: they locate faults beyond keyword shortcuts and, given an input, predict run outcomes, but they cannot reliably tell a vulnerable function from its fix, and part of their strongest results depends on known vulnerabilities."
+    "answer": "LLM detectors only partly understand vulnerabilities: they locate faults beyond keyword shortcuts, but they struggle to tell a function from its fix, their verdicts depend only partly on the evidence they localize, and their execution-reasoning and top-model advantages shrink on CVEs published after training cutoffs."
   },
-  "governingThought": "LLM detectors understand vulnerabilities only in part: they locate faults beyond keyword shortcuts and, given an input, predict run outcomes, but they cannot reliably tell a vulnerable function from its fix, and part of their strongest results depends on known vulnerabilities.",
+  "governingThought": "LLM detectors only partly understand vulnerabilities: they locate faults beyond keyword shortcuts, but they struggle to tell a function from its fix, their verdicts depend only partly on the evidence they localize, and their execution-reasoning and top-model advantages shrink on CVEs published after training cutoffs.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Telling a vulnerable function from its fixed version is hard.",
+      "claim": "Telling a vulnerable function from its screened fixed version is hard for every model.",
       "role": "reason",
       "children": [
         {
           "id": "K1.1",
-          "claim": "The open-weight models separate no more pairs than chance.",
+          "claim": "Open-weight models separate no more pairs than chance, though five show a weak sensitivity to the fix.",
           "role": "evidence",
           "support": [
-            "None of the nine open-weight models exceeds its chance level on pair-wise correctness.",
-            "The four reasoning models differ from chance by -0.8, 0.0, -3.4, and 1.3 points, with intervals that include zero, because they often give both versions the same verdict.",
-            "Five of the nine show a weak sensitivity to the fix, for example 15.4 points more correct than reversed pairs for Qwen3.6-27B."
+            "None of the nine open-weight models exceeds its chance level of pair-wise correct (P-C).",
+            "Correct minus reversed pairs is 15.4 points for Qwen3.6-27B and 13.5 for gpt-oss-20b, significant for five of nine models.",
+            "CodeLlama-34B combines an F1 of 0.665 with a P-C of 0.0%."
           ]
         },
         {
           "id": "K1.2",
-          "claim": "The commercial models still label many screened fixed versions vulnerable.",
+          "claim": "Commercial models do better but still label many screened fixes vulnerable.",
           "role": "evidence",
           "support": [
-            "The two GPT models judge both versions vulnerable for 54.9% and 49.3% of the pairs, although every fixed version passed dynamic and manual screening.",
-            "GPT-5.6-sol does not exceed its chance level (2.9 [-1.2, 7.5] points).",
-            "Claude Opus 5.5 judges both versions vulnerable for 26.8% of the pairs."
+            "Three of four exceed chance; GPT-5.6-sol does not (2.9 points over chance).",
+            "The GPT models judge both versions vulnerable for 54.9% and 49.3% of pairs, though every fix passed dynamic and manual screening.",
+            "P-C of GPT-6.1-sol falls from 47.9% to 18.9% as functions grow from up to 30 lines to over 200 lines."
           ]
         }
       ]
     },
     {
       "id": "K2",
-      "claim": "The commercial models locate the fault beyond a keyword rule, but their verdicts rely on that evidence only in part.",
+      "claim": "Commercial models locate the fault beyond a keyword rule, and this persists on post-cutoff CVEs.",
       "role": "reason",
       "children": [
         {
           "id": "K2.1",
-          "claim": "The commercial models cite the trigger line far more often than a keyword rule that cites as many lines.",
+          "claim": "The cited lines contain the trigger line far more often than a keyword rule that cites as many lines.",
           "role": "evidence",
           "support": [
-            "They exceed the keyword rule by 30.5 to 52.9 percentage points, for example 81.3% against 28.4% for Claude Opus 5.5."
+            "Margins over the keyword rule are 30.5 to 52.9 points for the four commercial models.",
+            "After the cutoffs the margins are 34.2 to 46.7 points."
           ]
         },
         {
@@ -60,95 +57,119 @@
           "claim": "Their cited lines match the dynamic slice better than two of three static slices.",
           "role": "evidence",
           "support": [
-            "For GPT-6.1-sol the line Jaccard with the dynamic slice exceeds that with Joern by 0.043 [0.026, 0.059] and with DeepWukong by 0.071 [0.054, 0.087], and the difference to dg is -0.004 [-0.019, 0.011]."
-          ]
-        },
-        {
-          "id": "K2.3",
-          "claim": "Removing the dynamic slice lowers pair discrimination for three commercial models and leaves that of Claude Opus 5.5 unchanged.",
-          "role": "evidence",
-          "support": [
-            "Blanking the dynamic slice, against blanking random lines, changes P-C by -8.7 (GPT-6.1-sol), -9.8 (GPT-5.6-sol), and -4.6 points (Claude Opus 4.8), and by 0.2 [-2.5, 2.9] points for Claude Opus 5.5.",
-            "Marking the evidence in the prompt helps little: the union of the slices helps only GPT-6.1-sol, by 4.2 [0.8, 7.8] points over random marking."
+            "GPT-6.1-sol line Jaccard with the dynamic slice exceeds Joern by 0.043 [0.026, 0.059] and DeepWukong by 0.071 [0.054, 0.087], and is about equal to dg (−0.004 [−0.019, 0.011]).",
+            "Absolute values stay moderate, at most 0.315."
           ]
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "Verdicts withstand label-preserving edits, and given the program input the commercial models predict whether a run faults better than a guard rule.",
+      "claim": "Verdicts depend only in part on the evidence the models localize.",
       "role": "reason",
       "children": [
         {
           "id": "K3.1",
-          "claim": "Renaming and neutral edits leave the verdicts unchanged.",
+          "claim": "Blanking the dynamic slice lowers pair discrimination for three commercial models before the cutoffs, while Claude Opus 5.5 is unchanged.",
           "role": "evidence",
           "support": [
-            "The four models keep their verdict on the renamed vulnerable version for 95.8%, 96.9%, 96.9%, and 87.5% of the functions.",
-            "Neutral edits leave the verdict unchanged for more than 90% of the functions in every model except Claude Opus 4.8 (87.3%)."
+            "P-C changes by −8.7 for GPT-6.1-sol, −9.8 for GPT-5.6-sol, −4.6 for Claude Opus 4.8, and 0.2 [−2.5, 2.9] for Claude Opus 5.5."
           ]
         },
         {
           "id": "K3.2",
-          "claim": "With the driver and input in view, all four commercial models beat a rule that accepts every added check.",
+          "claim": "On post-cutoff CVEs, blanking the dynamic slice also lowers Claude Opus 5.5.",
           "role": "evidence",
           "support": [
-            "Outcome accuracy is 86.3% to 94.6%, against 80.3% for the added-guard rule, and the paired margins are 12.6, 10.9, 14.3, and 6.0 points.",
-            "Most of the margin comes from the developer's fixes, which the models predict clean at least 98.2% of the time against 67.0% for the rule."
+            "Against random blanking, P-C of GPT-6.1-sol falls by −13.5 [−21.9, −5.2] and that of Claude Opus 5.5 by −13.5 [−24.0, −3.1] points."
           ]
         },
         {
           "id": "K3.3",
-          "claim": "The predicted outcome follows the input.",
+          "claim": "Supplying the evidence in the prompt helps little.",
           "role": "evidence",
           "support": [
-            "On a benign input the models predict a clean run for 98.3% to 100% of the functions.",
-            "For the same function they predict a fault on the attack input and a clean run on the benign input in 68.3% to 88.3% of the functions."
+            "Marking the union of slices beats random marking only for GPT-6.1-sol (4.2 [0.8, 7.8] points).",
+            "Marking the trigger line helps GPT-6.1-sol by 6.4 and GPT-5.6-sol by 7.5 points; marking the dynamic slice helps none significantly."
           ]
         }
       ]
     },
     {
       "id": "K4",
-      "claim": "Part of the strongest results depends on known vulnerabilities.",
+      "claim": "Given the driver and input, commercial models predict whether a run faults beyond a guard rule, and verdicts survive label-preserving edits.",
       "role": "reason",
       "children": [
         {
           "id": "K4.1",
-          "claim": "Claude Opus 5.5 recognizes many of the pre-cutoff CVEs and separates more pairs when it does.",
+          "claim": "Verdicts are robust to renaming and neutral edits.",
           "role": "evidence",
           "support": [
-            "It names the right CVE for 68.5% of the pre-cutoff functions, and none of the four models names the CVE of any post-cutoff function.",
-            "It separates 72.1% of the pairs when it names the CVE against 56.8% when it names only the project."
+            "Models keep their verdict on the renamed vulnerable version for 95.8%, 96.9%, 96.9%, and 87.5% of functions.",
+            "Neutral edits leave the verdict unchanged for more than 90% of functions, except Claude Opus 4.8 at 87.3%."
           ]
         },
         {
           "id": "K4.2",
-          "claim": "The lead of Claude Opus 5.5 at L1 and L4 and the L5 advantage of all commercial models shrink on CVEs published after the training cutoffs, which is consistent with training exposure.",
+          "claim": "Outcome prediction beats the added-guard rule, mainly because the models predict developer fixes clean.",
           "role": "evidence",
           "support": [
-            "The P-C of Claude Opus 5.5 falls from 67.2% to 37.1%, and its lead over GPT-6.1-sol is 2.1 [-6.7, 11.3] points on all 195 CVEs.",
-            "On execution-confirmed variants of the post-cutoff functions, Claude Opus 5.5 separates 29.2% of the pairs of real versions, the level of the other three models.",
-            "The L5 margins over the guard rule fall from 6.0 to 14.3 points to -6.0 to 2.0 points."
-          ],
-          "evidenceGap": "The paper itself says differences between the two sets of functions remain a possible explanation, so the drop does not isolate memorization as the cause."
+            "Accuracy is 86.3% to 94.6% against 80.3% for the rule, a paired margin of 6.0 to 14.3 points.",
+            "The models predict at least 98.2% of developer fixes clean, against 67.0% for the rule."
+          ]
         },
         {
           "id": "K4.3",
-          "claim": "Localization persists on vulnerabilities the models cannot have seen.",
-          "role": "rebuttal",
+          "claim": "The prediction follows the input rather than the function text alone.",
+          "role": "evidence",
           "support": [
-            "All four models cite the trigger line 34.2 to 46.7 points more often than the keyword rule on the post-cutoff CVEs.",
-            "Blanking the dynamic slice now also lowers the P-C of Claude Opus 5.5, by -13.5 [-21.9, -5.2] points against random blanking."
+            "On a benign input the models predict a clean run of fv for 98.3% to 100% of 60 functions.",
+            "Accuracy with the function body hidden is 46.5% to 51.8%."
           ]
+        },
+        {
+          "id": "K4.4",
+          "claim": "Acceptance of execution-confirmed repairs varies widely across models when functions are judged alone.",
+          "role": "evidence",
+          "support": [
+            "Developer's fixes are accepted for 42.7% and 32.5% by the GPT models, 83.3% by Claude Opus 5.5, and 58.1% by Claude Opus 4.8."
+          ],
+          "evidenceGap": "The benchmark has 109 functions, and GPT-6.1-sol wrote the alternative fixes and decoys it is evaluated on."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Part of the strongest results depends on known vulnerabilities.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "The execution-reasoning advantage disappears on post-cutoff CVEs.",
+          "role": "evidence",
+          "support": [
+            "Outcome accuracy falls to 70.2% to 78.2%, about 15 points lower.",
+            "Margins over the added-guard rule shrink from 6.0 to 14.3 points to −6.0 to 2.0 points, with intervals including zero."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "The lead of Claude Opus 5.5 at L1 narrows after the cutoffs.",
+          "role": "evidence",
+          "support": [
+            "Its P-C falls from 67.2% to 37.1% (−30.0 [−40.7, −19.7] points), and its lead over GPT-6.1-sol is no longer significant.",
+            "It names the right CVE for 68.5% of pre-cutoff functions and for none of the 195 post-cutoff ones."
+          ],
+          "evidenceGap": "The paper says the decline is consistent with training exposure but that differences between the two function sets remain a possible explanation, so memorization is not isolated as the cause."
         }
       ]
     }
   ],
   "notes": [
-    "The ladder is one operationalization of understanding. A model may understand a vulnerability and still decline to call a single function vulnerable when the outcome depends on callers.",
-    "L3 intervenes on the reference evidence, so the study leaves open whether models rely on the lines they themselves cite.",
-    "Claude Opus 5.0 wrote every harness and input, and GPT-6.1-sol wrote the alternative fixes and most benign inputs, so some models judge material of their own family.",
-    "The functions are C and C++ cases with a reproducible proof of concept, which favors memory-safety faults and short call chains, and the ground truth for fixed versions reflects the coverage of the authors' screening."
+    "Understanding is operationalized as a five-level test ladder; the paper acknowledges a model may understand a vulnerability yet decline to call a single function vulnerable when the outcome depends on callers.",
+    "Overlap with the trigger line and dynamic slice is a lower bound on localization, since root causes acting through allocation state or missing code lie outside the reference.",
+    "Whether models rely on the lines they themselves cite is left open, since the L3 interventions act on the reference evidence rather than the cited lines.",
+    "Harnesses and inputs were all written by Claude Opus 5.0, and the study covers memory-safety faults with short call chains, which limits generality.",
+    "Commercial models were queried once per prompt, and repeated queries agree in only 83.0% to 86.9% of versions."
   ]
 }

@@ -1,83 +1,74 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.38898, case study and 315-run experiment on agent-built software, retention and consolidation."},
+  "source": {"kind": "text", "ref": "arXiv:2611.38898", "excerpt": "Everything but the Software: case study plus 315-run, five-arm experiment on consolidation in agent-built software"},
   "scqa": {
-    "situation": "A coordinator agent completed 47 issues in five days with passing checks, yet the author could not sign in to the new application.",
-    "complication": "Local checks passed while the inherited software was unusable, so it is unclear what each feature leaves for the next one and whether consolidation helps.",
-    "question": "Does agent-led consolidation after each feature preserve behaviour and ease later change enough to justify its cost?",
-    "answer": "Under the tested conditions, agents largely preserved earlier behaviour, and consolidation improved code structure at extra delivery cost without demonstrated coverage, adaptability or short-horizon payback gains."
+    "situation": "Coding agents deliver features in sequence, and practitioners expect earlier work to decay and cleanup to help.",
+    "complication": "In the author's case, 47 issues were completed and checks passed, yet sign-in was unusable.",
+    "question": "Does scheduled consolidation after each feature preserve behaviour and ease later change, and at what cost?",
+    "answer": "Agents largely preserved earlier behaviour, and consolidation cleaned structure at 1.84–2.25 times the delivery credits without a demonstrated gain in coverage or adaptability, so adopt it only as a triggered hybrid with review and repair, not unconditionally."
   },
-  "governingThought": "Under the tested conditions, agents largely preserved earlier behaviour, and consolidation improved code structure at extra delivery cost without demonstrated coverage, adaptability or short-horizon payback gains.",
+  "governingThought": "Agents largely preserved earlier behaviour, and consolidation cleaned structure at 1.84–2.25 times the delivery credits without a demonstrated gain in coverage or adaptability, so adopt it only as a triggered hybrid with review and repair, not unconditionally.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
-      "id": "K1",
-      "claim": "Previously acquired behaviour was largely preserved across the ten-feature task.",
-      "role": "reason",
+      "id": "K1", "claim": "Previously acquired behaviour was largely preserved, so the expected decay did not appear.", "role": "reason",
       "children": [
-        {"id": "K1.1", "claim": "Open regressions at the final checkpoint were almost absent.", "role": "evidence",
-         "support": ["One of 315 runs ended with an open regression.", "None of the 126 feature-only or longer-session runs had an open regression at P10."]},
-        {"id": "K1.2", "claim": "Workflow replay found no lost capabilities.", "role": "evidence",
-         "support": ["Replay found no witnessed losses in 626 evaluable packets."]},
-        {"id": "K1.3", "claim": "Rollback and immutable accepted tests plausibly explain the missing decay.", "role": "reason",
-         "support": ["Every arm rolled back unsuccessful increments and protected accepted tests."],
-         "evidenceGap": "No arm ran without those rules, so the explanation is a hypothesis, not an estimated effect."}
+        {"id": "K1.1", "claim": "Open regressions were nearly absent at the final checkpoint.", "role": "evidence",
+         "support": ["One of 315 runs ended with an open regression, in Gemini arm E.", "None of the 126 feature-only or longer-session runs had one."]},
+        {"id": "K1.2", "claim": "Workflow replay found no lost workflows.", "role": "evidence",
+         "support": ["No witnessed losses in 626 evaluable packets."]},
+        {"id": "K1.3", "claim": "Rollback and immutable accepted tests plausibly explain the stability.", "role": "rebuttal",
+         "support": ["Every arm rolled back failed increments and protected accepted tests."],
+         "evidenceGap": "No arm ran without these protections, so their effect is a hypothesis, not an estimate."}
       ]
     },
     {
-      "id": "K2",
-      "claim": "Consolidation improved structure but its coverage gain fell far below the useful threshold.",
-      "role": "reason",
+      "id": "K2", "claim": "Consolidation improved code structure but not coverage beyond what the task could show.", "role": "reason",
       "children": [
         {"id": "K2.1", "claim": "Consolidation removed complexity hotspots.", "role": "evidence",
-         "support": ["Complexity hotspots were removed at all 63 endpoints."]},
-        {"id": "K2.2", "claim": "The coverage gain over longer sessions was 1.19 points against a ten-point target.", "role": "evidence",
-         "support": ["The conditional 95% interval was [0.10, 2.22].", "GPT 6.1 Sol supplied most of the gain by completing priority ranking; Sonnet 5.5 and Gemini 4 Argon intervals spanned zero."]},
-        {"id": "K2.3", "claim": "Near-ceiling controls limited what the design could detect.", "role": "evidence",
-         "support": ["Even perfect consolidation endpoints could exceed the longer-session results by only 3.04 points."]}
+         "support": ["No functions above complexity 10 at any of the 63 arm B endpoints.", "Lint density fell about 92% on Sonnet and to zero on GPT."]},
+        {"id": "K2.2", "claim": "The coverage gain was small and below the ten-point target.", "role": "evidence",
+         "support": ["B over D was 1.19 points, 95% interval [0.10, 2.22].", "Nearly all of it came from GPT acquiring priority ranking; Sonnet and Gemini intervals spanned zero."]},
+        {"id": "K2.3", "claim": "The task's ceiling meant the target could not have been demonstrated.", "role": "evidence",
+         "support": ["Mean D coverage was 96.96%, so the gain could not exceed 3.04 points."]}
       ]
     },
     {
-      "id": "K3",
-      "claim": "Consolidation cost more and did not show better adaptation or payback.",
-      "role": "reason",
+      "id": "K3", "claim": "The main failures were missing features and permission boundaries, which cleanup did not address.", "role": "reason",
       "children": [
-        {"id": "K3.1", "claim": "Consolidation used substantially more delivery credits.", "role": "evidence",
-         "support": ["It used 1.84-2.25 times feature-only delivery credits in fully billed subsets."]},
-        {"id": "K3.2", "claim": "The extra cost brought no consistent reduction in change-request cost.", "role": "evidence",
-         "support": ["The paper reports no consistent CR1 cost reduction and did not fit its payback parameter."]},
-        {"id": "K3.3", "claim": "Read-only review adapted better than consolidation to the withheld change.", "role": "evidence",
-         "support": ["Review completed the extension in 16/21 Gemini runs versus 8/21 with consolidation."],
-         "evidenceGap": "The authors did not trace the review actions responsible, and the result is for one model."}
+        {"id": "K3.1", "claim": "Missing priority ranking drove GPT's coverage shortfall.", "role": "evidence",
+         "support": ["An earlier immutable test rejected view methods outside a fixed list, blocking the ranking method.", "Complete delivery: 5/21 baseline, 6/21 longer-session, 8/21 review-only, 12/21 consolidation or repair."],
+         "evidenceGap": "The study did not trace whether B and E avoided the test or used the repair exception, so no repair mechanism is demonstrated."},
+        {"id": "K3.2", "claim": "Consolidated Gemini repositories failed the extension's permission checks more often than reviewed ones.", "role": "evidence",
+         "support": ["CR1 success on Gemini: review 16/21, repair 11/21, consolidation 8/21.", "Failing views blocked known write methods but forwarded new CR1 methods."],
+         "evidenceGap": "The Holm-adjusted p is 0.22 across eight contrasts and the review actions responsible were not traced."}
       ]
     },
     {
-      "id": "K4",
-      "claim": "The main failures were missing features and permission boundaries, not lost behaviour.",
-      "role": "reason",
+      "id": "K4", "claim": "Consolidation cost substantially more without a consistent adaptation payoff.", "role": "reason",
       "children": [
-        {"id": "K4.1", "claim": "Some trajectories never implemented priority ranking.", "role": "evidence",
-         "support": ["GPT trajectories that never implemented ranking counted as acquisition failures."]},
-        {"id": "K4.2", "claim": "Local checks missed interface permission gaps, as in the motivating case.", "role": "evidence",
-         "support": ["Refusing an established write method did not verify refusal of newly introduced view methods.", "The author's app rejected unauthorised requests without verifying identity binding for authorised users."],
-         "evidenceGap": "The authors state the experiment is not a reproduction of the deployment failure, and the failed deployment lacks a matched release-linked trace."}
+        {"id": "K4.1", "claim": "Consolidation used 1.84–2.25 times feature-only delivery credits.", "role": "evidence",
+         "support": ["Measured in fully billed subsets of trajectories."]},
+        {"id": "K4.2", "claim": "The extra spend brought no consistent CR1 cost saving.", "role": "evidence",
+         "support": ["Mean CR1 credits for B were similar to or above A in all three models."]}
       ]
     },
     {
-      "id": "K5",
-      "claim": "The study's limits restrict these conclusions to an exploratory single task.",
-      "role": "rebuttal",
+      "id": "K5", "claim": "The case's usability failure came from interfaces local checks did not exercise, a gap the experiment only partly mirrors.", "role": "reason",
       "children": [
-        {"id": "K5.1", "claim": "The design is narrow and partly unregistered.", "role": "evidence",
-         "support": ["It covers one synthetic Python suite, ten features and one change request.", "Only the ten-point threshold was fixed beforehand, with unregistered amendments and sixteen source versions."]},
-        {"id": "K5.2", "claim": "Data gaps leave cost and adaptation partly unresolved.", "role": "evidence",
-         "support": ["Two GPT CR1 outcomes are unknown, and 55 billing holds leave all-allocation cost unresolved.", "Judging used an earlier 313-run snapshot, leaving four packets unavailable."]}
+        {"id": "K5.1", "claim": "Passing local checks did not show a staff member could sign in.", "role": "evidence",
+         "support": ["Health, restart and unauthenticated-rejection checks passed.", "A user could pass role validation yet get 'no staff record with this oid'."],
+         "evidenceGap": "A participant-observer account without a release-linked trace; migration, scope and configuration changes are confounded."},
+        {"id": "K5.2", "claim": "The five candidate mechanisms explain the gap.", "role": "rebuttal",
+         "evidenceGap": "The authors call them candidates developed after the events; neither the case nor the experiment tests them individually."}
       ]
     }
   ],
   "notes": [
-    "The motivating case is a retrospective, single-participant account by an author with a stake in the project, so it motivates the experiment rather than supporting its findings.",
-    "Consolidation bundles refactoring, added tests and a handover note, so the results cannot be attributed to refactoring alone."
+    "The experiment is one synthetic Python task with ten features and one change request, and has unregistered amendments and uncertain run independence.",
+    "Billing holds leave cost incomplete, and two GPT CR1 outcomes are unknown.",
+    "Only the ten-point threshold was pre-specified, so the verdicts are post hoc and exploratory.",
+    "The triggered-hybrid recommendation is untested; the source says its efficacy has not been measured."
   ]
 }

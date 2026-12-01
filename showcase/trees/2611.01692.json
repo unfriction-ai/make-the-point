@@ -3,117 +3,140 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "NeurIPS 2026 submission: Phase-wise MLLM Tuning for Multi-framework WebUI Code Generation (main text and start of appendix)."
+    "ref": "arXiv:2611.01692",
+    "excerpt": "Full paper text: Phase-wise MLLM Tuning for Multi-framework WebUI Code Generation, with appendices and NeurIPS checklist."
   },
   "scqa": {
-    "situation": "MLLMs translate WebUI screenshots into HTML/CSS well, and real projects must target React, Vue and Angular as well.",
-    "complication": "Training one model across frameworks causes negative transfer: mixed syntax, violated framework rules and compilation failures.",
+    "situation": "MLLMs translate WebUI screenshots into HTML/CSS well, and real projects must also target React, Vue and Angular.",
+    "complication": "Training one model across frameworks causes negative transfer: mixed syntax and violated framework rules lead to compilation failures.",
     "question": "Can training explicitly account for differences and compatibility among frameworks to reduce cross-framework interference?",
-    "answer": "Phase-wise adapter tuning, with phases and gates derived offline from code heterogeneity and gradient compatibility, reduces cross-framework interference and raises both visual fidelity and compilation success in multi-framework WebUI code generation."
+    "answer": "Grouping frameworks into training phases using offline heterogeneity and compatibility signals, with shared and framework-specific adapters and per-framework gating, improves generation quality and compilation success."
   },
-  "governingThought": "Phase-wise adapter tuning, with phases and gates derived offline from code heterogeneity and gradient compatibility, reduces cross-framework interference and raises both visual fidelity and compilation success in multi-framework WebUI code generation.",
+  "governingThought": "Grouping frameworks into training phases using offline heterogeneity and compatibility signals, with shared and framework-specific adapters and per-framework gating, improves generation quality and compilation success.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Joint training across frameworks without regard to their relationships produces framework-mixing code that fails to compile.",
+      "claim": "Joint multi-framework training suffers cross-framework negative transfer that causes compilation failures.",
       "role": "reason",
       "support": [
-        "In the React case the no-gate baseline emits HTML class= attributes and omits {} around JS expressions.",
-        "In the Angular case the no-gate baseline omits the @Component decorator and mixes JS template literals with HTML attributes."
+        "Zero-shot Qwen2.5-VL-7B compiles 100% of Vanilla outputs but only 0.1085 of React, 0.1197 of Vue and 0.0866 of Angular outputs.",
+        "Failures are described as mixing framework-specific syntax and violating framework constraints."
       ],
-      "evidenceGap": "Two hand-picked qualitative examples illustrate the failure. The paper gives no measured rate of framework mixing, and it attributes the cause to gradient conflict through cited work, not its own diagnosis."
+      "evidenceGap": "The compile rates show weak non-Vanilla performance of a zero-shot model, not that gradient interference from joint training is the cause. The mechanism is argued from prior work."
     },
     {
       "id": "K2",
-      "claim": "Two offline signals, heterogeneity and compatibility, can pick the training phases cheaply and with theoretical backing.",
+      "claim": "Frameworks can be partitioned into phases offline from two pairwise signals, heterogeneity and compatibility.",
       "role": "reason",
       "children": [
         {
           "id": "K2.1",
-          "claim": "Heterogeneity measured on normalized code distributions identifies which frameworks are risky to train together.",
-          "role": "reason",
+          "claim": "Heterogeneity, measured as Jensen-Shannon divergence over normalized code n-gram distributions, separates similar frameworks from dissimilar ones.",
+          "role": "evidence",
           "support": [
-            "Normalization strips naming and literal noise, and the Jensen-Shannon divergence is taken over unigram and bigram statistics.",
-            "The discrepancy-only gate scores CLIP 0.7803 and CSR 0.8762, above the uniform gate at 0.7698 and 0.8681."
+            "React and Vue have a discrepancy of 0.18; Vanilla and Angular have 0.73.",
+            "Moderate normalization gives CLIP 0.7950 versus 0.7812 for weak and 0.7769 for strong normalization."
           ]
         },
         {
           "id": "K2.2",
-          "claim": "Offline pre-gradients at the shared-adapter insertion point are a cost-effective proxy for online gradient compatibility.",
-          "role": "reason",
+          "claim": "Compatibility, measured by cosine alignment of pre-gradients at the shared-adapter insertion point, is a cheap and effective proxy for online gradient agreement.",
+          "role": "evidence",
           "support": [
-            "Offline estimation scores CLIP 0.7950 and CSR 0.9007 for +2% extra cost.",
-            "Online gradient synergy scores CLIP 0.7916 and CSR 0.8908 for +23% extra cost.",
-            "Removing synergy drops the scores to CLIP 0.7782 and CSR 0.8745."
+            "Offline pre-gradient synergy gives CLIP 0.7950 and CSR 0.9007 at +2% cost; online gradient synergy gives 0.7916 and 0.8908 at +23% cost.",
+            "Removing synergy (S = 0) drops results to CLIP 0.7782 and CSR 0.8745."
           ]
         },
         {
           "id": "K2.3",
-          "claim": "The partition objective follows from a generalization bound and a descent-compatibility lemma.",
-          "role": "reason",
+          "claim": "The partition objective is grounded in a phase-wise generalization bound and a compatibility-preserving descent lemma.",
+          "role": "evidence",
           "support": [
-            "Theorem 3.1 bounds phase risk by empirical loss, adapter complexity and within-phase heterogeneity.",
-            "Lemma 3.1 shows a positive compatibility margin makes the aggregated shared update non-increasing in loss for every framework in the phase."
+            "Theorem 3.1 bounds phase risk by empirical loss, adapter complexity and internal heterogeneity.",
+            "Lemma 3.1 shows a positive online margin gives descent for every framework in the phase."
           ],
-          "evidenceGap": "The bound rests on assumed conditions (a risk bridge from heterogeneity to risk, and a stable offline-to-online gradient gap). Eq. 13 uses a norm-based surrogate for the complexity term, and no experiment checks the assumptions or the bound."
+          "evidenceGap": "The bounds rest on assumed conditions (risk bridge, bounded adapter norms, offline-to-online stability) whose constants (kappa, epsilon_h, epsilon_g) are never estimated, and the weights lambda, mu_s, mu_f are not reported."
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "The method improves generation quality and compilation success over baselines on two benchmarks.",
+      "claim": "Phase-wise tuning with gated shared updates beats baselines on visual fidelity and compilation success across benchmarks.",
       "role": "reason",
       "children": [
         {
           "id": "K3.1",
-          "claim": "On DesignBench it beats every baseline on average CLIP and CSR.",
+          "claim": "On DesignBench Generation the method has the best average CLIP and CSR.",
           "role": "evidence",
           "support": [
-            "Ours averages CLIP 0.7950 and CSR 0.9007.",
-            "The strongest baselines average CLIP 0.7470 (Claude-3.7) and CSR 0.8735 (ScreenCoder).",
-            "On Angular, ours scores CLIP 0.7489 against 0.6029 for Claude-3.7 and 0.6234 for ScreenCoder."
-          ]
+            "Ours averages CLIP 0.7950 and CSR 0.9007; Claude-3.7 gets 0.7470 and 0.8044; ScreenCoder gets 0.7300 and 0.8735.",
+            "On Angular, ours reaches CSR 0.8135 against 0.6029 for Claude-3.7."
+          ],
+          "evidenceGap": "The method is fine-tuned on data built from DesignBench itself and compared with zero-shot models. CLIP is averaged only over compiling samples, so CLIP is computed on different sample sets across methods. Main tables report means without standard deviations."
         },
         {
           "id": "K3.2",
-          "claim": "On Vanilla-only Design2Code it keeps or improves HTML/CSS quality instead of trading it away.",
+          "claim": "Multi-framework tuning does not sacrifice, and improves, Vanilla HTML/CSS generation on Design2Code.",
           "role": "evidence",
           "support": [
-            "Ours leads on Block Match (94.7), Position (87.2), Color (85.6) and CLIP (91.3).",
-            "GPT-4o is slightly ahead on Text (98.2 against 97.9)."
-          ]
+            "Ours scores Block Match 94.7, Position 87.2, Color 85.6 and CLIP 91.3, the highest in each column; GPT-4o leads Text at 98.2 against 97.9."
+          ],
+          "evidenceGap": "The table omits the untuned Qwen2.5-VL-7B backbone and a Vanilla-only tuned model, so it does not show that Vanilla ability is preserved or improved relative to its starting point."
         },
         {
           "id": "K3.3",
-          "claim": "Both phase scheduling and gating contribute, and the automatically chosen partition beats alternatives.",
+          "claim": "The gains carry over to Editing and Repair tasks.",
           "role": "evidence",
           "support": [
-            "Adding phases to the shared+specific adapter raises CLIP from 0.7468 to 0.7741, and gating raises it to 0.7950.",
-            "A single phase scores CLIP 0.7608 and the selected two-phase schedule scores 0.7950.",
-            "The two-phase alternatives (reversed order, Vanilla+React / Vue+Angular) score CLIP 0.7817 and 0.7834, with M=3 at 0.7921 and M=4 at 0.7801.",
-            "Uniform and random gates fall below the ungated phase-wise baseline."
+            "Editing average is 7.60 against 7.20 for Claude-3.7 and 7.12 for ScreenCoder.",
+            "Repair average is 7.99 against 7.76 for Claude-3.7 and 7.44 for ScreenCoder."
+          ],
+          "evidenceGap": "Scores come from a single MLLM judge (GPT-4o) on a 0-10 scale, and the margins over Claude-3.7 are small."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Each design element (phasing, the chosen partition, gating) contributes to the gains.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Phase-wise scheduling and the specific two-phase partition matter.",
+          "role": "evidence",
+          "support": [
+            "A single phase (M = 1) gives CLIP 0.7608 and CSR 0.8649; the selected M = 2 gives 0.7950 and 0.9007.",
+            "Alternative two-phase splits give 0.7834 (Vanilla+React / Vue+Angular) and 0.7817 (reversed order) CLIP, and M = 3 gives 0.7921."
           ]
         },
         {
-          "id": "K3.4",
-          "claim": "Per-framework gates track the offline scores, closing shared updates for the most isolated framework, Angular.",
+          "id": "K4.2",
+          "claim": "Offline-derived gates beat ungated, uniform and random gating.",
           "role": "evidence",
           "support": [
-            "Gates are 0.96 for React, 0.95 for Vue, 0.49 for Vanilla and 0.00 for Angular.",
-            "The paper says this pattern qualitatively aligns with per-framework gains over the no-gate baseline."
+            "Same two-phase schedule: ungated CLIP 0.7741 / CSR 0.8712, uniform gate 0.7698 / 0.8681, random gate 0.7643 / 0.8627, combined gate 0.7950 / 0.9007.",
+            "Discrepancy-only and synergy-only gates reach 0.7803 and 0.7779 CLIP."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Closing the shared update for Angular and sharing for React lets the model avoid mixing syntax across frameworks.",
+          "role": "example",
+          "support": [
+            "A React example compiles with the gate (am = 0.96) but the no-gate variant uses class= and omits braces.",
+            "An Angular example compiles with the gate closed (am = 0.00) but the no-gate variant omits @Component and uses template literals."
           ],
-          "evidenceGap": "The gates are computed from the same offline scores, so their ordering is not independent evidence. The link to per-framework gains is described qualitatively and not tested."
+          "evidenceGap": "Two hand-picked examples with no sample counts or error-type breakdown; they illustrate rather than establish the mechanism."
         }
       ]
     }
   ],
+  "prose": "Grouping frameworks into training phases using offline heterogeneity and compatibility signals, with shared and framework-specific adapters and per-framework gating, improves generation quality and compilation success. Joint multi-framework training suffers negative transfer that causes compilation failures. The method partitions frameworks offline using normalized-code divergence and pre-gradient compatibility, grounded in a generalization bound. It beats baselines on DesignBench Generation, Design2Code, Editing and Repair. Ablations show phasing, the chosen partition and the gating each contribute.",
   "notes": [
-    "Gains are averages over 3 seeds without standard deviations in the main tables, so the gaps in the ablations (a few thousandths of CLIP) cannot be judged against seed noise.",
-    "The DesignBench comparison puts a fine-tuned model against zero-shot MLLMs and two prompting-based systems, so it does not isolate the effect of phase-wise tuning. The same-backbone ablations (Tables 4 to 6) do.",
-    "CLIP is averaged only over code that compiles, so CLIP and CSR are not independent across methods with different compile rates.",
-    "The paper concedes that Phase 2 (Vanilla+Angular, S=0.31, heterogeneity 0.73) is a residual grouping under a two-phase budget and not a compatible group. That weakens the claim that phases hold compatible frameworks.",
-    "Only one backbone (Qwen2.5-VL-7B) and four frameworks are tested, and the source reaches only part of the appendix proofs."
+    "The abstract says the partition is derived automatically, but Phase 2 pairs Vanilla and Angular (discrepancy 0.73, synergy 0.31). The paper itself calls this the residual group under a two-phase budget, which sits uneasily with the stated aim of penalizing internally divergent phases.",
+    "The paper states 3 seeds for all fine-tuning experiments, yet Tables 2 to 7 give means only. Some ablation gaps (for example M = 3 at 0.7921 versus 0.7950) are close to the standard deviations reported in Appendix F (around 0.003).",
+    "The compute-resources checklist answer points to an Efficiency paragraph in Appendix F that does not appear in the text, and code is promised only after acceptance.",
+    "Compatibility is estimated at one layer (15) over 100 batches per framework; the offline-to-online stability bound is assumed (Assumption 3.3) and its constants are not measured, so the match with online gradients is supported only indirectly by Table 7."
   ]
 }

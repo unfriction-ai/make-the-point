@@ -3,108 +3,156 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "LITMUS paper (arXiv 2611.29034): pipeline that generates evidence-grounded use-case risk cards by adapting FactReasoner; main body read, trailing appendix figure text skipped."
+    "ref": "arXiv:2611.29034",
+    "excerpt": "LITMUS paper (IBM Research): main text and appendix on evidence-grounded use-case risk cards."
   },
   "scqa": {
-    "situation": "LLM deployments need pre-deployment risk assessment, which is done manually or by LLM prompting that lacks source attribution.",
-    "complication": "Existing claim-verification methods were validated on factual claims, while risk relevance is a hypothetical claim about possible harm, so it is untested whether evidence retrieval can assess it.",
-    "question": "Can evidence-retrieval claim verification be adapted to produce traceable, accurate (use-case, risk) assessments?",
-    "answer": "LITMUS adapts FactReasoner claim verification to risk-relevance claims and produces evidence-grounded risk cards that match incident data and expert judgment, but only for risks that are documented in the literature."
+    "situation": "LLM and AI deployments are growing, and so are AI incidents, so each use-case needs a risk assessment before deployment.",
+    "complication": "Risk assessment is manual, taxonomies leave the use-case mapping to undocumented expert judgment, and claim-verification methods were built for factual claims, not hypothetical claims about possible harm.",
+    "question": "Can evidence retrieval built for factual claims give each (use-case, risk) pair a traceable, reproducible evidence base?",
+    "answer": "Use LITMUS to give each (use-case, risk) pairing a traceable, reproducible evidence trail, and keep the final risk judgment with human reviewers."
   },
-  "governingThought": "LITMUS adapts FactReasoner claim verification to risk-relevance claims and produces evidence-grounded risk cards that match incident data and expert judgment, but only for risks that are documented in the literature.",
+  "governingThought": "Use LITMUS to give each (use-case, risk) pairing a traceable, reproducible evidence trail, and keep the final risk judgment with human reviewers.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "A Coupling stage lets FactReasoner assess hypothetical risk claims unchanged.",
+      "claim": "No existing approach links risks to a specific use-case with traceable evidence.",
       "role": "reason",
       "support": [
-        "The risk-relevance claim is written as \"r is a risk in u\" and passed to the FactReasoner Atomizer in place of a response.",
-        "The use-case verdict is supporting when the factual precision score exceeds a threshold of 0.5, and contradicting otherwise."
-      ]
+        "Taxonomies list risk types but leave the mapping to a use-case to undocumented expert judgment.",
+        "Safety benchmarks evaluate what a model produces, not which risks are relevant to an application.",
+        "Few-shot and CoT risk assessment lacks transparent source attribution."
+      ],
+      "evidenceGap": "This is the authors' own characterization of prior work. The paper reports no systematic survey showing that no other approach does this."
     },
     {
       "id": "K2",
-      "claim": "LITMUS classifies risk relevance accurately against incident and synthetic data.",
+      "claim": "LITMUS reuses FactReasoner by recasting a risk as a claim that can be checked against retrieved literature.",
       "role": "reason",
       "children": [
         {
           "id": "K2.1",
-          "claim": "On positive claims LITMUS performs about as well as GPT-OSS-120B.",
+          "claim": "A coupling stage turns each (use-case, risk) pair into the claim \"r is a risk in u\" and splits it into sub-use-case atoms.",
           "role": "evidence",
           "support": [
-            "F1 is 0.91 for LITMUS and 0.92 for GPT-OSS-120B on the positive prompts, over 200 AIID and 120 synthetic samples."
+            "The coupled claim is passed to the FactReasoner Atomizer in place of a long-form response.",
+            "Each atom pairs one sub-component of the use-case with the risk, so retrieved evidence can be judged against a self-contained sub-claim."
           ]
         },
         {
           "id": "K2.2",
-          "claim": "On negative claims LITMUS is far more consistent than GPT-OSS-120B, which is biased toward predicting that a risk exists.",
+          "claim": "The use-case verdict is supporting when factual precision exceeds 0.5, and contradicting otherwise.",
           "role": "evidence",
           "support": [
-            "On negative prompts LITMUS reaches accuracy 0.94 and F1 0.91, against 0.82 and 0.87 for GPT-OSS-120B.",
-            "GPT-OSS-120B has 55 false positives against 11 for LITMUS on negative prompts."
+            "Only supported atoms count as evidence for the claim.",
+            "Contradicted and undecided atoms are collapsed into one contradicting verdict."
           ]
-        },
-        {
-          "id": "K2.3",
-          "claim": "LITMUS avoids the hallucinated citations that GPT-OSS-120B produces.",
-          "role": "evidence",
-          "support": [
-            "Only 33.3% of GPT-OSS-120B citations matched an actual paper title, and 18.7% had all reference fields correct.",
-            "LITMUS pulls citations directly from search results via the SERPER API."
-          ],
-          "evidenceGap": "No citation accuracy was measured for LITMUS itself, so \"eliminating\" hallucinations is inferred from how citations are retrieved."
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "LITMUS judgments align with expert assessments.",
+      "claim": "LITMUS is less sensitive to claim phrasing than GPT-OSS-120B and cites real sources.",
       "role": "reason",
-      "support": [
-        "Against the majority vote of three experts on 50 records, accuracy was 98.0% for consistency, 80.9% for relevance and 85.7% for entailment.",
-        "Overall agreement with the majority vote was 88.4% (129 of 146)."
-      ],
-      "evidenceGap": "The experts agreed with each other only 72% of the time on average, and only 67% on relevance and 62% on entailment, so the majority baseline is itself noisy."
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "On positive claims LITMUS performs about as well as GPT-OSS-120B.",
+          "role": "evidence",
+          "support": [
+            "F1 is 0.91 for LITMUS and 0.92 for GPT-OSS-120B.",
+            "Accuracy is 0.88 for LITMUS and 0.89 for GPT-OSS-120B."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "On negative claims LITMUS makes far fewer false positives, so GPT-OSS-120B is biased toward predicting that a risk exists.",
+          "role": "evidence",
+          "support": [
+            "False positives are 11 for LITMUS and 55 for GPT-OSS-120B.",
+            "Accuracy is 0.94 for LITMUS and 0.82 for GPT-OSS-120B.",
+            "F1 is 0.91 for LITMUS and 0.87 for GPT-OSS-120B."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "GPT-OSS-120B often cites hallucinated sources, while LITMUS takes its citations from retrieved search results.",
+          "role": "evidence",
+          "support": [
+            "Of 75 GPT-OSS-120B citations, 33.3% had a correct paper name.",
+            "Only 18.7% had all four reference fields correct."
+          ],
+          "evidenceGap": "The citation audit covers GPT-OSS-120B only. No equivalent check shows that LITMUS's retrieved sources are credible or that they say what the atoms claim, and the pipeline does not filter by source credibility."
+        }
+      ]
     },
     {
       "id": "K4",
-      "claim": "The method is reliable only for the documented part of the risk landscape.",
-      "role": "rebuttal",
+      "claim": "LITMUS judgments agree with human experts and with recorded incidents.",
+      "role": "reason",
       "children": [
         {
           "id": "K4.1",
-          "claim": "Novel or sparsely documented risks are classified as non-supporting even when they apply.",
+          "claim": "LITMUS matches the majority vote of three experts on 88.4% of checks.",
           "role": "evidence",
           "support": [
-            "Multi agent risks (7.6) show more non-supporting classifications than established categories such as unfair discrimination because the literature is sparser.",
-            "The Zillow case was judged contradictory because retrieved scholarly sources showed highly accurate house-price models."
+            "Agreement is 98.0% on logical consistency, 80.9% on risk-text relevance and 85.7% on entailment type.",
+            "The sample was 50 records."
           ]
         },
         {
           "id": "K4.2",
-          "claim": "The verdict conflates absence of evidence with evidence of absence.",
+          "claim": "LITMUS recovers most incident-derived risks in the AI Incident Database.",
           "role": "evidence",
           "support": [
-            "Both contradicted and undecided atom outcomes are collapsed into a single contradicting verdict."
+            "On 200 AIID samples plus 120 synthetic pairs, LITMUS reaches 0.91 F1 on positive claims and 0.91 F1 on negative claims.",
+            "In the Zillow example the retrieved literature contradicted the recorded incident risk."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "LITMUS works where literature is rich and strains where it is sparse, so a human must still judge the risk.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Sparsely documented risks, such as multi-agent risks, are labeled non-supporting even when they apply.",
+          "role": "evidence",
+          "support": [
+            "Retrieval is oriented toward what has been documented rather than what could occur.",
+            "Multi-agent risks have far sparser literature than unfair discrimination."
+          ],
+          "evidenceGap": "The paper shows only that sparse categories get more non-supporting contexts. It offers no independent check that those risks truly apply to the use-cases."
+        },
+        {
+          "id": "K5.2",
+          "claim": "A non-supporting verdict cannot tell evidence of absence from absence of evidence.",
+          "role": "evidence",
+          "support": [
+            "Contradicted and undecided atoms collapse into one contradicting verdict.",
+            "Atoms where all contexts score 0.5 should be read as evidence gaps, not exclusions."
           ]
         },
         {
-          "id": "K4.3",
-          "claim": "Evidence quality is uncontrolled in the default configuration.",
+          "id": "K5.3",
+          "claim": "Experts themselves disagree on relevance and entailment, so judgment cannot be fully automated.",
           "role": "evidence",
           "support": [
-            "The corpus is not pre-filtered by source type or credibility, and the pipeline does not rate source credibility."
+            "Pairwise annotator agreement is 72% overall, 67.3% on relevance and 62.0% on entailment.",
+            "Gwet's AC1 among humans is 0.579 for relevance and 0.522 for entailment."
           ]
         }
       ]
     }
   ],
   "notes": [
-    "The 120 \"no-risk\" negatives were generated by ChatGPT rather than drawn from real incidents, so the negative-claim results rest on synthetic ground truth.",
-    "The abstract's 0.91 F1 combines 320 samples, while the AIID half is built from LLM-rewritten incidents that assume the event has not occurred.",
-    "The source asserts the transfer succeeds for well-documented categories, but the main text reports no per-category accuracy, only supported and non-supported counts in a figure.",
-    "The text beyond the main body and early appendix was not read, so later appendix figures are not reflected."
+    "The no-risk ground truth for negative claims comes from ChatGPT-generated scenarios, not from independent expert labels, so the negative-claim results rest on synthetic labels.",
+    "On positive claims LITMUS does not beat the GPT-OSS-120B baseline, so the 0.91 F1 in the abstract shows parity, not an advantage.",
+    "The comparison uses one baseline model and the paper reports no repeated runs or confidence intervals.",
+    "The human study has 50 records, three annotators and only 72% pairwise agreement, so the 88.4% figure is agreement with a noisy majority.",
+    "The paper says its pipeline does not filter source credibility, yet it also says it eliminates hallucinated citations. Those two statements are not reconciled."
   ]
 }

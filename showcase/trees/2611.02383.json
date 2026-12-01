@@ -1,68 +1,37 @@
 {
-  "version": 1,
-  "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Empirical study of 3,387 agent instruction files from 1,000 GitHub repositories (AGENTS.md, CLAUDE.md, Copilot, Cursor), with a derived template and a generation benchmark."},
-  "scqa": {
-    "situation": "AI coding agents read repository-level instruction files, and different tools use different formats such as AGENTS.md, CLAUDE.md, Copilot instructions and Cursor rules.",
-    "complication": "Little empirical evidence exists on how these files are adopted, whether coexisting formats agree, how they are maintained, and what a good file should contain.",
-    "question": "How should instruction files be organized and maintained, and can they be generated automatically?",
-    "answer": "Instruction files are common and often coexist in several formats that sometimes diverge and are rarely updated, so an evidence-based 16-category template helps organize them, but generated files still lose developer intent."
-  },
-  "governingThought": "Instruction files are common and often coexist in several formats that sometimes diverge and are rarely updated, so an evidence-based 16-category template helps organize them, but generated files still lose developer intent.",
-  "horizontalLogic": "inductive",
-  "keyLine": [
-    {
-      "id": "K1",
-      "claim": "Instruction files are widely adopted, and multiple formats often coexist.",
-      "role": "reason",
-      "children": [
-        {"id": "K1.1", "claim": "Adoption is higher in more popular repositories.", "role": "evidence", "support": ["66.2% of higher-popularity repositories contain an instruction file, against 50.2% of lower-popularity ones.", "Adoption across star-count quartiles is 50.4%, 50.0%, 62.8% and 69.6%, not strictly monotonic.", "Logistic regression gives an odds ratio of 1.171 for log star count."]},
-        {"id": "K1.2", "claim": "Multiple formats coexist in many repositories.", "role": "evidence", "support": ["42.2% of instruction-bearing higher-popularity repositories and 21.6% of lower-popularity ones contain two or more formats.", "AGENTS.md with CLAUDE.md is the most common pair, in 231 repositories."]}
-      ]
-    },
-    {
-      "id": "K2",
-      "claim": "Coexisting formats cover the same topics but a minority of paired sections diverge.",
-      "role": "reason",
-      "children": [
-        {"id": "K2.1", "claim": "Formats overlap heavily in topics even when headings differ.", "role": "evidence", "support": ["For AGENTS.md and CLAUDE.md pairs, median category-level Jaccard similarity is 0.929, against 0.273 at heading level."]},
-        {"id": "K2.2", "claim": "About one in six corresponding section pairs gives divergent guidance.", "role": "evidence", "support": ["Of 386 manually examined pairs, 83.9% are equivalent or complementary and 16.1% are non-equivalent.", "The Dawarich repository prescribes Prettier in AGENTS.md and Biome in CLAUDE.md."]},
-        {"id": "K2.3", "claim": "Security, performance, maintenance, project overview and ownership are rarely covered.", "role": "evidence", "support": ["These categories are absent from most files of every format and cohort tier.", "Performance appears in 33.6% and project overview in 38.5% of files."]}
-      ]
-    },
-    {
-      "id": "K3",
-      "claim": "Instruction files are maintained sparsely and differently by format.",
-      "role": "reason",
-      "children": [
-        {"id": "K3.1", "claim": "Many files are modified only once.", "role": "evidence", "support": ["40.4% of analyzed files have a single recorded modification event; the median touch count is 2.0."]},
-        {"id": "K3.2", "claim": "Each format follows a distinct update pattern.", "role": "evidence", "support": ["AGENTS.md grows by accumulation, CLAUDE.md co-evolves with code, Copilot instructions are updated after agent failures, and .cursorrules has the highest share of deleted lines."]},
-        {"id": "K3.3", "claim": "Category changes are mostly additions rather than deletions.", "role": "evidence", "support": ["Additions dominate especially for ownership, security and build instructions; tooling configuration and domain models show relatively more deletions."]}
-      ]
-    },
-    {
-      "id": "K4",
-      "claim": "A prevalence- and CAR-based template gives a structure that guides authors and generators.",
-      "role": "reason",
-      "children": [
-        {"id": "K4.1", "claim": "The template of ten Required, four Gap and two Recommended categories is derived from category prevalence and the category addition ratio.", "role": "evidence", "support": ["Tiers combine mean category prevalence across four formats with the ratio of additions to deletions."], "evidenceGap": "The authors state the tiers reflect this corpus and are not shown to be necessary for every repository; no downstream agent-performance test validates them."},
-        {"id": "K4.2", "claim": "Explicit template guidance raises structural category coverage in generated files.", "role": "evidence", "support": ["Coverage rises from 18.7% to 82.8%, or 3.00 to 13.25 categories per file, on 62 files with GPT-4o-mini.", "The Gap tier rises from 8.0% to 97.7%."], "evidenceGap": "The authors call the comparison exploratory: one model, one prompt, one 62-file evaluation set chosen so each category has at least 25 references."}
-      ]
-    },
-    {
-      "id": "K5",
-      "claim": "Structural coverage alone does not show that generated instructions preserve developer intent.",
-      "role": "reason",
-      "children": [
-        {"id": "K5.1", "claim": "Coverage and content-alignment metrics rank configurations differently.", "role": "evidence", "support": ["GPT-4o-mini zero-shot has the highest coverage (82.8%), while RAG has the highest full-file ROUGE-1 F1 (0.459).", "QLoRA raises CodeLlama-13B embedding similarity from 0.373 to 0.608 despite much lower coverage."]},
-        {"id": "K5.2", "claim": "Most generated category instances only partially preserve intent.", "role": "evidence", "support": ["Of 278 manually assessed RAG instances, 19.4% fully preserve intent, 61.2% partially preserve it and 19.4% are missing."]}
-      ]
-    }
-  ],
-  "notes": [
-    "The authors say they do not measure impact on downstream coding-agent performance, so the template's practical value is untested.",
-    "Divergence is estimated from 386 sampled pairs that may cluster within repositories, and the authors treat differences as possibly intentional.",
-    "Maintenance results rest on pull-request histories for 448 files in 283 repositories and cannot show developer intent or whether content is outdated.",
-    "The generation results come from a small 62-file evaluation set and only a few models."
-  ]
-}
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"arXiv:2611.02383","excerpt":"Empirical study of 3,387 agent instruction files from 1,000 GitHub repositories, with a derived template and generation benchmark."},
+"scqa":{
+"situation":"AI coding agents read repository-level instruction files (AGENTS.md, CLAUDE.md, Copilot instructions, Cursor rules), and repositories increasingly keep several formats at once.",
+"complication":"Little evidence exists on how these files are adopted, whether coexisting formats agree, how they are maintained, or what a good file should contain.",
+"question":"How should developers structure and maintain agent instruction files, and can generation tools be trusted to write them?",
+"answer":"Developers should author instruction files from an evidence-based 16-category template, keep coexisting formats and their updates coordinated, and treat generated files as drafts that need verification."},
+"governingThought":"Developers should author instruction files from an evidence-based 16-category template, keep coexisting formats and their updates coordinated, and treat generated files as drafts that need verification.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Instruction files are common in popular repositories, and multiple formats often coexist.","role":"reason","children":[
+{"id":"K1.1","claim":"Adoption is higher among higher-popularity repositories.","role":"evidence","support":["66.2% of the top cohort contain an instruction file, against 50.2% of the bottom cohort.","Quartile adoption is 50.4%, 50.0%, 62.8%, and 69.6%, and the pattern is not strictly monotonic."]},
+{"id":"K1.2","claim":"Many instruction-bearing repositories maintain more than one format.","role":"evidence","support":["42.2% of instruction-bearing repositories in the higher-popularity cohort have two or more formats, against 21.6% in the lower cohort.","AGENTS.md with CLAUDE.md is the most common pair, in 231 repositories."]}]},
+{"id":"K2","claim":"Coexisting formats cover the same topics, but a minority of corresponding sections give divergent guidance.","role":"reason","children":[
+{"id":"K2.1","claim":"Sibling files cover nearly identical topics under different headings.","role":"evidence","support":["Median category-level Jaccard for AGENTS.md and CLAUDE.md pairs is 0.929, against 0.273 at the heading level."]},
+{"id":"K2.2","claim":"Most corresponding sections agree, but 16.1% diverge and none contradict.","role":"evidence","support":["Of 386 manually examined pairs, 324 (83.9%) are equivalent or complementary and 62 (16.1%) are divergent.","No contradictory pair was found, and inter-annotator agreement was κ = 0.85."]},
+{"id":"K2.3","claim":"The observed divergence signals inconsistent guidance that needs coordinated maintenance.","role":"reason","support":["Dawarich's AGENTS.md prescribes Prettier for JavaScript formatting while its CLAUDE.md requires Biome."],"evidenceGap":"One anecdotal repository backs this. The paper also finds only 48.2% of pairs share scope, so divergence may be legitimate component-specific guidance, and it does not show that divergence harms agents."}]},
+{"id":"K3","claim":"Instruction files are thinly maintained, and each format is updated in a different way.","role":"reason","children":[
+{"id":"K3.1","claim":"Many files have a single recorded modification and one main contributor.","role":"evidence","support":["40.4% of files in the maintenance subset have one recorded touch event.","The median author count is 1.0 for every format, and top-author share is 0.885 to 0.962."]},
+{"id":"K3.2","claim":"Update triggers and churn differ by format.","role":"evidence","support":["52.5% of AGENTS.md updates are standalone proactive edits, and 65.2% of CLAUDE.md updates are co-changes with code.","48.2% of Copilot instruction updates follow failed or heavily reviewed agentic pull requests.","Churn ratio differs across formats (Kruskal-Wallis H = 31.02, p < 0.001)."]}]},
+{"id":"K4","claim":"A template combining prevalence and category addition ratio gives a defensible authoring structure.","role":"reason","children":[
+{"id":"K4.1","claim":"Ten categories with mean prevalence of at least 50% form the Required tier.","role":"evidence","support":["Do/Don't rules (81.2%), build/run/install (71.0%), and repository structure (70.7%) are the most prevalent categories.","Code style, the lowest Required category, has a mean prevalence of 52.6%."]},
+{"id":"K4.2","claim":"Four low-prevalence, addition-dominated categories form the Gap tier: security, maintenance, ownership, and Git/PR conventions.","role":"evidence","support":["Their mean prevalence is 18.8% to 43.8%, and their CAR is 0.858 to 1.000.","Ownership has seven additions and no deletions, and maintenance has seven additions and one deletion."],"evidenceGap":"Event counts are tiny for ownership and maintenance, and CAR measures heading additions only, not content persistence or whether the guidance helps agents."},
+{"id":"K4.3","claim":"The tier thresholds are a transparent, reproducible policy.","role":"reason","support":["Required needs mean prevalence of at least 50%, and Gap needs prevalence below 50% with CAR of at least 0.80."],"evidenceGap":"The authors call the thresholds heuristic design decisions, not statistically optimized, and they give no evidence that any category improves agent performance."}]},
+{"id":"K5","claim":"Template guidance broadens generated coverage, but generated instructions only partly preserve developer intent.","role":"reason","children":[
+{"id":"K5.1","claim":"Explicit template guidance raises structural category coverage.","role":"evidence","support":["GPT-4o-mini coverage rises from 18.7% to 82.8%, or 3.00 to 13.25 categories per file.","The Gap tier rises from 8.0% to 97.7%."],"evidenceGap":"The comparison is exploratory, covers one model and 62 files, and measures category presence, not whether the content is correct."},
+{"id":"K5.2","claim":"Structural coverage and content alignment measure different things.","role":"evidence","support":["Zero-shot has the highest coverage (0.828), while RAG has the highest full-file ROUGE-1 F1 (0.459).","QLoRA lifts CodeLlama-13B cosine similarity from 0.373 to 0.608 while coverage is only 0.166."]},
+{"id":"K5.3","claim":"Generated instructions usually capture only part of the developer-written intent.","role":"evidence","support":["Of 278 RAG-generated category instances, 19.4% fully preserve intent, 61.2% partially preserve it, and 19.4% are missing.","No instance was judged Wrong."]}]}
+],
+"notes":[
+"The paper never states one thesis. The governing thought is a synthesis of its recommendations and conclusion.",
+"The paper does not test whether following the template or a more consistent file improves coding-agent task performance.",
+"Many pairs may come from the same repository, which weakens independence in the consistency sample.",
+"The generic-intent transformation by GPT-4o-mini may remove operational detail, so content-alignment scores measure generalized intent, not executability.",
+"The evaluation set was chosen for category coverage, so results do not estimate performance on the natural distribution of files."
+]}

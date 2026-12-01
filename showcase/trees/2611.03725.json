@@ -1,37 +1,160 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Naveed et al., From Logs to Faults: RAGLog, reference-free fault localization for RAG pipelines (arXiv 2611.03725)"},
-  "scqa": {
-    "situation": "RAG pipelines are widely used for domain-specific question answering and are built from interdependent stages that call third-party services.",
-    "complication": "Faults propagate downstream or stay hidden behind correct answers, and locating them is manual, while existing tools need reference answers, known failures, or code instrumentation.",
-    "question": "How can faults be located across all RAG stages automatically, cheaply, and without reference answers or code changes?",
-    "answer": "RAGLog localizes faulty RAG stages from execution logs alone, without reference answers or code instrumentation, and beats general-purpose coding agents on natural faults at lower cost."
+  "source": {
+    "kind": "text",
+    "excerpt": "arXiv 2611.03725, From Logs to Faults: Reference-Free Fault Localization for RAG Pipelines (RAGLog), full paper text"
   },
-  "governingThought": "RAGLog localizes faulty RAG stages from execution logs alone, without reference answers or code instrumentation, and beats general-purpose coding agents on natural faults at lower cost.",
+  "scqa": {
+    "situation": "RAG pipelines chain interdependent stages (rewriter, embedder, retriever, reranker, generator), often via third-party APIs, and developers debug them by reading logs.",
+    "complication": "Faults propagate or hide behind correct answers, reference answers are unavailable in production, and existing tools cover few stages, need references or instrumentation, or leave analysis to the developer.",
+    "question": "Can faults be localized to individual RAG stages from execution logs alone, accurately and cheaply enough to run on every run?",
+    "answer": "RAGLog localizes faulty RAG stages from execution logs alone, without reference answers or code instrumentation, and on natural faults it beats general-purpose coding agents on F1 at lower cost and latency."
+  },
+  "governingThought": "RAGLog localizes faulty RAG stages from execution logs alone, without reference answers or code instrumentation, and on natural faults it beats general-purpose coding agents on F1 at lower cost and latency.",
   "horizontalLogic": "inductive",
   "keyLine": [
-    {"id": "K1", "claim": "Manual fault localization in RAG pipelines is a real problem that existing tools do not solve.", "role": "reason", "children": [
-      {"id": "K1.1", "claim": "Faults are common, propagate downstream, and often hide behind correct answers.", "role": "evidence", "support": ["In 1,500 runs across five pipelines, 37% contained at least one faulty stage, and more than a third of these still produced a correct answer.", "Among the 357 runs with incorrect answers, 71% have at least one faulty stage before the generator."]},
-      {"id": "K1.2", "claim": "No existing approach covers all stages without reference answers, a known failure, or code changes.", "role": "evidence", "support": ["Table 1 compares RAGAS, ARES, RAGChecker, RAGEval, RAGProbe, RAGEC classifier, RAG-Critic, Doctor-RAG, MetaRAG, Raggy, RAGTrace, Langfuse, LangSmith and Arize Phoenix on these criteria.", "The authors state that, to the best of their knowledge, no existing approach locates faults across all RAG pipeline stages without reference answers."], "evidenceGap": "The review of prior work is the authors' own reading of the tools, and the claim is hedged as to the best of their knowledge."}
-    ]},
-    {"id": "K2", "claim": "RAGLog's design works from logs alone by normalizing calls into a common schema and combining cheap and LLM checks.", "role": "reason", "children": [
-      {"id": "K2.1", "claim": "Hybrid classification and schema mapping turn heterogeneous API logs into a common RAG schema without manual configuration.", "role": "evidence", "support": ["Rules handle known APIs and an LLM handles unfamiliar ones.", "Rules handled all calls in the evaluated pipelines, so classification and transformation add little cost."]},
-      {"id": "K2.2", "claim": "Rule-based, embedding-based and LLM-based checks feed per-stage ensemble classifiers that judge each stage using measurements from the whole run.", "role": "evidence", "support": ["Removing LLM-based checks reduces pooled F1 by 0.275 on natural runs and 0.170 on injected runs.", "Removing embedding-based checks reduces pooled F1 by 0.111 on injected runs.", "Replacing the ensemble with logistic regression alone reduces pooled F1 by 0.043 natural and 0.051 injected."], "evidenceGap": "The ablation shows that LLM and embedding checks matter, but the authors say the other components give modest benefits that are not all significant. Cross-stage measurements gave a gain that was not statistically significant."}
-    ]},
-    {"id": "K3", "claim": "RAGLog is more effective than general-purpose coding agents on naturally occurring faults and comparable on injected faults.", "role": "reason", "children": [
-      {"id": "K3.1", "claim": "On natural runs RAGLog with Claude Haiku 5.5 achieves a higher pooled F1 than Claude Code and Codex.", "role": "evidence", "support": ["Pooled F1 is 0.73 for RAGLog, 0.58 for Claude Code and 0.52 for Codex on 1,500 natural runs.", "At run level, F1 is 0.81 versus 0.66 and 0.61."]},
-      {"id": "K3.2", "claim": "On injected runs all systems perform similarly.", "role": "evidence", "support": ["Pooled F1 is 0.84 for RAGLog versus 0.80 and 0.82 for the agents.", "When an injected fault took effect, RAGLog flagged the correct stage in 90% of runs, versus 80% and 87%."]},
-      {"id": "K3.3", "claim": "RAGLog generalizes to pipelines unseen in training.", "role": "evidence", "support": ["Trained on four pipelines and tested on the fifth, pooled F1 falls from 0.73 to 0.67 on natural runs, still above both agents."], "evidenceGap": "Effectiveness drops, and the claim rests on leave-one-pipeline-out tests across only five open-source pipelines."}
-    ]},
-    {"id": "K4", "claim": "RAGLog is cheap and fast enough to analyze every run.", "role": "reason", "children": [
-      {"id": "K4.1", "claim": "RAGLog costs about half as much as Claude Code and far less than Codex per run.", "role": "evidence", "support": ["On natural runs the cost is US$0.0049 per question, versus US$0.0108 for Claude Code and US$0.0365 for Codex.", "On injected runs RAGLog matches Claude Code at US$0.0051 and costs about twenty times less than Codex."]},
-      {"id": "K4.2", "claim": "RAGLog analyzes a run in about five seconds.", "role": "evidence", "support": ["The abstract states approximately five seconds per run, and the five LLM checks run in parallel."], "evidenceGap": "The excerpt read gives only the abstract figure for Haiku 5.5 latency. The authors report the fastest variant at a median of 2.0 seconds."}
-    ]}
+    {
+      "id": "K1",
+      "claim": "Stage-level fault localization is needed because answer-level evaluation misses many faults.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Faulty stages often leave the final answer correct.",
+          "role": "evidence",
+          "support": [
+            "551 of 1,500 natural test runs (37%) had at least one faulty stage, and 202 of those still gave a correct answer."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Wrong answers usually originate before the generator.",
+          "role": "evidence",
+          "support": [
+            "252 of 357 incorrect answers (71%) were caused by a stage before the generator."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Injected faults are often absorbed or stay hidden from the answer.",
+          "role": "evidence",
+          "support": [
+            "Judges confirmed injected faults in 83% of retriever, 48% of reranker and 22% of generator injections.",
+            "Many confirmed rewriter and embedder faults left the final answer correct."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "RAGLog works from logs alone by structuring them and combining cheap checks with learned classifiers.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Rules with an LLM fallback turn heterogeneous API logs into a common RAG schema.",
+          "role": "evidence",
+          "support": [
+            "Rules classified all 80,778 calls from the five pipelines correctly.",
+            "On 158 unfamiliar calls the hybrid classified 156 correctly, sending only seven to the LLM.",
+            "Rules mapped 17 of 18 stage traces; with the LLM fallback all 18 were correct."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Rule, embedding and LLM checks feed per-stage ensemble classifiers that use cross-stage evidence.",
+          "role": "evidence",
+          "support": [
+            "Removing the LLM-based checks cut natural pooled F1 by 0.275 and injected by 0.170.",
+            "Removing the evidence flow check cut pooled F1 by 0.027 natural and 0.025 injected, significant on both."
+          ],
+          "evidenceGap": "Cross-stage classifier inputs gave only a non-significant gain (0.012 natural, 0.019 injected), and several generator checks overlap, so not every component is shown to be necessary."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "RAGLog localizes faults more effectively than coding-agent baselines on natural faults and comparably on injected ones.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "On natural runs RAGLog's pooled F1 is significantly higher, driven by recall.",
+          "role": "evidence",
+          "support": [
+            "Pooled F1 0.73 versus 0.58 for Claude Code and 0.52 for Codex; bootstrap intervals of the difference are [0.10, 0.19] and [0.16, 0.25].",
+            "Pooled recall 0.78 versus 0.46 and 0.40, at a false-positive rate of 4.6% versus about 1.5%."
+          ],
+          "evidenceGap": "Ground truth comes from LLM judges with no human validation of test labels, and judge agreement was low for the rewriter and embedder; agent variance was not measured."
+        },
+        {
+          "id": "K3.2",
+          "claim": "On injected runs RAGLog is comparable to the agents but flags the injected stage more often.",
+          "role": "evidence",
+          "support": [
+            "Pooled F1 0.84 versus 0.80 and 0.82; only the Claude Code gap is significant.",
+            "The injected stage was flagged in 90% of 322 confirmed runs versus 80% and 87%.",
+            "Run-level false-positive rate was 14.3% versus 0.7% and 1.4%."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The advantage is not explained by the schema alone.",
+          "role": "evidence",
+          "support": [
+            "Given RAGLog's schema instances, Claude Code detected 15% and Codex 36% of generator faults, versus 74% for RAGLog."
+          ],
+          "evidenceGap": "The pilot covered only five sessions, which the authors call preliminary."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "RAGLog is cheaper and faster per run than the agents, so it can analyze every run.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Cost per question is lower or equal to Claude Code and far below Codex.",
+          "role": "evidence",
+          "support": [
+            "Natural runs: US$0.0049 versus 0.0108 for Claude Code and 0.0365 for Codex.",
+            "Injected runs: US$0.0051, matching Claude Code and about twenty times below Codex."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Each run is analyzed in about five seconds, per run rather than per session.",
+          "role": "evidence",
+          "support": [
+            "Median 4.6 to 4.7 seconds for Claude Haiku 5.5 and 2.0 seconds for Gemini 3.1 Flash-Lite, versus 5.6 to 19.0 seconds for the agents."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "RAGLog transfers to unseen pipelines, with reduced effectiveness.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Trained on four pipelines and tested on the fifth, RAGLog still beats both agents on natural runs.",
+          "role": "evidence",
+          "support": [
+            "Pooled F1 fell from 0.73 to 0.67 for Claude Haiku 5.5, still above 0.58 and 0.52; other variants reached 0.60 to 0.61."
+          ],
+          "evidenceGap": "Only five open-source pipelines, three English datasets and harmonized settings were tested; the authors say production effectiveness is not established."
+        }
+      ]
+    }
   ],
+  "prose": "RAGLog localizes faulty RAG stages from execution logs alone, without reference answers or code instrumentation, and on natural faults it beats general-purpose coding agents on F1 at lower cost and latency. Stage-level localization is needed because 37% of natural runs had a faulty stage and 202 of those still answered correctly, and most wrong answers start before the generator. RAGLog structures logs into a common schema with rules and an LLM fallback, then combines rule, embedding and LLM checks in learned per-stage classifiers. On natural runs it reaches pooled F1 0.73 against 0.58 and 0.52, and it is comparable on injected runs. It costs about US$0.005 and five seconds per run, and keeps its lead on unseen pipelines at 0.67.",
   "notes": [
-    "Only the first 1,136 lines of the paper were read in full. Results were taken from targeted passages of Sections 6.1 to 6.4, so figures outside them are unchecked.",
-    "Ground-truth labels come from LLM judges, with a third model adjudicating disagreements, rather than from human annotation. All evaluation is on five open-source pipelines the authors chose.",
-    "RAGLog's higher run-level recall comes with a false-positive rate of 13.6%, versus 5.4% and 4.0% for the agents."
+    "All ground truth comes from LLM judges; two judges share providers with RAGLog's LLMs, and test labels were not checked against human annotation.",
+    "RAGLog trades precision for recall: its false-positive rates exceed the agents' on both test sets, especially at run level.",
+    "The paper's own evidence cuts against the claim that every component is necessary; beyond LLM and embedding checks the gains are modest.",
+    "Cost comparisons depend on how agent sessions are sized and on list prices at evaluation time."
   ]
 }

@@ -1,149 +1,27 @@
 {
-  "version": 1,
-  "mode": "analyze",
-  "source": {
-    "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.29004, Consumer-Time Validity in Stateful AI Runtimes; read the abstract, introduction and Sections 2 to 6.1 (first 1109 of 1788 lines)."
-  },
-  "scqa": {
-    "situation": "Stateful LLM serving engines and agent runtimes reuse execution state and deferred permissions across components and sessions, and one component records a cancellation, rollback or approval that another relies on.",
-    "complication": "Recording the decision does not make its later use valid: a downstream consumer may read state or dispatch an action whose identity, production status, allocation or target revision has since changed.",
-    "question": "Where and how must recovery be checked so that recorded cancellations and approvals stay valid at use?",
-    "answer": "Recovery must be checked where state and authority are consumed, using consumer-bound contracts, admissible witnesses and boundary repairs, with evidence bound to the consuming request."
-  },
-  "governingThought": "Recovery must be checked where state and authority are consumed, using consumer-bound contracts, admissible witnesses and boundary repairs, with evidence bound to the consuming request.",
-  "horizontalLogic": "inductive",
-  "keyLine": [
-    {
-      "id": "K1",
-      "claim": "Recorded upstream decisions do not guarantee valid downstream use, because consumers fail to re-establish validity at the point of use.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K1.1",
-          "claim": "State validity fails: on vLLM with LMCache an interrupted KV load leaves a second tenant reading unwritten blocks.",
-          "role": "evidence",
-          "support": [
-            "The prefix index still lists blocks the aborted load never wrote, and a host-only counter rewind desynchronizes the GPU position (host 128, device 288).",
-            "A second tenant generates a schema-valid tool call naming the wrong tenant in 10/10 native-fault runs.",
-            "The call is recorded and not executed, so the result is wrong-target generation and not an unauthorized write."
-          ]
-        },
-        {
-          "id": "K1.2",
-          "claim": "Authority freshness fails: an unrevoked deferred grant can overwrite a newer revision.",
-          "role": "evidence",
-          "support": [
-            "On the DSH multi-session approval runtime, Session 1's grant queued at revision κ overwrote Session 2's κ+1 commit in one admitted live execution."
-          ],
-          "evidenceGap": "The live failure is a single execution on one runtime, so it shows reachability and not frequency."
-        },
-        {
-          "id": "K1.3",
-          "claim": "Other consumers show the same gap beyond vLLM.",
-          "role": "example",
-          "support": [
-            "ChatGLM2 deletion leaves the KV cache intact (digests match the deleted branch in 9/9 runs).",
-            "An ADK exporter that reads the raw log exports rewound turns in 6/9 histories.",
-            "The paper states SGLang shows the gap is not confined to vLLM."
-          ],
-          "evidenceGap": "The SGLang result is asserted in the portion read without its measurements, and all cases are pinned versions the paper says do not generalize."
-        }
-      ]
-    },
-    {
-      "id": "K2",
-      "claim": "Common evidence cannot decide whether recovery held, so verification needs admissible witnesses.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K2.1",
-          "claim": "Output equality fails as a recovery test.",
-          "role": "evidence",
-          "support": [
-            "A fault-free run diverges at token 30 through BF16 batching alone while the attended-KV digests match in all 28 layers.",
-            "Over 100 fault-injected runs, output equality is wrong about exclusion in 30.",
-            "Pairing the consumer's output with the probe's state masks 2/6 corruptions."
-          ]
-        },
-        {
-          "id": "K2.2",
-          "claim": "Hit counters certify an index entry and not the bytes behind it.",
-          "role": "evidence",
-          "support": [
-            "Hit counters misjudge coherence in 30 of 100 runs."
-          ]
-        },
-        {
-          "id": "K2.3",
-          "claim": "A GPU-free offline verifier over scheduler metadata and persisted tool artifacts is a workable admissible witness.",
-          "role": "evidence",
-          "support": [
-            "It agrees with the reference verdicts in 42/42 frozen GPU-matrix scenarios and 159/162 comparable obligations, with 0/13 false witnesses.",
-            "The Tier-2a hooks cost 25.7 µs of host CPU per step."
-          ],
-          "evidenceGap": "The verifier and the reference read the same recorded events, so the paper concedes the agreement is conformance and not independent ground truth."
-        },
-        {
-          "id": "K2.4",
-          "claim": "The admissibility conditions of Identity, Semantic Sufficiency and Independence are each needed.",
-          "role": "reason",
-          "support": [
-            "Identity and Semantic Sufficiency each have a measured counterexample on the fault corpus."
-          ],
-          "evidenceGap": "Independence is justified only by an argument from construction and no experiment backs it, and joint sufficiency of the three is not shown."
-        }
-      ]
-    },
-    {
-      "id": "K3",
-      "claim": "Repairs must sit at the consuming boundary and satisfy exclusion, retention and completion together.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K3.1",
-          "claim": "No single local repair suffices.",
-          "role": "evidence",
-          "support": [
-            "On vLLM, eviction alone leaves the continuation corrupted in 10/10 runs, and device rewind alone leaves unwritten positions admitted in 10/10 runs.",
-            "On ChatGLM2, naive clearing meets exclusion in 6/6 but drops retention and completion to 0/6, and prefix reconstruction meets all three in 6/6."
-          ]
-        },
-        {
-          "id": "K3.2",
-          "claim": "The allocation-aware repair beats the upstream patch.",
-          "role": "evidence",
-          "support": [
-            "It satisfies 7/7 triggered vLLM fault predicates on a pinned scheduler matrix, and upstream PR 61769 satisfies 2/7.",
-            "The patch covers the direct-abort path and not preempted owners or reports aimed at a recycled block."
-          ]
-        },
-        {
-          "id": "K3.3",
-          "claim": "Revision-bound dispatch blocks stale authority while applying current grants.",
-          "role": "evidence",
-          "support": [
-            "It blocks all 160 deterministic conflicting overwrites in a separate dispatcher cohort."
-          ],
-          "evidenceGap": "The blocking count is from a deterministic cohort, and the retention side (applying current or re-authorized grants) is only referred to Section 8.2, beyond the part read."
-        },
-        {
-          "id": "K3.4",
-          "claim": "Coarse operator workarounds close fewer paths or cost reuse.",
-          "role": "evidence",
-          "support": [
-            "Disabling prefix caching carries a 9.6× penalty (293.62 ms against 30.58 ms), and per-tenant cache_salt leaves intra-tenant paths open."
-          ],
-          "evidenceGap": "The paper says the other rows of its workaround table follow from analysis and are not measured."
-        }
-      ]
-    }
-  ],
-  "notes": [
-    "Only the first 1109 of 1788 lines were read, so Sections 7 and 8 and the appendices are represented through the abstract, introduction and later cross-references.",
-    "Every result is on pinned versions with its own denominator, and the paper says it does not claim prevalence or generalization to other runtimes.",
-    "The vLLM experiment reaches wrong-target call generation and not a backend write, so the severity claim stops short of unauthorized execution.",
-    "State validity and authority freshness are separate predicates, so the three branches are not strictly MECE across both."
-  ]
+"version":1,"mode":"analyze",
+"source":{"kind":"text","excerpt":"arXiv 2611.29004: Consumer-Time Validity in Stateful AI Runtimes (full paper text)"},
+"scqa":{
+"situation":"Stateful LLM serving engines and agent runtimes reuse KV state and deferred approvals across components and sessions.",
+"complication":"A cancellation, rollback, or approval recorded by one component does not make a later consumer's use valid, and common checks such as output equality and hit counters cannot detect this.",
+"question":"How can a stateful AI runtime ensure that consumers use only state and authority that are still valid when consumed?",
+"answer":"Stateful AI runtimes should check recovered state and deferred authority where they are consumed, using consumer-bound contracts, admissible witnesses bound to the consuming request, and boundary repairs that exclude invalid state without discarding valid state."},
+"governingThought":"Stateful AI runtimes should check recovered state and deferred authority where they are consumed, using consumer-bound contracts, admissible witnesses bound to the consuming request, and boundary repairs that exclude invalid state without discarding valid state.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"An upstream acknowledgment does not make a downstream consumer's use valid.","role":"reason","children":[
+ {"id":"K1.1","claim":"On vLLM with LMCache, an interrupted load leaves unwritten blocks indexed, so a second tenant generates a schema-valid call naming the wrong tenant.","role":"evidence","support":["The wrong-target call occurred in 10/10 native-fault runs, against 10/10 correct-target calls in the cold baseline.","The call is recorded and not executed, so this shows wrong-target generation and not an unauthorized write."]},
+ {"id":"K1.2","claim":"On a multi-session approval runtime, an unrevoked deferred grant overwrites a newer revision.","role":"evidence","support":["The dispatcher rechecks principal, path, operation, and permission version, never reads the live revision, and overwrote Session 2's newer state in the 1/1 admitted live execution."],"evidenceGap":"The live evidence is one admitted episode; the rest comes from controlled dispatcher models that do not establish field prevalence."},
+ {"id":"K1.3","claim":"Single-session runtimes show the same gap between a correct record and a derived representation.","role":"example","support":["ChatGLM2 deletion prunes the transcript but leaves the KV cache, which matches the deleted branch in 9/9 runs.","The Google ADK exporter exports rewound turns in 6 of 9 histories because it reads the raw log."]}]},
+{"id":"K2","claim":"Output equality and hit counters cannot decide state validity, so evidence must be admissible.","role":"reason","children":[
+ {"id":"K2.1","claim":"Output equality can reject a correct run through arithmetic drift alone.","role":"evidence","support":["A fault-free mixed-batch run diverges from the reference at token 30 while the attended-KV digests are identical in all 28 layers.","Batch-invariant mode restores agreement at all 128 positions."]},
+ {"id":"K2.2","claim":"Each cheap signal certifies one predicate and misjudges others.","role":"evidence","support":["Across 100 fault-injected runs, output equality is wrong about exclusion in 30 and hit counters are wrong about coherence in 30.","Pairing the probe's state with the original consumer's output accepts 2 of 6 corruptions, while pairing it with the probe's own artifact misses none."]},
+ {"id":"K2.3","claim":"A GPU-free offline verifier over scheduler metadata and persisted artifacts can decide the contract predicates.","role":"evidence","support":["It agrees with the reference verdicts in 42/42 frozen GPU-matrix scenarios and 159/162 comparable obligations, with 0/13 false witnesses.","Its Tier-2 verdicts do not change under batch-invariant arithmetic while generated tokens do."],"evidenceGap":"The reference and the verifier read the same recorded event stream, so agreement shows conformance and not that the instrumentation or device state is correct."}]},
+{"id":"K3","claim":"Repairs must act at the consuming boundary and satisfy exclusion, retention, and completion together.","role":"reason","children":[
+ {"id":"K3.1","claim":"The upstream patch covers only the direct-abort path, while an allocation-aware repair covers all triggered predicates.","role":"evidence","support":["On the pinned scheduler matrix, PR 61769 satisfies 2/7 triggered fault predicates, main satisfies 0/7, and the allocation-aware repair satisfies 7/7 with all controls intact.","PR 61769 misses preempted owners and reports aimed at recycled blocks."],"evidenceGap":"The matrix uses unmodified scheduler source with deterministic mocks, so it tests state transitions and not GPU bytes."},
+ {"id":"K3.2","claim":"Eviction and device position rewind are independent and jointly required on the tested vLLM path.","role":"evidence","support":["Eviction alone leaves the continuation corrupted in 10/10 runs; rewind alone leaves 128 unwritten positions admitted in 10/10 runs; only both satisfy both conditions in 10/10."]},
+ {"id":"K3.3","claim":"Clearing state is not recovery, because exclusion alone costs retention.","role":"evidence","support":["On ChatGLM2, naive clearing satisfies exclusion in 6/6 but drops retention and completion to 0/6, while prefix reconstruction satisfies all three in 6/6."]},
+ {"id":"K3.4","claim":"Revision-bound dispatch blocks stale grants while still applying valid ones.","role":"evidence","support":["It blocks 160/160 conflicting overwrites and applies all 140 current and re-authorized grants in 300 deterministic instances.","In a seeded model, it removes all 1,502 rollbacks with zero false refusals across 4,000 episodes."]}]}
+],
+"notes":["The paper's evidence is bounded to pinned implementations, small dense models, and injected faults, and it shows reachability and necessity under those conditions and not prevalence.","The vLLM experiment reaches wrong-target call generation, not an unauthorized backend write.","The disclosure to maintainers and the public artifact are planned and not yet completed."]
 }

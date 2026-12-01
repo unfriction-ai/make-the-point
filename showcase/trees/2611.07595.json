@@ -3,126 +3,142 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.07595, Evolver: Turning Agent Exploration into Evolving Capabilities"
+    "ref": "arXiv:2611.07595",
+    "excerpt": "Paper: Evolver: Turning Agent Exploration into Evolving Capabilities (full text pasted)."
   },
   "scqa": {
-    "situation": "LLM agents spend heavy computation exploring tasks, and the procedural knowledge gained stays in transient execution traces.",
-    "complication": "Later tasks rediscover strategies, and accumulated experience can also add redundant computation or interfere with successful runs.",
-    "question": "How can past exploration become reusable experience that improves future agent capabilities?",
-    "answer": "Evolver turns agent exploration into persistent, reusable Gene assets that, without updating model parameters, raised task success and cut token use on a selected diagnostic set."
+    "situation": "LLM agents solve multi-step tasks through costly exploration, and the procedural knowledge gained stays confined to individual execution traces.",
+    "complication": "Accumulated experience does not necessarily help: irrelevant or outdated strategies can add redundant computation or interfere with successful runs.",
+    "question": "How can past exploration be turned into reusable experience that improves future agent capability without updating model parameters?",
+    "answer": "Evolver turns agent exploration into persistent, reusable Gene assets that raise task success and cut token use on a selected diagnostic set without changing model parameters."
   },
-  "governingThought": "Evolver turns agent exploration into persistent, reusable Gene assets that, without updating model parameters, raised task success and cut token use on a selected diagnostic set.",
+  "governingThought": "Evolver turns agent exploration into persistent, reusable Gene assets that raise task success and cut token use on a selected diagnostic set without changing model parameters.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Evolver externalizes exploration into persistent, managed strategy assets that existing agent harnesses can reuse.",
+      "claim": "Evolver externalizes exploration into structured, managed strategy assets and delivers them through existing agent harnesses.",
       "role": "reason",
       "children": [
         {
           "id": "K1.1",
-          "claim": "Reusable procedures are stored as structured Gene objects with Capsule, AntiGene, and provenance records.",
+          "claim": "Reusable procedures are stored as structured Gene objects with Capsules, AntiGenes, and provenance and review records, not as raw trajectories.",
           "role": "evidence",
           "support": [
-            "Each Gene holds a summary, procedural steps, applicability conditions, task-matching signals, and optional validation plans.",
-            "Assets are kept in content-addressed, append-only storage with separate review and provenance records."
+            "Each Gene has a summary, procedural steps, applicability conditions, task-matching signals, and optional validation plans.",
+            "Assets are content-addressed and append-only, with review and provenance kept in separate records."
           ]
         },
         {
           "id": "K1.2",
-          "claim": "Stored experience reaches the agent through hooks, MCP interfaces, or host integrations without changing the model or harness.",
+          "claim": "Retrieved Genes condition execution through hooks, prompt-time injection, and MCP tools, leaving model parameters and harness unchanged.",
           "role": "evidence",
           "support": [
-            "Retrieved Genes and Capsule examples are injected into the existing interaction context.",
-            "The host agent keeps its native reasoning, tool-use, and verification."
+            "Session-start hooks, prompt-time recall, and MCP interfaces deliver experience into the existing interaction context."
           ]
         },
         {
           "id": "K1.3",
-          "claim": "Feedback-driven lifecycle states govern which experience stays eligible for reuse.",
+          "claim": "Feedback and lifecycle states manage which experience stays eligible.",
           "role": "evidence",
           "support": [
             "Drafted and distilled candidates enter quarantine and can be approved or rejected.",
             "An optional probation mechanism promotes candidates based on recorded successes and failures."
-          ]
+          ],
+          "evidenceGap": "The paper describes the lifecycle mechanisms but does not evaluate them; the experiments freeze candidate assets before augmented execution."
         }
       ]
     },
     {
       "id": "K2",
-      "claim": "Reusing Gene experience raises task success.",
+      "claim": "Gene augmentation raises task success on the selected diagnostic set.",
       "role": "reason",
       "children": [
         {
           "id": "K2.1",
-          "claim": "Overall success rose from 83.13% to 87.50% across 320 paired executions.",
+          "claim": "Overall success rises from 83.13% to 87.50% across 320 paired executions.",
           "role": "evidence",
           "support": [
-            "The gain is 4.38 percentage points."
+            "The gain is 4.38 percentage points.",
+            "Claude Code rises from 85.00% to 87.50% and Codex from 81.25% to 87.50%."
           ],
-          "evidenceGap": "The set was picked partly for observed outcome improvements, so the gain may be overstated. Genes were also drawn first from the same task being tested, and no significance test is reported."
+          "evidenceGap": "The 320 pairs were chosen partly on observed outcome improvements and token usage, so the gain is not an unbiased estimate; each configuration also has only 20 tasks."
         },
         {
           "id": "K2.2",
-          "claim": "Both agent harnesses improved.",
+          "claim": "The gains are uneven across models and benchmarks.",
           "role": "evidence",
           "support": [
-            "Claude Code rose from 85.00% to 87.50% (+2.50 points).",
-            "Codex rose from 81.25% to 87.50% (+6.25 points)."
-          ]
-        },
-        {
-          "id": "K2.3",
-          "claim": "The benefit depends on model, harness, and benchmark.",
-          "role": "evidence",
-          "support": [
-            "Nine of 16 configurations improved and seven were unchanged.",
-            "Terminal-Bench 2.1 rose from 64/80 to 71/80, while SWE-bench Multilingual stayed at 96.25%."
+            "Nine of 16 configurations improve and seven are unchanged.",
+            "Terminal-Bench 2.1 goes from 64/80 to 71/80, while SWE-bench Multilingual stays at 96.25%."
           ]
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "Reusing Gene experience reduces token consumption.",
+      "claim": "Gene augmentation lowers token consumption.",
       "role": "reason",
       "children": [
         {
           "id": "K3.1",
-          "claim": "Recorded task-execution tokens fell 24.24% overall, and fell in all four harness-model configurations.",
+          "claim": "Recorded task-execution tokens fall 24.24% overall, with every harness-model configuration reduced.",
           "role": "evidence",
           "support": [
-            "Average usage fell from 1,641.1K to 1,243.3K tokens per task.",
-            "Reductions ranged from 13.55% to 35.96%."
+            "Average usage drops from 1,641.1K to 1,243.3K tokens per task.",
+            "Reductions range from 13.55% to 35.96%."
           ],
-          "evidenceGap": "Token counts exclude experience extraction and other overhead outside the final runs, and the task set was chosen with token usage in view, so net savings are not shown."
+          "evidenceGap": "Token counts exclude experience extraction and other overhead outside the final executions, so total cost is not measured."
         },
         {
           "id": "K3.2",
-          "claim": "Tokens fall even when success is unchanged.",
+          "claim": "Efficiency gains persist when success is preserved.",
           "role": "evidence",
           "support": [
-            "Among 265 pairs that succeed both ways, average usage fell from 1,278.2K to 1,053.6K, a 17.57% reduction."
+            "Across 265 pairs successful under both conditions, tokens fall 17.57%, from 1,278.2K to 1,053.6K."
           ]
         },
         {
           "id": "K3.3",
-          "claim": "Individual cases show large savings with preserved success.",
+          "claim": "Individual cases show large cuts in tokens and model calls without losing success.",
           "role": "example",
           "support": [
-            "A Terminal-Bench token-counting task with Claude Code and GPT cut tokens 86.5% and model calls from 112 to 17.",
-            "An RxJava repair task with Codex and DeepSeek cut tokens 58.2% and model calls from 86 to 52."
+            "On a Terminal-Bench 2.1 token-counting task, tokens fall 86.5% and model calls go from 112 to 17.",
+            "On RxJava ObservableSwitchMap, tokens fall 58.2% and model calls go from 86 to 52."
           ],
-          "evidenceGap": "Two cases, shown as representative, illustrate the effect and do not show how typical it is."
+          "evidenceGap": "Two representative cases picked for illustration do not show the typical effect."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The benefits come with conditions on how far they generalize.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The protocol tests reuse of experience, not generalization to unseen tasks.",
+          "role": "evidence",
+          "support": [
+            "Gene selection prioritizes experience derived from the same task, and pools are drawn from baseline trajectories of the evaluated tasks.",
+            "The paper states the protocol does not assess generalization to unseen tasks or long-term online evolution."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Trust and admission controls depend on the integration pathway.",
+          "role": "evidence",
+          "support": [
+            "Some direct retrieval interfaces do not apply the same admission and trust restrictions.",
+            "Imported EvoMap assets can be marked untrusted until promoted."
+          ]
         }
       ]
     }
   ],
   "notes": [
-    "The protocol tests reuse of experience extracted from the same tasks, not generalization to unseen tasks or long-term online evolution, as the paper itself states.",
-    "Only the first 20 tasks per benchmark were used, so the evidence is a small, selected sample.",
-    "The paper says trust and admission enforcement vary by retrieval pathway, so the lifecycle controls in K1.3 do not apply uniformly.",
-    "The authors are the developers of the system and no independent replication is reported."
+    "The paper does not run an ablation, so the gains cannot be attributed to the Gene representation rather than to injecting any same-task guidance.",
+    "Model names deepseek-v4.1-flash and gpt-5.6-sol are taken as stated; the paper does not describe them further.",
+    "The paper itself hedges its claims as potential and diagnostic rather than general."
   ]
 }

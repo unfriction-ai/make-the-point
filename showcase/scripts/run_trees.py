@@ -39,7 +39,7 @@ def drive(root: Path, plugin: Path, validator: Path, paper_id: str, model: str, 
     desk = WORK / f"desk-{OUT}" / f"{paper_id}-{attempt}"
     shutil.rmtree(desk, ignore_errors=True)
     desk.mkdir(parents=True)
-    text = (root / "data/papers" / paper_id / "paper.txt").read_text(encoding="utf-8")
+    text = (root / "data/papers" / paper_id / "paper.txt").read_text(encoding="utf-8").replace("\x00", "")
     if not INLINE:
         (desk / "paper.txt").write_text(text, encoding="utf-8")
     source = text if INLINE else "paper.txt"
@@ -97,7 +97,10 @@ def drive(root: Path, plugin: Path, validator: Path, paper_id: str, model: str, 
 def run_paper(root, plugin, validator, paper_id, model, attempts) -> dict:
     row = {}
     for attempt in range(1, attempts + 1):
-        row = drive(root, plugin, validator, paper_id, model, attempt)
+        try:
+            row = drive(root, plugin, validator, paper_id, model, attempt)
+        except Exception as exc:
+            row = {"id": paper_id, "attempt": attempt, "model": model, "valid": False, "inline": INLINE, "reason": f"driver error: {exc}"}
         with LOCK:
             with (root / OUT / "ledger.jsonl").open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -127,7 +130,7 @@ def main() -> int:
     ledger = root / OUT / "ledger.jsonl"
     done = set()
     if ledger.exists():
-        done = {r["id"] for r in map(json.loads, ledger.open(encoding="utf-8")) if r["valid"]}
+        done = {r["id"] for r in map(json.loads, ledger.open(encoding="utf-8")) if r["valid"] and (r.get("inline") or not INLINE)}
     todo = [i for i in ids if i not in done and (root / "data/papers" / i / "paper.txt").exists()]
     print(f"picked={len(ids)} already_valid={len(done & set(ids))} to_run={len(todo)}")
     if not todo:

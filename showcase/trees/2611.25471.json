@@ -1,151 +1,34 @@
 {
-  "version": 1,
-  "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.25471: a four-level executable validation protocol for LLM-generated HVAC digital-twin topology specifications."},
-  "scqa": {
-    "situation": "LLMs now write declarative topology specifications from which physics-based HVAC digital twins are generated automatically.",
-    "complication": "Existing evaluations stop at parse success, completed runs, or textual similarity, so they cannot reject a model that converges in simulation but is physically wrong.",
-    "question": "How should LLM-written HVAC topology specifications be evaluated so that physically invalid twins are rejected?",
-    "answer": "Grade LLM-generated HVAC specifications with a four-level executable protocol that ends in behavioral equivalence to a hidden reference model, because build and convergence alone cannot tell a physically valid twin from a wrong one."
-  },
-  "governingThought": "Grade LLM-generated HVAC specifications with a four-level executable protocol that ends in behavioral equivalence to a hidden reference model, because build and convergence alone cannot tell a physically valid twin from a wrong one.",
-  "horizontalLogic": "inductive",
-  "keyLine": [
-    {
-      "id": "K1",
-      "claim": "Current evaluations cannot reject a specification that runs but describes the wrong physics.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K1.1",
-          "claim": "Prior work certifies only parsing, internal consistency, completed runs, or similarity to a reference file.",
-          "role": "evidence",
-          "support": ["Most reported evaluations check that an input file parses, is consistent, or that a simulation completes, and similarity to a reference file is a common proxy."]
-        },
-        {
-          "id": "K1.2",
-          "claim": "Text similarity is a poor proxy because near-identical specifications can build qualitatively different models.",
-          "role": "evidence",
-          "support": ["A single sizing entry off by a factor of four can change predicted behavior qualitatively."],
-          "evidenceGap": "The factor-of-four example is illustrative and is not quantified or tested in the paper."
-        },
-        {
-          "id": "K1.3",
-          "claim": "No prior evaluation tests whether an LLM can choose HVAC equipment, connections, and sizing so that coupled heat and mass transfer reaches a reference state.",
-          "role": "evidence",
-          "support": ["Earlier behavior-comparing studies replaced HVAC with ideal loads or used given fluid-network graphs with no topology or sizing choice."],
-          "evidenceGap": "The novelty claim rests on the authors' own literature survey, stated as to the best of their knowledge."
-        }
-      ]
-    },
-    {
-      "id": "K2",
-      "claim": "The protocol executes each specification through four levels, with the last judged against a blind reference within physically calibrated bands.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K2.1",
-          "claim": "Levels L1 to L3 check static validity, model build, and simulation convergence to a settled, physically admissible state.",
-          "role": "evidence",
-          "support": ["L1 checks parsing, schema sections, and physical ranges; L2 requires the framework to synthesize the Simulink model; L3 requires finite values, temperature drift of at most 50 K per 1000 s, and a closed rotor moisture balance within 5%."]
-        },
-        {
-          "id": "K2.2",
-          "claim": "L4 compares dry-bulb temperature, dew point, and mass flow at monitored nodes with a reference model never shown to the LLM.",
-          "role": "evidence",
-          "support": ["Reference models are built by a framework whose physics was validated against an operating system in an earlier study, and all fourteen were checked component by component for second-law bounds and conservation."],
-          "evidenceGap": "No reference model was compared with measurements in this study, and nine of the fourteen are assembled from the same component library, so L4 shows equivalence to the framework, not to a real plant."
-        },
-        {
-          "id": "K2.3",
-          "claim": "Tolerance bands taken from plus and minus 20% sizing perturbations separate legitimate design variation from physical error.",
-          "role": "evidence",
-          "support": ["Each band is the min-to-max envelope over perturbed variants that build and converge, with a minimum half-width of 0.5 °C or 1% so zero-width bands do not reject trivial deviations."],
-          "evidenceGap": "The 20% range is justified only as representative of adjacent standard sizes, with no external evidence, and halving or widening the envelopes moves the pass rate to 58.0 and 68.6%."
-        },
-        {
-          "id": "K2.4",
-          "claim": "A repair loop returns verbatim errors for up to three rounds and each cell is graded by its best level.",
-          "role": "evidence",
-          "support": ["Over all models the repair loop raised the share of passing cells from 38.2% at one shot to 66.4% after up to three repairs."]
-        }
-      ]
-    },
-    {
-      "id": "K3",
-      "claim": "Applied to eight LLMs on fourteen topologies, only the equivalence level separates models that build and converge alike.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K3.1",
-          "claim": "Seven of eight models build and mostly converge, so build and convergence checks rank them as near equivalent.",
-          "role": "evidence",
-          "support": ["Seven models built in 98.6 to 100% of cells and converged in at least 80.0%."]
-        },
-        {
-          "id": "K3.2",
-          "claim": "The same seven models differ widely at L4.",
-          "role": "evidence",
-          "support": ["L4 pass rates ran from 98.6% for claude-opus-5-5 and 92.9% for gpt-6.1-sol down to 50.0% for DeepSeek-V4-Pro."]
-        },
-        {
-          "id": "K3.3",
-          "claim": "About half of the failures built and converged but reached the wrong steady state.",
-          "role": "evidence",
-          "support": ["93 of the 188 failed cells were near misses that failed only at L4, mostly in desiccant rotor systems."],
-          "evidenceGap": "73 of those 93 cells contain an attempt cut off at the 16,384-token output limit, and the paper did not test whether a larger budget or more repairs would change the outcome."
-        },
-        {
-          "id": "K3.4",
-          "claim": "The protocol catches passes that match the reference at monitored nodes by changing described operating values.",
-          "role": "evidence",
-          "support": ["13 of 372 passing cells had operating values that differed from the description; one case matched at monitored nodes while its unmonitored regeneration heater outlet was 13 °C off."]
-        }
-      ]
-    },
-    {
-      "id": "K4",
-      "claim": "Authorship of the system descriptions does not drive the results.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K4.1",
-          "claim": "Pooled pass rates differ by under five points across engineer, Claude-family, and OpenAI-family description authors.",
-          "role": "evidence",
-          "support": ["Pass rates were 80.0% for engineers, 83.8% for the main corpus, and 79.2% for the second model family on six shared topologies, with overlapping 95% intervals."]
-        },
-        {
-          "id": "K4.2",
-          "claim": "The two Claude-family models gained no advantage from the Claude-written main corpus.",
-          "role": "evidence",
-          "support": ["claude-opus-5-5 passed all 30 cells on each corpus, and claude-haiku-5-5 passed 27 on the main corpus against 28 on each other corpus."]
-        }
-      ]
-    },
-    {
-      "id": "K5",
-      "claim": "The physics hardest to model in each field must enter the generation framework as validation levels.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K5.1",
-          "claim": "In this field the desiccant rotor and its regeneration are where wrong states arise.",
-          "role": "evidence",
-          "support": ["169 of 200 cells reached L4 on the five topologies without an operating rotor, against 203 of 360 on the rotor-active ones, and converged rotor states moved by tens of degrees with sizing."]
-        },
-        {
-          "id": "K5.2",
-          "claim": "The protocol transfers to other fields that generate executable digital twins from declarative specifications.",
-          "role": "evidence",
-          "evidenceGap": "The paper tests one domain, fourteen topologies, and one prompt assembly, and offers transferability as an expectation with no second-field demonstration."
-        }
-      ]
-    }
-  ],
-  "notes": [
-    "The levels L2 to L4 cannot be re-run from the archive because the framework and evaluation code are unreleased.",
-    "Part of the L4 gap comes from the sizing guide, since 39 near misses used a heater size the guide allowed and the reference did not, so the pass rate would be 73.4% if they counted as passes.",
-    "The human control covers six of the fourteen topologies and four authors, and two of the eight engineer descriptions were excluded.",
-    "The results hold only for the listed model versions."
-  ]
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"arXiv:2611.25471","excerpt":"Paper proposing a four-level executable validation protocol for LLM-generated HVAC digital-twin specifications."},
+"scqa":{
+"situation":"LLMs now write declarative topology specifications from which physics-based HVAC digital twins are generated automatically.",
+"complication":"Existing evaluations stop at parse success, completed runs, or text similarity, so they cannot reject a model that converges but is physically wrong.",
+"question":"How should LLM-generated HVAC topology specifications be evaluated so that physical validity is tested?",
+"answer":"Evaluate generated specifications by executing them through four levels (static validity, build, convergence, behavioral equivalence to a hidden reference within perturbation-calibrated bands), because build and convergence success hide physically wrong twins that only equivalence exposes."},
+"governingThought":"Evaluate generated specifications by executing them through four levels (static validity, build, convergence, behavioral equivalence to a hidden reference within perturbation-calibrated bands), because build and convergence success hide physically wrong twins that only equivalence exposes.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Build and convergence success do not separate models; behavioral equivalence does.","role":"reason","children":[
+ {"id":"K1.1","claim":"Seven of eight models built in 98.6 to 100% of cells and converged in at least 80.0%.","role":"evidence","support":["Cumulative attainment in Figure 2: build-level grading would rank seven models as equivalent."]},
+ {"id":"K1.2","claim":"The same models reached equivalence in only 50.0 to 98.6% of cells.","role":"evidence","support":["claude-opus-5-5 98.6%, gpt-6.1-sol 92.9%, gemini-3.8-flash 80.0%, DeepSeek-V4-Pro 50.0%; overall 372 of 560 cells (66.4%) reached L4."]},
+ {"id":"K1.3","claim":"About half of the failures built and converged but to the wrong steady state, mostly in desiccant rotor systems.","role":"evidence","support":["93 of 188 failed cells were near misses (49.5%); 203 of 360 rotor-active cells reached L4 against 169 of 200 others."]}
+]},
+{"id":"K2","claim":"Perturbation-calibrated bands make the equivalence level defensible.","role":"reason","children":[
+ {"id":"K2.1","claim":"Bands come from the spread produced by one-at-a-time ±20% sizing perturbations of the reference, not a hand-set tolerance.","role":"evidence","support":["Variants enter the envelope only if they build and converge; minimum half-widths of 0.5 °C and 1% are added."]},
+ {"id":"K2.2","claim":"Equivalence to the reference stands in for physical validity, though the reference models were not compared with measurements.","role":"evidence","support":["The framework was validated on the test chamber in an earlier study; the nine other reference models use the same block library; the 14 reference models passed second-law and conservation checks."],"evidenceGap":"The paper states no reference model was compared with measurements in this study, so validity rests on the earlier validation and internal consistency checks."},
+ {"id":"K2.3","claim":"The pass rate is moderately robust to band width and scoring choices.","role":"evidence","support":["66.4% becomes 58.0% with bands halved and 68.6% with bands widened by half; the order of the top three models is unchanged."]}
+]},
+{"id":"K3","claim":"The protocol exposes where and why models fail, beyond a ranking.","role":"reason","children":[
+ {"id":"K3.1","claim":"Failures differ by model, so the failure field shows what a model lacks.","role":"evidence","support":["48 of 50 text/format failures belong to Qwen3.5-9B; 13 of 27 framework-convention failures to Qwen3.8-27B; the other models mostly fail as near misses."]},
+ {"id":"K3.2","claim":"Repairs that change described operating values pass L4 without describing the intended system, which a static description check catches.","role":"evidence","support":["13 of 372 passes had deviating operating values (nine of claude-haiku-5-5); in one case the regeneration heater outlet differs by 13 °C from the reference."]},
+ {"id":"K3.3","claim":"The sizing guide is itself evaluated: 39 near misses come from a guide exception applied where the reference uses the default heater.","role":"evidence","support":["Counting them as passes raises the pass rate from 66.4% to 73.4%."]}
+]},
+{"id":"K4","claim":"Results are not an artifact of who wrote the descriptions.","role":"reason","children":[
+ {"id":"K4.1","claim":"Pooled pass rates varied by under five percentage points across description authors.","role":"evidence","support":["Engineers 80.0%, main Claude-family corpus 83.8%, OpenAI-family corpus 79.2% on six paired topologies."]},
+ {"id":"K4.2","claim":"The main corpus gave the Claude-family models no advantage.","role":"evidence","support":["claude-opus-5-5 passed all 30 cells on each corpus; claude-haiku-5-5 passed 27 on the main corpus against 28 on each other."],"evidenceGap":"The human control covers only six of fourteen topologies and four authors; the main corpus did favor two open-weight models by a few cells."}
+]},
+{"id":"K5","claim":"The approach transfers to other fields: the hardest physics, here the desiccant rotor, must enter generation frameworks as validation levels.","role":"reason","evidenceGap":"The paper covers one domain, 14 topologies, and one prompt assembly; transfer is expected, not tested, and the framework and evaluation code are not released, so L2 to L4 cannot be re-run."}
+],
+"notes":["The main corpus descriptions were machine-translated from Korean, a possible uncontrolled factor.","The fixed output budget confounds model comparison: 73 of 93 near-miss cells had a truncated attempt, and whether more budget or repairs would close the gap was not tested.","Reference models are benchmark data rather than measurements, so 'physically valid' means equivalent to the framework's reference."]
 }

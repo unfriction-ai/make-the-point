@@ -1,141 +1,50 @@
 {
-  "version": 1,
-  "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Paper 2611.40719, When Agreement Hides Disagreement: Are We Evaluating LLM Judges Fairly?"},
-  "scqa": {
-    "situation": "SE studies evaluate LLM judges by their agreement with a single pooled human label, using coefficients such as Krippendorff's alpha.",
-    "complication": "Human raters often disagree, so a pooled label is not a unique ground truth and one overall score hides how contested items distort the comparison.",
-    "question": "How should LLM judges be evaluated fairly when human raters disagree?",
-    "answer": "Evaluate LLM judges against a matched held-out human baseline within consensus strata, with selection controls, and add Human-Ceiling Agreement when one score is needed, because pooled-label agreement hides disagreement and can manufacture apparent judge advantages."
-  },
-  "governingThought": "Evaluate LLM judges against a matched held-out human baseline within consensus strata, with selection controls, and add Human-Ceiling Agreement when one score is needed, because pooled-label agreement hides disagreement and can manufacture apparent judge advantages.",
-  "horizontalLogic": "inductive",
-  "keyLine": [
-    {
-      "id": "K1",
-      "claim": "Human disagreement is widespread in SE judge benchmarks, and a single pooled-label score hides it.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K1.1",
-          "claim": "Partial and Low consensus items make up a large share of every benchmark.",
-          "role": "evidence",
-          "support": [
-            "Partial consensus is 29% to 60% of items and Low consensus is 3% to 50%, together more than a third of items for every criterion.",
-            "Commit message Low items are 45% to 50% of items at only alpha 0.24 to 0.40, while overall agreement looks acceptable.",
-            "Code readability overall human agreement is only alpha 0.23."
-          ]
-        },
-        {
-          "id": "K1.2",
-          "claim": "For subjective SE criteria a single ground-truth rating may not exist, so treating the pooled label as truth is a ground-truth illusion.",
-          "role": "reason",
-          "support": ["Prior SE judge studies usually treat the pooled median or mean as ground truth and overlook the disagreement."],
-          "evidenceGap": "The claim that no single correct rating exists is argued from general sources on human subjectivity and is not tested on these benchmarks."
-        }
-      ]
-    },
-    {
-      "id": "K2",
-      "claim": "Under a matched human baseline, the best released judges do not beat humans, and apparent advantages on contested items are explained by baseline mismatch or selection.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K2.1",
-          "claim": "Overall, humans lead the best judge from each original study on all three benchmarks.",
-          "role": "evidence",
-          "support": [
-            "The pairwise gap over all items is positive in all nine criterion comparisons.",
-            "Its 95% confidence interval includes zero only for readability (+0.07, [-.01, +.16])."
-          ]
-        },
-        {
-          "id": "K2.2",
-          "claim": "On contested commit messages, matching the baseline removes GPT-4's apparent advantage on Why.",
-          "role": "evidence",
-          "support": [
-            "On Low Why items the raw gap is -0.24, in the judge's favor.",
-            "The matched gap shrinks to a non-significant -0.06, and the split-panel control gives -0.03.",
-            "A small significant pairwise edge for GPT-4 remains (-0.07, p < 0.05)."
-          ]
-        },
-        {
-          "id": "K2.3",
-          "claim": "On contested code summaries, a human-only control reproduces GPT-4-turbo's apparent advantage on Content Adequacy.",
-          "role": "evidence",
-          "support": [
-            "On Low Content Adequacy items GPT-4-turbo has a significant matched gap of -0.43 in Java and Python.",
-            "A held-out human placed in the judge's role shows a similar lead (-0.48 Java, -0.39 Python), larger than GPT-4-turbo's (-0.26, -0.30)."
-          ]
-        },
-        {
-          "id": "K2.4",
-          "claim": "On Low-consensus readability items, Mistral Large's edge over the matched baseline does not show superior judging.",
-          "role": "evidence",
-          "support": [
-            "Mistral Large scores 0.08 against a matched baseline of -0.40, but pairwise comparison shows no judge advantage.",
-            "The Low group has only nine snippets."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "K3",
-      "claim": "Frontier LLMs and multi-agent methods give no consistent gain over the released judges.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K3.1",
-          "claim": "Over all items and on unanimous items, the newer judges fall significantly below the matched human baseline in nearly all comparisons.",
-          "role": "evidence",
-          "support": [
-            "On code summarization all five judges are below baseline in nearly every overall and High comparison, and on commit messages in all overall, High and Partial comparisons.",
-            "On readability all three frontier models are below baseline overall (0.17 to 0.19 vs 0.40), while CodeVisionary and SE-Jury are statistically indistinguishable from it."
-          ]
-        },
-        {
-          "id": "K3.2",
-          "claim": "The newer judges seldom beat the released judges, and HCA shows no consistent improvement.",
-          "role": "evidence",
-          "support": [
-            "Each newer judge beats the original best judge in at most four of nine comparisons.",
-            "Frontier judges score negative HCA on Java Conciseness, and no judge leads on both commit message criteria."
-          ],
-          "evidenceGap": "Multi-agent methods ran on the smaller GPT-5.4-mini base model, not a frontier model, so their result does not show what a frontier base would give."
-        }
-      ]
-    },
-    {
-      "id": "K4",
-      "claim": "Human-Ceiling Agreement gives a usable single score without pooled labels or hand-set strata.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K4.1",
-          "claim": "HCA automatically down-weights contested items.",
-          "role": "evidence",
-          "support": [
-            "Low-consensus commit message Why items are 50% of items but 17% of HCA weight.",
-            "Item weight falls with disagreement (Spearman rho between -0.69 and -0.93), and 4% to 34% of items get zero weight."
-          ]
-        },
-        {
-          "id": "K4.2",
-          "claim": "HCA puts judges on one scale, and its discriminative power flags low-signal benchmarks.",
-          "role": "evidence",
-          "support": [
-            "On the scale 0 is random scoring and 1 is human agreement.",
-            "Readability has discriminative power S = 0.19, overlapping confidence intervals, and point estimates above 1, so no ranking is supported."
-          ],
-          "evidenceGap": "HCA is shown on three benchmarks and is not validated against an independent measure of judge quality."
-        }
-      ]
-    }
-  ],
-  "notes": [
-    "The matched gap scores the judge against a K-rater median and each held-out human against a K-1 rater median; the authors report a check that removes this difference.",
-    "On three-rater code summarization the matched reference barely denoises, so the selection argument there rests on the constant-quality null alone.",
-    "Results rest on three benchmarks with three to nine raters, and code summarization judges are scored from a single sample per item, so bootstrap intervals omit decoding variance.",
-    "The source also recommends reporting strata sizes, releasing per-rater ratings, and keeping human review for contested items."
-  ]
+ "version": 1,
+ "mode": "analyze",
+ "source": {"kind": "text", "excerpt": "arXiv 2611.40719, When Agreement Hides Disagreement: Are We Evaluating LLM Judges Fairly? (full paper text pasted in prompt)"},
+ "scqa": {
+  "situation": "SE studies evaluate LLM judges by measuring agreement with a single pooled human label.",
+  "complication": "Human raters often disagree, so a pooled label is a shaky ground truth and a single benchmark score hides how contested the items are.",
+  "question": "How should LLM judges be evaluated fairly against human raters?",
+  "answer": "Evaluate LLM judges by consensus stratum against a matched held-out human baseline with selection controls, and add Human-Ceiling Agreement when a single score is needed, because pooled-label agreement alone makes judges look better than they are."
+ },
+ "governingThought": "Evaluate LLM judges by consensus stratum against a matched held-out human baseline with selection controls, and add Human-Ceiling Agreement when a single score is needed, because pooled-label agreement alone makes judges look better than they are.",
+ "horizontalLogic": "inductive",
+ "keyLine": [
+  {"id": "K1", "claim": "Pooled-label agreement hides how much humans disagree.", "role": "reason", "children": [
+   {"id": "K1.1", "claim": "Treating the pooled label as ground truth is an illusion for subjective SE criteria.", "role": "evidence",
+    "support": ["The authors argue that for subjective criteria such as adequacy or conciseness a single ground-truth rating may not exist."],
+    "evidenceGap": "This is argued from general work on human judgment noise; the paper does not measure it directly for these criteria."},
+   {"id": "K1.2", "claim": "A single benchmark-wide coefficient blends clear items with contested ones.", "role": "evidence",
+    "support": ["Partial consensus covers 29% to 60% of items and Low consensus 3% to 50%, depending on the criterion.", "On commit messages, Low consensus covers 45% to 50% of items at only α = 0.24 to 0.40.", "Code readability has overall human agreement of only α = 0.23."]}
+  ]},
+  {"id": "K2", "claim": "Against a matched human baseline, humans lead overall, and judge advantages on contested items come from baseline mismatch or selection.", "role": "reason", "children": [
+   {"id": "K2.1", "claim": "The best judges from the original studies fall below the matched human baseline overall.", "role": "evidence",
+    "support": ["Pairwise gaps favor humans in all nine comparisons.", "The pairwise confidence interval includes zero only for readability."]},
+   {"id": "K2.2", "claim": "GPT-4's apparent lead on contested commit-message Why items mostly disappears under matching.", "role": "evidence",
+    "support": ["The raw gap of -0.24 shrinks to a non-significant -0.06 against the matched baseline of 0.57.", "The split-panel control gives a gap of -0.03."]},
+   {"id": "K2.3", "claim": "GPT-4-turbo's lead on contested Content Adequacy items is reproduced by a human judge, so it does not show superhuman judging.", "role": "evidence",
+    "support": ["The matched gap is -0.43 in both Java and Python.", "A held-out human in the judge's role shows gaps of -0.48 in Java and -0.39 in Python, against -0.26 and -0.30 for GPT-4-turbo."]}
+  ]},
+  {"id": "K3", "claim": "Frontier LLMs and multi-agent methods give no consistent gain over the released judges.", "role": "reason", "children": [
+   {"id": "K3.1", "claim": "Newer judges fall significantly below the matched baseline over all items and on High-consensus items in nearly all comparisons.", "role": "evidence",
+    "support": ["Code summarization High items reach only 0.52 to 0.68 on Content Adequacy and 0.20 to 0.40 on Fluency, where the baseline is 1.00.", "All three frontier models are significantly below the baseline overall on readability (0.17 to 0.19 vs. 0.40)."]},
+   {"id": "K3.2", "claim": "Newer judges rarely beat the originally reported best judge.", "role": "evidence",
+    "support": ["Each newer judge beats the original best judge in at most four of nine comparisons.", "On HCA, no judge is best on both commit-message criteria, and multi-agent methods do not consistently beat single-agent GPT-5.4-mini."]}
+  ]},
+  {"id": "K4", "claim": "Human-Ceiling Agreement gives one score that discounts contested items without pooled labels or hand-set thresholds.", "role": "reason", "children": [
+   {"id": "K4.1", "claim": "HCA automatically down-weights contested items.", "role": "evidence",
+    "support": ["Low-consensus commit-message Why items are 50% of items but 17% of the weight.", "Item weight falls as human disagreement rises, with Spearman ρ between -0.69 and -0.93."]},
+   {"id": "K4.2", "claim": "Discriminative power S flags low-signal benchmarks where rankings are unreliable.", "role": "evidence",
+    "support": ["Readability has S = 0.19 and widely overlapping confidence intervals, with some point estimates above 1."]},
+   {"id": "K4.3", "claim": "HCA ranks judges more reliably than the single scores it replaces.", "role": "evidence",
+    "evidenceGap": "The paper defines HCA and shows its weighting behavior but never tests that its rankings are more accurate or stable than alternatives."}
+  ]}
+ ],
+ "notes": [
+  "Multi-agent methods use GPT-5.4-mini as base model rather than a frontier model, so their comparison with frontier LLMs is not like for like.",
+  "On readability, CodeVisionary and SE-Jury are statistically indistinguishable from the matched human baseline, which partly cuts against the claim of no multi-agent gain.",
+  "Code summarization has only three raters, so the matched baseline is nearly identical to raw human agreement and the paper relies on the constant-quality null alone there.",
+  "Small strata, such as nine Low readability snippets, support no firm claims; the code-summarization judges are scored from one sample per item, and the bootstrap intervals do not capture decoding variance."
+ ]
 }

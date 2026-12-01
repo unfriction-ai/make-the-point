@@ -1,52 +1,140 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.31993, Not Just Any Example: security requirements and fix patterns for guiding LLM vulnerability repair."},
-  "scqa": {
-    "situation": "LLMs can generate patches, but security repair needs more than passing functional tests: the patch must restore the violated security requirement.",
-    "complication": "Existing repair techniques rely on curated patterns with limited coverage, and it is unclear which repair strategies carry over across vulnerabilities and how they can steer LLMs.",
-    "question": "Can fix patterns tied to the security requirements that vulnerabilities violate guide LLMs to better vulnerability patches?",
-    "answer": "Selecting repair examples by fix pattern and security impact substantially improves LLM vulnerability repair, whereas randomly chosen examples do not, so repair knowledge should be organized around violated security requirements."
+  "source": {
+    "kind": "text",
+    "ref": "arXiv 2611.31993",
+    "excerpt": "Full paper: Not Just Any Example: Security Requirements and Fix Patterns for Guiding LLM Vulnerability Repair, including appendices."
   },
-  "governingThought": "Selecting repair examples by fix pattern and security impact substantially improves LLM vulnerability repair, whereas randomly chosen examples do not, so repair knowledge should be organized around violated security requirements.",
+  "scqa": {
+    "situation": "LLMs can generate vulnerability patches, but passing functional tests does not show that a patch restores the violated security requirement.",
+    "complication": "Existing repair approaches rely on curated patterns with limited coverage, and it is unclear which repair strategies carry over across vulnerabilities or how they can steer LLMs.",
+    "question": "Can organizing repair knowledge around violated security requirements and fix patterns guide LLMs to better vulnerability repairs?",
+    "answer": "Choose repair examples by the security requirement a vulnerability violates and the fix pattern that restores it, because relevant examples raise LLM repair rates while randomly chosen examples do not."
+  },
+  "governingThought": "Choose repair examples by the security requirement a vulnerability violates and the fix pattern that restores it, because relevant examples raise LLM repair rates while randomly chosen examples do not.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Recurring fix patterns can be mined from security patches even when the code differs.",
+      "claim": "Security patches share recurring fix patterns even when their code forms differ.",
       "role": "reason",
       "children": [
-        {"id": "K1.1", "claim": "Patches with different syntax often implement the same repair strategy.", "role": "evidence", "support": ["An early return and a conditional wrapper can both stop a copy from exceeding its destination capacity."]},
-        {"id": "K1.2", "claim": "Clustering 3,816 patches from 348 repositories yields concrete, interpretable patterns.", "role": "evidence", "support": ["A manual study of 300 patches found recurring fix actions and combinations.", "Source comparison within clusters identified patterns such as initializing output before export, bounding recursive processing and preserving string termination."]}
+        {
+          "id": "K1.1",
+          "claim": "Clusters built from code embeddings group patches by repair category better than AST-edit baselines do.",
+          "role": "evidence",
+          "support": [
+            "Top-three category coverage is 80.5% for CR and 84.7% for Jina, against 77.8% and 78.6% for the AST-edit baselines.",
+            "Cross-source pair agreement on primary labels is 12.2% and 14.0% for the embeddings, against 8.4% and 10.3%."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Source inspection of the clusters finds concrete patterns that cross code forms and projects.",
+          "role": "example",
+          "support": [
+            "Initializing an output structure before export appears in Linux cxgb3 and LibVNCServer.",
+            "Carrying and bounding recursion depth appears in Wireshark and Libexif.",
+            "Preserving a string terminator appears in ssdp-responder and GPAC."
+          ]
+        }
       ]
     },
     {
       "id": "K2",
-      "claim": "Security impact, defined by the violated security requirement, organizes and narrows repair strategies.",
+      "claim": "The violated security requirement narrows the candidate repairs, while code context decides which one applies.",
       "role": "reason",
       "children": [
-        {"id": "K2.1", "claim": "A taxonomy of 12 impact classes can label vulnerabilities by violated requirement with reasonable accuracy.", "role": "evidence", "support": ["On 100 audited descriptions, automated labeling reached 94.0% micro-precision, 86.7% micro-recall and 0.902 micro-F1.", "1,002 of 3,888 usable descriptions (25.8%) received no impact class, and 74.4% of patches received at least one."]},
-        {"id": "K2.2", "claim": "Impact classes have characteristic associations with repair categories.", "role": "evidence", "support": ["The study identifies 22 main impact-to-repair-category links that pass false-discovery checks.", "Release and clean up occurs in 67.8% of resource-holding patches, compared with 2.2% of other patches."]},
-        {"id": "K2.3", "claim": "Impact alone does not fix the repair, because code context decides which strategy applies.", "role": "evidence", "support": ["For memory-bounds, the supported input domain and lookup logic distinguish rejecting a request, increasing capacity and correcting an index calculation."]}
+        {
+          "id": "K2.1",
+          "claim": "Specific repair categories are associated with specific impact classes.",
+          "role": "evidence",
+          "support": [
+            "22 main links pass false-discovery correction across 12 impact classes.",
+            "Pointer-validity checks occur in 55.0% of reference-and-type patches against 2.9% of other patches.",
+            "Release and clean up occurs in 67.8% of resource-holding patches against 2.2% of other patches."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The same impact or the same edit can call for different repairs depending on context.",
+          "role": "example",
+          "support": [
+            "Memory-bounds repairs in Linux sock_diag, tpm2-tss and Linux ib700 reject a request, enlarge a table or correct a lookup.",
+            "The same change from > to >= rejects a one-past-end index in FreeRDP and radare2 but selects a valid entry in the ib700 watchdog.",
+            "Two Release and clean up patches in one cluster make opposite edits, adding a release in one and skipping a repeated one in the other."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Patches in the same cluster tend to share impact classes across project lineages.",
+          "role": "evidence",
+          "support": [
+            "In Jina clusters 41.4% of cross-lineage pairs share an impact class, against 28.3% when labels are shuffled within repositories.",
+            "In CR clusters the figures are 23.4% observed against 20.7% shuffled."
+          ],
+          "evidenceGap": "The text cites only the Jina result, and the CR gap is only 2.7 points, so the effect is much weaker for the clustering the repair experiments use."
+        }
       ]
     },
     {
       "id": "K3",
-      "claim": "Relevant examples chosen by pattern or impact raise LLM repair rates, while random examples do not.",
+      "claim": "Retrieving relevant fix examples improves LLM repair, while random examples do not.",
       "role": "reason",
       "children": [
-        {"id": "K3.1", "claim": "Guided retrieval lifts four-model mean pass@3 well above zero-shot.", "role": "evidence", "support": ["Mean pass@3 rises from 37.9% under zero-shot to 49.2% (Cluster-guided) and 48.5% (Impact-guided), on 291 targets.", "Both methods beat Random for all four generators, by 12.3 and 11.6 points on average."]},
-        {"id": "K3.2", "claim": "Random examples do not help and can hurt.", "role": "evidence", "support": ["Random examples average 36.9% mean pass@3, below zero-shot, and lower the repair rate for three of the four generators."]},
-        {"id": "K3.3", "claim": "Relevant examples let open-weight models approach a frontier model on easier targets.", "role": "evidence", "support": ["On easy targets, Cluster-guided retrieval gives 74.8% for Qwen3.8-27B and 75.7% for gpt-oss-120b against 73.9% for GPT-6 Luna.", "On medium targets, Impact-guided retrieval brings gpt-oss-120b to 47.7% against 48.6% for GPT-6 Luna."]},
-        {"id": "K3.4", "claim": "Relevant examples work by helping models identify the problem, not by completing the repair plan.", "role": "evidence", "support": ["Problem identified rises from 33.4% (Random) to 47.0% (Cluster-guided), and Complete plan from 21.6% to 31.8%.", "Of 60 successful candidates reviewed, 91.7% blocked the target dangerous path."], "evidenceGap": "The paper infers the mechanism from plan-quality scores. It runs no test that isolates problem identification as the cause."},
-        {"id": "K3.5", "claim": "The benefit shrinks on harder targets, leaving room for better retrieval.", "role": "rebuttal", "support": ["Cluster-guided and Impact-guided gains fall from 20.0 and 16.4 points on easy targets to 3.8 and 4.8 on hard targets.", "Oracle, built from reviewed pattern matches, reaches 56.9% overall and gains 10.3 points on hard targets."]}
+        {
+          "id": "K3.1",
+          "claim": "Guided retrieval raises mean pass@3 over zero-shot and random prompting.",
+          "role": "evidence",
+          "support": [
+            "Four-model mean pass@3 is 37.9% zero-shot and 36.9% random, against 49.2% for Cluster-guided and 48.5% for Impact-guided.",
+            "Random examples lower pass@3 for three of the four generators."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Gains are largest for weaker models, and some open-weight models reach frontier-model rates on easier targets.",
+          "role": "evidence",
+          "support": [
+            "Qwen3.8-27B rises from 35.1% with random to 49.8% and 48.8%, and GLM-4.5-Air from 20.4% to 36.8% and 38.1%.",
+            "On easy targets Cluster-guided gives 74.8% for Qwen3.8-27B and 75.7% for gpt-oss-120b, against 73.9% for GPT-6 Luna."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Relevant examples help models identify the unsafe operation more than they help them plan a complete repair.",
+          "role": "evidence",
+          "support": [
+            "Problem identified rises from 33.4% with random to 47.0% for Cluster-guided, and complete plan from 21.6% to 31.8%."
+          ],
+          "evidenceGap": "The plan scores show that both rise, but the paper only suggests that identification is the mechanism and does not test it."
+        },
+        {
+          "id": "K3.4",
+          "claim": "Part of the gain remains without the developer fix as the retrieval query, and impact guidance makes it more robust.",
+          "role": "evidence",
+          "support": [
+            "With model-generated queries mean pass@3 is 41.6% for Cluster-guided and 43.2% for Impact-guided.",
+            "Switching queries costs Impact-guided less than Cluster-guided for all four generators."
+          ]
+        },
+        {
+          "id": "K3.5",
+          "claim": "The benefit shrinks on harder targets, where screened examples keep a larger advantage.",
+          "role": "rebuttal",
+          "support": [
+            "Four-model gains over random fall from 20.0 and 16.4 points on easy targets to 3.8 and 4.8 on hard targets.",
+            "The Oracle gain on hard targets is 10.3 points."
+          ]
+        }
       ]
     }
   ],
   "notes": [
-    "The governing thought adds a recommendation to organize repair knowledge around security requirements. The study shows guided retrieval beats random and zero-shot, but the paper does not compare against retrieval organized by CWE type or other schemes.",
-    "Oracle examples come from reviewed mechanism matches, so 56.9% is an optimistic upper reference, not an achievable retrieval result.",
-    "All figures come from the paper's own evaluation on 291 targets, with no independent replication.",
-    "The Impact-guided route depends on impact labels, and about a quarter of CVE descriptions receive none."
+    "Candidate patches are judged from source by an LLM without compilation or execution. A human review of 60 accepted candidates found 55 blocked the target path and only 38 also preserved legitimate behavior, so pass@3 may overstate real repair quality.",
+    "Impact labels come from CVE descriptions, and 25.8% of descriptions and 25.6% of patches received no class, so the associations describe only the labelable subset.",
+    "The association analysis is correlational, and the causal claim that impact guides repair choice rests on the retrieval experiments alone.",
+    "Pass@3 compares conditions on one benchmark of 291 targets, and the paper reports no variance across repeated runs."
   ]
 }

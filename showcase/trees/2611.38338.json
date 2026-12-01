@@ -3,136 +3,99 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.38338, An Agent-Based Approach for Automating Behavior-Driven Development (BrinAI), read through the conclusion and appendix."
+    "ref": "arXiv:2611.38338",
+    "excerpt": "Full paper: An Agent-Based Approach for Automating Behavior-Driven Development (BrinAI), including datasets, evaluation, discussion and appendix."
   },
   "scqa": {
-    "situation": "BDD scenarios are written in natural language, but they only become executable once developers hand-write step definitions that connect each scenario to the system code.",
-    "complication": "Writing step definitions is costly, and single-shot LLM generation struggles with repository-level context and often produces code that does not execute.",
-    "question": "Can an agent-based approach generate executable BDD step definitions better than single-shot LLMs, and at what cost?",
-    "answer": "BrinAI, a multi-agent approach that plans, generates and repairs step definitions using execution feedback, executes far more BDD scenarios than single-shot LLM baselines, but it costs about 18.5 times more and reproduces the original implementations only moderately."
+    "situation": "BDD scenarios written in Gherkin become executable acceptance tests only once developers hand-write step definitions linking each step to system code.",
+    "complication": "Writing step definitions is costly, and single-shot LLM generation often fails to produce executable code because the needed context is scattered across a repository.",
+    "question": "Can an agent-based approach generate executable step definitions more effectively than single-shot LLM prompting, and at what cost?",
+    "answer": "BrinAI, an agent that plans, generates, executes and repairs step definitions, runs 45.0% of BDD scenarios against 12.9% for the best single-shot prompt, at about 18.5 times the cost, so it suits teams that value executable scenarios over per-scenario cost."
   },
-  "governingThought": "BrinAI, a multi-agent approach that plans, generates and repairs step definitions using execution feedback, executes far more BDD scenarios than single-shot LLM baselines, but it costs about 18.5 times more and reproduces the original implementations only moderately.",
+  "governingThought": "BrinAI, an agent that plans, generates, executes and repairs step definitions, runs 45.0% of BDD scenarios against 12.9% for the best single-shot prompt, at about 18.5 times the cost, so it suits teams that value executable scenarios over per-scenario cost.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Step definitions are a costly manual bottleneck, so automating them is worth pursuing.",
+      "claim": "Hand-writing step definitions is a bottleneck that is worth automating.",
       "role": "reason",
       "support": [
-        "Every new Gherkin step requires a hand-written method connecting the scenario to the system's API.",
-        "In a survey of 75 BDD practitioners from 26 countries, developers reported a steep learning curve, and the growth of feature files and step definitions was named a main obstacle to maintaining BDD suites."
+        "Every new Gherkin step requires a hand-written method connecting the scenario to the system API.",
+        "In a survey of 75 BDD practitioners from 26 countries, developers reported a steep learning curve and growing feature and step files as a main maintenance obstacle."
       ]
     },
     {
       "id": "K2",
-      "claim": "BrinAI executes substantially more scenarios than single-shot LLM baselines.",
+      "claim": "BrinAI's plan, generate, evaluate and correct loop, driven by execution feedback, is suited to the task.",
       "role": "reason",
-      "children": [
-        {
-          "id": "K2.1",
-          "claim": "Overall, BrinAI passed 77 of 171 scenarios against 22 for the best baseline.",
-          "role": "evidence",
-          "support": [
-            "BrinAI passed 77 of 171 GWT-Light scenarios (45.0%).",
-            "Zero-shot GPT-5-mini, the best baseline, passed 22 (12.9%); one-shot passed 12.3% and chain-of-thought 11.1%."
-          ]
-        },
-        {
-          "id": "K2.2",
-          "claim": "The advantage holds in every language tested.",
-          "role": "evidence",
-          "support": [
-            "BrinAI beat the baselines by 27.3 points in Java, 31.6 in Node.js and 33.7 in Ruby.",
-            "In Node.js, BrinAI failed on 10 scenarios (26%) while zero-shot, one-shot and CoT failed on 29, 30 and 29."
-          ]
-        },
-        {
-          "id": "K2.3",
-          "claim": "The iterative agent loop of planning, context exploration, execution and correction is what produces the advantage.",
-          "role": "reason",
-          "support": [
-            "Of the 149 scenarios zero-shot did not pass, BrinAI reached a better outcome in 119 (79.9%)."
-          ],
-          "evidenceGap": "The authors concede the results cannot attribute the gain to any BrinAI component, and the baseline was deliberately limited to one prompt with no repair, so the comparison does not isolate the agent loop. A single-agent control with the same model, tools and budget is left to future work."
-        }
-      ]
+      "support": [
+        "Three subagents (planning, step generation, correction) work in a state graph with a Docker execution step, error analysis and a patch reranker."
+      ],
+      "evidenceGap": "The paper states its results do not show which BrinAI component drives the gain and defers a comparison with a single agent using the same tools and budget."
     },
     {
       "id": "K3",
-      "claim": "That effectiveness comes at a much higher cost.",
+      "claim": "BrinAI executes far more scenarios than single-shot LLM baselines.",
       "role": "reason",
       "children": [
         {
           "id": "K3.1",
-          "claim": "BrinAI costs about 18.5 times more per scenario than zero-shot.",
+          "claim": "Overall, BrinAI fully executes 45.0% of scenarios against 12.9% for the best baseline.",
           "role": "evidence",
           "support": [
-            "BrinAI averaged US$0.0973 per scenario against US$0.0053 for zero-shot.",
-            "BrinAI averaged 426,945 input and 33,530 output tokens against 2,337 and 1,916 for zero-shot.",
-            "100 of 171 scenarios (58.48%) used all four attempts."
+            "BrinAI passed 77 of 171 GWT-Light scenarios; zero-shot GPT-5-mini passed 22.",
+            "One-shot and chain-of-thought baselines reached 11.1% to 12.3%."
           ]
         },
         {
           "id": "K3.2",
-          "claim": "Even per successful solution, BrinAI is several times more expensive.",
+          "claim": "The advantage holds in every language tested.",
           "role": "evidence",
           "support": [
-            "Cost per successful solution was US$0.2160 for BrinAI and US$0.0408 for zero-shot."
+            "BrinAI outperforms the baselines by 27.3 p.p. in Java, 31.6 p.p. in Node.js and 33.7 p.p. in Ruby."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "BrinAI improves on zero-shot in most scenarios where zero-shot fails.",
+          "role": "evidence",
+          "support": [
+            "Of 149 snapshots zero-shot did not pass, BrinAI did better in 119 (79.9%): 60 passed fully and 59 reached an intermediate executable state."
           ]
         }
       ]
     },
     {
       "id": "K4",
-      "claim": "Executing a scenario does not show that the generated steps reproduce the original behavior, and BrinAI's fidelity is only moderate.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K4.1",
-          "claim": "BrinAI reproduces well under half of the reference method calls on average.",
-          "role": "evidence",
-          "support": [
-            "Mean reproduction recall was 0.392 and median 0.350, against a 45.0% pass rate.",
-            "Mean recall was 0.561 in Java, 0.378 in Ruby and 0.236 in Node.js."
-          ],
-          "evidenceGap": "Recall counts overlap in method-call names with the reference. The authors accept that the same verification can be achieved with different calls, so low recall does not show that a passing step is wrong."
-        },
-        {
-          "id": "K4.2",
-          "claim": "BrinAI's fidelity advantage over zero-shot is not uniform.",
-          "role": "evidence",
-          "support": [
-            "Median recall was higher for BrinAI in Java (0.549 vs 0.325) and Ruby (0.333 vs 0.200).",
-            "Zero-shot had higher median recall in Node.js (0.333 vs 0.176)."
-          ]
-        }
+      "claim": "The higher success comes at a much higher cost.",
+      "role": "rebuttal",
+      "support": [
+        "Average cost is 0.0973 USD per scenario for BrinAI against 0.0053 USD for zero-shot, about 18.5 times higher.",
+        "BrinAI averages 426,945 input tokens against 2,337 for zero-shot.",
+        "Cost per successful solution is 0.2160 USD for BrinAI against 0.0408 USD for zero-shot."
       ]
     },
     {
       "id": "K5",
-      "claim": "The RAG subsystem adds little measurable benefit.",
-      "role": "reason",
+      "claim": "Executing a scenario does not mean the generated steps reproduce the original behavior.",
+      "role": "rebuttal",
       "support": [
-        "With RAG on, 77 scenarios passed; with it off, 69 (45.0% vs 40.4%).",
-        "A Wilcoxon signed-rank test found no systematic difference (p = 0.21).",
-        "Both configurations gave the same outcome on 102 scenarios; RAG on did better on 41 and RAG off on 28."
+        "BrinAI's reproduction recall of method calls averages 0.392, with a median of 0.350.",
+        "In Node.js the zero-shot median recall (0.333) beats BrinAI's (0.176)."
       ]
     },
     {
       "id": "K6",
-      "claim": "BrinAI's success rate depends on the language ecosystem.",
-      "role": "reason",
+      "claim": "The RAG subsystem adds little measurable benefit.",
+      "role": "rebuttal",
       "support": [
-        "Success was 55.3% in Node.js, 52.3% in Java and 37.1% in Ruby.",
-        "The authors say it is hard to pinpoint a reason from their evaluation."
+        "Success rose from 40.4% to 45.0% with RAG, but a Wilcoxon signed-rank test gave p = 0.21."
       ]
     }
   ],
   "notes": [
-    "All BrinAI results use one model (GPT-5 mini, temperature 0.1) and one execution per scenario, so no variance across runs is reported.",
-    "The evaluation covers 171 snapshots from open-source projects in three languages, which the authors say does not generalize to BDD scenarios in general.",
-    "The baseline was built by the authors because no prior work on step-definition generation was found, so the size of the gap depends on that baseline design.",
-    "Reference step definitions are the ground truth for recall, but the authors do not show that they are the only valid implementations."
+    "The baseline is deliberately single-shot with no repair, while BrinAI gets up to four attempts with execution feedback, so the comparison mixes agentic design with a larger attempt budget.",
+    "All BrinAI results use one model (GPT-5 mini) on 171 open-source snapshots in Java, Ruby and Node.js, so generalization to industrial projects or other languages is untested.",
+    "The cost trade-off is stated, but the paper gives no threshold at which the extra cost is justified, so the conclusion that it suits teams that value executable scenarios is an inference from the numbers."
   ]
 }

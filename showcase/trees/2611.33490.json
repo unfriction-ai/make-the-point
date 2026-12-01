@@ -1,150 +1,50 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {
-    "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.33490: cross-layer characterization of 12 C vs Rust benchmarks, the FerroScope AI debugger, and an LLVM bounds-check hoisting pass."
-  },
+  "source": {"kind": "text", "ref": "arXiv 2611.33490", "excerpt": "Paper on cross-layer characterization of C-to-Rust performance, the FerroScope AI debugger, and a bounds-check hoisting LLVM pass."},
   "scqa": {
-    "situation": "Migrating C to Rust improves security, and Rust is often claimed to match C's performance.",
-    "complication": "Runtime safety checks, compiler optimizations and microarchitecture interact in ways that make the performance cost of migration hard to diagnose.",
+    "situation": "Migrating C to Rust improves security, but Rust's runtime safety checks, compiler optimizations and hardware behavior interact in ways that make performance hard to predict.",
+    "complication": "Reported C-vs-Rust results are inconsistent, and nobody has systematically explained why.",
     "question": "What drives C-to-Rust performance differences, and how can they be diagnosed and reduced?",
-    "answer": "Rust's runtime safety checks are not always the dominant source of C-to-Rust overhead, so diagnosing cross-layer causes with FerroScope and removing redundant bounds checks with a guarded loop-versioning pass can bring migrated Rust to C-level performance."
+    "answer": "Rust's runtime safety checks are not always the dominant overhead, so cross-layer diagnosis with FerroScope can guide safety-preserving compiler optimizations such as bounds-check hoisting that close the remaining gaps."
   },
-  "governingThought": "Rust's runtime safety checks are not always the dominant source of C-to-Rust overhead, so diagnosing cross-layer causes with FerroScope and removing redundant bounds checks with a guarded loop-versioning pass can bring migrated Rust to C-level performance.",
+  "governingThought": "Rust's runtime safety checks are not always the dominant overhead, so cross-layer diagnosis with FerroScope can guide safety-preserving compiler optimizations such as bounds-check hoisting that close the remaining gaps.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Runtime safety checks do not necessarily dominate Rust's overhead, because compiler and microarchitectural effects often hide or outweigh their cost.",
+      "claim": "Runtime safety checks do not necessarily dominate Rust's overhead, because compiler and microarchitectural effects often mitigate or outweigh them.",
       "role": "reason",
       "children": [
-        {
-          "id": "K1.1",
-          "claim": "Many Rust implementations already match or beat C despite performing bounds checks.",
-          "role": "evidence",
-          "support": [
-            "For 8 of 12 benchmarks, at least one Rust implementation is within 10% of C or faster, and 5 outperformed C on both architectures.",
-            "Iterator-based Matrix Multiplication and Merge Sort, UTF-8 decode, LibCsv and Skip List outperformed their C counterparts."
-          ]
-        },
-        {
-          "id": "K1.2",
-          "claim": "Branch predictors and data caches absorb much of the cost of the extra check instructions.",
-          "role": "reason",
-          "support": [
-            "Branch misses stayed within 10% of C or decreased in 14 of 18 benchmarks and variants on AMD and 13 of 18 on Intel.",
-            "DFS and Quicksort have about 60% more conditional branches but branch misses within 3% of C.",
-            "Skip List search issues 1.78x the loads and 6.92x the stores of C, yet L1D misses fall 36%, L2 misses fall 44%, and runtime falls 32% on AMD."
-          ]
-        },
-        {
-          "id": "K1.3",
-          "claim": "C's higher hardware prefetch count explains why its L1D miss rate exceeds Rust's on Binary Search.",
-          "role": "rebuttal",
-          "support": [
-            "C issued about 5x as many prefetch requests as Rust, and vector and raw-pointer Rust variants both had far fewer L1D misses."
-          ],
-          "evidenceGap": "The authors only hypothesize the eviction mechanism, because they could not disable the prefetcher on the CloudLab machines to test it."
-        },
-        {
-          "id": "K1.4",
-          "claim": "Overhead that remains after removing bounds checks comes from compiler optimization differences.",
-          "role": "reason",
-          "support": [
-            "Even Rust-- underperformed C on 4 (AMD) and 5 (Intel) of 18 benchmarks and variants, and BFS and Binary Search exceeded 20% overhead.",
-            "Binary Search takes 1.26x C's time and 1.25x with checks removed. Disabling CMOV conversion cut its overhead to 7%.",
-            "In Merge Sort, bounds checks with distinct panic locations block CMOV conversion, and branch misses rise about 18x to 20x."
-          ]
-        },
-        {
-          "id": "K1.5",
-          "claim": "No implementation strategy is consistently fastest, so iterators and bottom-up variants are not reliably better.",
-          "role": "reason",
-          "support": [
-            "Iterators beat indexing only for Matrix Multiplication and Merge Sort. SSSP iterator and indexed versions were nearly identical, and Quicksort indexing cost little.",
-            "Merge Sort overhead is 68% (top-down) versus 44% (bottom-up) on AMD."
-          ]
-        },
-        {
-          "id": "K1.6",
-          "claim": "The findings are likely to generalize to other modern processors.",
-          "role": "reason",
-          "support": [
-            "Rust variants that match or beat C on one of the two machines generally do so on the other."
-          ],
-          "evidenceGap": "Only one AMD and one Intel server, both x86, running Linux with 12 benchmarks were tested. Agreement between two machines does not establish generalization."
-        }
+        {"id": "K1.1", "claim": "Many benchmarks run close to C or faster despite the checks.", "role": "evidence", "support": ["For 8 of 12 benchmarks at least one Rust variant is within 10% of C or faster.", "Five outperformed C on both architectures."]},
+        {"id": "K1.2", "claim": "Removing bounds checks eliminates the overhead in some benchmarks but not others.", "role": "evidence", "support": ["Selection Sort drops from 2.93x to 0.99x and iterative Merge Sort from 1.44x to 0.91x on AMD.", "Bounds-check removal changes BFS, DFS and Binary Search by less than 10%.", "Rust-- still underperforms C in 4 (AMD) and 5 (Intel) of 18 variants."]},
+        {"id": "K1.3", "claim": "Branch predictors and data caches hide much of the cost of the extra checks.", "role": "evidence", "support": ["Branch misses stayed within 10% of C or decreased in 14 of 18 variants on AMD and 13 of 18 on Intel.", "Skip List search issues 1.78x the loads and 6.92x the stores of C, yet L1D misses fall 36% and runtime falls 32% on AMD."]},
+        {"id": "K1.4", "claim": "Compiler differences between C and Rust can introduce slowdowns unrelated to the checks themselves.", "role": "evidence", "support": ["Binary Search takes 1.26x C's time and 1.25x without checks, because LLVM emits CMOVs that serialize dependent loads; disabling CMOV conversion cuts the overhead to 7%.", "In Matrix Multiplication, lost alias information keeps the accumulator in memory; restructuring the code cuts overhead from 90.8% to 46.0%."]}
       ]
     },
     {
       "id": "K2",
-      "claim": "FerroScope, an AI-assisted pipeline over source, IR, remarks, traces and counters, reproduces manual diagnoses and sharpens several of them.",
+      "claim": "FerroScope, an AI-assisted pipeline over source, IR, remarks, traces and counters, diagnoses these differences.",
       "role": "reason",
       "children": [
-        {
-          "id": "K2.1",
-          "claim": "FerroScope reproduces all of the manually established explanations.",
-          "role": "evidence",
-          "support": [
-            "Table 1 explanations draw on manual cross-layer analysis and are corroborated by FerroScope.",
-            "The authors checked each diagnosis against their manual analysis of the same benchmark."
-          ],
-          "evidenceGap": "The only ground truth is the authors' own manual analysis. No independent validation, repeated runs or error rate for the LLM pipeline is reported."
-        },
-        {
-          "id": "K2.2",
-          "claim": "FerroScope finds specific compiler-level causes that the manual analysis did not.",
-          "role": "evidence",
-          "support": [
-            "It used optimization remarks to find a provably redundant bounds check that blocks 4x unrolling in Selection Sort.",
-            "It traced Merge Sort's missed CMOV conversion to bounds checks with distinct panic locations.",
-            "It found that noalias on nested Vec parameters cannot describe the inner Vecs in Matrix Multiplication. Table 1 marks six benchmarks with extra insights."
-          ]
-        }
+        {"id": "K2.1", "claim": "FerroScope reproduces all of the manually established explanations.", "role": "evidence", "support": ["The authors checked each FerroScope diagnosis against their manual analysis of the same benchmark."], "evidenceGap": "The reference answers are the authors' own manual findings, with no independent ground truth and no per-benchmark accuracy, confidence or failure data."},
+        {"id": "K2.2", "claim": "FerroScope sharpens the diagnosis in several cases.", "role": "evidence", "support": ["It found a provably redundant bounds check blocking 4x unrolling in Selection Sort.", "It found lost alias information in Matrix Multiplication and zero-initialized temporary buffers in top-down Merge Sort."]}
       ]
     },
     {
       "id": "K3",
-      "claim": "A guarded loop-versioning LLVM pass removes redundant bounds checks, enabling optimizations that cut Rust's overhead.",
+      "claim": "A diagnosis-guided LLVM pass that hoists redundant bounds checks via guarded loop versioning removes much of the remaining overhead.",
       "role": "reason",
       "children": [
-        {
-          "id": "K3.1",
-          "claim": "The pass preserves Rust's panic behavior while hoisting checks.",
-          "role": "reason",
-          "support": [
-            "It evaluates a loop-invariant condition in the preheader and keeps the original loop as the fallback when the condition fails."
-          ],
-          "evidenceGap": "The paper argues soundness from the design of the four rules. It reports no proof, test suite or empirical check that panics occur at the same location and time."
-        },
-        {
-          "id": "K3.2",
-          "claim": "The pass sharply reduces overhead on the benchmarks it applies to.",
-          "role": "evidence",
-          "support": [
-            "Selection Sort falls from 2.95x to 1.00x of C.",
-            "Merge Sort (bottom-up) falls from 1.43x to 0.91x, and Merge Sort (top-down) from 1.65x to 1.17x.",
-            "With checks removed, LLVM converts the merge loop branches to CMOVs like C and unrolls the Selection Sort loop 4x."
-          ]
-        },
-        {
-          "id": "K3.3",
-          "claim": "The pass proves checks that LLVM's existing range-check elimination cannot.",
-          "role": "reason",
-          "support": [
-            "IRCE needs an affine index, a loop-invariant bound and a loop exit on the same induction variable. The paper says none of the hot checks meets all three."
-          ],
-          "evidenceGap": "No run of IRCE on the benchmarks is reported. The claim that it improves none of them is asserted from its stated requirements."
-        }
+        {"id": "K3.1", "claim": "The pass cuts overhead on the benchmarks it applies to.", "role": "evidence", "support": ["Selection Sort goes from 2.95x to 1.00x of C.", "Merge Sort BUI goes from 1.43x to 0.91x and TDR from 1.65x to 1.17x.", "Matrix Multiplication is unaffected, since its bound changes every iteration."]},
+        {"id": "K3.2", "claim": "The pass preserves Rust's panic behavior.", "role": "reason", "support": ["The original loop is kept as the fallback when the preheader conditions do not hold."], "evidenceGap": "Preservation is argued from the design; no testing or proof of panic location and timing is reported."},
+        {"id": "K3.3", "claim": "The pass proves checks that existing passes such as LLVM's IRCE cannot.", "role": "reason", "support": ["Rules 2 to 4 handle conditionally selected, path-dependent and guard-bounded indices that are not affine in the loop counter."], "evidenceGap": "The claim that IRCE improves none of the benchmarks is asserted from its requirements; no IRCE measurements are shown."}
       ]
     }
   ],
   "notes": [
-    "The abstract's Merge Sort result (1.43x to 0.91x) is the bottom-up variant. The top-down variant keeps 17% overhead, and the pass has no effect on Matrix Multiplication.",
-    "The 8-of-12 headline counts a benchmark as a pass if any one Rust variant meets the bar, so it is best-of-variants rather than a typical migration result.",
-    "The Rust-- build disables bounds checks and integer overflow detection, so it isolates the checks only approximately from other effects of the modified compiler.",
-    "Pass results in Table 9 are reported on AMD only, and Selection Sort is 2.95x there versus 2.93x in the characterization text."
+    "Only three of the benchmarks are shown to benefit from the pass, and results come from three-run averages on two machines.",
+    "Rust-- is a modified compiler, so the isolated cost of checks rests on that modification being faithful.",
+    "Minor numeric inconsistencies appear, such as Selection Sort at 2.93x in one place and 2.95x in another."
   ]
 }

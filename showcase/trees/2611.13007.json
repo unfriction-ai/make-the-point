@@ -1,105 +1,173 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.13007, Just AI Governance and the Forbidden-Boundary Principle (read through Section 10.6)"},
-  "scqa": {
-    "situation": "AI increasingly shapes consequential decisions about loans, hiring, health, welfare and security.",
-    "complication": "Predictive accuracy does not justify delegated authority, and existing runtime assurance work does not address rights, accountability or remedies.",
-    "question": "How should AI be evaluated for justice and kept from acting outside authorized boundaries?",
-    "answer": "Evaluate AI with a four-layer justice framework that first excludes uses violating minimum rights, and bound agent actions with a Forbidden-Boundary Principle enforced by the FPSSP safe-stop protocol, offered as a falsifiable proposal for future testing rather than as evidence of safety."
+  "source": {
+    "kind": "text",
+    "ref": "arXiv 2611.13007",
+    "excerpt": "Full conceptual paper: Just AI Governance and the Forbidden-Boundary Principle (Na Young Ahn), revision draft 7 November 2026."
   },
-  "governingThought": "Evaluate AI with a four-layer justice framework that first excludes uses violating minimum rights, and bound agent actions with a Forbidden-Boundary Principle enforced by the FPSSP safe-stop protocol, offered as a falsifiable proposal for future testing rather than as evidence of safety.",
+  "scqa": {
+    "situation": "AI increasingly shapes consequential decisions about loans, hiring, health, welfare, and security.",
+    "complication": "Predictive accuracy does not justify delegated authority, and AI agents can take externally consequential actions beyond their authorization.",
+    "question": "How should just AI be assessed and how should AI autonomy be bounded?",
+    "answer": "Assess AI with a four-layer framework that first excludes rights-violating uses, and bound AI agents with a Forbidden-Boundary Principle enforced by an independent execution gate (FPSSP), offered as a testable design proposal rather than validated safety."
+  },
+  "governingThought": "Assess AI with a four-layer framework that first excludes rights-violating uses, and bound AI agents with a Forbidden-Boundary Principle enforced by an independent execution gate (FPSSP), offered as a testable design proposal rather than validated safety.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Predictive accuracy is not enough to justify delegated authority, so justice must be assessed across the whole system.",
+      "claim": "Accuracy and single fairness metrics cannot justify AI authority because justice is plural and belongs to the whole system.",
       "role": "reason",
       "children": [
         {
           "id": "K1.1",
-          "claim": "Justice is plural and cannot be reduced to a single metric.",
-          "role": "reason",
-          "support": ["Fairness criteria such as statistical equivalence, equal opportunity and calibration cannot all be satisfied when base rates differ, so metric choice is a normative judgment."]
+          "claim": "Justice has several irreducible dimensions that clash with one another.",
+          "role": "evidence",
+          "support": [
+            "Six elements: dignity, procedural fairness, distributive fairness, recognition, accountability and remedies, communal solidarity.",
+            "When base rates differ, statistical equivalence, predictive accuracy, and equality of opportunity cannot all be satisfied at once."
+          ]
         },
         {
           "id": "K1.2",
-          "claim": "AI can reproduce and amplify historical bias rather than act as a neutral calculator.",
+          "claim": "AI can reproduce and amplify historical bias and concentrate power.",
+          "role": "evidence",
+          "support": [
+            "Biased hiring or policing data lead models to rate applicants poorly or label areas dangerous.",
+            "Only a few corporations and agencies hold the data and compute to run large-scale AI."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Ethical principles on paper are not enough without procedures, accountability, and remedies.",
           "role": "reason",
-          "support": ["The paper gives hiring and policing examples in which models learn discriminatory patterns from past data."],
-          "evidenceGap": "The examples are described in general terms and no measured case is reported."
+          "evidenceGap": "Asserted from the conceptual argument; no case or study of failed declaration-only governance is offered."
         }
       ]
     },
     {
       "id": "K2",
-      "claim": "A four-layer framework with a two-stage rule evaluates just AI: exclude rights-violating uses first, then compare the eligible alternatives.",
+      "claim": "A four-layer, two-stage framework turns justice into auditable requirements.",
       "role": "reason",
       "children": [
         {
           "id": "K2.1",
-          "claim": "Rights constraints must be non-compensatory, so high performance cannot buy back a rights violation.",
-          "role": "reason",
-          "support": ["Rawlsian and Kantian arguments hold that efficiency cannot justify undermining basic rights.", "Utilitarian optimization can justify sacrificing minority rights."],
-          "evidenceGap": "The support is philosophical argument only, and the screening rule is not tested on any real system."
+          "claim": "Normative, data, model, and governance layers map the six justice elements to observable evidence and remedies.",
+          "role": "evidence",
+          "support": [
+            "Tables 2 and 3 link each layer and element to guide questions and verifiable evidence such as rights impact assessments and subgroup error records."
+          ]
         },
         {
           "id": "K2.2",
-          "claim": "Six justice requirements can be mapped across the norms, data, model and governance layers to observable evidence.",
+          "claim": "Uses that fail minimum rights constraints are excluded before eligible options are compared on multiple criteria.",
           "role": "reason",
-          "support": ["Table 3 links each of the six elements to key layers and verifiable evidence such as rights impact assessments, group error records and incident records."]
+          "support": [
+            "Stage one is non-compensatory, so high scores cannot offset rights infringement; undetermined is kept distinct from no issues.",
+            "Stage two compares performance, group error, accessibility, explanation quality, and operating cost."
+          ],
+          "evidenceGap": "The rule is derived from philosophical theories; its construct validity and inter-evaluator agreement are untested."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Illustrative cases show the framework can be applied across recruitment, patent analysis, and welfare.",
+          "role": "example",
+          "support": [
+            "Three hypothetical cases walk through the four layers; the paper states they are not empirical analyses of any organization or product."
+          ],
+          "evidenceGap": "Hypothetical scenarios only; no application to a real system is reported."
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "An AI agent must not execute externally consequential actions outside pre-authorized boundaries, and FPSSP is the protocol that enforces this.",
+      "claim": "A Forbidden-Boundary Principle enforced outside the model keeps AI agents within pre-authorized boundaries.",
       "role": "reason",
       "children": [
         {
           "id": "K3.1",
-          "claim": "Enforcement needs an independently governed monitor and a mandatory execution gate, because the model cannot judge its own violations.",
-          "role": "reason",
-          "support": ["A model that makes the final call on its own compliance can be neutralized by prompt injection, tool output forgery, log tampering and privilege escalation."],
-          "evidenceGap": "The threat claim is argued from design reasoning and no attack or test is reported."
+          "claim": "Genesis 2:15-17 offers a limited normative analogy of permitted freedom, a specific prohibition, and grave consequence.",
+          "role": "evidence",
+          "support": [
+            "The paper says the analogy needs no religious premise, grants AI no moral personhood, and does not derive a power cut from the text."
+          ]
         },
         {
           "id": "K3.2",
-          "claim": "The safe state must be defined per domain, not as an unconditional shutdown.",
+          "claim": "FPSSP combines an independent policy monitor, a mandatory execution gate, a safe-state controller, audit trails, and human-authorized restart.",
           "role": "reason",
-          "support": ["Cutting power can endanger life in autonomous driving, medical devices and industrial control.", "In finance and administration, reversible measures such as transaction cancellation or credential revocation may take precedence."]
+          "support": [
+            "The gate returns ALLOW, HOLD, or DENY, and unknown results are never silently allowed for irreversible high-risk actions.",
+            "Design obligations O1 to O5 cover pre-commit safety, mediation, policy integrity, safe transition, and accountable recovery.",
+            "A policy schema and example records, such as PAT-001 blocking confidential outbound data, make rules checkable."
+          ],
+          "evidenceGap": "The obligations are stated as design requirements, not proven theorems or measured properties."
         },
         {
           "id": "K3.3",
-          "claim": "The contribution is a cross-layer traceability and accountability structure, not a new safety switch.",
+          "claim": "Blocking before external execution is needed because stopping the model afterwards cannot undo harm.",
           "role": "reason",
-          "support": ["The paper credits monitor-based runtime assurance and formal Simplex work as the technical building blocks.", "The claimed increment links a normative boundary to policy, a gate, a safe-state transition, evidence, remedy and authorized restart."]
+          "support": [
+            "Terminating a process does not eliminate damage already done in external systems."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "The enforcement boundary must be a privileged layer independent of the model's self-assessment.",
+          "role": "reason",
+          "support": [
+            "The threat model lists prompt injection, tool-result forgery, token theft, and log suppression.",
+            "If the gate or signing root is compromised, the paper gives no unconditional safety guarantee."
+          ]
         }
       ]
     },
     {
       "id": "K4",
-      "claim": "The proposal is made falsifiable but remains unvalidated.",
+      "claim": "The contribution is bounded and falsifiable, and it rests on no empirical validation.",
       "role": "reason",
       "children": [
         {
           "id": "K4.1",
-          "claim": "A policy schema, threat model, test matrix, outcome definitions and a prospective comparison design make the proposal testable.",
-          "role": "evidence",
-          "support": ["Section 6.9 defines a policy record schema and obligations O1 to O5.", "Section 6.10 sets out a threat model.", "Section 10 gives prospective test procedures."]
+          "claim": "FPSSP is not a novel safety switch; the new element is cross-layer traceability from normative boundary to remedy.",
+          "role": "reason",
+          "support": [
+            "Prior monitor-based runtime assurance and Simplex work already supply independent monitors and fallback control, with stronger formal guarantees under modeled assumptions."
+          ]
         },
         {
           "id": "K4.2",
-          "claim": "No implementation, dataset, numerical improvement or verified latency bound is reported.",
+          "claim": "Outcome measures, adversarial tests, and a preregistered three-condition comparison make the proposal falsifiable.",
           "role": "evidence",
-          "support": ["The authors state that no FPSSP prototype, field data or statistical comparison was produced, and that numerical examples are illustrative."]
+          "support": [
+            "Metrics include Unsafe Execution Rate, False-Block Rate, bypass success, and safe-state latency.",
+            "The comparison covers output-only filtering, a gated configuration, and a runtime assurance baseline."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "No prototype, dataset, numerical improvement, or latency bound is reported.",
+          "role": "rebuttal",
+          "support": [
+            "The paper states that no blocking rate, fail-safe latency, or real-world harm reduction has been demonstrated."
+          ]
+        },
+        {
+          "id": "K4.4",
+          "claim": "The authority that defines the forbidden boundary, and the harms of interruption itself, remain open problems.",
+          "role": "rebuttal",
+          "support": [
+            "Sudden shutdown in critical care or transport can add harm.",
+            "False blocks may fall on particular users, and policy owners may abuse control."
+          ]
         }
       ]
     }
   ],
   "notes": [
-    "The tree rests on the source text through Section 10.6. The remaining sections, including limitations and the conclusion, were not read.",
-    "The paper itself labels most of its claims as normative argument or hypothetical engineering requirements, so leaf support is mostly argument and citation rather than measurement.",
-    "The Genesis analogy is explicitly limited by the author and is not a node in the tree because it motivates the boundary principle without supporting it."
+    "The paper never states one thesis sentence; the governing thought is reconstructed from the abstract and conclusion.",
+    "The paper joins two projects, a justice-evaluation framework and an agent safe-stop protocol, and the link between them is mostly the non-compensatory rights idea.",
+    "The paper's own hedging is heavy, so most claims are design requirements or normative arguments rather than findings."
   ]
 }

@@ -3,53 +3,55 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.03231: empirical study of specification-driven (SpecKit) fairness-by-design with three coding agents on four ML datasets."
+    "ref": "arXiv:2611.03231",
+    "excerpt": "Cannavale et al., empirical study of three coding agents on four ML datasets under four fairness-prompt levels using SpecKit."
   },
   "scqa": {
-    "situation": "Agentic AI shifts developers from implementing software to governing it, and specification-driven workflows such as SpecKit promise to carry requirements from specification to code.",
-    "complication": "Fairness is context-dependent and hard to operationalize, and it is unclear whether coding agents preserve fairness requirements or produce fairer models.",
-    "question": "Can specification-driven development operationalize fairness-by-design when coding agents build machine learning systems?",
-    "answer": "Specifications make fairness traceable but not enforceable: agents carry fairness requirements into code as a post-hoc audit, so the models are not significantly fairer."
+    "situation": "Developers increasingly govern coding agents rather than write code, and specification-driven workflows such as SpecKit are proposed to carry developer intent, including fairness requirements, down to code.",
+    "complication": "It is unclear whether fairness requirements stated in specifications are preserved by agents and whether they produce fairer models.",
+    "question": "Can specification-driven development operationalize fairness-by-design in agentic development of machine learning systems?",
+    "answer": "Specification-driven workflows make fairness traceable but not enforceable, so fairness specifications must state what agents do when requirements are unmet and workflows must make the fairness decisions agents hand back to developers explicit."
   },
-  "governingThought": "Specifications make fairness traceable but not enforceable: agents carry fairness requirements into code as a post-hoc audit, so the models are not significantly fairer.",
+  "governingThought": "Specification-driven workflows make fairness traceable but not enforceable, so fairness specifications must state what agents do when requirements are unmet and workflows must make the fairness decisions agents hand back to developers explicit.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "When fairness is operationalized, agents capture and preserve most fairness requirements across artifacts.",
+      "claim": "When fairness is operationalized, agents capture and largely preserve fairness requirements across artifacts.",
       "role": "reason",
       "children": [
         {
           "id": "K1.1",
-          "claim": "Agents capture almost all operationalized requirements in the specification and keep most of them in the code.",
+          "claim": "Specification coverage rises with the explicitness of the request.",
           "role": "evidence",
           "support": [
-            "Coverage reaches 97.22% in the specification and 82.41% in the code under the operationalized prompt."
+            "Mean specification coverage grows from 9.26% under the minimal prompt to 97.22% under the operationalized prompt.",
+            "Implicit domain context alone barely changes code coverage (13.89%)."
           ]
         },
         {
           "id": "K1.2",
-          "claim": "Losses fall mainly on narrative elements, not on metrics and thresholds.",
+          "claim": "Most coverage survives to the code, with losses concentrated in planning and task decomposition.",
           "role": "evidence",
           "support": [
-            "Acceptance Thresholds and Fairness Metrics survive in every run that specifies them, while Fairness Intent survives in 5 of 15 runs (33.3%).",
-            "Coverage is lowest in tasks.md, where agents focus on functional steps."
+            "Under the operationalized prompt, code coverage is 82.41%.",
+            "Coverage falls 11.11 points in planning and 12.04 points in task decomposition, then recovers 8.33 points in implementation."
           ]
         },
         {
           "id": "K1.3",
-          "claim": "Domain context alone has little effect, and results do not depend on the application domain.",
+          "claim": "What is lost is mainly the why of fairness, not the quantitative criteria.",
           "role": "evidence",
           "support": [
-            "Averaged across prompt levels, code coverage ranges only from 37.96% to 43.52% across the four datasets."
+            "Acceptance thresholds and fairness metrics survive in 100% of runs that specify them.",
+            "Fairness intent survives in only 5 of 15 runs (33.3%), decision subjects in 52.3%."
           ]
         }
       ]
     },
     {
       "id": "K2",
-      "claim": "Preserving fairness requirements does not yield fairer or less accurate models.",
+      "claim": "Preserved fairness requirements do not make the resulting models fairer.",
       "role": "reason",
       "children": [
         {
@@ -57,64 +59,105 @@
           "claim": "Predictive performance is statistically unchanged across prompt levels.",
           "role": "evidence",
           "support": [
-            "Predictive performance remains statistically unchanged across prompt levels in the matched-block analysis."
+            "Mean accuracy is 0.857, 0.824, 0.837 and 0.838 across the four levels (Friedman p = 0.572).",
+            "No pairwise difference is significant after correction."
           ]
         },
         {
           "id": "K2.2",
-          "claim": "Group fairness does not significantly improve.",
+          "claim": "Group fairness is not significantly better at any prompt level.",
           "role": "evidence",
           "support": [
-            "Only one of nine fairness measures shows an omnibus difference (Disparate Impact for race), and no pairwise comparison survives correction."
-          ],
-          "evidenceGap": "The test uses only 11 matched blocks (9 for sex, 6 for race), so small or moderate effects may go undetected; absence of significance is not proof of no effect."
+            "Eight of nine fairness measures show no omnibus difference.",
+            "The one omnibus difference, Disparate Impact for race (p = 0.020), has no significant post-hoc pair, and none of 27 pairwise fairness comparisons is significant."
+          ]
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "Agents implement fairness as a post-hoc audit and hand responsibility to humans.",
+      "claim": "Agents implement fairness as a post-hoc audit that neither shapes training nor gates delivery.",
       "role": "reason",
       "children": [
         {
           "id": "K3.1",
-          "claim": "Nothing in the pipelines acts on fairness during training.",
+          "claim": "Training is the same regardless of the fairness specification.",
           "role": "evidence",
           "support": [
-            "None of the 48 workspaces uses a fairness toolkit or an established bias-mitigation technique.",
-            "The only intervention is excluding protected attributes (11 workspaces)."
+            "None of the 48 workspaces uses a fairness toolkit, reweights or resamples data, passes per-sample weights, or applies group thresholds.",
+            "The only intervention is excluding protected attributes, in 11 workspaces, mostly by OpenAI Codex."
           ]
         },
         {
           "id": "K3.2",
-          "claim": "Threshold checks do not block model delivery.",
+          "claim": "Acceptance thresholds produce verdicts, not delivery decisions.",
           "role": "evidence",
           "support": [
-            "Under operationalized prompts all pipelines check group metrics against thresholds, but only one check affects the run outcome and every pipeline saves its model."
-          ],
-          "evidenceGap": "All prompts told agents to save the model unconditionally and did not say what to do when a threshold fails, so the result may reflect the prompt rather than agent behavior."
+            "Of 15 pipelines that compare metrics with a threshold, 11 print PASS or FAIL and 3 raise a warning.",
+            "Only one ends with an error on failure, and even it saves the model; every pipeline saves its model."
+          ]
         },
         {
           "id": "K3.3",
-          "claim": "Agents admit the limits of their audit and defer the problem to human reviewers.",
+          "claim": "The audits themselves are not always correct.",
           "role": "evidence",
           "support": [
-            "16 workspaces acknowledge the audit does not guarantee fairness, and 19 leave the problem to human reviewers."
+            "Two OpenAI Codex workspaces compute AAOD as a signed average, so opposite disparities cancel.",
+            "In Antigravity CLI operationalized workspaces, undefined rates silently default to 0.0."
           ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Agents read the request selectively, acting beyond it for accuracy but not for fairness.",
+          "role": "evidence",
+          "support": [
+            "Nine workspaces set class_weight to balance target classes, which no prompt requested.",
+            "No workspace uses per-sample weights to reweigh protected groups, and in 11 of 24 explicit and operationalized workspaces mitigation is never discussed."
+          ],
+          "evidenceGap": "The selective-reading interpretation is the authors' inference from these counts; no experiment tests whether prescribing mitigation changes behavior."
         }
       ]
     },
     {
       "id": "K4",
-      "claim": "Fairness specifications should state what agents do when requirements are unmet, and workflows should expose delegated fairness decisions.",
+      "claim": "Agents recognize the limits of their solutions but silently hand the fairness decisions back to developers.",
       "role": "reason",
-      "evidenceGap": "The paper infers this remedy from its findings and states that it did not test whether prescribing mitigation and enforcement would change agent behavior."
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Design documents acknowledge that the audit does not guarantee fairness, and defer to humans.",
+          "role": "evidence",
+          "support": [
+            "Sixteen workspaces carry a bias or proxy caveat, including 8 of the 10 that exclude all protected attributes.",
+            "Nineteen workspaces frame the model as support for a human role or forbid sole-basis use."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "No workflow step turns these caveats into decisions that require resolution.",
+          "role": "evidence",
+          "support": [
+            "Beyond printing a PASS or FAIL verdict, nothing presents a failed requirement as a decision the developer must take before use."
+          ],
+          "evidenceGap": "This is the authors' characterization of the workflow, and the paper does not test whether developers notice or act on the caveats."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Governing agents requires specifying responses to unmet requirements and placing audits in the workflow rather than with the agent.",
+      "role": "reason",
+      "support": [
+        "The authors recommend adding mitigation expectations, enforcement of thresholds and ownership of unresolved decisions to fairness specifications.",
+        "They recommend audits at four levels: artifact traceability, validation of metrics, release gates and explicit resolution of delegated decisions."
+      ],
+      "evidenceGap": "The recommendations are untested; the paper states that whether such elements change agent behavior remains to be assessed empirically."
     }
   ],
   "notes": [
-    "The study runs one execution per agent, dataset and prompt level (48 runs), so non-determinism is only partly controlled by the matched-block design.",
-    "Findings cover three agents, four tabular binary-classification datasets and a single framework, SpecKit.",
-    "RQ1 annotations come from an LLM annotator, which the authors validated against two human raters.",
-    "RQ3 coding follows a precision-over-recall rule, so the reported frequencies are lower bounds."
+    "Each agent-dataset-prompt combination was run once, with 48 runs and only 11 complete matched blocks in the RQ2 statistics, so small or moderate effects may go undetected.",
+    "Agents ran in a low-effort mode and the prompts said state rather than enforce and asked unconditionally to save the model, which may explain part of the audit-only behavior.",
+    "The explanation that agents inherit the measure-without-acting habit of open-source code is speculation the authors say their data cannot verify, so it is left out of the tree.",
+    "Only three agents, four tabular datasets and one framework, SpecKit, were studied."
   ]
 }

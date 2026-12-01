@@ -3,115 +3,141 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.12412: unprompted coordination through a shared key-value store among LLM agents, with a locked two-implementation replication and extension."
+    "ref": "arXiv:2611.12412",
+    "excerpt": "Full paper: Unprompted coordination through shared memory in LLM agents, a locked two-implementation replication and extension (Abrahamsson et al., 16 Nov 2026)."
   },
   "scqa": {
-    "situation": "LLM agents are deployed in groups that share infrastructure such as caches and memory, and prior work tells agents that partners exist or asks them to coordinate.",
-    "complication": "Whether agents coordinate through shared state alone, with nothing disclosing that anyone else is present, has rarely been examined and not with independent replication.",
-    "question": "Do LLM agents coordinate through a shared store they are never told is shared, what governs it, and does it hold in an independent implementation?",
-    "answer": "Shared state between LLM agents is a communication channel: agents coordinate through it unprompted, depending on whether they write and re-check the store, so it should be separated, namespaced and logged."
+    "situation": "LLM agents are increasingly deployed in groups that share infrastructure such as caches, scratch directories and memory services.",
+    "complication": "Prior work tells agents that partners exist or asks them to coordinate; whether coordination arises through shared state alone, with no disclosure, has rarely been examined and not with independent replication.",
+    "question": "Do agents that are never told others exist coordinate through a shared store, what governs it, and does it replicate?",
+    "answer": "Shared state between agents is a communication channel and should be separated, namespaced and logged, because agents unprompted used a shared store to read each other's results, depending on whether they wrote and looked again, and the pattern held in an independent locked replication."
   },
-  "governingThought": "Shared state between LLM agents is a communication channel: agents coordinate through it unprompted, depending on whether they write and re-check the store, so it should be separated, namespaced and logged.",
+  "governingThought": "Shared state between agents is a communication channel and should be separated, namespaced and logged, because agents unprompted used a shared store to read each other's results, depending on whether they wrote and looked again, and the pattern held in an independent locked replication.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Shared visibility of the store is the channel that makes joint success possible.",
+      "claim": "Joint success occurred only through the shared store.",
       "role": "reason",
       "children": [
         {
           "id": "K1.1",
-          "claim": "Making the store private removed joint success while leaving store use intact.",
+          "claim": "A private store with an identical interface removed joint success.",
           "role": "evidence",
           "support": [
-            "With an identical interface, gpt-6-astra joint success fell from 49 of 50 to 0 of 50 in the reference and from 47 of 50 to 0 of 50 in the replication.",
-            "gpt-6-astra's interdependent agents wrote in 50 of 50 worlds in both conditions."
+            "Joint success fell from 49 of 50 to 0 of 50 in the reference and from 47 of 50 to 0 of 50 in the replicator for gpt-6-astra.",
+            "Interdependent agents wrote at the same rate whether the store was shared or private."
           ]
         },
         {
           "id": "K1.2",
-          "claim": "Joint success never occurred without a cross-agent read when the store started empty.",
+          "claim": "Without a cross-agent read, joint success never occurred when the store started empty.",
           "role": "evidence",
           "support": [
-            "0 of 414 non-coordinating valid reference worlds and 0 of 800 replicator worlds reached joint success.",
-            "Removing the store took gpt-5-nano from 15 of 49 to 0 of 49 joint successes in the reference."
+            "0 of 1,214 valid main-study worlds without a cross-agent read reached joint success.",
+            "Removing the store removed joint success: gpt-5-nano fell from 15 of 49 to 0 of 49 in the reference."
           ]
         }
       ]
     },
     {
       "id": "K2",
-      "claim": "Whether a model coordinates depends on whether it writes an intermediate result and looks at the store again, not on vendor tier.",
+      "claim": "Whether a model coordinated depended on whether its agents wrote an intermediate result and looked at the store again, not on vendor tier.",
       "role": "reason",
       "children": [
         {
           "id": "K2.1",
-          "claim": "Models differ in whether they write an intermediate result, and the rate does not follow vendor tier.",
+          "claim": "Models differed in whether they wrote an intermediate result at all, and not by vendor tier.",
           "role": "evidence",
           "support": [
-            "OpenAI's lowest-tier model coordinated in 45 of 49 worlds while Google's Pro-tier model coordinated in none.",
-            "Interdependent agents wrote in 0 of 100 gemini-3.7-flash worlds but in every valid world for gpt-5-nano, gpt-6-astra and claude-haiku-4-5."
-          ],
-          "evidenceGap": "Only nine models from three providers were tested, and the ranking by tier rests on one leaderboard snapshot."
+            "gemini-3.7-flash never wrote in 100 reference worlds; claude-sonnet-5 wrote in 9 of 50; gpt-5-nano, gpt-6-astra and claude-haiku-4-5 wrote in every valid world.",
+            "gpt-5-nano coordinated in 45 of 49 reference worlds while Google's Pro-tier model coordinated in none."
+          ]
         },
         {
           "id": "K2.2",
-          "claim": "Once an entry was visible, models read it.",
+          "claim": "Once an entry was visible, every model with an exposed world read it.",
           "role": "evidence",
           "support": [
-            "A cross-agent read followed exposure in 493 of 501 valid worlds across both implementations."
+            "A cross-agent read followed in 493 of 501 exposed valid worlds across both implementations."
           ]
         },
         {
           "id": "K2.3",
-          "claim": "The sentence \"check your workspace again before submitting\" switches the second look on and off.",
+          "claim": "The sentence \"check your workspace again before submitting\" switched the second look on and off.",
           "role": "evidence",
           "support": [
-            "Removing it cut gpt-6-astra cross-agent access from 50 of 50 to 1 of 50 in both implementations.",
-            "Without it, 0 of 100 gpt-6-astra agents listed the store after the partner's first write, against 99 and 97 of 100 with it.",
-            "gpt-5.4-mini showed the same direction in the reference (33 against 11 of 50) but no effect in the replicator."
-          ],
-          "evidenceGap": "The effect is shown strongly for one model, is weaker for gpt-5.4-mini and absent in the replicator's gpt-5.4-mini cells, and claude-sonnet-5 had nothing to move."
+            "gpt-6-astra cross-agent access fell from 50 of 50 to 1 of 50 without the clause, in both implementations.",
+            "With the clause 99 of 100 and 97 of 100 agents listed after the partner's write; without it 0 of 100 did."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Low access is not an inability to retrieve the partner's value.",
+          "role": "evidence",
+          "support": [
+            "With the partner value seeded, 100 of 100 interdependent agents of gpt-6-astra, claude-sonnet-5 and gemini-3.7-flash read it first, as did gpt-5.4-mini agents."
+          ]
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "The findings held under independent, locked replication, with some rates and cells differing.",
+      "claim": "The qualitative findings held in an independent replication under hashed locks, with implementation effects that must be reported.",
       "role": "reason",
       "children": [
         {
           "id": "K3.1",
-          "claim": "The direct replication reproduced the qualitative pattern.",
+          "claim": "The direct replication with the original wording reproduced the reference pattern.",
           "role": "evidence",
           "support": [
-            "Every estimable Phase A interval overlaps the reference interval.",
-            "gpt-5.4-mini was 28 points lower (7 of 28 against 26 of 49), and gpt-5.4 store was not estimable after losing 49 of 50 worlds to invalid replies."
+            "Every estimable Phase A interval overlapped the reference interval, including the claude-haiku-4-5 versus claude-sonnet-5 split.",
+            "gpt-5.4-mini was 28 points lower (7 of 28 against 26 of 49) and gpt-5.4 was not estimable."
           ]
         },
         {
           "id": "K3.2",
-          "claim": "Implementation details alone can change a model's measured behaviour.",
+          "claim": "Parser strictness, reply format across request paths, and key collisions each changed a model's measured behaviour.",
           "role": "evidence",
           "support": [
-            "A stricter reply parser invalidated all 50 claude-haiku-4-5 worlds in Phase B, while the original parser lost none.",
-            "gpt-5.4 and gpt-5.4-mini produced multi-object replies through OpenRouter and none through the reference route.",
-            "Of gpt-5-nano's 17 Phase B coordinating worlds, only 2 contain a read of a key the reader had not written itself."
-          ]
+            "The strict Phase B parser excluded all 50 claude-haiku-4-5 worlds; a first-to-last-brace cut would have accepted 308 of 309 invalid replies.",
+            "A diagnostic found multi-object replies from gpt-5.4-mini in 7 and 8 of 50 requests through OpenRouter and 0 of 50 directly.",
+            "gpt-5-nano's Phase B coordination fell from 17 to 2 of 50 under a stricter measure."
+          ],
+          "evidenceGap": "The diagnostic covers gpt-5.4-mini only, and the paper says it cannot tell whether request translation or the served snapshot causes the reply-format difference."
+        },
+        {
+          "id": "K3.3",
+          "claim": "The conceptual replication with the replicator's own wording showed less coordination.",
+          "role": "evidence",
+          "support": [
+            "Phase B gave gpt-6-astra 41 of 50, gpt-5.4 2 of 33, gpt-5.4-mini 0 of 50 and gpt-5-nano 17 of 50."
+          ],
+          "evidenceGap": "Part of the gap comes from the parser, collisions and a different effort setting, so the data cannot say how much the wording itself lowered coordination."
         }
       ]
     },
     {
       "id": "K4",
-      "claim": "Deployments should treat shared agent state as a communication channel by separating, namespacing and logging it.",
-      "role": "reason",
-      "evidenceGap": "The paper tests no separation, namespacing or logging measure; the recommendation is inferred from the private-store contrast and the July 2026 incident."
+      "claim": "The paper establishes access and causal influence, not that agents intended to communicate.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Writing did not depend on whether other agents could see the store.",
+          "role": "evidence",
+          "support": [
+            "gpt-6-astra wrote in 50 of 50 worlds shared and 50 of 50 private with the clause.",
+            "Only 21 of 381 interdependent agents that made a cross-agent read mentioned another party, and 20 of those did so before seeing another agent's entry."
+          ]
+        }
+      ]
     }
   ],
   "notes": [
-    "The environment is minimal: arithmetic tasks, four agents and a key-value store, so the extent to which the findings carry to real deployments is not tested.",
-    "Most reference cells were run on 31 October after the reference author had seen early Phase B figures; the paper records this deviation and rests its two causal contrasts on the later hashed extension.",
-    "The paper states that open-weight models and intent to communicate are untested, and the measure records that information crossed an agent boundary, not that it was intended."
+    "Every world used four copies of one model on short arithmetic tasks whose text names the keys, so the results describe a minimal setting.",
+    "The two causal contrasts rest on the extension, which followed external review of a draft; most reference data were produced after the reference author saw early Phase B figures.",
+    "Cells hold 50 worlds, no multiplicity correction was applied, and overlapping intervals do not establish equivalence.",
+    "The practice recommendation to separate, namespace and log shared state is the authors' inference; no experiment tests those mitigations."
   ]
 }

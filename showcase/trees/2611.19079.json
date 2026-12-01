@@ -1,64 +1,69 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "We identified the best Code Representation Learning (CRL) techniques and ML algorithms for identifying false-positives, where results show that performance outcomes vary based on the characteristics of the training datasets and the goal of the model building."},
+  "source": {"kind": "text", "ref": "arXiv 2611.19079", "excerpt": "Deshapriya, Licorish and Woodford, empirical study of 4 CRLs x 6 ML algorithms on 4 small SCA warning datasets."},
   "scqa": {
-    "situation": "Static analysis tools are essential to software development but produce many false-positive warnings that waste developer time.",
-    "complication": "Prior studies on ML classification of these warnings cover few alarm types, few code representations and algorithms, and ignore the purpose of building the model.",
-    "question": "Which code representation learning techniques and ML algorithms best identify false-positive warnings from static analysis tools?",
-    "answer": "No single code representation and ML algorithm is best: the best choice depends on the dataset's characteristics and the goal of model building, and simple models such as Random Forest often suffice, even with small datasets."
+    "situation": "Static analysis tools such as PMD and SonarQube produce many false-positive warnings, and ML models can filter them.",
+    "complication": "Prior studies tested few warning types, few CRLs and algorithms, and ignored why a model is built, so no best combination is known.",
+    "question": "Which code representation and ML algorithm should be used to classify false-positive SCA warnings?",
+    "answer": "No single CRL or ML algorithm is best for classifying false-positive SCA warnings: the best choice depends on the dataset and the goal of model building, and simple models like Random Forest trained on small, high-quality datasets can perform well."
   },
-  "governingThought": "No single code representation and ML algorithm is best: the best choice depends on the dataset's characteristics and the goal of model building, and simple models such as Random Forest often suffice, even with small datasets.",
+  "governingThought": "No single CRL or ML algorithm is best for classifying false-positive SCA warnings: the best choice depends on the dataset and the goal of model building, and simple models like Random Forest trained on small, high-quality datasets can perform well.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
-      "id": "K1",
-      "role": "reason",
-      "claim": "The best code representation depends on the ML algorithm it is paired with.",
+      "id": "K1", "role": "reason",
+      "claim": "The best CRL depends on which ML algorithm it is paired with.",
       "children": [
-        {"id": "K1.1", "role": "evidence", "claim": "Word2Vec works best with BGRU, BiLSTM, GRU and LSTM, FastText with RF, and CodeBERT with TextCNN.", "support": ["Kruskal-Wallis and Dunn's post hoc tests with Bonferroni correction across all four datasets pooled showed these optima on MCC, F1-Score and Balanced Accuracy."]},
-        {"id": "K1.2", "role": "evidence", "claim": "Code2Vec consistently underperformed across all ML algorithms.", "support": ["The authors report this across all algorithms and offer, as a likely cause, that Code2Vec learns from AST paths that fit poorly with token-sequence classifiers."]}
+        {"id": "K1.1", "role": "evidence", "claim": "Word2Vec ranks best for BGRU, BiLSTM, GRU and LSTM, FastText for RF, and CodeBERT for TextCNN.",
+         "support": ["Table 11 mean MCC ranks: Word2Vec 95.35, 95.64, 92.48 and 96.00 for the four recurrent models; FastText 91.75 for RF; CodeBERT 100.46 for TextCNN."]},
+        {"id": "K1.2", "role": "evidence", "claim": "CRL choice makes a significant MCC difference only for LSTM and TextCNN.",
+         "support": ["Kruskal-Wallis p was 0.006 for LSTM and 0.018 for TextCNN, and 0.053 to 0.210 for the other four algorithms."]}
       ]
     },
     {
-      "id": "K2",
-      "role": "reason",
-      "claim": "The best algorithm depends on the metric, but Random Forest is the best general-purpose choice.",
+      "id": "K2", "role": "reason",
+      "claim": "The best ML algorithm depends on the metric, and Random Forest is the strongest general-purpose choice.",
       "children": [
-        {"id": "K2.1", "role": "evidence", "claim": "RF achieves the best MCC and F1-Score with the lowest computational cost.", "support": ["RQ2 results with Kruskal-Wallis and Dunn's tests on pooled datasets."]},
-        {"id": "K2.2", "role": "evidence", "claim": "BiLSTM is best on Balanced Accuracy, though not significantly better than RF.", "support": ["RQ2 results report the BiLSTM-RF difference as not statistically significant."]}
+        {"id": "K2.1", "role": "evidence", "claim": "RF has the best mean rank for MCC, F1-Score and training time.",
+         "support": ["RF mean ranks: MCC 526.75, F1-Score 556.41, training time 80.66 (lower is better).", "RF significantly beat the GRU baseline on MCC and F1-Score and was significantly faster than all other algorithms."]},
+        {"id": "K2.2", "role": "evidence", "claim": "BiLSTM ranks best for Balanced Accuracy, but not significantly better than RF.",
+         "support": ["BiLSTM mean rank 514.48 against RF 512.56."]}
       ]
     },
     {
-      "id": "K3",
-      "role": "reason",
-      "claim": "The best full model depends on the purpose of building it.",
+      "id": "K3", "role": "reason",
+      "claim": "The best CRL and algorithm pair depends on the purpose of building the model.",
       "children": [
-        {"id": "K3.1", "role": "evidence", "claim": "CodeBERT_TextCNN is best for overall performance (MCC), FastText_RF for detecting false positives (F1), Word2Vec_LSTM for identifying actual warnings (Balanced Accuracy), and Word2Vec_RF for training cost.", "support": ["RQ3 pooled-dataset statistical comparisons of CRL and algorithm pairs for each metric."]}
+        {"id": "K3.1", "role": "evidence", "claim": "CodeBERT_TextCNN is best on MCC, FastText_RF on F1-Score, Word2Vec_LSTM on Balanced Accuracy, and Word2Vec_RF on training time.",
+         "support": ["Table 17 mean ranks, from 40 runs per model.", "Post hoc tests show the winners beat only some named baselines, such as FastText_GRU and CodeBERT_LSTM."],
+         "evidenceGap": "The top mean rank is not shown to be significantly better than the other leading models, so the single best pair per goal is not established."},
+        {"id": "K3.2", "role": "example", "claim": "The four goals map to MCC, F1-Score, Balanced Accuracy and training time.",
+         "evidenceGap": "The mapping is the authors' own reasoning. No developer study or cost analysis shows these metrics match what practitioners need."}
       ]
     },
     {
-      "id": "K4",
-      "role": "reason",
-      "claim": "The best model depends on dataset characteristics, mainly the false-positive rate.",
+      "id": "K4", "role": "reason",
+      "claim": "The best model also depends on the characteristics of the dataset.",
       "children": [
-        {"id": "K4.1", "role": "evidence", "claim": "High false-positive datasets (PMD, 61.5% to 70.5%) needed deep learning models, while low false-positive datasets (SonarQube, 14.8% to 20%) were best served by RF.", "support": ["Best models on Datasets 1 and 2 were FastText-based deep learning variants; FastText_RF and Code2Vec_RF won on Datasets 3 and 4."], "evidenceGap": "Four datasets differ in tool, rule mix and false-positive rate at once, so the data cannot isolate the false-positive rate as the cause; the authors' explanation is an inference."},
-        {"id": "K4.2", "role": "evidence", "claim": "Neither the SCA tool nor source code length affected performance, because of rule-specific program slicing.", "support": ["The authors observed no dependency on tool or snippet versus full-file code."], "evidenceGap": "The slicing explanation is asserted, and no experiment without slicing tests it."}
+        {"id": "K4.1", "role": "evidence", "claim": "Dataset-level winners differ: FastText deep models lead on the PMD datasets, and RF with FastText or Code2Vec leads on the SonarQube datasets.",
+         "support": ["Table 20 names FastText_TextCNN, FastText_BGRU, FastText_RF and Code2Vec_RF as best on Datasets 1 to 4 for MCC.", "Kruskal-Wallis across datasets is significant for every metric (p<.001)."]},
+        {"id": "K4.2", "role": "reason", "claim": "Higher false-positive rates need deeper models, and lower rates suit simpler ones.",
+         "support": ["False-positive rates are 70.5% and 61.54% for PMD datasets and 20.00% and 14.77% for SonarQube datasets."],
+         "evidenceGap": "Tool, rule mix and false-positive rate vary together across only four datasets, so the rate is not isolated as the cause."}
       ]
     },
     {
-      "id": "K5",
-      "role": "evidence",
+      "id": "K5", "role": "reason",
       "claim": "Small, high-quality datasets are enough to train useful models.",
-      "support": ["Four manually annotated datasets of 117 to 298 warnings were used, with complete agreement reached on a 115-sample double review."],
-      "evidenceGap": "The study never compares against larger datasets, and no performance bar is defined for 'good', so sufficiency is asserted rather than tested. The authors admit small size may still affect results."
+      "support": ["Datasets for model building had 117 to 298 samples.", "No overfitting was identified in the loss and ROC curves.", "Two authors reviewed 115 samples and had three initial disagreements, later resolved."],
+      "evidenceGap": "The paper never compares against models trained on larger data and does not report absolute MCC or F1 values in the text, so 'good performance' is not shown."
     }
   ],
   "notes": [
-    "Only Java warnings from PMD and SonarQube on two source collections were studied, which limits generalisability to other languages and tools.",
-    "Train-test splits ignored SCA rules, so results may depend on the random seed, which was fixed.",
-    "Word2Vec and FastText were trained on the study's own code, which may favour them.",
-    "Explanations for why each pairing wins are mostly plausible reasoning, not tested hypotheses."
-  ],
-  "prose": "No single code representation and ML algorithm is best; the right choice depends on dataset characteristics and the goal of model building, and simple models such as Random Forest often suffice, even with small datasets. The best representation depends on the algorithm it is paired with. Random Forest is the best general-purpose algorithm, though the best algorithm varies by metric. The best full model depends on the purpose, and on the dataset's false-positive rate. Small, high-quality datasets appear enough, though this was not tested against larger ones."
+    "The paper says Code2Vec consistently underperformed, yet Code2Vec_RF is the best model on Dataset 4 across all metrics.",
+    "Reading non-significant CRL differences as meaning any CRL can be used treats absence of evidence as evidence of equivalence, with only 10 retrainings per model on one fixed split.",
+    "The claim of no dependency on SCA tool or code length rests on the program slicing explanation, which is not tested.",
+    "The paper says four CRLs and five ML algorithms in one place and six elsewhere."
+  ]
 }

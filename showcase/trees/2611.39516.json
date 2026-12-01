@@ -1,18 +1,14 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {
-    "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.39516, GameSWE: Evaluating Coding Agents in Live Game Runtimes (main body read through the conclusion; appendices only skimmed)."
-  },
+  "source": {"kind": "text", "excerpt": "arXiv 2611.39516, GameSWE: Evaluating Coding Agents in Live Game Runtimes (full paper text pasted)"},
   "scqa": {
-    "situation": "Coding agents are judged on repository-level tasks by the repository's own tests, but much software runs inside a live host program such as a game.",
-    "complication": "Repository tests and mocks capture host conditions only as far as their authors anticipate them, so a change can look correct and still fail where it runs.",
-    "question": "How well do coding agents produce code that works in a live host runtime, and where do they fail?",
-    "answer": "Judged by executing mods in live game runtimes, coding agents are far from solving host-dependent tasks, their own checks do not catch the failures, and the failures concentrate at the boundary between code and host."
+    "situation": "Coding agents are judged on repository-level tasks by the repository's own tests, but much software (plugins, mods) runs inside a live host program the author does not own.",
+    "complication": "Repository tests and mocks capture host conditions only as far as their authors anticipate, so a change can pass locally and still fail where it runs.",
+    "question": "Can coding agents produce code that works in a live host runtime, and where do they fail?",
+    "answer": "Coding agents are far from reliably producing code that works in a live host runtime: the best resolves 69.0% of GameSWE tasks, and its failures sit at the code-host boundary, where the agents' own checks cannot see them."
   },
-  "governingThought": "Judged by executing mods in live game runtimes, coding agents are far from solving host-dependent tasks, their own checks do not catch the failures, and the failures concentrate at the boundary between code and host.",
+  "governingThought": "Coding agents are far from reliably producing code that works in a live host runtime: the best resolves 69.0% of GameSWE tasks, and its failures sit at the code-host boundary, where the agents' own checks cannot see them.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
@@ -20,57 +16,19 @@
       "claim": "Live-runtime tasks are far from solved.",
       "role": "reason",
       "children": [
-        {
-          "id": "K1.1",
-          "claim": "Even the best agent resolves well under three quarters of tasks, and the weakest models resolve very few.",
-          "role": "evidence",
-          "support": [
-            "Claude Opus 5.5 resolves 69.0% of tasks, GPT-6 Astra 61.0%, and Kimi K3.1 Pro 49.5%.",
-            "MiniMax M3.1 Flash, GLM 5.3 Flash, and Qwen 3.8 27B stay at or below 25.0%."
-          ]
-        },
-        {
-          "id": "K1.2",
-          "claim": "Resolution varies widely across games, even for the best agent.",
-          "role": "evidence",
-          "support": [
-            "Claude Opus 5.5 ranges from 40.0% on Palworld to 93.3% on Minecraft.",
-            "Five of the seven models resolve no Palworld task."
-          ]
-        },
-        {
-          "id": "K1.3",
-          "claim": "Construction is harder than repair for every model.",
-          "role": "evidence",
-          "support": [
-            "Claude Opus 5.5 resolves 75.0% of repair tasks but 56.0% of construction tasks.",
-            "DeepSeek-V4.1-Flash resolves 56.0% of repair tasks but 22.0% of construction tasks."
-          ]
-        }
+        {"id": "K1.1", "claim": "Even the best model leaves almost a third of tasks unresolved, and weaker models resolve very few.", "role": "evidence", "support": ["Claude Opus 5.5 resolves 69.0%, GPT-6 Astra 61.0%, Kimi K3.1 Pro 49.5%, DeepSeek-V4.1-Flash 44.9%.", "MiniMax M3.1 Flash, GLM 5.3 Flash and Qwen 3.8 27B stay at or below 25.0%."]},
+        {"id": "K1.2", "claim": "Construction is harder than repair for every model.", "role": "evidence", "support": ["Claude Opus 5.5 resolves 75.0% of repairs but 56.0% of constructions; GPT-6 Astra 71.0% and 44.0%; Kimi K3.1 Pro 61.0% and 26.0%.", "The three weakest models resolve between one and eight construction tasks (2.0% to 16.0%)."]},
+        {"id": "K1.3", "claim": "Competence in one game's ecosystem does not carry over uniformly to others.", "role": "evidence", "support": ["Claude Opus 5.5 ranges from 40.0% on Palworld to 93.3% on Minecraft.", "Five of seven models resolve no Palworld task."], "evidenceGap": "The paper infers from this spread that ecosystems pose unequal challenges, but does not isolate ecosystem effects from the particular tasks, which are few per game (9 to 18)."}
       ]
     },
     {
       "id": "K2",
-      "claim": "Passing the agent's own checks does not mean working in the game.",
+      "claim": "The agents' own checks are a poor proxy for the runtime.",
       "role": "reason",
       "children": [
-        {
-          "id": "K2.1",
-          "claim": "Most unresolved attempts end with the agent submitting its work as complete.",
-          "role": "evidence",
-          "support": [
-            "432 of 617 unresolved attempts (70.0%) end with the agent submitting its work as complete."
-          ]
-        },
-        {
-          "id": "K2.2",
-          "claim": "Many unresolved attempts come with the agent claiming its own checks pass.",
-          "role": "evidence",
-          "support": [
-            "In at least 191 of 617 unresolved attempts (31.0%) the agent's final message says its own checks or tests pass or that it verified the work.",
-            "Agents verify with syntax checks, text searches, and mock harnesses built on their own assumptions, because they have no access to the game."
-          ]
-        }
+        {"id": "K2.1", "claim": "Most failing attempts end with the agent submitting as complete, and many say their checks pass.", "role": "evidence", "support": ["432 of 617 unresolved attempts (70.0%) end with the agent submitting its work as complete.", "In at least 191 (31.0%) the final message states that its own checks or tests pass."], "evidenceGap": "The 31.0% figure comes from sentence-level pattern matching on final messages, with negation filters, and is a lower bound; it can miss or misread claims."},
+        {"id": "K2.2", "claim": "Most failures happen only once the game executes the code.", "role": "evidence", "support": ["427 of 617 unresolved attempts (69.2%) are loaded into the game and fail there, at load time or in its tests."], "evidenceGap": "The paper says no check outside the live runtime would reveal these failures, but it does not test whether stronger offline checks, such as a compiler, would have caught some of them."},
+        {"id": "K2.3", "claim": "Agents verify against mocks built on their own assumptions, which pass while the real game fails.", "role": "example", "support": ["Kimi K3.1 Pro's Don't Starve Together wiring harness passed, but the mod crashed on load because ActionHandler is not exposed in the mod sandbox.", "GPT-6 Astra's mocked Isaac regression suite passed, but the shot handler registered on the wrong callback and the in-game case failed."]}
       ]
     },
     {
@@ -78,93 +36,26 @@
       "claim": "Failures concentrate at the boundary between code and host.",
       "role": "reason",
       "children": [
-        {
-          "id": "K3.1",
-          "claim": "Agents write code against ecosystem interfaces that do not exist.",
-          "role": "example",
-          "support": [
-            "Four GPT-6 Astra RimWorld submissions fail to compile against the pinned API because they use members, methods, and overloads that do not exist.",
-            "A DeepSeek-V4.1-Flash Balatro repair treats SMODS.Joker as a function when it is a callable table, so none of the three requested Jokers exists."
-          ],
-          "evidenceGap": "The paper shows a handful of named cases from two models and gives no count of how many unresolved attempts fail this way."
-        },
-        {
-          "id": "K3.2",
-          "claim": "Agents violate the host's packaging conventions.",
-          "role": "example",
-          "support": [
-            "The harness rejects five GPT-6 Astra Garry's Mod construction submissions because the addon holds files outside the required layout."
-          ],
-          "evidenceGap": "The only evidence is five submissions from one model in one game, so it does not show that this failure is common across models or games."
-        },
-        {
-          "id": "K3.3",
-          "claim": "Agents implement the requested logic without connecting it to the game's full lifecycle, and this is the most common failure.",
-          "role": "example",
-          "support": [
-            "389 unresolved attempts load and run in the game but fail at least one fail-to-pass test.",
-            "A GPT-6 Astra Don't Starve Together repair passes 18 of 19 tests but fails the one where a statue saved before an option was switched on must still be repairable."
-          ],
-          "evidenceGap": "The 389 count covers every attempt that fails an F2P test, not only lifecycle-connection failures, so it does not measure this category on its own. The single worked case is one anecdote."
-        },
-        {
-          "id": "K3.4",
-          "claim": "Most unresolved attempts load into the game and fail there, so only the live runtime reveals the failure.",
-          "role": "evidence",
-          "support": [
-            "427 of 617 unresolved attempts (69.2%) are loaded into the game and fail at load time or in its tests."
-          ]
-        }
+        {"id": "K3.1", "claim": "Agents use interfaces the ecosystem does not provide.", "role": "evidence", "support": ["The first error in 45 of 89 build failures is a symbol, type or member not defined by the pinned host or library.", "Four GPT-6 Astra RimWorld submissions use members or overloads that do not exist, such as AnyColonyThing on Tradeable."]},
+        {"id": "K3.2", "claim": "Agents violate host conventions beyond the code.", "role": "evidence", "support": ["Five GPT-6 Astra Garry's Mod submissions are rejected for files outside the required addon layout.", "A GPT-6 Astra Palworld submission invented its own manifest schema and was rejected."], "evidenceGap": "The evidence comes from one model on two games; no count shows how common packaging failures are across models."},
+        {"id": "K3.3", "claim": "Agents implement the logic without connecting it to the game's full lifecycle.", "role": "evidence", "support": ["389 unresolved attempts load and run but fail at least one fail-to-pass test, the most common failure stage.", "GPT-6 Astra's Don't Starve Together repair passes 18 of 19 tests but fails the one where a Glommer statue saved earlier must still be repairable."], "evidenceGap": "A failed F2P test is not necessarily a lifecycle-connection error; the 389 count is not broken down into lifecycle versus ordinary logic bugs."}
       ]
     },
     {
       "id": "K4",
-      "claim": "The live-runtime verdict is reliable enough to support these findings.",
+      "claim": "The live-runtime verdict is a credible measure.",
       "role": "reason",
       "children": [
-        {
-          "id": "K4.1",
-          "claim": "Every task passes three live-runtime validation checks before entering the benchmark.",
-          "role": "evidence",
-          "support": [
-            "The reference solution passes all tests with third-party mods loaded.",
-            "On the initial code every F2P test fails and every P2P test passes.",
-            "A human reviewer plays through the task and confirms the description and tests match."
-          ]
-        },
-        {
-          "id": "K4.2",
-          "claim": "Tasks lacking pass-to-pass tests rarely hide regressions.",
-          "role": "evidence",
-          "support": [
-            "Of 399 submissions for the 57 tasks without P2P tests, 258 pass all 140 supplementary tests, 5 fail at least one, and 136 are unobserved.",
-            "The five failures also fail F2P tests, and all 109 resolved submissions are among the 258."
-          ]
-        },
-        {
-          "id": "K4.3",
-          "claim": "Loading unrelated third-party mods beside a submission does not change its verdict.",
-          "role": "evidence",
-          "support": [
-            "In 269 confirmed pairs from four games, outcomes and test results are identical except three Don't Starve Together submissions of one model, which a log-attribution quirk changed."
-          ]
-        },
-        {
-          "id": "K4.4",
-          "claim": "The model ranking is statistically robust.",
-          "role": "evidence",
-          "support": [
-            "All 16 cross-tier model pairs differ significantly under an exact McNemar test and a paired bootstrap.",
-            "Claude Opus 5.5 leads GPT-6 Astra by 8.0 points with a paired interval of [2.2, 14.4]."
-          ]
-        }
+        {"id": "K4.1", "claim": "Each task is validated against a reference solution, the initial code, and a human playthrough.", "role": "evidence", "support": ["The reference passes all tests with third-party mods loaded; on initial code every F2P test fails and every P2P test passes; a reviewer confirms the description matches the game."]},
+        {"id": "K4.2", "claim": "Rankings are statistically robust.", "role": "evidence", "support": ["All 16 cross-tier model pairs differ significantly under exact McNemar and paired bootstrap tests.", "The mean per-game Spearman correlation with the overall ranking is 0.81."]},
+        {"id": "K4.3", "claim": "Extra pass-to-pass tests and co-loaded mods barely change verdicts.", "role": "evidence", "support": ["Of 399 submissions on tasks lacking P2P tests, only 5 fail a supplementary test, and all 5 also fail F2P tests.", "In 269 co-loading pairs with all mods confirmed loaded, results are identical except three pairs of one model, an artifact of error attribution."], "evidenceGap": "136 of the 399 supplementary-test submissions are unobserved, and the co-loading pilot covers four games with three popular mods, so it says little about harder mod conflicts."}
       ]
     }
   ],
   "notes": [
-    "The failure categories in K3 come from the authors' own coding of unresolved attempts, which the main text does not describe in detail. The coding appendix was not read for this tree.",
-    "The paper's own ablation shows F2P-only scoring is at most 3.5 points above the full harness, and the pilot with unrelated mods changed no verdicts, so the evidence that live-runtime verification adds much beyond F2P tests in the live game is thin.",
-    "Each model makes one attempt per task, and the agent has no access to the game runtime. Results measure agents working blind, not agents that can test in the game.",
-    "The validation section says 250 candidates comprised 150 construction and 100 debugging tasks, yet 100 repair and 50 construction tasks were retained. This is inconsistent as written."
+    "The source says it collected 250 candidates as 150 construction and 100 debugging tasks, then retained 100 repair and 50 construction tasks; the candidate split looks inverted or loosely worded.",
+    "Agents had no access to the game, mods or tests, so results measure code written blind, not what agents could do with a runtime in the loop; K2 and K3 should be read in that light.",
+    "Each model made one attempt per task, so run-to-run variance is not measured.",
+    "Only 20 of 150 tasks load third-party mods, so the third-party-mod part of the benchmark's claim rests on a small subset."
   ]
 }

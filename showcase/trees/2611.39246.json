@@ -1,69 +1,127 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Screen2Bench paper: multi-agent Claude Code plugin building computer-use benchmarks from screen recordings, compared with Claude Code alone on three simulated healthcare apps."},
-  "scqa": {
-    "situation": "Evaluating computer-use agents needs interactive environments and verifiable tasks, but building them usually requires access to the original applications, which is restricted in healthcare.",
-    "complication": "Screen recordings are easier to get, yet plain Claude Code reconstructions omit or alter interface content and its task verifiers skip required values.",
-    "question": "Does adding a multi-agent plugin to Claude Code produce better benchmarks from screen recordings alone?",
-    "answer": "Screen2Bench, a multi-agent Claude Code plugin, builds more faithful environments and more reliable verifiable tasks from screen recordings than Claude Code alone."
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.39246",
+    "excerpt": "Screen2Bench paper: a Claude Code plugin that builds computer-use benchmarks from screen recordings, compared against Claude Code alone on three healthcare apps."
   },
-  "governingThought": "Screen2Bench, a multi-agent Claude Code plugin, builds more faithful environments and more reliable verifiable tasks from screen recordings than Claude Code alone.",
+  "scqa": {
+    "situation": "Evaluating computer-use agents needs interactive environments and verifiable tasks, but healthcare applications are proprietary and hard to access, while screen recordings of them are easy to obtain.",
+    "complication": "Recordings capture only observed interfaces, not application logic or verification conditions, and plain Claude Code builds omit or alter interface content and write verifiers that leave required values unchecked.",
+    "question": "Can benchmarks with faithful environments and reliable verifiers be built automatically from screen recordings alone?",
+    "answer": "Screen2Bench, a multi-agent Claude Code plugin that separates construction from independent review and validates verifiers against wrong executions, builds more faithful environments and more reliable tasks from screen recordings than Claude Code alone."
+  },
+  "governingThought": "Screen2Bench, a multi-agent Claude Code plugin that separates construction from independent review and validates verifiers against wrong executions, builds more faithful environments and more reliable tasks from screen recordings than Claude Code alone.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Independent critic review plus OCR briefs yields environments that reproduce the recordings more faithfully.",
+      "claim": "Screen2Bench separates building from independent review and tests verifiers against correct and incorrect runs.",
       "role": "reason",
       "children": [
-        {"id": "K1.1", "claim": "Screen2Bench wins every environment-fidelity comparison for every base model.", "role": "evidence",
-         "support": ["It wins 36 of 36 comparisons on visual preference, visual similarity and text match with each of Opus 5.5, Sonnet 5.5 and Haiku 5.5."]},
-        {"id": "K1.2", "claim": "Text content is preserved far better.", "role": "evidence",
-         "support": ["With Opus 5.5, mean text match rises from 0.34 to 0.75 for prior authorization and from 0.59 to 0.88 for appeals and denials."]},
-        {"id": "K1.3", "claim": "The environments let agents reach more recorded screens.", "role": "evidence",
-         "support": ["With Opus 5.5, the DME builds reach 10 of 10 reference screens against 9 of 10 for the baseline, and appeals and denials reach 4 of 4 against 3."]}
+        {
+          "id": "K1.1",
+          "claim": "Builders get OCR-extracted screen briefs and independent critics compare clones with the recordings.",
+          "role": "evidence",
+          "support": [
+            "Briefs hold frame references and the exact text to preserve.",
+            "Critic agents report discrepancies in text, layout and styling, and builders revise."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Verifiers must accept the golden path and reject mutated wrong executions, and must check every stored value entered.",
+          "role": "evidence",
+          "support": [
+            "Negative tests include unchanged states, wrong values, reversed decisions and incomplete runs.",
+            "Hooks block completion while validation gaps remain."
+          ]
+        }
       ]
     },
     {
       "id": "K2",
-      "claim": "Testing verifiers against correct and deliberately wrong runs yields tasks that are executable and score correctly.",
+      "claim": "Screen2Bench produces more faithful environments than Claude Code alone.",
       "role": "reason",
       "children": [
-        {"id": "K2.1", "claim": "Verifiers check every stored value entered on the golden path.", "role": "evidence",
-         "support": ["Every Screen2Bench build verifies all applicable entered values, while all six Opus 5.5 baseline builds leave some unchecked.", "For prior authorization with Opus 5.5, check strength rises from 94/114 to 80/80."]},
-        {"id": "K2.2", "claim": "Many more generated tasks actually work.", "role": "evidence",
-         "support": ["With Opus 5.5, DME yields 12 working tasks against none for the baseline, and prior authorization 13 of 15 against 2 of 14."]},
-        {"id": "K2.3", "claim": "Its task sets better cover the recorded workflows and leave decisions to the agent.", "role": "evidence",
-         "support": ["With Opus 5.5, an LLM judge prefers Screen2Bench in 11 of 12 comparisons and ties the other."],
-         "evidenceGap": "The judge is an LLM, and its criteria mirror what the plugin is designed to do; no human rating is reported."}
+        {
+          "id": "K2.1",
+          "claim": "It wins every environment-fidelity comparison for all three base models.",
+          "role": "evidence",
+          "support": [
+            "36 of 36 wins on visual preference, visual similarity and text match for each of Opus 5.5, Sonnet 5.5 and Haiku 5.5."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Text match and screen reach rise on the recorded applications.",
+          "role": "evidence",
+          "support": [
+            "With Opus 5.5, prior-authorization text match rises from 0.34 to 0.75 and appeals and denials from 0.59 to 0.88.",
+            "With Opus 5.5, it reaches all 10 DME reference screens against 9 of 10, and all 4 of 4 for appeals and denials against 3."
+          ]
+        }
       ]
     },
     {
       "id": "K3",
-      "claim": "The advantage holds across base models but narrows with weaker ones.",
+      "claim": "Screen2Bench produces more reliable tasks and verifiers than Claude Code alone.",
       "role": "reason",
       "children": [
-        {"id": "K3.1", "claim": "Screen2Bench wins most metric-level comparisons with all three base models.", "role": "evidence",
-         "support": ["It wins 71 of 72 with Opus 5.5, 67 of 72 with Sonnet 5.5 and 64 of 72 with Haiku 5.5."]},
-        {"id": "K3.2", "claim": "With Haiku 5.5 the task-quality gain is much smaller on some measures.", "role": "evidence",
-         "support": ["Check strength wins 6 of 12, with 6 ties and no losses; working tasks win 10 of 12, with 1 loss and 1 tie."]}
+        {
+          "id": "K3.1",
+          "claim": "More of its tasks pass an independent working-task test.",
+          "role": "evidence",
+          "support": [
+            "With Opus 5.5, 37 of 40 Screen2Bench tasks work against 6 of 46 baseline tasks.",
+            "Baseline failures are mostly checks accepting incomplete runs (27) or wrong typed or selected values (29)."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Its verifiers check every applicable entered value, while baseline verifiers leave values unchecked.",
+          "role": "evidence",
+          "support": [
+            "With Opus 5.5, check strength is 100% against 82%, 77% and 63% across the three applications.",
+            "In the DME example, the baseline task has no state-based check on the progress note."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "An LLM judge prefers its task sets for covering the recorded workflows.",
+          "role": "evidence",
+          "support": [
+            "Task preference is 11 wins and 1 tie of 12 with Opus 5.5, 9 wins with Sonnet 5.5 and 12 with Haiku 5.5."
+          ]
+        }
       ]
     },
     {
       "id": "K4",
-      "claim": "Screen recordings alone are enough to build benchmarks without access to the original applications.",
-      "role": "reason",
+      "claim": "The advantage is consistent but weaker for smaller models.",
+      "role": "rebuttal",
       "children": [
-        {"id": "K4.1", "claim": "The pipeline needs only the recordings, not source code, accessibility trees or API traces.", "role": "evidence",
-         "support": ["All builds received only one to two workflow recordings plus an application tour per application."],
-         "evidenceGap": "All recordings came from simulated apps in the benchmark that the tasks were compared against, so noisy public tutorial videos and real proprietary apps were not tested."}
+        {
+          "id": "K4.1",
+          "claim": "Overall wins fall from 71 of 72 with Opus 5.5 to 67 with Sonnet 5.5 and 64 with Haiku 5.5.",
+          "role": "evidence",
+          "support": [
+            "Haiku 5.5 has 6 check-strength ties, and Sonnet 5.5 has 2 task-preference losses."
+          ]
+        }
       ]
+    },
+    {
+      "id": "K5",
+      "claim": "The experiments establish the effectiveness of the integrated multi-agent system.",
+      "role": "reason",
+      "evidenceGap": "The paper credits the critic and validation agents but runs no ablations, so the contribution of each component is untested, and it admits this motivates further investigation."
     }
   ],
   "notes": [
-    "The 72 comparisons per model reuse the same builds, so they are not independent trials; there are only two builds per method per application.",
-    "The baseline is Claude Code alone, so no ablation shows which plugin component (critics, hooks, validator, briefs) drives the gains, though the paper claims the combined system is effective.",
-    "The authors designed two of the six measures themselves, and Screen2Bench's checks resemble them.",
-    "No Screen2Bench build met all four of its own completion criteria before hitting limits."
+    "Only three synthetic healthcare applications from one benchmark were tested, with two builds per method and model, so the 72 comparisons are not independent runs.",
+    "The authors built the plugin and the new measures task preference and check strength, and the plugin's own validation targets overlap with check strength.",
+    "Opus 5.5 judges both preference measures, and Screen2Bench builds stopped before meeting all four internal completion criteria."
   ]
 }

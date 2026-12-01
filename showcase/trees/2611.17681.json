@@ -1,29 +1,124 @@
 {
-"version":1,"mode":"analyze",
-"source":{"kind":"text","ref":"paper.txt","excerpt":"OCTAVE paper: capability-resolved benchmark for HTML5 game generation (arXiv 2611.17681)"},
-"scqa":{
-"situation":"Complete game generation needs agents to coordinate rules, interactions, states and presentation over a long horizon, and game benchmarks have grown from local tasks to whole games.",
-"complication":"A single game-level aggregate score hides which capabilities an agent implements and which requirement types stay unmet.",
-"question":"How can complete game generation be evaluated so that results trace to specific capabilities and requirements?",
-"answer":"Organizing tasks by capability and judging requirement-level source evidence diagnoses where current game-generating agents fall short, which a single aggregate score cannot."},
-"governingThought":"Organizing tasks by capability and judging requirement-level source evidence diagnoses where current game-generating agents fall short, which a single aggregate score cannot.",
-"horizontalLogic":"inductive",
-"keyLine":[
-{"id":"K1","claim":"OCTAVE links capability coverage to inspectable requirements.","role":"reason","children":[
- {"id":"K1.1","claim":"Eight Capability Dimensions guide task coverage across three task sources and four settings.","role":"evidence","support":["It has 180 tasks drawn from real player requests, commercial-mechanics reconstruction and human expert design.","Tasks cover PC Web, Mobile Web, 2D and 3D."]},
- {"id":"K1.2","claim":"Each task carries requirements, 1,800 in total, split into public Completeness and hidden Richness layers.","role":"evidence","support":["Completeness assesses publicly specified core implementation; Richness assesses hidden, deeper system relationships."]}]},
-{"id":"K2","claim":"Current systems show large gaps in project delivery and requirement implementation.","role":"reason","children":[
- {"id":"K2.1","claim":"Many generations fail to deliver an evaluable artifact.","role":"evidence","support":["19.9% of generation records are static gate failures or missing artifacts."]},
- {"id":"K2.2","claim":"Requirement pass rates are low even for the best systems.","role":"evidence","support":["Completeness is 33.2% and Richness 32.5% overall.","Without same-model self-evaluation, no combination passes 50% on either public or hidden requirements."]},
- {"id":"K2.3","claim":"Delivery and implementation are separate diagnostic dimensions.","role":"evidence","support":["Gate-failure rate correlates strongly negatively with both pass rates (Spearman about -0.70 and -0.72).","GPT-5.5 has the lowest gate-failure rate among non-self-evaluated systems (15.6%) but only 26.9% Completeness and 27.9% Richness."],"evidenceGap":"Rests on one exception among 11 combinations, and no test of the separation beyond that case is reported."}]},
-{"id":"K3","claim":"Gaps are uneven across capability, requirement layer, difficulty and platform.","role":"reason","children":[
- {"id":"K3.1","claim":"AI/NPC behavior and feedback and game feel are the most prominent capability gaps.","role":"evidence","support":["Combined pass rates are higher for C1 Core Rules and C3 Numerical Design than for C2 AI/NPC and C7 Feedback and Game Feel.","The pattern holds under multilabel aggregation and after excluding self-evaluation."]},
- {"id":"K3.2","claim":"Richness is not harder than Completeness under every condition.","role":"evidence","support":["Overall rates are similar (33.2% vs 32.5%), and the lower layer varies by task source and track."]},
- {"id":"K3.3","claim":"Requirement difficulty only coarsely predicts pass rates.","role":"evidence","support":["Pass rate falls from 39.5% for Easy to 29.3% for Extreme, but Spearman is only -0.1201 per requirement."]},
- {"id":"K3.4","claim":"Mobile Web tasks pass more often than PC Web tasks.","role":"evidence","support":["Completeness/Richness is 38.6%/41.8% for Mobile and 28.4%/24.2% for PC, in every combination and capability."],"evidenceGap":"The paper says the platforms differ in task content and protocols, so the gap is not shown to come from platform itself."}]},
-{"id":"K4","claim":"Static source-code judgments are informative but stricter than human play-testing.","role":"reason","children":[
- {"id":"K4.1","claim":"The automated judge preserves system ranking.","role":"evidence","support":["System-level human and judge pass rates have Spearman 0.95 on paired items."],"evidenceGap":"The check covers only eight Mobile player tasks and 67 artifacts, with 22-34 items per system."},
- {"id":"K4.2","claim":"The judge fails requirements that humans judge satisfied, so absolute pass rates are lower bounds.","role":"evidence","support":["On paired items the judge is about 29 percentage points stricter.","Cohen's kappa is about 0.26, with agreement on 149 of 241 pairs."]}]}
-],
-"notes":["The headline comparisons use a judge that is stricter than humans, so absolute pass rates understate working features.","One system uses the same model as the evaluator, and results are reported both with and without it.","The source gives no runtime or play-trace evidence; it relies on static source-code judgment."]
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.17681",
+    "excerpt": "OCTAVE paper: capability-resolved benchmark for end-to-end HTML5 game generation, full text with appendices."
+  },
+  "scqa": {
+    "situation": "LLM agents are now asked to build complete games, and benchmarks for this report mostly a single game-level aggregate score.",
+    "complication": "An aggregate score cannot show which game-development capabilities an agent implemented or which requirement types remain unmet.",
+    "question": "How can complete game generation be evaluated so that results trace to capabilities and requirements, and what do current systems show?",
+    "answer": "OCTAVE's capability-first, requirement-level evaluation shows that current agents have large delivery and implementation gaps, concentrated in AI/NPC and feedback, that a single aggregate score hides."
+  },
+  "governingThought": "OCTAVE's capability-first, requirement-level evaluation shows that current agents have large delivery and implementation gaps, concentrated in AI/NPC and feedback, that a single aggregate score hides.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Current agents show substantial gaps in both project delivery and requirement implementation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Delivery of evaluable game projects is unreliable.",
+          "role": "evidence",
+          "support": [
+            "19.9% of generation records (394 of 1,980) are static gate failures or missing artifacts.",
+            "Gate-failure rates range from 13.3% to 26.7% across the 11 model-harness combinations."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Even delivered games implement fewer than half of the public and hidden requirements.",
+          "role": "evidence",
+          "support": [
+            "Overall Completeness is 33.2% and Richness is 32.5%.",
+            "Excluding same-model self-evaluation, no combination exceeds 50% on either layer; best Completeness is 44.7% (Fable 5.1) and best Richness is 38.5% (Opus 5)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Slicing results by capability and task condition exposes structure that a single aggregate score hides.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "AI/NPC and Feedback and Game Feel are the most prominent capability gaps.",
+          "role": "evidence",
+          "support": [
+            "Combined pass rates are 37.8% for C1 Core Rules and 37.4% for C3 Numerical Design versus 27.0% for C2 AI/NPC and 28.1% for C7 Feedback and Game Feel.",
+            "The C1/C3 over C2/C7 ordering holds under multilabel aggregation and after excluding self-evaluation."
+          ],
+          "evidenceGap": "C7 rests on only 85 primary-assigned requirements and is nearly tied with C2 after excluding the self-evaluated model (25.18% vs 25.16%)."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Which requirement layer is weaker depends on task source.",
+          "role": "evidence",
+          "support": [
+            "Real player requests: Completeness 28.4%, Richness 27.8%.",
+            "Commercial-mechanics reconstruction: 53.1% and 47.4%.",
+            "Expert-designed tasks: 66.2% and 73.6%."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Mobile Web tasks show lower gate failure and higher pass rates than PC Web tasks.",
+          "role": "evidence",
+          "support": [
+            "Gate failure is 12.4% for Mobile versus 26.6% for PC.",
+            "Completeness/Richness is 38.6%/41.8% for Mobile versus 28.4%/24.2% for PC, with the same direction for all 11 combinations and all eight capabilities.",
+            "The direction persists on a shared-source subset with matched source composition."
+          ],
+          "evidenceGap": "The two tracks use different game specifications, requirements and judge-call structure, so the gap cannot be attributed to the platform itself."
+        },
+        {
+          "id": "K2.4",
+          "claim": "Design-difficulty strata are only a coarse predictor of pass rates.",
+          "role": "evidence",
+          "support": [
+            "Overall pass rate falls from 39.5% (Easy) to 29.3% (Extreme).",
+            "Spearman's rho between difficulty score and requirement pass rate is -0.1201.",
+            "Holding subset proportions fixed, the Extreme-minus-Easy difference shrinks from -10.28 to -0.33 percentage points."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A capability-first benchmark design makes requirement-level diagnosis possible.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Tasks and requirements are tied to eight Capability Dimensions and split into public and hidden layers.",
+          "role": "evidence",
+          "support": [
+            "180 tasks and 1,800 requirements from real player requests, commercial-mechanics reconstruction and expert design, across PC/Mobile and 2D/3D.",
+            "Each task has six public Completeness and four hidden Richness requirements; hidden ones are omitted from the generation prompt.",
+            "Player-task selection raised Jain's evenness index of capability coverage from 0.8482 to 0.8696."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The static judge is stricter than humans but preserves system ordering, so absolute pass rates are best read as lower bounds.",
+      "role": "reason",
+      "support": [
+        "On 241 judgeable paired items, humans judged 75.9% satisfied versus a judge pass rate of 46.9%; 81 items were human-satisfied but judge-failed versus 11 the reverse.",
+        "Per-system human and judge pass rates correlate at Spearman's rho = 0.95 across eight systems."
+      ],
+      "evidenceGap": "The check covers eight Mobile player tasks with a single annotator per artifact, per-system rates rest on 22-34 items, and Cohen's kappa is only about 0.26, so it supports ordering more than the lower-bound reading."
+    }
+  ],
+  "notes": [
+    "The best overall system, GPT-6-astra, is also the evaluator model; the paper flags this self-evaluation and the tree uses the non-self figures where it matters.",
+    "All requirement judgments come from static source-code review by one LLM judge without runtime play traces, so results are not validated against executed gameplay.",
+    "The paper reports descriptive statistics only, with no significance tests or confidence intervals."
+  ]
 }

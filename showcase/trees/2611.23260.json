@@ -1,150 +1,55 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {
-    "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "Survey of 355 papers on software engineering for LLM-based agents, read through Section 4.1 (Requirements Engineering)."
-  },
+  "source": {"kind": "text", "ref": "arXiv:2611.23260", "excerpt": "Survey of LLM-agent engineering across five lifecycle stages; text supplied is truncated in Section 4.4.3."},
   "scqa": {
-    "situation": "LLM-based agents are built with task-oriented guidance from companies such as Anthropic, Microsoft and LangChain, and existing surveys cover agent capabilities or single engineering concerns.",
-    "complication": "Agent execution paths vary, failures span model decisions and tools, and changes to prompts, models or interfaces alter accepted behavior, yet no cross-domain survey covers all five lifecycle stages with method-level analysis.",
-    "question": "How should research on engineering LLM-based agents be organized and what does it show?",
-    "answer": "Treating the LLM-based agent as a software system and surveying 355 papers across the five software lifecycle stages gives a comparable map of agent engineering methods and evidence, and shows uneven coverage, with testing the most studied and requirements the least."
+    "situation": "LLM-based Agents are built through task-oriented guidance: pick a task, choose a workflow or autonomous design, and refine prompts and tools against outcomes, latency, and cost.",
+    "complication": "Delivering and sustaining Agents needs requirements, action boundaries, evaluation, and maintenance, yet execution paths vary, failures span models and tools, and changes alter accepted behavior.",
+    "question": "How should research on building Agents be organized and what does it show?",
+    "answer": "Treat the Agent as a software system and review its engineering across five lifecycle stages, which shows uneven coverage and evidence mostly from controlled settings."
   },
-  "governingThought": "Treating the LLM-based agent as a software system and surveying 355 papers across the five software lifecycle stages gives a comparable map of agent engineering methods and evidence, and shows uneven coverage, with testing the most studied and requirements the least.",
+  "governingThought": "Treat the Agent as a software system and review its engineering across five lifecycle stages, which shows uneven coverage and evidence mostly from controlled settings.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Agents need to be engineered as software systems, not only built task by task.",
+      "claim": "A software-engineering lifecycle view is needed because task-oriented guidance leaves the path from task solution to maintainable system implicit.",
       "role": "reason",
       "children": [
-        {
-          "id": "K1.1",
-          "claim": "Agent behavior is hard to keep stable because execution paths vary, failures span models and tools, and changes alter accepted behavior.",
-          "role": "reason",
-          "support": [
-            "Model-directed execution paths can vary across runs.",
-            "Failures can span model decisions and tool interactions.",
-            "Changes to prompts, tools, or execution logic can alter system behavior."
-          ]
-        },
-        {
-          "id": "K1.2",
-          "claim": "Claude Research shows these needs in practice.",
-          "role": "example",
-          "support": [
-            "Users reported missed information and the team could not tell whether queries, source selection or tool failures caused it until production tracing was added.",
-            "Long-running stateful executions meant the team ran old and new versions concurrently and shifted traffic gradually."
-          ],
-          "evidenceGap": "A single system documented in a vendor engineering blog stands in for agent systems in general."
-        },
-        {
-          "id": "K1.3",
-          "claim": "Public task-oriented guidance leaves the path from a task-solving implementation to a maintainable software system less explicit.",
-          "role": "reason",
-          "support": [
-            "Anthropic, Microsoft and LangChain guidance centers on choosing a use case, building an agent and improving it through evaluation and feedback.",
-            "In that guidance, requirements, architecture and implementation are largely embedded within discovery or build."
-          ]
-        }
+        {"id": "K1.1", "claim": "Public guidance from Anthropic, Microsoft, and LangChain is task- and delivery-oriented.", "role": "evidence", "support": ["Requirements, architecture, and implementation are largely embedded within discovery or build, while testing and monitoring support readiness and improvement."]},
+        {"id": "K1.2", "claim": "Claude Research shows the lifecycle concerns in practice.", "role": "example", "support": ["Users reported missed information and the team could not tell whether queries, sources, or tools caused it until production tracing was added.", "Updates were handled by running old and new versions concurrently and shifting traffic gradually to preserve active executions."]}
       ]
     },
     {
       "id": "K2",
-      "claim": "No existing survey combines all five lifecycle stages with method-level software engineering analysis for LLM-based agents.",
+      "claim": "Existing surveys leave a gap: no cross-domain synthesis combines all five stages with method-level analysis.",
       "role": "reason",
       "children": [
-        {
-          "id": "K2.1",
-          "claim": "Existing surveys cover agents through other lenses: capabilities, particular frameworks, layers, or single concerns.",
-          "role": "reason",
-          "support": [
-            "General surveys synthesize components, capabilities and applications.",
-            "Focused reviews address architecture, validation, infrastructure, operations and GUI agents."
-          ]
-        },
-        {
-          "id": "K2.2",
-          "claim": "Stage coverage and depth are uneven across the compared surveys.",
-          "role": "evidence",
-          "support": [
-            "Architecture, assurance and operations have dedicated syntheses, while requirements and implementation get embedded or broader-object treatment."
-          ],
-          "evidenceGap": "The authors compare a subset of eligible works and assign the coverage symbols themselves, and the paper reports no check of those ratings by others."
-        }
+        {"id": "K2.1", "claim": "Related surveys cover single stages or broader object classes unevenly.", "role": "evidence", "support": ["Architecture, assurance, and operations have dedicated syntheses, while requirements and implementation get embedded or broader-object treatment.", "The SE4AI and GUI-Agent surveys are lifecycle-oriented but limited to broader AI software or GUI boundaries."]}
       ]
     },
     {
       "id": "K3",
-      "claim": "A systematic lifecycle-organized review of primary studies can supply the comparison.",
+      "claim": "Research on Agent engineering is concentrated in testing and architecture and thin on requirements and maintenance.",
       "role": "reason",
       "children": [
-        {
-          "id": "K3.1",
-          "claim": "The corpus was built with a structured, multi-source search and a documented screening process.",
-          "role": "evidence",
-          "support": [
-            "Sources were OpenAlex, arXiv, DBLP and Semantic Scholar, plus backward and forward citation chasing.",
-            "Of 5,354 screened records, 432 lacked full text and 3,373 were excluded on scope, leaving 1,549 scope-eligible records.",
-            "The first two authors screened independently and the corresponding author resolved disagreements."
-          ]
-        },
-        {
-          "id": "K3.2",
-          "claim": "The main analysis covers 355 papers that are recent and mostly single-stage.",
-          "role": "evidence",
-          "support": [
-            "326 of 355 papers (91.8%) are dated 2025 or 2026.",
-            "233 papers contribute to exactly one stage and none covers all five."
-          ]
-        }
+        {"id": "K3.1", "claim": "Stage counts in the 355-paper collection are skewed.", "role": "evidence", "support": ["Testing and Assurance 215, Architecture and Design 127, Implementation and Integration 76, Maintenance and Evolution 49, Requirements Engineering 26.", "233 papers address exactly one stage and none covers all five."]}
       ]
     },
     {
       "id": "K4",
-      "claim": "Research attention across the lifecycle is uneven, and evidence from realistic engineering settings is limited.",
+      "claim": "Reported evidence is mostly from controlled evaluations, and each stage has open problems.",
       "role": "reason",
       "children": [
-        {
-          "id": "K4.1",
-          "claim": "Testing and Assurance dominates while Requirements Engineering is smallest.",
-          "role": "evidence",
-          "support": [
-            "Stage memberships are Testing 215, Architecture 127, Implementation 76, Maintenance 49 and Requirements 26, totalling 493 across 355 papers."
-          ]
-        },
-        {
-          "id": "K4.2",
-          "claim": "Within Requirements Engineering, work is directly evaluated but rarely mature or persistent.",
-          "role": "evidence",
-          "support": [
-            "Twenty of 26 contributions are directly evaluated, four at level E3 and none at E4.",
-            "Only 11 report an available or partly available persistent artifact."
-          ]
-        },
-        {
-          "id": "K4.3",
-          "claim": "Requirements research enforces supplied requirements better than it derives, agrees or revises them.",
-          "role": "evidence",
-          "support": [
-            "Runtime checks such as informed abstention and TRAC temporal monitors detect violations of supplied properties.",
-            "STPA-based derivation of requirements is only preliminarily evaluated, and elicitation coverage and stakeholder agreement remain unevaluated."
-          ]
-        },
-        {
-          "id": "K4.4",
-          "claim": "Controlled evaluations are common while evidence from authentic engineering work or sustained operation is limited.",
-          "role": "evidence",
-          "evidenceGap": "The introduction states this finding, but the part of the paper read here gives no counts for it outside Requirements Engineering."
-        }
+        {"id": "K4.1", "claim": "Requirements methods are evaluated directly but lack strong or sustained evidence.", "role": "evidence", "support": ["Twenty of 26 contributions are directly evaluated, none reaches E4, and only 11 report an available persistent artifact.", "Methods for negotiation, conflict reconciliation, and change management across versions remain limited."]},
+        {"id": "K4.2", "claim": "Architecture methods are strongest for mechanisms under stated assumptions.", "role": "evidence", "support": ["Of 135 contributions, 121 are directly evaluated, eleven are coded E3/E4, and 91 report available or partly available artifacts.", "Evidence is less complete for composing controls and preserving properties through dependency or interface changes."]},
+        {"id": "K4.3", "claim": "Implementation methods are mostly validated in controlled settings.", "role": "evidence", "support": ["87 of 91 contributions are evaluated; 81 are E2, two E3, and one E4.", "Comparative evidence remains limited on developer effort, portability, dependency upgrades, and the joint behavior of multiple controls."]}
       ]
     }
   ],
   "notes": [
-    "The tree draws on the abstract, Sections 1 to 3 and Section 4.1. Sections 4.2 to 4.5, 5 and 6 and the appendices were not read, so findings for the other four stages rest on the introduction's summary.",
-    "The source does not say the survey's contribution has been checked by outside reviewers, and it states that the publication evidence for its corpus is incomplete.",
-    "The comparison with other surveys is made by the survey's own authors."
+    "The supplied text is truncated in Section 4.4.3, so the Testing and Maintenance stage syntheses, Sections 5 and 6, and the appendices are not covered.",
+    "The survey's gap claim rests on the authors' own comparison in Table 1, whose coverage ratings are the authors' judgments.",
+    "Counts reflect the fixed 355-paper publication-evidenced selection, and the authors note its publication coverage is incomplete."
   ]
 }

@@ -1,57 +1,52 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.21635, Kwon: cluster correction removes the planted-defect significance in an AI code-review study (read through section 4.4)."},
-  "scqa": {
-    "situation": "AI code-review pipelines are judged by how much they catch, and the author's four-arm study on 8 planted-defect cases first showed two significant detection gains.",
-    "complication": "Precision, completion and significance can each improve for free without showing in the report, and the author's own draft rode all three.",
-    "question": "What does the study actually establish once the scorer is fixed first and the statistics are corrected for clustering?",
-    "answer": "Once the scorer is fixed first and p-values are cluster-corrected, no planted-defect contrast separates; the study establishes only that a second review pass does not subtract what the first pass caught."
+  "source": {
+    "kind": "text",
+    "excerpt": "arXiv 2611.21635, Kwon S.: four-arm study of an AI code-review pipeline on 8 planted-defect cases, with cluster correction, positive controls and a record of retractions."
   },
-  "governingThought": "Once the scorer is fixed first and p-values are cluster-corrected, no planted-defect contrast separates; the study establishes only that a second review pass does not subtract what the first pass caught.",
+  "scqa": {
+    "situation": "AI code-review pipelines are judged by how much they catch, and a second review pass looked like it nearly doubled planted-defect detection without raising the error rate.",
+    "complication": "Precision, completion status and significance can all improve for free in ways the report never shows, and the 3 reps are nested in 8 cases.",
+    "question": "What does the data actually support once the scorer is fixed first and p is cluster-corrected?",
+    "answer": "Once the scorer was fixed first and p was cluster-corrected, no planted-defect contrast separates, so the only surviving claim is that a second pass did not subtract round-1 catches, and the contribution is the method order, not an effect."
+  },
+  "governingThought": "Once the scorer was fixed first and p was cluster-corrected, no planted-defect contrast separates, so the only surviving claim is that a second pass did not subtract round-1 catches, and the contribution is the method order, not an effect.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "The two significant planted-defect gains do not survive correction, and the design could not have shown them.",
+      "claim": "After cluster correction no between-arm contrast is significant, and the design could not have seen a medium effect.",
       "role": "reason",
       "children": [
-        {"id": "K1.1", "claim": "Treating the case as the exchangeable unit moves both significant p-values above .05.", "role": "evidence", "support": ["F_r2ctrl vs F_typed moves from 0.017 to 0.0625 and F_gen vs octo from 0.019 to 0.109.", "21 of 32 case-by-arm cells are 0/3 or 3/3, so the reps carry little independent information."]},
-        {"id": "K1.2", "claim": "Multiple-comparison correction alone also removes them.", "role": "evidence", "support": ["Holm on the raw Fisher values gives 0 of 4 contrasts significant, minimum 0.068.", "Holm on the cluster-corrected values gives a minimum of 0.25."]},
-        {"id": "K1.3", "claim": "With 8 cases the design has essentially no power for a medium effect.", "role": "evidence", "support": ["The sign test needs 6 or more discordant cases in one direction, and its realized type I error is 0.0078.", "Power 0.80 needs a per-case win probability of about 0.80; a 12 to 25 case design is required."]}
+        {"id": "K1.1", "claim": "The two significant raw results move to non-significant under a case-level permutation test.", "role": "evidence", "support": ["FOUND p for F_r2ctrl vs F_typed goes from 0.017 to 0.0625 and F_gen vs octo from 0.019 to 0.109.", "Holm on 4 contrasts gives a minimum of 0.25; Holm on the raw Fisher values alone gives a minimum of 0.068.", "21 of 32 case-by-arm cells are 0/3 or 3/3, showing the reps carry little independent information."]},
+        {"id": "K1.2", "claim": "With 8 cases the design has essentially no power for a medium effect.", "role": "evidence", "support": ["Realized type I error of the sign test is 2/256 = 0.0078, one sixth of nominal .05.", "Power 0.80 needs a per-case win probability of about 0.80; 12 to 25 cases are needed, not more reps."]},
+        {"id": "K1.3", "claim": "Between-arm differences cannot be separated from run-to-run variance.", "role": "evidence", "support": ["Arms with byte-identical stored round-1 prompts scored 15/24 and 20/24 at round 1.", "Of the 8-unit F_r2ctrl vs F_typed gap, round-2 contributed 2 and 6 is round-1 baseline difference."], "evidenceGap": "Model version, settings, execution window and the run-selection rule were not collected, so the cause of the 15 vs 20 split is unknown."}
       ]
     },
     {
       "id": "K2",
-      "claim": "Between-arm differences cannot be separated from run-to-run variance, so only the within-run claim stands.",
+      "claim": "What survives is narrow: a second pass did not subtract round-1 catches.",
       "role": "reason",
       "children": [
-        {"id": "K2.1", "claim": "Arms with byte-identical round-1 prompts diverged as much as the round-2 effect.", "role": "evidence", "support": ["Round-1 FOUND came out 15/24 vs 20/24 for stored prompts that were 48/48 byte-identical.", "Round-2 contributed 2 to 3 of the gap, against a 6/24 baseline difference."], "evidenceGap": "Model version, decoding settings and execution window were not collected, so the cause of the divergence is unidentified."},
-        {"id": "K2.2", "claim": "A second pass removed nothing round 1 had caught, but its gains are not significant.", "role": "evidence", "support": ["Paired within-run losses were 0/24 for F_gen and 0/24 for F_r2ctrl.", "All 5 gains fall in one case, case_g02.py; exact McNemar p is 0.250 and 0.500."]}
+        {"id": "K2.1", "claim": "Within-run pairing shows no planted defect found in round 1 was lost in round 2.", "role": "evidence", "support": ["Losses are 0/24 for F_gen and 0/24 for F_r2ctrl; gains are +3 and +2, p=0.250 and 0.500.", "All 5 gains fall in a single case, case_g02."], "evidenceGap": "FOUND is binary and says nothing about other valid claims, both arms use the same 8 cases, and no loss margin was pre-specified, so this implies nothing about future loss."},
+        {"id": "K2.2", "claim": "The generation-time decorrelation explanation for the gain is retracted, and no alternative is established.", "role": "evidence", "support": ["The control hiding the counterpart list scored 22/24 vs 18/24 for the disclosing arm, p=0.245, corrected 0.500.", "The sealed rule's 'if similar' branch fired, but its adjudication criterion was applied post hoc."]},
+        {"id": "K2.3", "claim": "The local 0.0% error rate (0/178) is a point estimate only, not a basis for prescription.", "role": "evidence", "support": ["Positive controls rejected 12/12 fabricated claims and retained 11/12 real ones, with 0 false rejections.", "Two of four sealed predictions and three of five A-6 predictions were wrong, with causes unknown."], "evidenceGap": "n=12, the mutations were built by a non-blind author, and the 40/40 re-adjudication is by a second model after scoring ended."}
       ]
     },
     {
       "id": "K3",
-      "claim": "The scorer was fixed and tested first, and it supports a 0.0% claim error rate only as a point estimate.",
+      "claim": "The contribution is a method order and an identity, not a numerical effect.",
       "role": "reason",
       "children": [
-        {"id": "K3.1", "claim": "The scorer rejects fabricated claims built at the arm's own difficulty.", "role": "evidence", "support": ["Pre-registered mutation controls were rejected 12/12 with 0 false rejections, and real claims were retained 11/12.", "Re-deriving answer keys from clean control files left all 72 verdicts unchanged."], "evidenceGap": "Only 12 mutations over 4 cases, built by the non-blind author; the paper itself gives a 95% lower bound of 75% and the load-bearing subset is 6/6."},
-        {"id": "K3.2", "claim": "A second model agreed with the scorer on a sample of adjudications.", "role": "evidence", "support": ["The governor model agreed on 40/40 items."], "evidenceGap": "The re-adjudicator is a second model, not a human; the sample contains no items for the FH arms in the NOT-REAL direction and cannot bound a sub-1% error rate (upper bound about 7%)."}
-      ]
-    },
-    {
-      "id": "K4",
-      "claim": "The paper's own contribution is narrow, because most of its conclusions are prior work.",
-      "role": "reason",
-      "children": [
-        {"id": "K4.1", "claim": "Joint reporting of error and coverage, impossibility of self-reported thresholds, and silent expensive errors are already established.", "role": "evidence", "support": ["Chow, El-Yaniv and Wiener, and SCOPE already tie error rates to coverage.", "An impossibility theorem covers confidence-gated autonomy.", "A shipped code-review filter prompt already states the silent-errors asymmetry."]},
-        {"id": "K4.2", "claim": "What remains is the order of checks and the identity that the reported error rate is computed only on the retained subset.", "role": "evidence", "support": ["The paper states that the identity ε̂(π) = |{x in K(π): e(x)=1}| / |K(π)| has no term for dropped items."], "evidenceGap": "That nothing else is novel rests on the author's own literature check, which the paper describes only for one cited work."}
+        {"id": "K3.1", "claim": "Fixing the scorer before seeing results and letting it kill the authors' own main effect is the primary contribution.", "role": "evidence", "support": ["The same data could have carried a paper reporting 0.017 and 0.019 uncorrected.", "Keys re-derived from clean control files changed 0 of 72 verdicts."], "evidenceGap": "The scorer was not wholly fixed before measurement: seeds ran with arm scoring, the 40/40 re-adjudication came after, the author was not blind, and one adjudication-rule seal postdates scoring start."},
+        {"id": "K3.2", "claim": "Selecting a subset redefines the denominator of the reported error rate, so that rate does not identify the quantity a gate needs.", "role": "evidence", "support": ["The reported rate counts errors only among kept items and has no term for missed real defects among dropped ones.", "Dropping items correlated with error lowers the rate without any change to the generator."], "evidenceGap": "The authors call it nearly trivial and not a theorem, and the novelty check covered only title and abstract level."},
+        {"id": "K3.3", "claim": "Metrics improved for free in three ways, and the authors' own draft rode all three.", "role": "evidence", "support": ["A completion check counted directories and reported 24/24 scorable when the primary input existed for 16/24 and the roster held for 2/24.", "Independence assumption lowered p; selective deletion was shown only by an anecdote."]}
       ]
     }
   ],
   "notes": [
-    "The tree is built from the paper through section 4.4; later sections, including section 9 and the section 10 contribution grades, were not read.",
-    "The paper is a single-author study on a self-built corpus of 8 cases and claims no generalization.",
-    "The O arm adjudication rule was re-sealed after scoring began, so its verdict is labelled unverified; this does not alter the tree's main claims."
+    "The paper itself marks most of its secondary claims as observations, not contributions, and the tree follows that grading.",
+    "Many numbers rest on one author-built corpus of 8 cases, so no generalization to other codebases is claimed."
   ]
 }

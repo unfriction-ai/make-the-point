@@ -1,67 +1,136 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Option-GRPO paper (arXiv 2611.23633): hierarchical RL for code generation on unseen SDKs; main body read, appendix not."},
-  "scqa": {
-    "situation": "LLMs struggle with SDKs released after training and produce verbose, redundant AI slop even when code passes tests.",
-    "complication": "Existing retrieval and RL methods optimize only functional correctness and discover no compositional idioms from SDK structure.",
-    "question": "How can a code LLM be adapted to an unseen SDK from source alone so its code is both correct and elegant?",
-    "answer": "Option-GRPO, which mines reusable code options from SDK source and trains with GRPO over a curriculum, adapts a code LLM to an unseen SDK without examples or tests and yields more correct, shorter, more idiomatic code."
+  "source": {
+    "kind": "text",
+    "ref": "arXiv 2611.23633",
+    "excerpt": "Option-GRPO paper: hierarchical RL for code generation on unseen SDKs, full text with appendices."
   },
-  "governingThought": "Option-GRPO, which mines reusable code options from SDK source and trains with GRPO over a curriculum, adapts a code LLM to an unseen SDK without examples or tests and yields more correct, shorter, more idiomatic code.",
+  "scqa": {
+    "situation": "LLMs generate code for SDKs released after their training cutoff, and their output is often verbose, redundant and non-idiomatic.",
+    "complication": "Retrieval and exploration methods and prior RL methods optimize only functional correctness and ignore the compositional structure in SDK source.",
+    "question": "How can a code LLM learn an unseen SDK from source alone and write code that is both correct and concise?",
+    "answer": "Deriving reusable code options from SDK source and training with curriculum-staged GRPO over them yields more correct and more concise code on unseen SDKs than flat GRPO and prior methods."
+  },
+  "governingThought": "Deriving reusable code options from SDK source and training with curriculum-staged GRPO over them yields more correct and more concise code on unseen SDKs than flat GRPO and prior methods.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
-      "id": "K1", "role": "reason",
-      "claim": "SDK source code contains compositional structure that can be turned into a curriculum and an action space.",
+      "id": "K1",
+      "claim": "SDK source code contains compositional structure that can serve as both curriculum and action space.",
+      "role": "reason",
       "children": [
-        {"id": "K1.1", "role": "evidence", "claim": "Graph mining plus policy certification yields a usable option vocabulary.",
-         "support": ["Level-1 candidates mined from the parameter-flow graph outnumber certified Level-1 options by roughly 5x on average.", "Tracecat keeps 38 of its 402 Level-1 candidates."]},
-        {"id": "K1.2", "role": "reason", "claim": "Type relationships and parameter-flow patterns dictate which functions compose.",
-         "evidenceGap": "The paper states this as an observation and gives no independent test that the mined compositions match natural idioms."}
+        {
+          "id": "K1.1",
+          "claim": "Type and parameter-flow graphs yield candidate options, and training certifies the ones the policy actually uses.",
+          "role": "evidence",
+          "support": [
+            "Level-0 candidates are one per public function; Level-1 candidates are cluster centroids of length-2 to 4 paths.",
+            "Candidates become certified options at success threshold 0.7 and frequency 5 across distinct tasks."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Each curriculum stage's certified options become the next stage's action vocabulary.",
+          "role": "evidence",
+          "support": [
+            "Action spaces are nested A0 ⊂ A1 ⊂ A2, with primitive tokens kept as fallback.",
+            "Three phases train on atomic calls, 2-4 call patterns, and full programs."
+          ]
+        }
       ]
     },
     {
-      "id": "K2", "role": "reason",
-      "claim": "The method achieves higher functional correctness than baselines.",
+      "id": "K2",
+      "claim": "Under stated assumptions, options theoretically favor concise code and better credit assignment.",
+      "role": "reason",
       "children": [
-        {"id": "K2.1", "role": "evidence", "claim": "Option-GRPO reaches higher pass@1 than flat GRPO, ExploraCoder and ReCode on 12 SDKs.",
-         "support": ["61.4% pass@1 with a Qwen3-32B base, against 52.7% for flat GRPO, 50.2% for ExploraCoder and 55.1% for ReCode."]},
-        {"id": "K2.2", "role": "evidence", "claim": "The margin survives scoring on tasks and a scorer the pipeline did not produce.",
-         "support": ["On 132 human-written tutorial tasks scored by reference-output equivalence the margin over flat GRPO is +8.2 points, 95% CI +3.1 to +11.6."]},
-        {"id": "K2.3", "role": "evidence", "claim": "On SDKs unseen to them, the 32B model beats stronger frontier models.",
-         "support": ["On Surya and Tracecat, Option-GRPO leads the stronger current frontier model by +5.7 and +4.7 pass@1."],
-         "evidenceGap": "Only two of 12 SDKs qualify, and the frontier models are off-the-shelf while Option-GRPO is trained per SDK."}
+        {
+          "id": "K2.1",
+          "claim": "Shorter option description length implies shorter code and fewer API calls, conditionally.",
+          "role": "evidence",
+          "support": [
+            "Theorem 2 needs bounded glue code, per-option API minimality, non-subsumption and a dispersion-ratio condition.",
+            "Spearman correlations of ODL with quality metrics range from -0.62 to -0.83."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Option-level GRPO improves gradient signal-to-noise by about sqrt(T/K).",
+          "role": "evidence",
+          "support": [
+            "Proposition 3 predicts about 4.5x for T=100, K=5.",
+            "Measured relative variance is only about 2.3x lower, or about 1.5x in SNR."
+          ],
+          "evidenceGap": "The measured gain is far below the predicted scaling, and the proof rests on idealized assumptions about independent token positions and reward-correlated option tokens only."
+        }
       ]
     },
     {
-      "id": "K3", "role": "reason",
-      "claim": "The generated code is less sloppy: shorter, leaner and more idiomatic.",
+      "id": "K3",
+      "claim": "Option-GRPO beats flat GRPO and prior methods on correctness while writing shorter code.",
+      "role": "reason",
       "children": [
-        {"id": "K3.1", "role": "evidence", "claim": "Solutions are shorter and call fewer APIs than flat-GRPO outputs.",
-         "support": ["27% shorter code and 34.7% fewer API calls than flat GRPO, with higher correctness."]},
-        {"id": "K3.2", "role": "evidence", "claim": "Option-GRPO reuses idiomatic SDK patterns far more often.",
-         "support": ["Idiomaticity is 0.74 against 0.41 for flat GRPO."],
-         "evidenceGap": "Idiomaticity is defined as the share of tokens covered by the method's own discovered options, so it partly measures the method's own construct."}
+        {
+          "id": "K3.1",
+          "claim": "It reaches 61.4% pass@1 against 52.7% for flat GRPO, 55.1% for ReCode and 50.2% for ExploraCoder.",
+          "role": "evidence",
+          "support": [
+            "Average over 12 SDKs on UnseenSDK-Bench with a Qwen3-32B base, 3 seeds, per-seed variance below 1.2 points.",
+            "Hierarchy ablation: curriculum alone adds 2.7 points and options alone 5.4."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Its solutions are 27% shorter and use 34.7% fewer API calls than flat GRPO's.",
+          "role": "evidence",
+          "support": [
+            "Code length falls from 71.3 to 52.0 tokens and idiomaticity rises from 0.41 to 0.74.",
+            "Side-by-side examples cut a Daft solution from 82 to 24 tokens and a LanceDB one from 146 to 48."
+          ],
+          "evidenceGap": "Flat GRPO gets only the execution reward while Option-GRPO also gets quality and consistency rewards, and the authors do not ablate the quality reward separately."
+        },
+        {
+          "id": "K3.3",
+          "claim": "The margin survives scoring on tasks and a scorer the pipeline did not produce.",
+          "role": "evidence",
+          "support": [
+            "On 132 human-written tutorial tasks scored by reference-output equivalence the margin is +8.2 points (95% CI +3.1 to +11.6).",
+            "Agreement between property tests and reference output is 91.2% overall but 76.6% at Level 2."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "A trained 32B model beats frontier models on SDKs those models have not seen.",
+          "role": "evidence",
+          "support": [
+            "On Surya and Tracecat, the only SDKs below the 25% recall threshold for both GPT 5.5 and Claude Opus 4.8, it leads by +5.7 and +4.7 pass@1.",
+            "Frontier models receive RAG context while Option-GRPO uses none."
+          ],
+          "evidenceGap": "The comparison covers only two of 12 SDKs, and Option-GRPO is trained per SDK while the frontier models are off the shelf."
+        }
       ]
     },
     {
-      "id": "K4", "role": "reason",
-      "claim": "The option hierarchy is what drives the gains, through better credit assignment.",
+      "id": "K4",
+      "claim": "The gains depend on how composable the SDK's call chains are.",
+      "role": "rebuttal",
       "children": [
-        {"id": "K4.1", "role": "reason", "claim": "Option-level GRPO improves gradient signal-to-noise by a factor of sqrt(T/K), about 4.5x.",
-         "support": ["The figure is derived for T=100 and K=5 under assumptions that glue tokens are well predicted and positions are conditionally independent."],
-         "evidenceGap": "The Limitations section says the measured gradient-variance reduction is smaller than the sqrt(T/K) scaling."},
-        {"id": "K4.2", "role": "evidence", "claim": "Ablations credit options with the improvement.",
-         "support": ["Flat 52.7%, curriculum only +2.7, options only +5.4, full 61.4%.", "With the reward schedule held fixed, options account for +6.0 pass@1."],
-         "evidenceGap": "Flat GRPO lacks the quality and consistency rewards that Option-GRPO has, and the paper does not ablate those separately, so the full gap is not attributed to options."}
+        {
+          "id": "K4.1",
+          "claim": "SDKs with low composability density gain little or nothing from the hierarchy.",
+          "role": "evidence",
+          "support": [
+            "MCP Python (density 0.011) gains only +0.7 over flat GRPO against a mean of +8.7.",
+            "Composability density and gain over flat GRPO correlate at Spearman 0.76 across 12 SDKs."
+          ]
+        }
       ]
     }
   ],
   "notes": [
-    "All 12 SDKs predate the base model's cutoff, so unseen-ness rests on a low identifier-recall probe rather than post-cutoff release.",
-    "The benchmark, property tests and rewards come from the authors' own pipeline, and property tests agree with reference output only 76.6% of the time at Level 2.",
-    "Training costs 636 H100 GPU-hours per SDK, and the gain nearly vanishes on low-composability SDKs such as MCP Python (+0.7).",
-    "Only the main body and the start of the appendix were read, so proofs and appendix tables were not checked."
+    "Benchmark tasks, property tests and rewards come from the authors' own pipeline, and all 12 SDKs predate the base model's cutoff, so unseen-ness rests on an identifier-recall probe.",
+    "Training costs 636 H100 GPU-hours per SDK, which the paper lists as a limitation.",
+    "The comparison to ReCode and Gorilla uses the authors' own implementations."
   ]
 }

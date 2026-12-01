@@ -3,138 +3,150 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "Segal et al., Agents on the Patch Path (arXiv 2611.09808): abstract, RQ1 results, discussion, threats, conclusion."
+    "ref": "arXiv:2611.09808",
+    "excerpt": "Full manuscript: Agents on the Patch Path: Mining AI-Associated Security Remediation in GitHub Security Advisories"
   },
   "scqa": {
-    "situation": "Coding agents increasingly create and maintain production software, and GitHub Security Advisories link to the commits that fix vulnerabilities.",
-    "complication": "Little is known about agent involvement in real security remediation, and Git metadata is self-declared and can collide with human names.",
-    "question": "Are AI coding agents visible on the path from a security fix to a reviewed advisory, and does that change review speed?",
-    "answer": "Coding agents are visibly associated with hundreds of reviewed security advisories, but the evidence shows candidate involvement rather than verified authorship, and it does not show faster review."
+    "situation": "Coding agents increasingly create and maintain production software and leave traces in commits and repositories, and reviewed GitHub Security Advisories cite remediation commits and carry review timestamps.",
+    "complication": "Little is known about agent involvement in real security remediation, and agent evidence is self-declared, varies in strength, and can collide with human names.",
+    "question": "Are coding agents visible on the path from a security fix to a reviewed advisory, and does their involvement change review latency?",
+    "answer": "Coding-agent involvement is already visible in hundreds of reviewed security advisories, but it is not associated with faster review: the lower mean lag against the historical cohort comes from route composition and calendar change, not faster review within a route."
   },
-  "governingThought": "Coding agents are visibly associated with hundreds of reviewed security advisories, but the evidence shows candidate involvement rather than verified authorship, and it does not show faster review.",
+  "governingThought": "Coding-agent involvement is already visible in hundreds of reviewed security advisories, but it is not associated with faster review: the lower mean lag against the historical cohort comes from route composition and calendar change, not faster review within a route.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Agent evidence is visible at scale in advisory-referenced commits and is growing.",
+      "claim": "Public commit histories already carry agent evidence for hundreds of reviewed advisories, and it is growing.",
       "role": "reason",
       "children": [
         {
           "id": "K1.1",
-          "claim": "Most candidates carry direct attribution rather than only repository artifacts.",
+          "claim": "Most candidates show direct attribution; a small minority show only repository artifacts.",
           "role": "evidence",
           "support": [
-            "Of 469 valid advisories across 189 repositories, 448 (95.5%) have direct attribution and 21 rest only on instruction or configuration artifacts.",
-            "The commit-message rule supports 447 advisories and the bot-identity rule four."
+            "Of 469 valid candidate advisories across 189 repositories, 448 (95.5%) carry direct attribution and 21 (4.5%) are artifact-only.",
+            "The message rule supports 447 advisories and the bot-identity rule four."
           ]
         },
         {
           "id": "K1.2",
-          "claim": "Claude is the most frequent tool family.",
+          "claim": "Claude is the most frequently observed tool family, followed by Copilot and Cursor.",
           "role": "evidence",
           "support": [
-            "Claude appears in 306 of 448 direct-attribution advisories (68.3%), Copilot in 57 and Cursor in 42."
+            "Claude appears in 306 of 448 direct-attribution advisories (68.3%), Copilot in 57, Cursor in 42, Codex in 12."
           ]
         },
         {
           "id": "K1.3",
-          "claim": "The candidates' share of all advisories rose faster than total advisory volume.",
+          "claim": "The candidates' share of all advisories rose faster than advisory volume.",
           "role": "evidence",
           "support": [
-            "The share rose from 0.05% in 2024 to 1.0% in 2025 and 4.1% in 2026, and reached 6.4% to 9.9% from July to September 2026."
-          ]
-        },
-        {
-          "id": "K1.4",
-          "claim": "The candidates include high- and critical-severity vulnerabilities.",
-          "role": "evidence",
-          "support": [
-            "200 advisories were high severity and 49 critical."
+            "Candidates were two advisories in 2024, 36 in 2025, and 431 in 2026.",
+            "Their share of all advisories rose from 0.05% in 2024 to 1.0% in 2025 and 4.1% in 2026, reaching 6.4% to 9.9% from July to September 2026."
           ]
         }
       ]
     },
     {
       "id": "K2",
-      "claim": "The evidence supports candidate involvement, not verified agent authorship.",
+      "claim": "The candidates look like other advisories in severity and exploitability but differ in weakness classes.",
       "role": "reason",
       "children": [
         {
           "id": "K2.1",
-          "claim": "The attribution signals are weak proof of who wrote the fix.",
+          "claim": "Severity, CVSS and EPSS profiles are close to those of advisories published in the same months.",
           "role": "evidence",
           "support": [
-            "Git author, committer and co-author fields are unauthenticated, so a trailer can be spoofed, omitted or added later by a human.",
-            "Instruction files show repository readiness, not that an agent wrote the security fix."
+            "High and critical severity make up 53.1% of candidates versus 50.3% in the month-standardized reference.",
+            "Median EPSS is 0.0035 versus 0.0034 in the reference."
           ]
         },
         {
           "id": "K2.2",
-          "claim": "Name collisions and link ambiguity can produce false candidates.",
+          "claim": "Server-side request forgery, path traversal, code injection and missing authentication are over-represented, and cross-site scripting is under-represented.",
           "role": "evidence",
           "support": [
-            "29 advisories were removed after human-name collisions, including a Devin collision.",
-            "An advisory reference may point to a release, test, merge or backport rather than the patch commit."
-          ]
-        },
-        {
-          "id": "K2.3",
-          "claim": "The corpus is a lower bound on agent participation.",
-          "role": "evidence",
-          "support": [
-            "The rules favor precision, and an agent contribution may leave no detectable signal."
-          ]
+            "CWE-918 is 11.1% versus 5.4%, CWE-306 is 4.1% versus 1.8%, and CWE-79 is 3.8% versus 7.6%.",
+            "The SSRF advisories come from 28 repositories and the path-traversal ones from 40, so no single project drives the pattern."
+          ],
+          "evidenceGap": "The authors say the differences may reflect the kinds of projects that adopted agents early rather than the agents, and they did not classify project domains."
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "Candidate advisories are not reviewed faster once route and calendar are controlled.",
+      "claim": "Candidates are not reviewed faster, and the lower mean against the historical cohort is not faster review within a route.",
       "role": "reason",
       "children": [
         {
           "id": "K3.1",
-          "claim": "Against same-month advisories the difference is unclear.",
+          "claim": "Against advisories from the same months, route mix and mean lag are not clearly different.",
           "role": "evidence",
           "support": [
-            "Mean lag was 21.95 days against 19.45 days, and route mix was similar (82.5% versus 80.1% GRA-linked).",
-            "Route composition explained +0.03 days and within-route timing +2.47 days, an interval including zero."
+            "82.5% of candidates versus 80.1% of same-month advisories are GRA-linked.",
+            "Mean lag is 21.95 versus 19.45 days; route composition accounts for +0.03 days and within-route timing for +2.47 days, with an interval spanning zero."
           ]
         },
         {
           "id": "K3.2",
-          "claim": "The lower mean against the historical cohort comes mostly from route composition and calendar change.",
+          "claim": "Against the historical cohort, over half of the lower mean is route composition, and the rest depends on an extreme historical tail.",
           "role": "evidence",
           "support": [
-            "The mean was 13.28 days lower than 35.23 days, with -7.84 days from route composition and -5.44 days from within-route timing.",
-            "The within-route part comes from the historical extreme tail and reverses sign when lags are capped.",
-            "Only 44.3% of historical advisories were GRA-linked."
+            "Mean lag is 21.95 versus 35.23 days; 7.84 of the 13.28 days (59.0%) come from route composition (82.5% versus 44.3% GRA-linked).",
+            "The longest candidate lag is 91.9 days versus 2,319.1 in the historical group; capping lags at 91.9 days flips the within-route component to +16.55 days."
           ]
         },
         {
           "id": "K3.3",
-          "claim": "Within each route, candidates have a higher median lag than both reference groups.",
+          "claim": "Within each route the candidates' median lag is higher than in both references.",
           "role": "evidence",
           "support": [
-            "On the GRA route the median is 7.4 days against 6.0 same-month and 0.4 historical; on the NVD-first route 12.0 against 7.4 and 1.1."
+            "GRA-linked medians are 7.4 days for candidates, 6.0 contemporaneous and 0.4 historical; NVD-first medians are 12.0, 7.4 and 1.1 days.",
+            "Matched on source week, GRA-linked candidates are reviewed sooner than a peer in 43.5% of pairs (interval 38.4% to 47.9%)."
           ]
         },
         {
           "id": "K3.4",
-          "claim": "Review lag rose platform-wide in 2026, plausibly from a throughput constraint.",
+          "claim": "Review lag lengthened across the whole platform in 2026, and candidates sit in the same queue.",
           "role": "evidence",
           "support": [
-            "The median lag from repository advisory to review rose from 0.4 days in January 2026 to 5.7 in May and 41.4 in September.",
-            "GitHub reported inbound advisory volume rose sharply, with 1,560 reviewed advisories in May alone."
+            "The median GRA-linked lag for non-candidates rose from 0.4 days in January to 5.7 in May, 29.3 in July and 41.4 in September.",
+            "Candidates lie on the same curve and inside the same bursts as other advisories."
           ],
-          "evidenceGap": "The authors say public timestamps cannot identify the cause; the throughput account is consistent with the trend but untested."
+          "evidenceGap": "The paper says timestamps alone cannot identify the cause; the throughput-constraint explanation rests on a GitHub report of rising inbound volume and is only described as consistent with the data."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The evidence supports candidate AI-associated remediation, not verified machine authorship.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Git attribution fields are unauthenticated declarations, and tool names can collide with human names.",
+          "role": "evidence",
+          "support": [
+            "Manual validation rejected 29 of 498 linked advisories, all because co-author trailers named human contributors called Devin.",
+            "One contributor to a single repository affected 32 advisories."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Repository artifacts and cited commits show weaker links to agent authorship of the fix.",
+          "role": "evidence",
+          "support": [
+            "Artifact-only advisories mean the cited commit itself added an instruction or configuration file, which marks agent configuration, not authorship.",
+            "The authors did not classify the role of each cited commit, so an attribution may concern a change adjacent to the fix."
+          ]
         }
       ]
     }
   ],
   "notes": [
-    "The study is observational; 431 of 469 candidates were published in 2026 while the historical comparison ends in August 2025, and project-composition confounding is not removed.",
-    "Tool-family frequencies reflect both use and observability and should not be read as market share."
+    "The paper offers a mechanism in which agents lower submission cost and add review demand, but marks it interpretive and unmeasured, so the tree leaves it out as a claim.",
+    "The paper's own tool-family counts and 'lower-bound view' framing mean the candidate set undercounts agent participation; the tree does not claim prevalence beyond visible attribution.",
+    "The study is observational, with 431 of 469 candidates published in 2026, so calendar and project-composition confounding remain."
   ]
 }

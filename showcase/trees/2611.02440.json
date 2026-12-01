@@ -1,38 +1,63 @@
 {
- "version":1,
- "mode":"analyze",
- "source":{"kind":"text","ref":"paper.txt","excerpt":"We present SessionFarmer, an automated framework that turns these development records into self-contained, executable software engineering (SWE) tasks."},
- "scqa":{
-  "situation":"Vibe coding leaves abundant developer–agent sessions and repository checkpoints, and teams need reproducible tasks from their own repositories to evaluate coding agents.",
-  "complication":"The raw logs are fragmented and noisy: requirements evolve across turns, unrelated conversations attach to commits, and one goal can span several sessions.",
-  "question":"Can wild vibe-coding logs be turned into reliable, executable SWE benchmarks, and what do they show?",
-  "answer":"SessionFarmer reconstructs goal-centered work episodes from wild sessions into verified executable SWE tasks, and the resulting benchmarks show that real vibe-coding work remains hard for current agents."
- },
- "governingThought":"SessionFarmer reconstructs goal-centered work episodes from wild sessions into verified executable SWE tasks, and the resulting benchmarks show that real vibe-coding work remains hard for current agents.",
- "horizontalLogic":"inductive",
- "keyLine":[
-  {"id":"K1","role":"reason","claim":"Episode-level reconstruction captures requirements that single messages or single sessions miss.","children":[
-    {"id":"K1.1","role":"evidence","claim":"Developers rarely front-load a full specification within one session.","support":["87.6% of tasks cite at least one user turn after the opening message."]},
-    {"id":"K1.2","role":"evidence","claim":"Later sessions actively reshape the task specification.","support":["14.0% of CropChat tasks and 14.3% of CropEnterprise tasks span multiple sessions.","33 of the 40 later sessions introduce substantive requirement updates.","The share of code first written in later sessions correlates with the share of requirements raised only there (Spearman rho = 0.69)."]},
-    {"id":"K1.3","role":"evidence","claim":"Synthesizing statements from the full episode covers more requirements than narrower inputs.","support":["On multi-session tasks, full coverage rises from 26% (first message) and 54% (first session) to 75% (full episode).","On single-session tasks, full coverage rises from 49% to 78%."]}
-  ]},
-  {"id":"K2","role":"reason","claim":"Closed-loop test refinement makes test verdicts more accurate.","children":[
-    {"id":"K2.1","role":"evidence","claim":"Refinement sharply reduces false rejections of valid patches and raises balanced accuracy.","support":["FNR falls by 34.0 points for terra and 32.0 points for gpt-5.5.","Balanced accuracy rises by 8.9 points for terra and 7.2 points for gpt-5.5."]},
-    {"id":"K2.2","role":"evidence","claim":"The gain costs more false acceptances of incomplete patches.","support":["Conditional false-positive rates rise by 16.2 and 17.5 points."]}
-  ]},
-  {"id":"K3","role":"reason","claim":"Original developers endorse the reconstructed enterprise tasks.","children":[
-    {"id":"K3.1","role":"evidence","claim":"Reviewers accept episode boundaries and session attributions.","support":["94.6% of reviews accepted the boundaries and 96.4% the attributed sessions."]},
-    {"id":"K3.2","role":"evidence","claim":"Reviewers accept task statements and quality rubrics.","support":["100.0% of 52 reviews accepted the statement.","97.0%, 99.1%, and 99.6% of Clarity, Design, and Repository-fit rubric criteria were endorsed."]}
-  ]},
-  {"id":"K4","role":"reason","claim":"Real vibe-coding episodes remain challenging, and results depend on harness and run.","children":[
-    {"id":"K4.1","role":"evidence","claim":"Even the best configuration solves under 40% of CropChat tasks.","support":["The best setup, k3 with Codex, reaches 39.3% Pass@1."]},
-    {"id":"K4.2","role":"evidence","claim":"Harness sensitivity depends strongly on the model.","support":["gpt-5.5 and terra vary by only 1.1–1.2 points across harnesses.","k3 drops 8.4 points from Codex to Pi."]},
-    {"id":"K4.3","role":"evidence","claim":"Outcomes vary considerably across repeated rollouts.","support":["22.8% of task–configuration pairs give inconsistent verdicts across 3 runs."]}
-  ]}
- ],
- "notes":[
-  "Refinement accuracy was measured on 30 CropChat tasks where refinement changed the suite, against labels from an LLM judge, so it may not generalize to all tasks.",
-  "The enterprise audit covers 28 tasks from one internal repository, and the sample is small.",
-  "The paper claims high quality at every stage but gives no developer audit for CropChat."
- ]
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.02440",
+    "excerpt": "Harvesting SWE Benchmarks from Wild Vibe Coding Sessions (SessionFarmer, CropChat, CropEnterprise)"
+  },
+  "scqa": {
+    "situation": "Teams need reproducible coding-agent evaluation tasks from their own repositories, and vibe-coding sessions leave abundant logs and commit checkpoints.",
+    "complication": "Raw logs are fragmented and noisy: requirements evolve across turns, unrelated sessions attach to commits, and one goal can span several sessions.",
+    "question": "How can wild developer-agent sessions be turned into reliable, executable SWE benchmark tasks?",
+    "answer": "Reconstructing goal-centered work episodes from sessions and commits, then building a hermetic environment, a self-contained statement, quality rubrics and mutant- and solver-refined tests for each, turns noisy logs into executable SWE tasks that stay hard for current agents."
+  },
+  "governingThought": "Reconstructing goal-centered work episodes from sessions and commits, then building a hermetic environment, a self-contained statement, quality rubrics and mutant- and solver-refined tests for each, turns noisy logs into executable SWE tasks that stay hard for current agents.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Raw recording units do not match task boundaries, so the task unit must be a work episode.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Developers rarely state a complete specification in the opening message.", "role": "evidence", "support": ["87.6% of tasks cite at least 1 user turn after the opening message."]},
+        {"id": "K1.2", "claim": "Checkpoints attach unrelated sessions, so sessions must be filtered for actual contribution.", "role": "evidence", "support": ["Of 2,572 judged cluster-session pairs, 578 were rejected and 68 were uncertain.", "1,393 of 2,708 initial clusters had no confirmed session."]},
+        {"id": "K1.3", "claim": "One goal can span several sessions, and later sessions reshape the specification.", "role": "evidence", "support": ["14.0% of CropChat tasks and 14.3% of CropEnterprise tasks span multiple sessions.", "33 of 40 later sessions introduce substantive requirement updates."]},
+        {"id": "K1.4", "claim": "Full-episode context yields more complete task statements than narrower context.", "role": "evidence", "support": ["Full coverage on multi-session tasks rises from 26% (first message) and 54% (first session) to 75% (full episode).", "On single-session tasks it rises from 49% to 78%."], "evidenceGap": "The reference requirement ledger is built from the full episode and gold patch, which favours the full-episode condition, and it covers only 54 tasks."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Each episode becomes an executable task whose artifacts pass independent checks.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Environments recovered from session logs can be frozen and validated offline.", "role": "evidence", "support": ["337 of 338 qualified episodes ended with a validated environment.", "179 of 242 finalized tasks have at least 1 verified tool requirement; 42 proposals failed the verbatim evidence check."]},
+        {"id": "K2.2", "claim": "The original developers endorse the reconstructed episodes, statements and rubrics.", "role": "evidence", "support": ["Reviewers accepted episode boundaries in 94.6% and attributed sessions in 96.4% of reviews.", "100.0% of 52 statements were accepted; rubric criteria were endorsed at 97.0% (Clarity), 99.1% (Design) and 99.6% (Repository fit)."]},
+        {"id": "K2.3", "claim": "Closed-loop test refinement lowers false rejections and raises balanced accuracy.", "role": "evidence", "support": ["False-negative rate falls by 34.0 points for terra and 32.0 for gpt-5.5.", "Balanced accuracy rises by 8.9 and 7.2 points, while false-positive rate rises by 16.2 and 17.5 points."], "evidenceGap": "Labels come from one LLM judge on 30 tasks where refinement changed the suite, not from human review, and gpt-5.5's refined balanced accuracy (60.5%) stays below both reference benchmarks (63.8% and 76.3%)."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The resulting CropChat tasks stay hard and separate model-harness configurations.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Even the best configuration solves under 40% of tasks.", "role": "evidence", "support": ["kimi-k3 with Codex reaches 39.3% Pass@1; the range across 12 configurations starts at 21.1%."]},
+        {"id": "K3.2", "claim": "Harness sensitivity depends on the model.", "role": "evidence", "support": ["Pass@1 varies by only 1.1-1.2 points across harnesses for gpt-5.5 and terra, by 3.2 for glm-5.2, and by 8.4 for k3."]},
+        {"id": "K3.3", "claim": "Outcomes vary across repeated rollouts, so multi-run reporting is needed.", "role": "evidence", "support": ["22.8% of task-configuration pairs give inconsistent verdicts across 3 runs; 16.2% pass all 3 and 60.9% fail all 3."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Construction is cheap enough to refresh as teams keep recording sessions.",
+      "role": "reason",
+      "support": ["Amortized cost is 1.77 active worker hours per finalized task, including discarded candidates, with a 71.6% yield from qualified episodes.", "The paper cites over 40 hours of maintainer effort per task for FrontierCode."],
+      "evidenceGap": "The human-effort figure is from a different benchmark with different task design, and construction token totals exclude the session-relevance filtering pass."
+    }
+  ],
+  "notes": [
+    "The enterprise audit covers 28 tasks from one internal repository with 4 reviewers who wrote the original code, and CropEnterprise will not be released, so it cannot be independently checked.",
+    "CropChat is concentrated: 5 repositories supply 45.9% of tasks, which may limit how far the difficulty results generalize.",
+    "The paper gives 61 never-resolved tasks in Appendix C.4 but 63 in Appendix D.",
+    "The benchmark is built with gpt-5.6-sol and evaluated partly with gpt-5.6-terra, a possible same-family advantage the paper does not examine."
+  ]
 }

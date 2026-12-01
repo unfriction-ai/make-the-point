@@ -3,141 +3,175 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "Systematic literature review of energy-efficient LLM inference (123 primary studies): techniques, trade-offs, measurement practice."
+    "ref": "arXiv:2611.18570",
+    "excerpt": "Systematic literature review of 123 primary studies on energy-efficient LLM inference, covering techniques, trade-offs, and measurement practice."
   },
   "scqa": {
-    "situation": "LLM inference dominates lifecycle energy use and cost, and many techniques exist to reduce it at the input, model, deployment, and hardware levels.",
-    "complication": "Existing surveys treat efficiency generally rather than energy, and the primary studies evaluate energy, latency, and accuracy inconsistently.",
-    "question": "What does the literature show about reducing LLM inference energy, and what should practitioners and researchers conclude?",
-    "answer": "No single technique is universally optimal for energy-efficient LLM inference: effectiveness depends on level, workload, and hardware, cross-layer coordination offers the most promise, and inconsistent evaluation practice limits what can be compared."
+    "situation": "LLM inference dominates lifecycle energy use and drives operating cost and environmental impact.",
+    "complication": "Many techniques claim energy savings, but studies report accuracy, latency and energy inconsistently and measure energy in ways that are hard to compare.",
+    "question": "How is inference energy reduced, what does it cost in latency and accuracy, and how well is it measured?",
+    "answer": "Inference energy can be cut at every level of the stack, usually without losing accuracy but often at a latency cost, yet inconsistent measurement and evaluation practice means the field needs standardized, end-to-end evaluation and more cross-layer work."
   },
-  "governingThought": "No single technique is universally optimal for energy-efficient LLM inference: effectiveness depends on level, workload, and hardware, cross-layer coordination offers the most promise, and inconsistent evaluation practice limits what can be compared.",
+  "governingThought": "Inference energy can be cut at every level of the stack, usually without losing accuracy but often at a latency cost, yet inconsistent measurement and evaluation practice means the field needs standardized, end-to-end evaluation and more cross-layer work.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Energy-reduction techniques exist at every level of the inference pipeline, but research effort is unevenly spread.",
+      "claim": "Energy-saving techniques exist at the input, model, deployment and hardware levels, and increasingly span several levels.",
       "role": "reason",
       "children": [
         {
           "id": "K1.1",
-          "claim": "Input-level techniques cut energy by removing redundant tokens or generation.",
+          "claim": "Input-level techniques cut energy by removing redundant tokens, but are the least studied.",
           "role": "evidence",
           "support": [
-            "Semantic stopping saved up to 89% energy in code generation.",
-            "Green prompts cut energy 20-45% at iso-accuracy.",
-            "Token pruning cut energy 19.6% on average."
+            "Only 6 of 123 primary studies are input-level.",
+            "Green prompts reduce energy by 20–45% at iso-accuracy.",
+            "Semantic stopping saves up to 89% in code generation."
           ]
         },
         {
           "id": "K1.2",
-          "claim": "Model, deployment, and hardware techniques each report large savings.",
+          "claim": "Model-level techniques such as quantization, pruning and decoding changes cut energy substantially.",
           "role": "evidence",
           "support": [
+            "15 primary studies are model-level.",
             "Post-training quantization cut energy per token by up to 79% on a Raspberry Pi.",
-            "Traffic-aware autoscaling cut energy up to 43.8% against Triton.",
-            "An ASIC with embedded weights reached 49.6x higher energy efficiency.",
-            "GPU power capping cut inference energy by 22-35%."
+            "Adaptive quantization saved up to 59%."
           ]
         },
         {
           "id": "K1.3",
-          "claim": "Research is concentrated in deployment-level and multi-level work, while input-level work is underexplored.",
+          "claim": "Deployment-level techniques such as routing, caching, batching and autoscaling are the most common single-level approach.",
           "role": "evidence",
           "support": [
-            "Of 123 primary studies, 6 are input-level, 15 model, 26 deployment, 16 hardware, and 60 multi-level.",
-            "Only 2 studies combine input with deployment and 1 combines input with model."
+            "26 primary studies are deployment-level.",
+            "SLO-aware autoscaling cut energy by up to 43.8% versus NVIDIA Triton.",
+            "Carbon-aware routing cut CO2 by 74% versus always using the largest model."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "Hardware-level techniques such as power capping, DVFS and specialized accelerators cut energy and power.",
+          "role": "evidence",
+          "support": [
+            "16 primary studies are hardware-level.",
+            "GPU power capping cut energy by 22–35%.",
+            "An in-storage RAG system reported 55× higher energy efficiency."
+          ]
+        },
+        {
+          "id": "K1.5",
+          "claim": "Cross-layer co-optimization is the largest category, dominated by model–hardware work.",
+          "role": "evidence",
+          "support": [
+            "60 primary studies are multi-level.",
+            "30 of those pair model and hardware optimization.",
+            "Only 2 pair input with deployment and 1 pairs input with model."
           ]
         }
       ]
     },
     {
       "id": "K2",
-      "claim": "Trade-offs depend on the technique: energy tracks latency more closely than accuracy, and accuracy mostly survives when only redundant computation is removed.",
+      "claim": "Savings usually preserve accuracy but often trade against latency.",
       "role": "reason",
       "children": [
         {
           "id": "K2.1",
-          "claim": "Energy is more strongly associated with latency than with accuracy.",
+          "claim": "Accuracy is largely preserved when optimization removes redundant computation rather than task-relevant information.",
           "role": "evidence",
           "support": [
-            "Post-training quantization cut energy 79% and latency 69%.",
-            "Context-aware routing cut energy 67.5% and latency 68%."
+            "Semantic stopping, prompt optimization and token pruning kept or improved accuracy.",
+            "Dynamic routing cut energy by 62% while keeping 99.1% accuracy.",
+            "RAG capping and format controls degraded output quality."
           ],
-          "evidenceGap": "The paper reaches this by reading individual tables and offers no statistical association. At input level only three of six studies reported latency, and the paper itself says the studies are too heterogeneous for direct quantitative comparison."
+          "evidenceGap": "The pattern is the authors' qualitative reading of heterogeneous studies with differing baselines. No quantitative pooling backs the claim that energy tracks latency more than accuracy."
         },
         {
           "id": "K2.2",
-          "claim": "Accuracy is generally preserved when optimization removes redundant computation rather than task-relevant information.",
+          "claim": "Batching, consolidation and power management cut energy at the expense of latency or throughput.",
           "role": "evidence",
           "support": [
-            "Semantic stopping saved up to 89% energy with minor accuracy variation.",
-            "Adaptive quantization saved 59% energy while maintaining accuracy.",
-            "RAG capping and aggressive quantization or pruning degraded quality."
+            "Continuous batching cut energy per token by 42× but raised generation time by 3.6×.",
+            "Dynamic batching cut power by 48.9% but raised latency 18–22×.",
+            "GPU power capping cut energy 22–35% while raising runtime 5–22%."
           ]
         },
         {
           "id": "K2.3",
-          "claim": "Some techniques buy lower energy with higher latency.",
+          "claim": "Many studies do not report energy, latency and accuracy together, which limits trade-off analysis.",
           "role": "evidence",
           "support": [
-            "MoA attention cut energy 8.7-10x but raised latency 6.6-8.2x.",
-            "Dynamic batching cut power 48.9% but raised latency 18-22x.",
-            "GPU power capping cut energy 22-35% and raised runtime 5-22%."
+            "Only 3 of 6 input-level studies assessed all three.",
+            "Only 5 of 16 hardware-level studies assessed all three."
           ]
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "Coordinating optimization across levels offers the greatest potential for energy, latency, and performance while preserving quality.",
+      "claim": "Current energy measurement and evaluation practice is too thin and inconsistent to compare techniques.",
       "role": "reason",
-      "evidenceGap": "The conclusion states this without a comparison against single-level methods. The support is a set of individual studies reporting savings under different setups, and the paper's own summary says hardware-centric methods often depend on specialized hardware.",
-      "support": [
-        "GreenLLM cut carbon up to 40.6% by combining speculative decoding, disaggregated serving, and heterogeneous GPUs.",
-        "VoltanaLLM cut energy up to 36.3% by jointly tuning routing and GPU frequency.",
-        "HALO reached 51% energy savings with minimal accuracy loss by combining quantization and DVFS."
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Measurement is almost entirely software-based and often undocumented.",
+          "role": "evidence",
+          "support": [
+            "117 of 123 studies rely solely on software monitoring and only 6 use external power meters.",
+            "63 studies do not report their measurement tool."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Metrics focus on raw energy and power, with environmental and joint energy–latency metrics underused.",
+          "role": "evidence",
+          "support": [
+            "61 studies report energy and 57 report power.",
+            "Only 21 report carbon, 5 report PUE or water, and 6 report Energy-Delay Product."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Benchmarks concentrate on text QA and general NLP and miss emerging workloads.",
+          "role": "evidence",
+          "support": [
+            "29 studies use QA or reasoning benchmarks and 21 use general NLP.",
+            "Only 11 use code generation, 6 long-context and 2 multimodal datasets."
+          ]
+        }
       ]
     },
     {
       "id": "K4",
-      "claim": "Current evaluation practice is inconsistent and limits comparison and reproducibility.",
+      "claim": "Future work should prioritize input-aware co-optimization, standardized benchmarking and emerging workloads.",
       "role": "reason",
       "children": [
         {
           "id": "K4.1",
-          "claim": "Measurement is mostly software-based and often unreported.",
+          "claim": "Input-aware, end-to-end co-optimization across all four levels is underexplored.",
           "role": "evidence",
           "support": [
-            "63 studies do not report their measurement tool.",
-            "117 studies rely solely on software monitoring and only 6 use external power meters."
+            "Input-centric co-optimization appears in only 3 of 60 multi-level studies."
           ]
         },
         {
           "id": "K4.2",
-          "claim": "Environmental and performance-linked metrics are rarely reported.",
+          "claim": "Agentic, multimodal and long-context workloads need their own energy metrics and studies.",
           "role": "evidence",
           "support": [
-            "21 studies report carbon metrics and 5 report PUE, WUE, or water.",
-            "6 studies report Energy-Delay Product."
-          ]
-        },
-        {
-          "id": "K4.3",
-          "claim": "Benchmarks concentrate on text QA and general NLP tasks.",
-          "role": "evidence",
-          "support": [
-            "QA and reasoning benchmarks appear in 29 studies and general NLP in 21.",
-            "Code generation appears in 11, long-context in 6, and multimodal in 2."
-          ]
+            "Only 2 studies use multimodal datasets.",
+            "The authors say agentic AI energy use remains largely unexplored."
+          ],
+          "evidenceGap": "Agentic workloads are asserted as unexplored without a count of studies, and the review's search string did not target them."
         }
       ]
     }
   ],
   "notes": [
-    "The review included no quality filter: no study was excluded on methodological quality, so reported savings come from studies of uneven rigor.",
-    "The inclusion criteria exclude benchmark-only studies and grey literature, so the evidence base leans toward papers that propose optimizations and report positive results.",
-    "The opening claim that inference is about 90% of lifecycle energy cites a single vendor report and is background, not part of the review's findings."
+    "The reported savings come from primary studies with different models, hardware, baselines and metrics, so they are not directly comparable. The review itself says it emphasizes trends over quantitative comparison.",
+    "No study was excluded for methodological quality, so the evidence base mixes rigorous and weak reporting.",
+    "The conclusion that cross-layer coordination offers the greatest potential is stated by the authors but is not backed by a head-to-head comparison against single-level methods."
   ]
 }

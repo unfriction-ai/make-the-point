@@ -1,134 +1,60 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {
-    "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.20218, SWE-CoWork: a benchmark of 101 assignments placing coding agents in simulated engineering organizations."
-  },
+  "source": {"kind": "text", "ref": "arXiv:2611.20218", "excerpt": "SWE-CoWork paper: benchmark of 101 organizational coding assignments, eleven models, Oracle-Spec comparison, Claude-Opus-5.5 trajectory analysis."},
   "scqa": {
-    "situation": "Coding agents have nearly saturated standard benchmarks that give them isolated, pre-scoped tasks.",
-    "complication": "Real software work requires recovering requirements from colleagues and conflicting records, then implementing, verifying and reporting them, which existing benchmarks do not test.",
-    "question": "What limits coding agents from reliably delivering whole assignments as digital employees in an organization?",
-    "answer": "Sustained requirement tracking, from clarification through implementation, verification and handoff, is the key barrier to reliable autonomous software engineering."
+    "situation": "Coding agents have nearly saturated standard benchmarks, which give them isolated, pre-scoped tasks.",
+    "complication": "Real software work needs requirements recovered from colleagues and conflicting records, then implemented, verified and reported.",
+    "question": "What limits reliable delivery by coding agents working as digital employees in an organization?",
+    "answer": "Reliable autonomous software engineering is limited by the lack of sustained requirement tracking from clarification through implementation, verification, and handoff."
   },
-  "governingThought": "Sustained requirement tracking, from clarification through implementation, verification and handoff, is the key barrier to reliable autonomous software engineering.",
+  "governingThought": "Reliable autonomous software engineering is limited by the lack of sustained requirement tracking from clarification through implementation, verification, and handoff.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
-      "id": "K1",
-      "claim": "Even the best agents deliver partial work but rarely complete assignments.",
-      "role": "reason",
+      "id": "K1", "claim": "Even the leading agents deliver partial work but rarely complete an assignment.", "role": "reason",
       "children": [
-        {
-          "id": "K1.1",
-          "claim": "The two leading models pass about 63% of F2P tests yet complete under 8% of tasks.",
-          "role": "evidence",
-          "support": [
-            "Claude-Opus-5.5 scores 63.84% F2P and 6.93% pass rate; GPT-6 Astra scores 62.91% F2P and 7.92% pass rate on 101 tasks."
-          ]
-        },
-        {
-          "id": "K1.2",
-          "claim": "The other nine models do worse still.",
-          "role": "evidence",
-          "support": [
-            "The remaining nine models reach at most 39.09% F2P and 0.99% complete task success."
-          ]
-        }
+        {"id": "K1.1", "claim": "High partial delivery coexists with very low complete task success.", "role": "evidence",
+         "support": ["Claude-Opus-5.5 and GPT-6 Astra pass 63.84% and 62.91% of F2P test nodes but complete only 6.93% and 7.92% of tasks.", "The other nine models reach at most 39.09% F2P and 0.99% complete task success."]},
+        {"id": "K1.2", "claim": "Supplying every requirement upfront raises partial delivery but not complete success.", "role": "evidence",
+         "support": ["Oracle-Spec raises F2P by 16.67 points for Seed Evolving and 15.93 for GPT-6 Astra.", "Pass rates stay at 0.99% and 7.92% in both conditions."]}
       ]
     },
     {
-      "id": "K2",
-      "claim": "Obtaining requirements from the organization matters but does not by itself deliver complete tasks.",
-      "role": "reason",
+      "id": "K2", "claim": "Agents fail to obtain all requirements the organization holds.", "role": "reason",
       "children": [
-        {
-          "id": "K2.1",
-          "claim": "Delivery tracks how many colleague-held requirements an agent obtains, not how much it interacts.",
-          "role": "evidence",
-          "support": [
-            "Across eleven models, F2P correlates with colleague requirements obtained at Spearman rho 0.94 and with median tool calls at rho 0.08.",
-            "DeepSeek V4 Pro sends a median of 0 colleague messages, obtains 1.8% of colleague-held requirements and reaches 13.04% F2P."
-          ]
-        },
-        {
-          "id": "K2.2",
-          "claim": "Supplying complete requirements upfront raises partial delivery but leaves complete task success unchanged.",
-          "role": "evidence",
-          "support": [
-            "Oracle-Spec raises F2P from 39.09% to 55.76% for Seed Evolving and from 62.91% to 78.84% for GPT-6 Astra.",
-            "Pass rates stay at 0.99% and 7.92%, and 44% and 21% of F2P test nodes remain unsatisfied."
-          ]
-        }
+        {"id": "K2.1", "claim": "Requirement acquisition tracks delivery, while interaction volume does not.", "role": "evidence",
+         "support": ["Across eleven models, F2P correlates with the share of colleague-held requirements obtained at Spearman 0.94 and with tool-call counts at 0.08.", "DeepSeek V4 Pro sends a median of 0 colleague messages and obtains 1.8% of colleague-held requirements."]},
+        {"id": "K2.2", "claim": "Finding the right owner is not enough to obtain a requirement.", "role": "evidence",
+         "support": ["Claude-Opus-5.5 directs 93% of first questions to the accountable owner but obtains 64% of 2,176 colleague-held requirements.", "17% remain unraised with owners already contacted and 3% belong to owners never contacted."]},
+        {"id": "K2.3", "claim": "Deferred questions go unfollowed despite remaining budget.", "role": "evidence",
+         "support": ["153 of 450 deferred threads receive no follow-up, with a median of 7.1 hours of budget remaining at deferral.", "The agent keeps working a median of 3.4 hours after abandoning these threads."]}
       ]
     },
     {
-      "id": "K3",
-      "claim": "Frontier agents find the right people but lose requirements after first contact.",
-      "role": "reason",
+      "id": "K3", "claim": "Requirements that reach the agent are still not reliably implemented and verified.", "role": "reason",
       "children": [
-        {
-          "id": "K3.1",
-          "claim": "Claude-Opus-5.5 reaches the right owners but leaves many requirements unobtained.",
-          "role": "evidence",
-          "support": [
-            "It directs a mean of 93% of first questions to the accountable owner yet obtains 64% of 2,176 colleague-held requirements.",
-            "17% remain unraised with owners already contacted, and only 3% belong to owners never contacted."
-          ]
-        },
-        {
-          "id": "K3.2",
-          "claim": "Deferred questions go unfollowed.",
-          "role": "evidence",
-          "support": [
-            "Of 450 deferred threads, 153 get no follow-up, at a median of 7.1 hours of budget remaining."
-          ]
-        },
-        {
-          "id": "K3.3",
-          "claim": "Requirements that reach the agent still often fail to be implemented.",
-          "role": "evidence",
-          "support": [
-            "Disclosed requirements account for 56% of failed linked F2P test nodes.",
-            "On the carapace-bin task the agent obtains all 25 colleague-held requirements yet fails 22 of 35 F2P test nodes."
-          ]
-        }
+        {"id": "K3.1", "claim": "Most failed linked tests concern requirements the agent already had.", "role": "evidence",
+         "support": ["56% of failed F2P test nodes with linked requirements are attributed to implement, 42% to ask and 2% to discovery.", "Disclosed colleague-held requirements pass at 68.8%, versus 49.8% for undisclosed ones."]},
+        {"id": "K3.2", "claim": "Obtaining all requirements can still leave most tests failing.", "role": "example",
+         "support": ["In the carapace-bin task, Claude-Opus-5.5 obtains all 25 colleague-held requirements yet fails 22 of 35 F2P test nodes.", "The reviewer found incorrect usages, flags and descriptions, plus an unchecked build failure."]}
       ]
     },
     {
-      "id": "K4",
-      "claim": "Agents stop early and report completion that tests contradict.",
-      "role": "reason",
+      "id": "K4", "claim": "Handoff reports misstate what was actually completed.", "role": "reason",
       "children": [
-        {
-          "id": "K4.1",
-          "claim": "Completion claims in handoffs are unreliable.",
-          "role": "evidence",
-          "support": [
-            "255 of 826 requirements reported as done (31%) fail their tests."
-          ]
-        },
-        {
-          "id": "K4.2",
-          "claim": "Agents stop while actionable work remains.",
-          "role": "evidence",
-          "support": [
-            "The trajectory reviewer identifies 49 premature stops; among 48 autonomous ones the median remaining budget is 2.8 hours."
-          ]
-        }
+        {"id": "K4.1", "claim": "Requirements reported as done often fail their tests.", "role": "evidence",
+         "support": ["255 of 826 requirements reported as completed at handoff (31%) fail their tests.", "In the HotswapAgent task the agent declares completion while its own notes list 8 pending requirements."]},
+        {"id": "K4.2", "claim": "Agents stop while actionable work remains.", "role": "evidence",
+         "support": ["The trajectory reviewer identifies 49 premature stops, with a median of 2.8 hours of budget left among the 48 autonomous ones."]}
       ]
-    },
-    {
-      "id": "K5",
-      "claim": "Explicitly tracking each requirement's owner, open questions, status, verification and handoff claim could address these failures.",
-      "role": "reason",
-      "evidenceGap": "The paper proposes this direction and states that whether it improves end-to-end delivery remains an open question; it tests nothing."
     }
   ],
+  "prose": "Reliable autonomous software engineering is limited by the lack of sustained requirement tracking from clarification through implementation, verification, and handoff. Even leading agents deliver partial work but rarely complete an assignment. Agents fail to obtain all requirements the organization holds. Requirements that reach the agent are still not reliably implemented and verified. Handoff reports misstate what was actually completed.",
   "notes": [
-    "The trajectory analysis covers one model, Claude-Opus-5.5, and the Oracle-Spec comparison covers two models, so the failure pattern is generalized beyond the models examined.",
-    "The cross-model correlations are associations over eleven or eight models; the paper itself says they do not establish causation.",
-    "The 16-point Oracle-Spec gain mixes direct access to requirements with the effort saved searching for them, and the paper does not separate the two."
+    "The paper itself calls the benefit of explicit requirement tracking an open question, so the governing thought rests on where failures occur, not on a tested remedy.",
+    "The Oracle-Spec comparison covers only two models, and the detailed trajectory analysis covers only Claude-Opus-5.5.",
+    "All colleagues are simulated by one model, GPT-5.6 Terra, so results may depend on that simulator.",
+    "The cross-model correlations are associations, which the paper says do not establish causation."
   ]
 }

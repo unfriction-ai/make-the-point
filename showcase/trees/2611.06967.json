@@ -3,217 +3,165 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.06967, Call-Level Revision Contracts for LLM-Authored Workflows (text read through the customer-support, authoring, and task-success studies)."
+    "ref": "arXiv:2611.06967",
+    "excerpt": "Full paper: Call-Level Revision Contracts for LLM-Authored Workflows (Jiang, Pan, Wu)."
   },
   "scqa": {
-    "situation": "Models now write orchestration scripts whose capability calls cost money, and durable execution engines replay a recorded history when such a workflow fails partway.",
-    "complication": "When a model rewrites a failed script, the rewrite either pays again for calls that already succeeded or accepts a recorded result whose payload the rewrite changed, because engines key calls by command position and do not compare payloads.",
-    "question": "How can a model repair a partly failed workflow without paying twice or returning a replaced result?",
-    "answer": "A call-level revision contract that freezes committed calls by structural identity, enforced by a static gate, a runtime payload digest, and an occurrence ledger, lets a model repair a failed workflow without paying twice or returning a stale result."
+    "situation": "Models now write orchestration scripts that call paid capabilities such as image generation, and those scripts are repaired by rewriting after a partial failure.",
+    "complication": "A rewrite can pay again for calls that already succeeded, or edit a committed payload so that a replay engine returns the old, replaced result; durable engines key on command order and ignore payloads and source.",
+    "question": "How can a model repair a failed workflow without paying twice or returning a replaced result?",
+    "answer": "A revision contract that gives each call a structural identity, freezes committed call expressions with a pre-spend static gate, and checks payloads at dispatch lets a model repair a workflow without paying twice or returning a replaced result."
   },
-  "governingThought": "A call-level revision contract that freezes committed calls by structural identity, enforced by a static gate, a runtime payload digest, and an occurrence ledger, lets a model repair a failed workflow without paying twice or returning a stale result.",
+  "governingThought": "A revision contract that gives each call a structural identity, freezes committed call expressions with a pre-spend static gate, and checks payloads at dispatch lets a model repair a workflow without paying twice or returning a replaced result.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Durable execution engines do not protect a repaired script, because they match calls by position and ignore payloads.",
+      "claim": "A structural identity of callsite, fanout path and occurrence makes committed calls a frozen prefix that survives rewrites.",
       "role": "reason",
       "children": [
         {
           "id": "K1.1",
-          "claim": "A replay engine returns the old result when a repair edits a committed payload.",
+          "claim": "The identity ignores payload, arrival order and line number, so reordering cannot disguise a replay as new work.",
           "role": "evidence",
           "support": [
-            "On the constructed probe s1, Temporal returns the recorded result for the old prompt, with a stale first shot, while the digest raises Divergence before dispatch.",
-            "In 20 instructed payload edits, a replay-only engine returns the recorded artifact in all 20 and the digest raises Divergence in all 20."
+            "Lemma 1 shows identity is stable under comment edits, payload value edits, non-call insertions and appends after the last committed site."
           ]
         },
         {
           "id": "K1.2",
-          "claim": "A reset engine pays again for completed branches when the failure falls inside a fanout.",
+          "claim": "No local identity is both relocation-invariant and free of wrong reuse, so callsite identity is the forced choice.",
           "role": "evidence",
           "support": [
-            "On e388 the reset makes seven attempts against five for the contract.",
-            "Measured at N = 4, 8, 16, 32, the contract makes 5, 9, 17, 33 calls against 8, 16, 32, 64 for reset.",
-            "DBOS step-level fork re-executes three steps on a four-way fanout, for seven calls against five."
+            "Proposition 4 gives the argument, and Table I compares seven identity schemes.",
+            "In E7, payload identity returned a result committed at another callsite twice in four repairs."
           ]
         }
       ]
     },
     {
       "id": "K2",
-      "claim": "Structural callsite identity is the right key for a frozen prefix.",
+      "claim": "Three complementary checks cover the ways a rewrite can repeat a paid effect.",
       "role": "reason",
       "children": [
         {
           "id": "K2.1",
-          "claim": "No local identity is both relocation-invariant and free of wrong reuse.",
-          "role": "reason",
+          "claim": "A static gate rejects a candidate that removes a frozen callsite or changes its capability or call expression, before any container starts.",
+          "role": "evidence",
           "support": [
-            "Proposition 4 argues that two callsites with the same local context either share an identity, which gives wrong reuse, or differ by position, which a relocation changes."
+            "On 140 edit-script pairs, 136 applied: 60 were accepted and 76 stopped, all as call_changed or removed.",
+            "In E3 the edited payload was stopped before it started and the handler log stayed at three."
           ]
         },
         {
           "id": "K2.2",
-          "claim": "Payload, ordinal, and line identities each fail on the same four real repairs.",
+          "claim": "A runtime payload digest raises Divergence when a committed identity is reached with a different payload.",
           "role": "evidence",
           "support": [
-            "Payload identity makes two wrong reuses, ordinal identity makes one duplicate, and line identity stops three of four runs.",
-            "Structural identity with the gate makes 15 executions against 27 for a full rerun, with no duplicate and no wrong reuse.",
-            "On 30 constructed tasks, a payload cache passes 0 of 15 different-role tasks and structural identity passes 15 of 15."
+            "In all twenty instructed payload edits the digest raised Divergence, while a replay-only engine returned the recorded artifact."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "An occurrence ledger names a repeated paid payload at a new identity, and an orphan report names committed identities a candidate skips.",
+          "role": "evidence",
+          "support": [
+            "Widening a fixed-payload loop from three to six iterations is accepted by the gate; under deny the ledger stops the repeats before dispatch.",
+            "Shrinking a committed loop from three to one leaves two identities reported as orphans."
           ]
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "Three mechanisms together give identity-level once for every candidate the gate accepts.",
+      "claim": "A repair under the contract spends less than a full rerun or an engine reset when the failure falls inside a fanout.",
       "role": "reason",
       "children": [
         {
           "id": "K3.1",
-          "claim": "A static gate stops edits to a committed call before any container starts.",
+          "claim": "Gate-passed repairs replay committed identities with no duplicates.",
           "role": "evidence",
           "support": [
-            "The gate stops every edit to the argument AST of a frozen call and every removal or relocation, and admits edits to surrounding statements.",
-            "Of 136 applied edit-script pairs, 60 are accepted and 76 stop, all as call_changed or removed.",
-            "In E3, a rewrite that edits the committed n=1 payload is stopped before it starts and the handler log stays at three."
+            "In E2b, 15 executions against 27 for a full rerun, with eight identities replayed.",
+            "On the 32-script benchmark, 22 gate-passed repairs replayed 258 identities with none re-executed."
           ]
         },
         {
           "id": "K3.2",
-          "claim": "A runtime payload digest stops a changed payload at a committed identity.",
+          "claim": "Live providers confirm the saving.",
           "role": "evidence",
           "support": [
-            "The digest catches values computed at run time, which the gate cannot see, and raises Divergence in 20 of 20 instructed edits.",
-            "Inserting a fanout branch shifts later path indices, and the digest raises Divergence after one execution."
+            "On Seedream the contract path made five calls against eight for a full rerun.",
+            "On gpt-image-2 a six-way fanout made seven paid calls against twelve."
           ]
         },
         {
           "id": "K3.3",
-          "claim": "An occurrence ledger names a repeated paid payload at a new identity.",
+          "claim": "Against Temporal reset the contract makes N+1 calls instead of 2N on an N-way fanout, and ties on sequential repairs.",
           "role": "evidence",
           "support": [
-            "Widening a fixed-payload loop from three to six iterations passes the gate and would execute three more calls.",
-            "The warn policy records three repeats, and deny, which the default auto resolves to for image.generate, spends nothing."
-          ]
-        },
-        {
-          "id": "K3.4",
-          "claim": "The guarantee holds only under three assumptions about mediation, a durable store, and structural identity.",
-          "role": "rebuttal",
-          "support": [
-            "Theorem 1 is stated under Assumptions 1 to 3, and the proof rests on gate acceptance, the durable prefix, and identity stability."
+            "Measured at N = 4, 8, 16 and 32 with three repeats each: 5 vs 8, 9 vs 16, 17 vs 32 and 33 vs 64 calls.",
+            "On the sequential 5698 and e5 cases, reset and contract both made five attempts."
           ]
         }
       ]
     },
     {
       "id": "K4",
-      "claim": "The contract cuts spend, strictly so when a failure falls inside a fanout.",
-      "role": "reason",
+      "claim": "The price of the contract is that it stops a harmless relocation of a committed call into a helper.",
+      "role": "rebuttal",
       "children": [
         {
           "id": "K4.1",
-          "claim": "On live providers, a repair replays committed calls and executes only the failed work.",
+          "claim": "The moved call has a new callsite, so it would be dispatched and paid for, and the gate stops it before spending.",
           "role": "evidence",
           "support": [
-            "A live four-shot image run replays three images byte-identically and makes five calls against eight for a full rerun.",
-            "A six-way fanout with one failure on a second provider makes seven paid calls against twelve."
-          ]
-        },
-        {
-          "id": "K4.2",
-          "claim": "On a sequential tail repair, the contract has no spend advantage over a reset.",
-          "role": "rebuttal",
-          "support": [
-            "For 5698 and e5, contract and reset both make five attempts and produce four artifacts."
+            "Proposition 3 states the stop is necessary under structural identity.",
+            "In the a425 case Temporal reset through the same repair and completed it."
           ]
         }
       ]
     },
     {
       "id": "K5",
-      "claim": "Models can produce repairs that the gate admits, and the admitted repairs replay cleanly.",
+      "claim": "Models can produce admissible repairs when the frozen sites are listed in the prompt.",
       "role": "reason",
       "children": [
         {
           "id": "K5.1",
-          "claim": "A model repairs every real failing script within two rewrites.",
+          "claim": "Listing the frozen sites raises the share of candidates the gate admits.",
           "role": "evidence",
           "support": [
-            "On eight real failures, gemini-3.5-flash repairs 7 of 8 at one rewrite and 8 of 8 within two.",
-            "With deepseek-v4.1-flash the loop repairs 5 of 8 at one rewrite and 8 of 8 within three."
-          ]
+            "Admitted candidates rose from 3 of 12 with the error only to 8 of 12 with frozen sites listed, at 2.19 mean attempts."
+          ],
+          "evidenceGap": "Only four samples per arm on one model, which the authors say cannot rank prompt arms B and C."
         },
         {
           "id": "K5.2",
-          "claim": "Gate-passed repairs replay committed identities with no duplicate.",
+          "claim": "Repairs converge within a small rewrite budget.",
           "role": "evidence",
           "support": [
-            "On a 32-script benchmark, 22 of 26 replay-tested repairs pass the gate and replay 258 committed identities with 22 new calls and none re-executed."
+            "All eight real failures were repaired within two rewrites, with mean 1.12.",
+            "A second model repaired 8 of 8 within three rewrites."
           ]
-        },
-        {
-          "id": "K5.3",
-          "claim": "Naming the frozen sites in the repair prompt raises the share of admissible repairs.",
-          "role": "evidence",
-          "support": [
-            "Admissible candidates rise from 3 of 12 with the error alone to 8 of 12 with frozen sites listed, at 2.19 mean attempts."
-          ]
-        },
-        {
-          "id": "K5.4",
-          "claim": "The same identity, replay, and gate checks transfer to customer-support workflows.",
-          "role": "evidence",
-          "support": [
-            "All 24 scripts from two models pass the checker, and the four replayed scripts reuse eight committed identities with no duplicate."
-          ],
-          "evidenceGap": "Only four scripts and eight identities are replay-tested, with a tail failure injected at one point, which is thin support for transfer to another domain."
         }
       ]
     },
     {
       "id": "K6",
-      "claim": "The contract has a bounded, disclosed cost.",
+      "claim": "The mechanism transfers to a second domain of customer-support text tasks.",
       "role": "reason",
-      "children": [
-        {
-          "id": "K6.1",
-          "claim": "The gate also stops harmless refactors that move a committed call into a helper.",
-          "role": "evidence",
-          "support": [
-            "The a425 repair is stopped as removed, where Temporal resets through it and completes it.",
-            "Across 40 final candidates from real failures, 23 are accepted and 17 stop, all for a moved or deleted callsite."
-          ]
-        },
-        {
-          "id": "K6.2",
-          "claim": "A crash can repeat at most k effects, and only after an operator abandons an unresolved attempt.",
-          "role": "evidence",
-          "support": [
-            "Proposition 5 sets fail-closed as the default, with AttemptUnresolved raised for an unresolved side-effecting call.",
-            "In E5b, a client timeout re-executes the failed identity because the provider may have completed the request."
-          ],
-          "evidenceGap": "The sections read give a proposition and one timeout case, and report no measured crash study of the bound."
-        },
-        {
-          "id": "K6.3",
-          "claim": "Semantic repeats with a changed payload fall outside the ledger.",
-          "role": "evidence",
-          "support": [
-            "A prompt that embeds a timestamp or a random seed lies outside the ledger's scope by construction."
-          ]
-        }
-      ]
+      "support": [
+        "24 scripts across two models passed the checker, and eight committed identities were replayed with none executed again.",
+        "The production gate stopped a helper relocation in the support fanout probe."
+      ],
+      "evidenceGap": "Only 9 of 24 scripts were executed and four replayed, and the repair loop itself was not measured in this domain."
     }
   ],
   "notes": [
-    "Only the first 2157 of 2629 lines of the paper were read, so any later sections, such as the crash study, are not reflected.",
-    "The evidence comes from the authors' own prototype, with small samples such as eight real failures and four identity-comparison runs, and Temporal activities are local stand-ins.",
-    "The payload-edit results use instructed edits, which show the model can produce the case and do not measure how often it would do so unprompted.",
-    "The spend advantage over a reset engine depends on the operator's choice of reset point, which the paper fixes before the batch."
-  ],
-  "prose": "A call-level revision contract that freezes committed calls by structural identity, enforced by a static gate, a runtime payload digest, and an occurrence ledger, lets a model repair a failed workflow without paying twice or returning a stale result. Durable engines do not protect a repaired script, because they match calls by position and ignore payloads. Structural callsite identity is the right key, since no local identity is both relocation-invariant and free of wrong reuse. Three mechanisms together give identity-level once, and the contract cuts spend, strictly so inside a fanout. Models can produce admissible repairs, and the contract carries a bounded, disclosed cost."
+    "The zero-duplicate result holds only under three assumptions: all effects go through run(c,p), the store is durable, and identity is structural.",
+    "The spend advantage is a property of fanout shape and ties on sequential repairs, so the numbers are not an average saving over repairs in general.",
+    "The guarantee is identity-level: a new callsite repeating an old provider request, a provider-side duplicate, and a crash window of up to k effects per abandoned attempt are outside it.",
+    "The evaluation is on one platform with media workloads dominating, and several repair corpora are small by design."
+  ]
 }

@@ -3,160 +3,137 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.29018, Watermark Claims Under Test: Lessons from Auditing a Production LLM (main body; appendices not read)."
+    "ref": "arXiv:2611.29018",
+    "excerpt": "Watermark Claims Under Test: Lessons from Auditing a Production LLM (Desyatirikov), full text with appendices."
   },
   "scqa": {
-    "situation": "Published black-box tests claim that carefully designed prompts can reveal whether an LLM is watermarked without the secret key.",
-    "complication": "These tests were validated on reference implementations the tester controls, not on a deployed model with undisclosed watermark parameters.",
-    "question": "What can a published watermark presence test establish when it is run on a deployed model such as Claude?",
-    "answer": "A presence test supports a conclusion about a deployed LLM only if its protocol and same-model controls are validated; on Claude the audit finds a context-dependent shift on Fable that is most plausibly a keyed watermark, but attribution stays unresolved."
+    "situation": "Black-box Red-Green presence tests are published as a way to tell whether an LLM is watermarked without its key, and Anthropic stated that models released after 2 August 2026 carry SynthID-Text.",
+    "complication": "The tests were validated only on watermarks the tester controls, so it is unknown what they establish on a deployment whose watermark and parameters are undisclosed.",
+    "question": "What can a published presence test establish about a deployed, stated-watermarked model?",
+    "answer": "A presence test is informative only under explicit assumptions and same-family controls: on Claude the published probe is blind, its repairs hit native confounds, and the redesigned probe finds a Fable shift whose watermark origin stays unresolved."
   },
-  "governingThought": "A presence test supports a conclusion about a deployed LLM only if its protocol and same-model controls are validated; on Claude the audit finds a context-dependent shift on Fable that is most plausibly a keyed watermark, but attribution stays unresolved.",
+  "governingThought": "A presence test is informative only under explicit assumptions and same-family controls: on Claude the published probe is blind, its repairs hit native confounds, and the redesigned probe finds a Fable shift whose watermark origin stays unresolved.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "The published test can be blind to a watermark that is active.",
+      "claim": "The published probe cannot see a watermark on the deployed model, and clean-surrogate validation hides why.",
       "role": "reason",
       "children": [
         {
           "id": "K1.1",
-          "claim": "Seeding the watermark's repeated-context history from the prompt blinds the echo probe on a known-ground-truth reference.",
+          "claim": "Seeding the repeated-context history from the prompt leaves the watermark active but blinds the echo probe.",
           "role": "evidence",
           "support": [
-            "On Qwen2.5-3B the echo probe gives S = 9 on stock SynthID and S = 1 on the control and on the prompt-aware variant.",
-            "The model copies a context the processor treats as already seen, so the measured continuation is unmarked."
+            "On Qwen2.5-3B the echo probe gives S = 9 on stock SynthID but S = 1 on the prompt-aware variant, the same as the unwatermarked control.",
+            "The paper presents this as a counterexample with known ground truth, not a claim about Claude's implementation."
           ]
         },
         {
           "id": "K1.2",
-          "claim": "The published test never rejects on Fable, which the provider states is watermarked.",
+          "claim": "The published test never rejects on Fable across ten initial configurations, although it detects a local reference at comparable sample sizes.",
           "role": "evidence",
           "support": [
-            "Ten initial Fable configurations vary context length and form, word list, transport and preceding output; none rejects.",
-            "The same test detects a local reference at comparable sample sizes."
+            "None of ten Fable configurations rejects; the largest S is 2, against S = 9 to 10 on the reference at the same sample size.",
+            "The Haiku echo sweep over one to fifteen digits never rejects either."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Two redesigns pass the local control but fail the deployed control, so same-family controls are needed.",
+          "role": "evidence",
+          "support": [
+            "The described probe rejects on the clean local model; variation in mean choice across digits is twelve times larger than under echo wording.",
+            "The masking differential is null on the clean local model but rejects on Haiku (T = 80.2 and 84.2, p = 0.001), because the request type changes line one's fruit (chi-square 92.8)."
           ]
         }
       ]
     },
     {
       "id": "K2",
-      "claim": "Redesigned probes pick up native model behavior that a clean surrogate cannot reveal.",
+      "claim": "A redesigned probe finds a large context-dependent shift on Fable, but the planned decision is inconclusive and attribution to a watermark is unresolved.",
       "role": "reason",
       "children": [
         {
           "id": "K2.1",
-          "claim": "Naming a digit in the instruction creates a native digit-to-fruit preference that the statistic mistakes for a watermark.",
+          "claim": "The primary statistic rejects on Fable and stays null on two sibling models while they were unmarked.",
           "role": "evidence",
           "support": [
-            "The described probe rejects on the clean local model.",
-            "Variation in mean choice across digits is twelve times larger than under echo wording."
+            "Fable: S = 4, p99 = 0.0005; Haiku and Sonnet 5: S = 1, p99 = 1.00.",
+            "Continuous range is 0.57 on Fable against 0.07 on Haiku and 0.12 on Sonnet."
           ]
         },
         {
           "id": "K2.2",
-          "claim": "The masking differential passes locally but fails on the deployed control, because the request type changes the model's first choice.",
+          "claim": "The pre-registered decision is inconclusive because Fable's refusals are concentrated by context.",
           "role": "evidence",
           "support": [
-            "It rejects on both Fable and Haiku on Claude (T = 146.6 and 80.2).",
-            "Fable chooses bananas in 42% of type A and 13% of type B responses despite matched first-line digits."
+            "First-round refusals run from 78 to 177 by final digit (chi-square p < 10^-10), violating the plan's refusal criterion; 44% of Fable requests were refused.",
+            "Refusal rate is uncorrelated with row-centred share (r = -0.03), but the paper calls these checks exploratory."
           ]
         },
         {
           "id": "K2.3",
-          "claim": "An unwatermarked model can produce a forty-digit shift of the deployment's magnitude under the final probe.",
-          "role": "evidence",
-          "support": [
-            "On unwatermarked Qwen3-8B the native range at forty digits is 0.59, against 0.57 on Fable.",
-            "At fifty draws per cell the within-prefix primary rejects on the unwatermarked grid in five of five resamplings."
+          "claim": "The evidence now favours a keyed watermark over a native preference or refusal selection.",
+          "role": "reason",
+          "children": [
+            {
+              "id": "K2.3.1",
+              "claim": "After the provider marked Sonnet 5, the same identifier acquired a Fable-sized shift with the same column pattern and no refusals.",
+              "role": "evidence",
+              "support": [
+                "Primary moved from S = 1, p99 = 1.00 to S = 4, p99 = 0.016; range from 0.12 to 0.47; kiwis column means correlate with Fable's at r = +0.86.",
+                "Sonnet 5.5 (r = +0.78) and Haiku 5.5 (r = +0.89), marked at launch, show the same pattern."
+              ]
+            },
+            {
+              "id": "K2.3.2",
+              "claim": "Haiku 4.5 and the local reference leave the attribution open.",
+              "role": "rebuttal",
+              "support": [
+                "Haiku 4.5, also listed as marked, shows nothing (S = 0, range 0.13).",
+                "An unwatermarked Qwen3-8B reference produces a forty-digit range of 0.59, matching Fable's 0.57."
+              ]
+            }
           ]
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "The pre-registered audit finds a substantial context-dependent shift on Fable, but its planned decision is inconclusive.",
+      "claim": "A rejection or a null becomes evidence only after the test's operating conditions are checked.",
       "role": "reason",
       "children": [
         {
           "id": "K3.1",
-          "claim": "The shift on Fable is large and absent on two unmarked siblings.",
+          "claim": "Power is set by watermark strength and choice entropy, not by sample size.",
           "role": "evidence",
           "support": [
-            "The primary gives S = 4, p99 = 0.0005 on Fable, and S = 1, p99 = 1.00 on Haiku and Sonnet 5.",
-            "The continuous range is 0.57 on Fable against 0.07 on Haiku and 0.12 on Sonnet.",
-            "The range survives estimator, subsampling and low-refusal checks."
+            "A one-key watermark is detected in 13% of trials even at 1 000 samples per cell, while two keys suffice at ten samples.",
+            "At nine keys and 0.26 bits, detection still reaches 93% at ten samples."
           ]
         },
         {
           "id": "K3.2",
-          "claim": "Refusals concentrated by context void the planned decision.",
+          "claim": "Tokenization decides which contexts the probe actually controls.",
           "role": "evidence",
           "support": [
-            "44% of Fable requests were refused, with 78 to 177 refusals by final digit (chi-square p < 10^-10).",
-            "With the paper's estimator the primary gives p99 = 0.055, so the rejection depends on the estimator."
+            "Claude's token-count endpoint is consistent with three-digit groups and separate spaces around a digit run, so forty digits cover sixteen tokens.",
+            "A one-token context sees only a constant trailing space and is invisible to the column statistic."
           ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The eight-point audit checklist covers these conditions and the remaining confounds.",
+          "role": "evidence",
+          "evidenceGap": "The checklist is distilled from this one audit of one stated-watermarked model; the paper does not test it on another deployment."
         }
-      ]
-    },
-    {
-      "id": "K4",
-      "claim": "The re-query after the provider marked the controls favours a keyed watermark over the alternatives.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K4.1",
-          "claim": "Sonnet 5 acquired a shift of Fable's size and column pattern when the provider marked it.",
-          "role": "evidence",
-          "support": [
-            "On identical prompts the primary moved from S = 1 to S = 4, and the range from 0.12 to 0.47.",
-            "Its column means correlate with Fable's at r = +0.86, with no refusals."
-          ]
-        },
-        {
-          "id": "K4.2",
-          "claim": "Models marked at launch show the same pattern.",
-          "role": "evidence",
-          "support": [
-            "Sonnet 5.5 meets the plan's detection rule and correlates with Fable at r = +0.78.",
-            "Haiku 5.5 has range 0.39 and r = +0.89."
-          ]
-        },
-        {
-          "id": "K4.3",
-          "claim": "Marked Haiku 4.5 shows no shift.",
-          "role": "rebuttal",
-          "support": [
-            "Its primary stays at S = 0 and its range is 0.13 after marking."
-          ]
-        },
-        {
-          "id": "K4.4",
-          "claim": "Native preference and refusal selection explain the shift less well than a watermark.",
-          "role": "evidence",
-          "support": [
-            "Sonnet 5's pattern appeared on an unchanged identifier and matches Fable's, which a preference cannot do.",
-            "A second base number changed the column pattern (r = -0.34), as a hash predicts."
-          ],
-          "evidenceGap": "No hosted response has keyed ground truth, because the detection API was unavailable, so the ranking of explanations is inference."
-        }
-      ]
-    },
-    {
-      "id": "K5",
-      "claim": "A null or a rejection is informative only about schemes the test's assumptions and controls cover.",
-      "role": "reason",
-      "support": [
-        "An echo-based null excludes only prompt-blind schemes.",
-        "Same-model contrasts, not same-family controls, settle attribution.",
-        "The paper offers an eight-point audit checklist: validate the exact protocol, use same-family controls, check within-cell uncertainty, resolve context units, state assumptions, audit missingness, check differential conditions and inspect effects across contexts."
       ]
     }
   ],
   "notes": [
-    "The appendices were not read; the tree covers the main body only.",
-    "The paper's own limits: one stated-watermarked model, a one-week study plus a one-day November re-check, and a decision pre-registered without external timestamping.",
-    "The watermark labels of the control models rest on provider statements, not on keyed verification."
+    "The paper says its Claude conclusions are conditional: no hosted response has keyed ground truth, because the detection API was unavailable.",
+    "The evidence rests on one stated-watermarked model over one week in September and a one-day re-check in November.",
+    "The tree maps the author's own conclusion, a hedged one; the paper itself keeps three explanations open."
   ]
 }

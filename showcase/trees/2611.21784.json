@@ -1,102 +1,39 @@
 {
-  "version": 1,
-  "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.21784: Revisiting the Survival of Agent-Attributed Code (abstract, introduction, RQ overview, contributions)"},
-  "scqa": {
-    "situation": "Studies of how long code from AI coding agents survives after merge compare it with human code.",
-    "complication": "The studies reach conflicting verdicts, and each makes defensible but different measurement choices whose effect is unknown.",
-    "question": "How much do measurement choices decide whether agent code survives longer than human code?",
-    "answer": "Whether agent code survives longer than human code is decided as much by the measurement as by the code, so post-merge studies need an operationalization checklist."
-  },
-  "governingThought": "Whether agent code survives longer than human code is decided as much by the measurement as by the code, so post-merge studies need an operationalization checklist.",
-  "horizontalLogic": "inductive",
-  "keyLine": [
-    {
-      "id": "K1",
-      "claim": "For code from human-supervised agents, measurement choices change the size of the effect but not its direction.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K1.1",
-          "claim": "Across 88 specifications, none reports human-supervised code modified sooner, except hunk units under line-number tracking.",
-          "role": "evidence",
-          "support": ["The specification curve of 88 survival analyses covers nine measurement choices, three variance estimators, several windows and permuted labels."]
-        },
-        {
-          "id": "K1.2",
-          "claim": "Human-supervised code is retained longer than human code more often than chance would give, both across and within repositories.",
-          "role": "evidence",
-          "support": ["This holds for mostly GitHub Copilot code, compared against permuted labels."]
-        }
-      ]
-    },
-    {
-      "id": "K2",
-      "claim": "For code from the fully-autonomous agent Devin, measurement choices decide the verdict.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K2.1",
-          "claim": "The variance estimator decides whether Devin code looks modified sooner.",
-          "role": "evidence",
-          "support": ["Across repositories, 15 of 22 specifications report it modified sooner when lines are treated as independent, but only 3 when standard errors are clustered by repository."]
-        },
-        {
-          "id": "K2.2",
-          "claim": "With repository-clustered errors, Devin's modified-sooner verdicts are no more frequent than under shuffled labels.",
-          "role": "evidence",
-          "support": ["The 3 clustered verdicts are no more than permuted labels produce."]
-        },
-        {
-          "id": "K2.3",
-          "claim": "Within repositories, no specification detects a difference for Devin code.",
-          "role": "evidence",
-          "support": ["Tracking and unit choices move the Devin hazard ratio from below 1 to above 1."]
-        }
-      ]
-    },
-    {
-      "id": "K3",
-      "claim": "Interpretation of why and by whom agent code is modified also depends on measurement, except that humans make most modifications.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K3.1",
-          "claim": "LLM intent classifiers match human labels about as well as humans match each other, while keyword rules do not.",
-          "role": "evidence",
-          "support": ["Cohen's kappa is 0.69 to 0.72 for the LLMs against 0.38 for keyword rules, validated on 618 human labels."]
-        },
-        {
-          "id": "K3.2",
-          "claim": "The classifiers reach different verdicts on why agent code is modified.",
-          "role": "evidence",
-          "support": ["Only keyword rules find that Devin code is modified for different reasons than human code, a difference no human label confirms."]
-        },
-        {
-          "id": "K3.3",
-          "claim": "Humans make most modifications to agent code under every unit and window.",
-          "role": "evidence",
-          "support": ["When an agent modifies agent code, it is almost always the agent that wrote it."]
-        }
-      ]
-    },
-    {
-      "id": "K4",
-      "claim": "Published post-merge designs are fragile to single measurement choices.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K4.1",
-          "claim": "Re-run on the authors' data, five published designs each change their result with a single choice.",
-          "role": "evidence",
-          "support": ["The authors reproduce no significant difference for pooled agent code within repositories, as one earlier study did, but its corrective-maintenance result depends on the intent classifier."]
-        }
-      ]
-    }
-  ],
-  "notes": [
-    "Only the abstract, introduction and contributions were read, so the sections with full results, the checklist and the threats to validity are not reflected.",
-    "All results rest on one dataset of 2,802 merged PRs in 215 repositories, and agent attribution comes from PR metadata, not ground-truth authorship.",
-    "The checklist recommendation in the governing thought is stated in the paper as a contribution, but its items are not given in the portion read."
-  ]
+ "version": 1,
+ "mode": "analyze",
+ "source": {"kind": "text", "ref": "arXiv:2611.21784", "excerpt": "Rahman, Begoug, Shihab, Revisiting the Survival of Agent-Attributed Code; text ends partway through Section 9 (RQ5)."},
+ "scqa": {
+  "situation": "Studies of how long code from AI coding agents survives after merge compare it with human code.",
+  "complication": "They reach conflicting verdicts (retained longer, about as long, modified sooner), and each uses its own data and measurement choices.",
+  "question": "How much do measurement choices decide whether agent code survives longer than human code?",
+  "answer": "Whether agent code survives longer than human code is decided as much by the measurement as by the code, so post-merge studies should vary and report their measurement choices."
+ },
+ "governingThought": "Whether agent code survives longer than human code is decided as much by the measurement as by the code, so post-merge studies should vary and report their measurement choices.",
+ "horizontalLogic": "inductive",
+ "keyLine": [
+  {"id": "K1", "claim": "For human-supervised agents, mostly Copilot, measurement choices change the size of the effect but not its direction.", "role": "reason", "children": [
+   {"id": "K1.1", "claim": "Human-supervised code is retained longer than human code in more specifications than chance gives, in both scopes.", "role": "evidence", "support": ["With repository-clustered errors, 13 of 22 across-repository and 11 of 22 within-repository specifications say retained longer; 21 of 22 point estimates lie below 1 in each scope.", "Both counts exceed permuted labels (p = 0.008)."]},
+   {"id": "K1.2", "claim": "The modification definition changes whether the effect is detected, not its sign.", "role": "evidence", "support": ["Within repositories the AST-structural definition makes the difference significant (HR = 0.72, CI 0.477 to 0.921) while the syntactic one does not.", "Of 24 specifications fitted under both definitions, 19 give the same verdict, and none reverses direction."]}
+  ]},
+  {"id": "K2", "claim": "For the fully-autonomous agent Devin, measurement choices decide the verdict.", "role": "reason", "children": [
+   {"id": "K2.1", "claim": "The variance estimator decides whether Devin code looks modified sooner.", "role": "evidence", "support": ["Across repositories, 15 of 22 specifications say modified sooner with model-based errors, 9 with PR clustering, and 3 with repository clustering.", "The 3 are no more than permuted labels produce (p = 0.347)."]},
+   {"id": "K2.2", "claim": "The unit of analysis and the cohort decide the point estimate's direction because one PR dominates Devin's lines.", "role": "evidence", "support": ["Devin's HR is 0.896 per line, 1.187 per PR and 1.56 per hunk.", "One PR (pdfme #1059) holds 41.7% of Devin lines; dropping it moves the HR from 0.896 to 1.423."]},
+   {"id": "K2.3", "claim": "Within repositories no specification detects a Devin difference, because the design has little power.", "role": "evidence", "support": ["All 22 within-repository specifications report no difference under repository clustering.", "With 31 shared repositories, only hazard ratios below 0.32 or above 3.13 would be detected."]}
+  ]},
+  {"id": "K3", "claim": "Upstream choices such as line tracking and which files are kept shift the estimates.", "role": "reason", "children": [
+   {"id": "K3.1", "claim": "Line-number tracking badly overstates modifications compared with identity tracking.", "role": "evidence", "support": ["Line-number tracking is right in 35.9% of its modified claims, against 98.7% for identity tracking.", "It records about twice as many modifications on the same units."]},
+   {"id": "K3.2", "claim": "Keeping vendored and generated files makes human code look far less retained.", "role": "evidence", "support": ["With vendored files kept, the human-supervised HR is 0.376 and Devin's 0.389; removing them moves both to about 0.9.", "96% of the 205,180 vendored lines come from human PRs."]}
+  ]},
+  {"id": "K4", "claim": "The intent classifier decides the verdict on why agent code is modified.", "role": "reason", "children": [
+   {"id": "K4.1", "claim": "LLM classifiers agree with human labels about as well as two humans agree with each other, and keyword rules do not.", "role": "evidence", "support": ["LLMs reach kappa 0.69 to 0.72 against 0.38 for keyword rules; the two human raters agree at 0.68."]},
+   {"id": "K4.2", "claim": "Only keyword rules find that Devin code is modified for different reasons than human code.", "role": "evidence", "support": ["Keyword rules give p < 0.001 (V = 0.11); no LLM approach confirms it (p of 0.37 or more)."]}
+  ]},
+  {"id": "K5", "claim": "Humans make most modifications to agent code under every unit and window.", "role": "evidence", "support": ["The pipeline figure reports 87.7% of agent-code modifications made by humans."], "evidenceGap": "The RQ5 results are cut off in the supplied text, so the claim rests on the abstract and one figure label."},
+  {"id": "K6", "claim": "Re-run on the same data, five published designs each change their result with a single choice.", "role": "evidence", "evidenceGap": "Section 10 is not in the supplied text; only the abstract and introduction assert this, plus the Xia and Miller corrective result depending on the classifier."}
+ ],
+ "notes": [
+  "The supplied text ends at the start of Section 9, so Sections 10 to 13 and the checklist are not mapped.",
+  "Devin is a single agent, so tier-level and tool-level effects are conflated.",
+  "The evidence comes from one cohort (AIDev, 215 repositories) with agent attribution from PR metadata."
+ ]
 }

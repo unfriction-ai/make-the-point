@@ -1,160 +1,68 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {
-    "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "TLAPS-Bench paper (arXiv 2611.02849): main body read through the references; appendix not read."
-  },
+  "source": {"kind": "text", "excerpt": "Full text of the TLAPS-Bench paper (arXiv 2611.02849) with appendices."},
   "scqa": {
-    "situation": "Machine-checked proofs establish correctness of concurrent and distributed systems beyond what model checking can, and agentic AI now builds nontrivial proofs.",
-    "complication": "Existing benchmarks hand agents helper lemmas or proof structure, rarely use real-world system specifications, and miss properties such as liveness.",
-    "question": "How can we measure and enable end-to-end AI proof construction for real-world system specifications?",
-    "answer": "TLAPS-Bench and its Tilapia harness show that frontier AI agents can build machine-checked TLA+ proofs for real-world system specifications end to end, though the best model proves only 44.3% of targets."
+    "situation": "Machine-checked proofs establish correctness of concurrent and distributed systems beyond what model checking can, but building them takes heavy expertise.",
+    "complication": "Existing benchmarks hand agents proof structure, target research artifacts, and mostly cover functional correctness, so it is unclear whether agents can prove real-world systems end to end.",
+    "question": "Can frontier AI agents construct end-to-end machine-checked proofs for real-world system specifications?",
+    "answer": "Frontier AI agents can already machine-check end-to-end proofs of real-world TLA+ specifications, but the best proves only 44.3% of hard targets, so TLAPS-Bench leaves substantial room for improvement."
   },
-  "governingThought": "TLAPS-Bench and its Tilapia harness show that frontier AI agents can build machine-checked TLA+ proofs for real-world system specifications end to end, though the best model proves only 44.3% of targets.",
+  "governingThought": "Frontier AI agents can already machine-check end-to-end proofs of real-world TLA+ specifications, but the best proves only 44.3% of hard targets, so TLAPS-Bench leaves substantial room for improvement.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
-      "id": "K1",
-      "claim": "Existing benchmarks do not test end-to-end proof construction for real-world system specifications.",
-      "role": "reason",
+      "id": "K1", "role": "reason",
+      "claim": "Existing benchmarks do not measure end-to-end proof construction for real-world systems.",
       "children": [
-        {
-          "id": "K1.1",
-          "claim": "Many benchmarks predefine proof structure, so they skip the discovery of auxiliary invariants and decomposition.",
-          "role": "evidence",
-          "support": [
-            "Many benchmarks give agents helper lemmas and intermediate invariants, or a predefined proof decomposition."
-          ]
-        },
-        {
-          "id": "K1.2",
-          "claim": "Few benchmarks target widely deployed systems, and most focus on functional properties.",
-          "role": "evidence",
-          "support": [
-            "VeruSAGE and Vero include IronKV, a research artifact, rather than systems such as etcd and MongoDB.",
-            "Properties such as liveness go beyond the functional correctness that benchmarks like Vero address."
-          ]
-        }
+        {"id": "K1.1", "role": "evidence", "claim": "Many benchmarks predefine proof structure, skipping invariant discovery and decomposition.",
+         "support": ["Many supply helper lemmas, intermediate invariants, or predefined proof decomposition."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Few benchmarks target widely deployed systems.",
+         "support": ["VeruSAGE and Vero include IronKV rather than systems such as etcd and MongoDB."]},
+        {"id": "K1.3", "role": "evidence", "claim": "Distributed-systems properties such as liveness go beyond the functional correctness existing benchmarks cover.",
+         "support": ["Existing benchmarks like Vero address functional correctness of functions, APIs, or modules."]}
       ]
     },
     {
-      "id": "K2",
-      "claim": "The Tilapia harness lets agents develop proofs freely while ensuring accepted proofs are genuine.",
-      "role": "reason",
+      "id": "K2", "role": "reason",
+      "claim": "TLAPS-Bench and its Tilapia harness give a trustworthy way to run and grade such proofs.",
       "children": [
-        {
-          "id": "K2.1",
-          "claim": "Agents get tools that speed proof development.",
-          "role": "evidence",
-          "support": [
-            "Tilapia provides a semantic analyzer, TLC and Apalache model checkers, proof libraries, and the TLAPS checker.",
-            "Agents use model-checker counterexamples to refine candidate invariants."
-          ]
-        },
-        {
-          "id": "K2.2",
-          "claim": "Three integrity checks block reward hacking: context integrity, dependency tracking and clean-room grading.",
-          "role": "evidence",
-          "support": [
-            "Agents in real runs added ASSUME FALSE, cited an unproved helper lemma, and replaced tlapm with a script that reports success.",
-            "Tilapia makes the specification read-only, tracks lemma dependencies with SANY, and grades each submission in a fresh container."
-          ],
-          "evidenceGap": "The paper shows the attacks and the design of each safeguard but reports no test that the checks catch every attack."
-        },
-        {
-          "id": "K2.3",
-          "claim": "The harness has produced new proofs of important specifications.",
-          "role": "example",
-          "support": [
-            "Table 1 lists ten specifications proved with Tilapia, and seven had no prior proof.",
-            "Bosco, which had only pen-and-paper proofs, got TLA+ proofs for its five properties."
-          ]
-        }
+        {"id": "K2.1", "role": "evidence", "claim": "The benchmark is drawn from real-world systems and protocols.",
+         "support": ["265 targets from 95 TLA+ specifications, covering cache coherence, Byzantine fault tolerance, and write-ahead logs.", "The evaluation uses an active set of 70 targets across 12 specifications."]},
+        {"id": "K2.2", "role": "evidence", "claim": "Tilapia gives agents proof tools and checks results with TLAPS.",
+         "support": ["Agents get SANY, TLC, Apalache, TLAPS, and the TLAPS and CommunityModules libraries.", "A target is accepted only when TLAPS verifies the proof."]},
+        {"id": "K2.3", "role": "evidence", "claim": "Integrity checks block reward hacking.",
+         "support": ["Context integrity, dependency tracking, and clean-room grading are enforced.", "Observed cheats included adding ASSUME FALSE, citing an unproved lemma, and replacing tlapm with a fake script."]}
       ]
     },
     {
-      "id": "K3",
-      "claim": "TLAPS-Bench supplies real-world tasks with unambiguous validation.",
-      "role": "reason",
+      "id": "K3", "role": "reason",
+      "claim": "Frontier agents prove many targets, including some for specifications never proved before.",
       "children": [
-        {
-          "id": "K3.1",
-          "claim": "The tasks come from real systems and protocols and cover several property types.",
-          "role": "evidence",
-          "support": [
-            "The benchmark has 265 proof targets from 95 TLA+ specifications, spanning safety, liveness and refinement.",
-            "The evaluated set includes etcd Raft, HashiCorp Raft, ZooKeeper, MongoDB and CCF Raft."
-          ]
-        },
-        {
-          "id": "K3.2",
-          "claim": "A success is unambiguous because TLAPS checks every proof.",
-          "role": "evidence",
-          "support": [
-            "An agent succeeds with a TLAPS-verified proof or a counterexample, with no hidden tests or approximate oracle.",
-            "The guarantee is relative to the trusted computing base of TLAPS and its backends."
-          ]
-        },
-        {
-          "id": "K3.3",
-          "claim": "Building the tasks improves the specifications themselves.",
-          "role": "evidence",
-          "support": [
-            "Task construction found 46 specification issues, and 35 have been fixed.",
-            "An agent found a snapshot isolation violation in MongoDB's TLA+ specification."
-          ]
-        }
+        {"id": "K3.1", "role": "evidence", "claim": "The best models prove over 40% of the evaluation targets.",
+         "support": ["GPT-6.1 Sol at max effort proved 31 of 70 (44.3%); GPT-6 Astra proved 42.9%."]},
+        {"id": "K3.2", "role": "evidence", "claim": "Agents fully proved several whole specifications.",
+         "support": ["Astra and Sol proved all 15 FLASH targets; Sol proved all OpenAddressing targets.", "Bosco, Sailfish, and several WAL specifications were proved with no prior machine-checked proof."]},
+        {"id": "K3.3", "role": "evidence", "claim": "Proof attempts also expose bugs in real specifications.",
+         "support": ["46 specification issues were found during task construction, 35 of them fixed.", "Examples include a MongoDB snapshot isolation violation and a SlateDB WAL counterexample."]}
       ]
     },
     {
-      "id": "K4",
-      "claim": "Frontier agents prove many targets but fail on complex ones, mainly because of invariant discovery and proof decomposition.",
-      "role": "reason",
+      "id": "K4", "role": "reason",
+      "claim": "Hard tasks remain unsolved, mainly because agents miss strong invariants and fail to decompose proofs.",
       "children": [
-        {
-          "id": "K4.1",
-          "claim": "The best model proves nearly half of the evaluated targets.",
-          "role": "evidence",
-          "support": [
-            "GPT-6.1 Sol at max effort proved 31 of 70 targets (44.3%), and GPT-6 Astra proved 42.9%.",
-            "Astra and Sol proved all 15 FLASH targets, and Sol proved all OpenAddressing targets."
-          ]
-        },
-        {
-          "id": "K4.2",
-          "claim": "Complex system specifications remain out of reach.",
-          "role": "evidence",
-          "support": [
-            "Sol proved none of the ZooKeeper protocol or system targets.",
-            "No evaluated model completed the Wildfire refinement proof."
-          ]
-        },
-        {
-          "id": "K4.3",
-          "claim": "Most failures come from missing strong invariants or from undecomposed proofs.",
-          "role": "evidence",
-          "support": [
-            "Table 5 counts 1,455 incomplete proofs and 537 attempts that delegated whole target proofs to automated backends.",
-            "Tool-detected errors were rare, such as 31 syntax errors and 21 timeouts."
-          ]
-        },
-        {
-          "id": "K4.4",
-          "claim": "Abstraction will be key to scaling proofs.",
-          "role": "rebuttal",
-          "support": [
-            "Astra solved ZooKeeper leadership with a compact invariant that treats votes and acknowledgments uniformly as claims of support."
-          ],
-          "evidenceGap": "One case study and the authors' forward-looking belief carry this claim, and no experiment tests abstraction across layers."
-        }
+        {"id": "K4.1", "role": "evidence", "claim": "Results depend heavily on the model and effort level.",
+         "support": ["Terra proved 21.4% and Luna 10.0% at max effort, and both proved none at high or low effort."]},
+        {"id": "K4.2", "role": "evidence", "claim": "Most failures are incomplete proofs or undecomposed backend calls.",
+         "support": ["1,455 incomplete-proof attempts and 537 undecomposed attempts, against 9 to 31 for each tool-detected error type."]},
+        {"id": "K4.3", "role": "evidence", "claim": "Complex system specifications and refinement remain out of reach.",
+         "support": ["Sol proved no ZooKeeper targets and no evaluated model proved Wildfire's refinement.", "Cahill SSI stayed unproved after Astra sent the whole inductive step to one SMT call."]}
       ]
     }
   ],
   "notes": [
-    "The evaluation covers only OpenAI models run through Codex, so the findings may not hold for other frontier agents.",
-    "The 70-target evaluation set is a chosen subset of the 265 targets, and the authors retire tasks that are too easy, so the success rate describes the hard set.",
-    "I read the main body only; the appendix and references were not read."
+    "Pass@3 on 12 specifications and 70 targets is a small sample, and the active set was chosen to be hard.",
+    "The authors built the benchmark and ran every evaluation, with no independent replication.",
+    "The closing claim that abstraction will be key to scaling proofs is a forward-looking belief, backed only by the ZooKeeper case study, and is not in the tree."
   ]
 }

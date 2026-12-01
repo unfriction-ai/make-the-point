@@ -1,33 +1,63 @@
 {
- "version": 1,
- "mode": "analyze",
- "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.00667, abstract, introduction, study design and start of RQ1"},
- "scqa": {
-  "situation": "CI builds in ML projects tend to run longer than in other projects.",
-  "complication": "Little is known about the longest builds, which consume most CI time.",
-  "question": "Can the longest builds in ML projects be characterized and predicted before they run?",
-  "answer": "Build history and CI workflow structure help identify the long-running builds in ML projects before they run."
- },
- "governingThought": "Build history and CI workflow structure help identify the long-running builds in ML projects before they run.",
- "horizontalLogic": "inductive",
- "keyLine": [
-  {"id": "K1", "claim": "A small share of builds, concentrated in framework and infrastructure projects, consumes most CI time.", "role": "reason", "children": [
-   {"id": "K1.1", "claim": "The top 18% longest builds account for most of the total build time and often fail.", "role": "evidence", "support": ["The top 18% longest builds account for 80.30% of total build time and fail in 39.09% of cases.", "The study covers 269,930 GitHub Actions builds from 107 open-source ML projects."]},
-   {"id": "K1.2", "claim": "Framework and infrastructure ML projects produce nearly all of the longest builds.", "role": "evidence", "support": ["Framework and infrastructure projects have the longest upper tail and produce 98% of the longest builds.", "Projects that use existing ML libraries have the lowest median build duration."]}
-  ]},
-  {"id": "K2", "claim": "The longest builds are most associated with a workflow's recent history, then with workflow structure, and little with configuration.", "role": "reason", "children": [
-   {"id": "K2.1", "claim": "Recent history of the same workflow shows the strongest association.", "role": "evidence", "support": ["The duration of the last build and the median duration of the project's last 20 builds show large effect sizes."]},
-   {"id": "K2.2", "claim": "Workflow structure shows a medium association.", "role": "evidence", "support": ["The number of jobs, control flow complexity, coupling complexity, and maximum steps per job show medium effect sizes."]},
-   {"id": "K2.3", "claim": "Configuration settings show a small or negligible association.", "role": "evidence", "support": ["Caching, matrix settings, and Docker builds show small or negligible effects."]}
-  ]},
-  {"id": "K3", "claim": "Features built from build history and workflow structure predict the longest builds before execution better than a traditional baseline.", "role": "reason", "children": [
-   {"id": "K3.1", "claim": "The 47 proposed features beat the baseline with all four classifiers.", "role": "evidence", "support": ["The 47 features describe the build, recent builds of the workflow, its structure, and the project's ML usage depth and domain.", "They outperform a traditional build-duration feature baseline with all four classifiers."]},
-   {"id": "K3.2", "claim": "The best model predicts the longest builds with high accuracy when evaluated in chronological order.", "role": "evidence", "support": ["XGBoost reaches an F1-score of 0.775 against 0.682 for the baseline, and an AUC-ROC of 0.955."]}
-  ]}
- ],
- "notes": [
-  "The excerpt read ended partway through the RQ1 approach, so the claims rest on the abstract and introduction, not on the result sections.",
-  "The associations in K2 are correlational, and the paper's own wording stops at association, not cause.",
-  "The 18% threshold of 39.20 minutes is derived from this dataset, so the findings may not carry over to other projects."
- ]
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv 2611.00667", "excerpt": "Full paper: Characterizing and Predicting the Longest CI Builds in Machine Learning Projects"},
+  "scqa": {
+    "situation": "CI builds in ML projects run longer than in other projects, and CI feedback time matters to developers and cost.",
+    "complication": "Little is known about the longest builds, which consume most CI time, or whether they can be anticipated.",
+    "question": "How can the longest CI builds in ML projects be characterized and predicted before they run?",
+    "answer": "A small share of builds consumes most CI time in ML projects, and build history plus workflow structure identify these longest builds before they run, so teams should monitor them and review job dependencies."
+  },
+  "governingThought": "A small share of builds consumes most CI time in ML projects, and build history plus workflow structure identify these longest builds before they run, so teams should monitor them and review job dependencies.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "A small share of builds consumes most CI time in ML projects.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Across all builds, the top 18% longest builds take 80.30% of total build time.",
+         "support": ["269,930 builds from 107 projects; the top 18% are builds of at least 39.20 minutes.", "These builds fail in 39.09% of cases.", "They come from 78 of the 107 projects."]},
+        {"id": "K1.2", "role": "evidence", "claim": "The concentration also holds inside individual projects.",
+         "support": ["In 54 of 107 projects, the top 18% longest builds take 71.8% or more of project build time.", "In 75% of projects they take at least 55.0%."]},
+        {"id": "K1.3", "role": "evidence", "claim": "Framework and infrastructure projects produce almost all of the longest builds.",
+         "support": ["47,808 of the 48,605 longest builds (98.4%) come from these projects.", "21.8% of their builds are in the top 18%, versus at most 10.5% in any other category.", "Their 95th percentile duration is 207.88 minutes, the highest of all categories."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Recent workflow history and workflow structure are associated with the longest builds more than workflow configuration is.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "Earlier build durations of the same workflow show large effect sizes.",
+         "support": ["The previous build on the same workflow and branch took 138.60 minutes for the longest builds versus 17.92 for the rest.", "The median of the project's last 20 builds is 73.92 versus 15.92 minutes."]},
+        {"id": "K2.2", "role": "evidence", "claim": "Job-graph structure measures show medium effect sizes.",
+         "support": ["Jobs per workflow average 9.49 versus 2.66.", "Coupling complexity averages 5.60 versus 0.79.", "Maximum steps per job is 10.05 versus 7.37."]},
+        {"id": "K2.3", "role": "evidence", "claim": "Caching, Docker builds, and matrix settings show small or negligible effects.",
+         "support": ["Maximum matrix size averages 20.43 versus 5.74 but the effect size is negligible.", "Uses cache is 37.83% versus 24.58% with a small effect size."]},
+        {"id": "K2.4", "role": "evidence", "claim": "Framework-specific workflows have the highest share of long builds, and platform-specific workflows produce the most long builds.",
+         "support": ["47.9% of framework-specific builds are in the top 18%.", "Platform-specific workflows have 71,485 builds and produce 48.1% of the long builds."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "The longest builds can be predicted before they run.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "With chronological evaluation, the 47 features beat the traditional baseline.",
+         "support": ["XGBoost F1 rises from 0.6822 to 0.7745 and AUC-ROC reaches 0.9554.", "Precision rises from 0.6144 to 0.7190 and recall from 0.7686 to 0.8396."]},
+        {"id": "K3.2", "role": "evidence", "claim": "The gain holds across all four classifiers, so the baseline's limit lies in its features.",
+         "support": ["Logistic Regression F1 rises from 0.5441 to 0.6862.", "Random Forest and LightGBM F1 rise from 0.6808 to 0.7689 and from 0.6805 to 0.7734."]},
+        {"id": "K3.3", "role": "evidence", "claim": "Under project-level thresholds the model still ranks long builds above short ones, with lower performance.",
+         "support": ["At the project-level top 18%, median F1 is 0.4439 and median AUC-ROC is 0.7752.", "Median AUC-ROC stays between 0.76 and 0.80 across thresholds."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Reducing dependencies between jobs may shorten builds more than changing workflow configuration.",
+      "evidenceGap": "The study shows only associations between job structure and long builds. The authors list testing whether reducing dependencies shortens builds as future work."
+    }
+  ],
+  "notes": [
+    "The proposed action (monitor long builds, review job dependencies) is the author's discussion, resting on associations rather than interventions.",
+    "The sample is dominated by framework and infrastructure projects (72.0%), so findings may not generalize to other project types, other CI platforms, or industrial projects.",
+    "Workflow features come from one version of each workflow file, and the top 18% threshold is global rather than per project."
+  ]
 }

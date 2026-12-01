@@ -1,92 +1,55 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Trustworthy Execution of Industrial Agents (arXiv 2611.02300): framework paper with prototype evidence for agents that modify engineering objects."},
-  "scqa": {
-    "situation": "Industrial agents now modify persistent engineering objects such as CAD, CAE, MBSE and PLM baselines instead of only generating text.",
-    "complication": "Authentication and successful tool calls cannot show that intended changes occurred, that evidence supports a conclusion, or that historical results still apply.",
-    "question": "How should a single enterprise make industrial-agent execution trustworthy?",
-    "answer": "Trustworthy industrial-agent execution needs a framework that keeps tool returns, evidence coverage and lifecycle state separate from actual effects, engineering judgment and current applicability, supported by bounded prototype evidence."
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.02300",
+    "excerpt": "Trustworthy Execution of Industrial Agents (Wang et al., 2026)"
   },
-  "governingThought": "Trustworthy industrial-agent execution needs a framework that keeps tool returns, evidence coverage and lifecycle state separate from actual effects, engineering judgment and current applicability, supported by bounded prototype evidence.",
+  "scqa": {
+    "situation": "Industrial agents now modify persistent engineering objects such as CAD models, CAE jobs and PLM baselines.",
+    "complication": "Authentication and successful tool calls cannot show that intended changes occurred, that evidence supports a conclusion, or that old results still apply.",
+    "question": "How should industrial-agent execution be made trustworthy within one enterprise governance domain?",
+    "answer": "Govern industrial-agent execution with eight non-substitutable control domains connected by typed, version-bound interfaces, and read the prototype evidence as bounded specification conformance."
+  },
+  "governingThought": "Govern industrial-agent execution with eight non-substitutable control domains connected by typed, version-bound interfaces, and read the prototype evidence as bounded specification conformance.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Existing safeguards leave an engineering execution semantics gap.",
+      "claim": "Tool success, authentication and passing checks do not establish a trustworthy engineering change.",
       "role": "reason",
       "children": [
-        {
-          "id": "K1.1",
-          "claim": "Industrial-agent outputs have persistent side effects and carry evidence obligations.",
-          "role": "reason",
-          "support": ["An object admitted to a formal baseline is consumed by manufacturing, procurement, testing and certification.", "Obtaining a result is distinct from supporting a target conclusion."]
-        },
-        {
-          "id": "K1.2",
-          "claim": "A stronger model, safer prompts or tool-call approval is insufficient by itself.",
-          "role": "reason",
-          "evidenceGap": "The paper asserts this in the introduction and gives no experiment comparing stronger models or prompts against its framework."
-        }
+        {"id": "K1.1", "claim": "A successful tool return can show only that a file was written, not that the required effect occurred.", "role": "reason", "support": ["In the cold-plate example, G18 can be saved successfully while the target channel width stays at 1.5 mm."]},
+        {"id": "K1.2", "claim": "Complete evidence coverage is not an engineering pass.", "role": "reason", "support": ["In the OpenFOAM E2 case, low-flow G17 gives 74.85 °C against a 40 °C limit, so judgment is FAIL while coverage is COMPLETE."]},
+        {"id": "K1.3", "claim": "A completed computation does not authorize use of its result.", "role": "reason", "support": ["In E6 the solver run takes about 91 s and the 60 s token has expired; B0/B1 use the result directly, while B1+/B2 isolate it and readmit it."]}
       ]
     },
     {
       "id": "K2",
-      "claim": "Eight control domains, four planes and three control chains assign responsibilities through typed, version-bound interfaces.",
+      "claim": "Eight control domains, four planes and three chains assign these responsibilities without letting one result substitute for another.",
       "role": "reason",
       "children": [
-        {
-          "id": "K2.1",
-          "claim": "The specification separates tool returns from actual effects, coverage from judgment, and lifecycle state from current applicability.",
-          "role": "reason",
-          "support": ["An OpenFOAM fixture gives COMPLETE coverage with FAIL judgment: low-flow G17 yields 74.85 °C against a 40 °C limit.", "An expired-job case requires readmission despite completed computation: the real run took about 91 seconds against a 60-second token."]
-        },
-        {
-          "id": "K2.2",
-          "claim": "The contribution is an arrangement of non-substitutable decisions, not a new primitive.",
-          "role": "reason",
-          "support": ["The authors state it is not a new lease, provenance format or three-valued logic."]
-        }
+        {"id": "K2.1", "claim": "The domains T1 to T8 are defined by control time, controlled object, observable fact and control output.", "role": "reason", "support": ["Table 1 lists a non-substitutable result for each domain, such as T4 success not closing T5 effect checking."]},
+        {"id": "K2.2", "claim": "Typed objects and version-bound interfaces connect the planes and chains.", "role": "reason", "support": ["Decisions keep confirmed violations V* and required unknowns U* separate, and commit requires B/C/A references to match."]},
+        {"id": "K2.3", "claim": "The contribution is the arrangement of existing primitives, not a new primitive.", "role": "reason", "support": ["The authors say it is not a new lease, provenance format or three-valued logic, and that no matched comparison with ToolGate, SPADA or ReliCAD was run."]}
       ]
     },
     {
       "id": "K3",
-      "claim": "Bounded prototypes show the specification is implementable and exposes where fact binding fails.",
+      "claim": "Prototype experiments support selected mechanisms only, as conformance to specification.",
       "role": "reason",
       "children": [
-        {
-          "id": "K3.1",
-          "claim": "The full configuration commits none of the 29 frozen hazardous cases.",
-          "role": "evidence",
-          "support": ["Hazardous commits across B0, B1, B1+ and B2 are 29, 26, 22 and 0.", "B2 yields 22 confirmed blocks, four unknown-isolation outcomes and three REBASE outcomes."],
-          "evidenceGap": "The authors say 0/29 measures closed-set conformance, not unseen-fault detection or a safety probability."
-        },
-        {
-          "id": "K3.2",
-          "claim": "Individual mechanisms are partly redundant.",
-          "role": "evidence",
-          "support": ["Removing a mechanism restores hazardous commits in 6/6, 4/4, 1/4, 3/4 and 2/4 of its family's cases.", "Recovery and evidence checks still block F28 and F29 when atomic-activation checks are removed."]
-        },
-        {
-          "id": "K3.3",
-          "claim": "Counterexamples and targeted repairs expose omitted checks and inconsistent mappings.",
-          "role": "evidence",
-          "support": ["Initial exact terminal agreement was 28/40; v3.1 reached 40/40 after joint regression of rules, Oracle and checks on the same cases."],
-          "evidenceGap": "The 40/40 result was tuned on the same cases, and Oracle derivation was by the same AI, so it is not independent evidence."
-        }
+        {"id": "K3.1", "claim": "The full rule set (B2) commits 0 of 29 frozen hazardous cases, against 29, 26 and 22 for the weaker configurations.", "role": "reason", "support": ["Figure 11 gives B0 29/29, B1 26/29, B1+ 22/29 and B2 0/29, and the authors state this is not a safety probability."]},
+        {"id": "K3.2", "claim": "Preserving unknowns costs availability, but never allowed a hazardous case in the stress runs.", "role": "reason", "support": ["At 20% loss on four mandatory observations, 55.5% of compliant candidates are falsely held, and hazardous ALLOW is 0/600 at every loss level."]},
+        {"id": "K3.3", "claim": "Actual-tool counterexamples expose omitted mandatory checks, discarded negative facts and inconsistent producer-consumer mappings.", "role": "reason", "support": ["The abstract reports these counterexamples, and the text mentions an adapter emitting MATCH despite a negative interface fact."], "evidenceGap": "The Section 11.3 results are cut off in the supplied text, so the counterexamples are not shown here."},
+        {"id": "K3.4", "claim": "The internal cases are not an independent holdout, so agreement figures do not show unseen-fault detection.", "role": "reason", "support": ["Terminal agreement rose from 28/40 to 40/40 through joint regression of rules and Oracle on the same cases, and the Oracle was derived by the same AI without personnel separation."]}
       ]
-    },
-    {
-      "id": "K4",
-      "claim": "Extending these results requires check-inventory completeness and cross-module fact preservation.",
-      "role": "reason",
-      "evidenceGap": "The abstract names these as prerequisites. The paper shows no test of extension beyond the closed case sets."
     }
   ],
   "notes": [
-    "The paper separates the complete framework, the implemented paths and the empirical evidence. Many responsibilities are left as future work.",
-    "OpenFOAM and reduced-order values are scenario fixtures, not validated product performance.",
-    "Multi-agent handoffs are an extension tested only through deterministic interface tests.",
-    "The scope is one enterprise governance domain, so inter-enterprise trust is not covered."
+    "The supplied text ends partway through Table 18 in Section 11.2, so Sections 11.3 onward and Section 12 are not covered.",
+    "The authors state that eight domains is a design decomposition, not a proof that all failures fall into eight classes.",
+    "The OpenFOAM numbers are calibrated fixtures for state separation, not validated cold-plate performance."
   ]
 }

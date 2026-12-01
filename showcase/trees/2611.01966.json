@@ -3,146 +3,156 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "Launder-Bench paper (arXiv 2611.01966): benchmark for provenance detection under repository-level agentic rewriting. Main body read; appendices not read."
+    "ref": "arXiv 2611.01966",
+    "excerpt": "Launder-Bench paper: abstract, intro, experiments, discussion and appendices on repository-level agentic code laundering."
   },
   "scqa": {
-    "situation": "Coding agents can rewrite repository-scale codebases while preserving tested behavior, which matters for plagiarism detection, license auditing, and software forensics.",
-    "complication": "Rewrites can obscure source-specific evidence without removing the derivation, and existing benchmarks test fragments or functional correctness rather than provenance.",
-    "question": "Can repository-level agentic rewrites still be traced to their source?",
-    "answer": "Repository-level agentic code laundering is hard to detect: existing static detectors can rank the true source as relatively similar but rarely produce source-specific evidence that beats independent same-domain code, so provenance evaluation needs calibration and abstention, which Launder-Bench provides."
+    "situation": "Coding agents can rewrite repository-scale codebases while preserving tested behavior, which matters for plagiarism detection, license auditing and software provenance.",
+    "complication": "Rewrites can obscure source-specific evidence while the derivation remains, and existing benchmarks test fragments or functional correctness, not provenance.",
+    "question": "Can repository-level agentic code laundering still be traced to its source?",
+    "answer": "Current static detectors can rank the true source but cannot turn that relative similarity into source-specific provenance evidence after agentic rewriting, so provenance work needs calibrated, abstention-aware, source-specific methods, which Launder-Bench is built to test."
   },
-  "governingThought": "Repository-level agentic code laundering is hard to detect: existing static detectors can rank the true source as relatively similar but rarely produce source-specific evidence that beats independent same-domain code, so provenance evaluation needs calibration and abstention, which Launder-Bench provides.",
+  "governingThought": "Current static detectors can rank the true source but cannot turn that relative similarity into source-specific provenance evidence after agentic rewriting, so provenance work needs calibrated, abstention-aware, source-specific methods, which Launder-Bench is built to test.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Launder-Bench makes provenance under agentic rewriting measurable through verified rewrites and controlled comparisons.",
+      "claim": "Existing evaluations cannot measure provenance under repository-scale agentic rewriting, so a new benchmark is needed.",
       "role": "reason",
       "children": [
         {
           "id": "K1.1",
-          "claim": "Rewrites enter the benchmark only if they preserve tested behavior.",
+          "claim": "Prior clone and transformation benchmarks test fragments or functional validity, not provenance.",
           "role": "evidence",
           "support": [
-            "A coding agent decomposes the source, hides it, rebuilds the repository from restructured specifications, and repairs it under execution feedback.",
-            "Only rewrites that pass the behavioral checks are retained."
+            "Clone benchmarks emphasize fragments and bounded edits.",
+            "Repository-transformation benchmarks evaluate functional correctness rather than provenance.",
+            "Table 5 marks no prior benchmark as combining repository scale, source-hidden rewrite, independent control and abstention."
           ]
         },
         {
           "id": "K1.2",
-          "claim": "Independent same-domain repositories set a source-specific reference band for similarity without derivation.",
+          "claim": "Ranking the nearest source does not establish derivation, so the benchmark adds independent same-domain controls and abstention.",
           "role": "evidence",
           "support": [
-            "The band is the maximum detector score between the source and its measured same-domain independent neighborhood.",
-            "Attribution is credited only when the source is ranked first and scores above this band."
+            "Independent same-domain repositories can share interfaces, vocabulary and implementation patterns.",
+            "Credit requires the true source to be top-ranked and above a source-specific band, defined as the maximum score against measured same-domain neighbors."
           ]
         },
         {
           "id": "K1.3",
-          "claim": "Pair and Attribution tasks give complementary views of the same provenance records.",
+          "claim": "Launder-Bench rewrites are behavior-verified, source-hidden and drawn from real repositories.",
           "role": "evidence",
           "support": [
-            "Pair has 1,128 instances, including rewrite-independent pairs as the hard negatives.",
-            "Attribution has 229 queries over fixed 20-candidate sets, with abstention allowed."
-          ]
+            "282 real repositories (199 Python, 83 Java) yield 1,128 Pair instances and 229 Attribution queries with 20 fixed candidates.",
+            "Rewrites are kept only if they pass execution-based conformance checks; 1,243 pass the behavioral oracle.",
+            "An unseen-input audit finds 60/63 exact matches on inputs the original handles."
+          ],
+          "evidenceGap": "Behavior is verified only on generator-visible cases, the unseen-input audit covers 12 instances with inputs authored by the project's own agent, and the independent references are screened rather than certified as independent."
         }
       ]
     },
     {
       "id": "K2",
-      "claim": "Existing static detectors do not turn relative similarity into source-specific provenance evidence.",
+      "claim": "Static detectors retain some relative similarity but almost never reach calibrated, source-specific evidence.",
       "role": "reason",
       "children": [
         {
           "id": "K2.1",
-          "claim": "Pairwise discrimination is weak across detector families.",
+          "claim": "Pairwise detection is weak across all detector families.",
           "role": "evidence",
           "support": [
-            "The best full-coverage method, UniXcoder, reaches AUROC 0.661 and best F1 0.394.",
-            "No lexical method exceeds AUROC 0.493."
+            "The strongest full-coverage detector, UniXcoder, reaches AUROC 0.661 and best F1 0.394.",
+            "Lexical methods do not exceed AUROC 0.493.",
+            "Calibrated TPR on all pairs ranges from 0.9% to 12.4%."
           ]
         },
         {
           "id": "K2.2",
-          "claim": "Ranking the true source first rarely becomes a calibrated provenance decision.",
+          "claim": "Ranking the true source first rarely becomes a calibrated attribution.",
           "role": "evidence",
           "support": [
-            "UniXcoder ranks the true source first for 22% of queries, but only 1% earn calibrated attribution credit.",
+            "UniXcoder ranks the true source first on 22% of queries but earns calibrated credit on 1%.",
             "GraphCodeBERT reaches 9% Rank@1 and 2% calibrated attribution.",
-            "Encoder pairwise calibrated TPR is 2.3–10.4%."
+            "TF-IDF ranks the source first on 5% of queries, none of which also clear the band."
           ]
         },
         {
           "id": "K2.3",
-          "claim": "Detectors can name a source when the true source has been removed.",
+          "claim": "Higher acceptance of true positives comes with more false evidence, and source removal exposes false attributions.",
           "role": "evidence",
           "support": [
-            "Across 20 evaluated queries with the source removed, CodeBERT makes five false attributions and UniXcoder makes two."
+            "On Java-to-Java, CodeBERT and GraphCodeBERT accept 37% and 50% of positives but also 13.2% and 24.3% of same-domain negatives.",
+            "With the true source removed, CodeBERT makes five false attributions and UniXcoder two across 20 queries."
           ],
-          "evidenceGap": "The diagnostic covers only 20 queries, and the case study describes 15 Java queries with one UniXcoder error instead of two, so the counts are small and not consistent."
+          "evidenceGap": "The source-removal diagnostic covers only 20 of the 229 attribution queries."
         },
         {
           "id": "K2.4",
-          "claim": "The pattern is not confined to one generator.",
+          "claim": "Native clone detectors give no full-benchmark evidence.",
           "role": "evidence",
           "support": [
-            "The default GPT-5.6-Sol backbone and two alternative backbones produce valid rewrites that frequently fall below the seven evaluated static channels."
+            "SourcererCC, MSCCD, StoneDetector, TACC and Oreo are reported only as provisional results on readable inputs, with AUROC 0.501 to 0.632.",
+            "StoneDetector, TACC and Oreo cover only Java-to-Java inputs, and no validated reference bands exist for them."
           ],
-          "evidenceGap": "The test uses 40 Python sources and only the seven static channels, and the authors say it does not isolate model capability as a cause."
+          "evidenceGap": "Coverage ranges from 60 to 368 Pair instances, so these rows cannot be ranked against the encoders."
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "The gap persists beyond translation, scale, and surface edits, so shared functionality is a more likely cause.",
+      "claim": "Scale, input scope, language translation and surface edits do not explain the gap, while rewriting itself erases detectable evidence.",
       "role": "reason",
       "children": [
         {
           "id": "K3.1",
-          "claim": "Same-language rewriting still defeats detectors, so translation is not the explanation.",
+          "claim": "Source size, untested files and translation do not account for the failure.",
           "role": "evidence",
           "support": [
-            "On Java-to-Java, 71% of Pair instances fall below every construction-channel band.",
-            "UniXcoder reaches AUROC 0.834 but only 9.0% calibrated TPR.",
-            "CodeBERT and GraphCodeBERT recover 37% and 50% of positives but also accept 13.2% and 24.3% of same-domain negatives."
+            "UniXcoder's median margin stays negative in every source-complexity tercile.",
+            "Restricting the source to oracle-anchored files shifts its score by a median of -0.033.",
+            "On same-language Java, 71% of Pair instances fall below every construction-channel band.",
+            "Same-language margins beat cross-language margins by only +0.024 for Python and +0.042 for Java."
           ]
         },
         {
           "id": "K3.2",
-          "claim": "Source size and untested files do not explain the gap.",
+          "claim": "Shared contract vocabulary explains part of the surviving lexical overlap without supporting a provenance decision.",
           "role": "evidence",
           "support": [
-            "UniXcoder's median margin stays negative across source-complexity terciles.",
-            "Restricting the source to oracle-anchored files shifts its score by a median of −0.033, with few additional band passes."
-          ]
+            "Contract tokens contribute a median 0.53 of token-frequency cosine.",
+            "Contract share is negatively associated with the UniXcoder margin (rho = -0.227)."
+          ],
+          "evidenceGap": "The diagnostic omits IDF weighting and does not decompose the primary TF-IDF score, and the authors state it does not establish a causal mechanism."
         },
         {
           "id": "K3.3",
-          "claim": "Simple surface edits either break behavior or barely change lexical evidence.",
+          "claim": "Evasion is not tied to one generator and does not rely on simple surface edits.",
           "role": "evidence",
           "support": [
-            "Across 20 artifacts, all tested identifier and string-literal edits break behavioral checks.",
-            "Comment laundering preserves behavior in 16 of 20 but moves TF–IDF and k-gram margins by at most 0.009."
+            "On 40 Python sources, GPT-5.6-Sol, DeepSeek-V4.1-Flash and GLM-5.3 give 38, 37 and 35 valid rewrites, and 35/38, 35/37 and 29/35 of those fall below the band on all seven static channels.",
+            "Identifier and string-literal edits all break behavioral checks, and comment laundering changes TF-IDF and k-gram margins by at most 0.009."
           ]
         },
         {
           "id": "K3.4",
-          "claim": "Shared contract vocabulary accounts for part of the surviving lexical overlap without supporting a provenance decision.",
+          "claim": "Rewriting discards implementation detail early, and mixing sources dilutes the remaining signal further.",
           "role": "evidence",
           "support": [
-            "Tokens from the behavioral contract carry a median 0.530 share of token-frequency cosine.",
-            "The share is negatively associated with the UniXcoder margin (ρ = −0.227)."
+            "Median detector margins are already negative after the first reconstruction, and the depth 2 to 3 drop is not significant (p of at least 0.075).",
+            "Median identifier Jaccard between source and artifact is 0.008.",
+            "Under TF-IDF, parents above their own band fall from 25/62 single-source rewrites to 7/62 in composites."
           ],
-          "evidenceGap": "A weak correlation on four axes is only consistent with the claim, and the diagnostic omits IDF weighting and does not decompose the primary TF–IDF score."
+          "evidenceGap": "The depth study rests on 25, 24 and 23 sources per depth, the authors say non-significance does not show a true plateau, and the multi-source probe is a first exploration of 31 pairs."
         }
       ]
     }
   ],
   "notes": [
-    "The conclusions cover the evaluated static detectors only. The authors state that failure of this suite does not show that no detector can recover provenance.",
-    "Calibrated attribution is source-conditional credit, not a measured deployment abstention rate, and the independent references are screened, not legally certified.",
-    "Native clone-detector results are provisional, with partial coverage and no validated bands, so they do not support a full-benchmark ranking against the encoders.",
-    "Only the first part of paper.txt, up to the references, was read. The appendices that hold metric definitions, validity audits, and per-axis tables were not checked."
+    "Findings concern the seven to eight static detectors tested here; the paper says they do not show that no detector can recover provenance.",
+    "The independent same-domain references are an empirical assumption, and the source-conditional calibrated metric is not a deployable abstention rate.",
+    "Low band-pass rates are failures under this specific band rule, not an absence of all provenance evidence.",
+    "The paper does not demonstrate any method that does recover source-specific evidence, so the call for source-specific invariants is a forward-looking claim.",
+    "The paper's ethics statement notes the rewriting pipeline could be misused to hide copying, and a watermark scan found no visible provenance signal in the outputs."
   ]
 }

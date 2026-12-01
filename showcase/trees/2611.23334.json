@@ -3,217 +3,62 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "arXiv 2611.23334, Integrating AI Coding Agents Into Scientific Research (Barnes): eleven properties, the PROOF Ladder, and the vaibify package."
+    "ref": "arXiv:2611.23334",
+    "excerpt": "Barnes, Integrating AI Coding Agents Into Scientific Research: properties, PROOF Ladder, vaibify tool."
   },
   "scqa": {
-    "situation": "AI coding agents can quickly write code that analyzes data and generates figures for scientific research.",
-    "complication": "Their mistakes can harm a researcher's computer, require extensive validation, and make results be received more skeptically.",
-    "question": "How can researchers use AI coding agents safely and communicate how far their results can be trusted?",
-    "answer": "Researchers should integrate AI coding agents into research by containing them, verifying and recording their work, and declaring the result's rung on the six-level PROOF Ladder, using tools like vaibify."
+    "situation": "AI coding agents can quickly write scientific code that analyzes data and generates figures.",
+    "complication": "Agents are stochastic, can harm a researcher's computer, shift the bottleneck from writing to verifying code, and make readers more skeptical of results.",
+    "question": "How can scientists use AI coding agents while keeping them safe and keeping the results trustworthy?",
+    "answer": "Scientists can use AI coding agents safely and credibly by developing in a contained, monitored environment and by classifying results on the six-level PROOF Ladder, an approach the vaibify tool implements up to Level 3."
   },
-  "governingThought": "Researchers should integrate AI coding agents into research by containing them, verifying and recording their work, and declaring the result's rung on the six-level PROOF Ladder, using tools like vaibify.",
+  "governingThought": "Scientists can use AI coding agents safely and credibly by developing in a contained, monitored environment and by classifying results on the six-level PROOF Ladder, an approach the vaibify tool implements up to Level 3.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Agents are valuable enough to adopt now, but they move the bottleneck from writing code to verifying it and add new risks.",
+      "claim": "AI agents change eleven aspects of scientific software development, so practice must adapt to contain, verify, and record them.",
       "role": "reason",
       "children": [
-        {
-          "id": "K1.1",
-          "claim": "Agents write functioning code quickly and can often understand a research problem.",
-          "role": "evidence",
-          "support": [
-            "Tools such as Claude Code and codex offer the possibility of quickly generating scientific results because of the speed at which they write functioning code."
-          ],
-          "evidenceGap": "The paper gives no measured speedup, and the appendix calls the claim that agents save researchers time a hypothesis to be tested."
-        },
-        {
-          "id": "K1.2",
-          "claim": "Agent mistakes can be wrong code or destructive actions, and can lower trust in results.",
-          "role": "evidence",
-          "support": [
-            "LLMs behave stochastically, so there is a non-zero probability that code is wrong or that critical files are erased without authorization.",
-            "Scientists may trust the AI too much or too little."
-          ],
-          "evidenceGap": "The paper calls such harmful events rare with modern agents and gives no incidence data."
-        },
-        {
-          "id": "K1.3",
-          "claim": "Verification is replacing code development as the bottleneck.",
-          "role": "evidence",
-          "support": [
-            "Thousands of lines of working code can be written in minutes, but validating them can take days or weeks."
-          ],
-          "evidenceGap": "The author says this only appears to be happening, and the conclusion calls the cost of verifying agent work an open question."
-        }
+        {"id": "K1.1", "claim": "Agents must be contained because their mistakes can cause permanent harm and introduce vulnerabilities.", "role": "reason", "support": ["Poorly constructed prompts or reckless agents can cause serious and permanent harm to a user's computing environment.", "Agents should access only the files needed, in an environment with no access to critical files or machines."], "evidenceGap": "The paper calls such events rare and cites one general study on vulnerabilities; it gives no incident data for scientific use."},
+        {"id": "K1.2", "claim": "Verification, not code writing, is becoming the bottleneck, so verification needs deterministic tests, falsification tests, and file monitoring.", "role": "reason", "support": ["Thousands of lines of code can be written in minutes, but validating them can take days or weeks.", "An agent can modify a Step 2 script without alerting the researcher, leaving the Step 8 result out of date.", "Tests of the tests (falsification or mutation tests) confirm that unit tests catch known failure modes."], "evidenceGap": "The bottleneck shift is stated as something that 'appears' to be happening; no measurement of verification time is given."},
+        {"id": "K1.3", "claim": "Code and workflows should be structured for agents through style standards, small scopes, decomposed steps, and enforced design rules.", "role": "reason", "support": ["Code with lower perplexity is easier for an LLM to parse and predict.", "Limited context windows are best used when concepts are confined to small blocks of code.", "Repositories should include tests that ensure code does not deviate from design invariants."], "evidenceGap": "These are recommendations drawn from cited work and the author's experience; the paper does not test them against alternatives."},
+        {"id": "K1.4", "claim": "Results must be reproducible and replayable, with agent use, models, and prompt transcripts recorded.", "role": "reason", "support": ["AI stochasticity is the fundamentally new issue, so quantitative output should minimize dependence on a specific LLM.", "Publishing the full prompt transcript lets future researchers find prompt misconceptions and learn effective prompt styles.", "A supervision log should record all file changes with timestamps, whoever made them."]},
+        {"id": "K1.5", "claim": "Debate between agents is worth its cost only for the hardest problems.", "role": "reason", "support": ["Some studies suggest a well-formed prompt to one agent is as effective as a poorly worded prompt to several.", "Inviting debate between agents costs more."]}
       ]
     },
     {
       "id": "K2",
-      "claim": "Scientific software development must change along eleven properties of AI-assisted work.",
+      "claim": "The six-level PROOF Ladder lets readers judge how well researchers controlled AI's role in a result.",
       "role": "reason",
       "children": [
-        {
-          "id": "K2.1",
-          "claim": "Agents should be contained so they reach only the files and packages the researcher approves.",
-          "role": "reason",
-          "support": [
-            "Poorly constructed prompts or reckless agents can cause serious and permanent harm to a user's computing environment.",
-            "A contained agent is less likely to search for spurious information and insert dubious code."
-          ]
-        },
-        {
-          "id": "K2.2",
-          "claim": "Verification must monitor file changes and rely on deterministic tests.",
-          "role": "reason",
-          "support": [
-            "An agent can modify a Step 2 script that feeds Step 8 without telling the researcher, leaving the Step 8 result out of date.",
-            "Unit tests appear critical so new changes do not break previously verified functionality."
-          ],
-          "evidenceGap": "The Step 2 and Step 8 case is a constructed illustration, not an observed incident."
-        },
-        {
-          "id": "K2.3",
-          "claim": "Unit tests should themselves be tested with deliberate breakages, called falsification tests.",
-          "role": "reason",
-          "support": [
-            "Unit tests confirm behavior but do not prove that incorrect code would fail.",
-            "vaibify's development used over 3,000 falsification tests that often revealed critical, hard-to-spot mistakes.",
-            "A recent analysis suggests LLMs generate mutants that mimic real bugs better than traditional techniques."
-          ]
-        },
-        {
-          "id": "K2.4",
-          "claim": "Strict style, small scopes and enforced design rules make agent code more predictable.",
-          "role": "reason",
-          "support": [
-            "Code that follows style invariants has lower perplexity, which makes translation by an LLM less error-prone.",
-            "Concepts confined to small blocks of code suit limited context windows.",
-            "Repositories should include tests that ensure code does not deviate from documented design invariants."
-          ],
-          "evidenceGap": "The author bases the vaibify naming and function-length rules on personal experience and reports no comparison of error rates."
-        },
-        {
-          "id": "K2.5",
-          "claim": "Multi-agent debate should be reserved for the hardest problems.",
-          "role": "reason",
-          "support": [
-            "Studies suggest a well-formed prompt to one agent is as effective as a poorly worded prompt to several.",
-            "Debate between agents costs more."
-          ]
-        },
-        {
-          "id": "K2.6",
-          "claim": "Projects should record how AI was used so results can be reproduced and replayed.",
-          "role": "reason",
-          "support": [
-            "Publish agent instruction files, prompt transcripts, the model used for each prompt, and a supervision log of all file changes with timestamps.",
-            "Transcripts let future researchers search for misconceptions in prompts and compare independent LLMs."
-          ],
-          "evidenceGap": "The claim that publishing transcripts will make researchers more likely to trust fully AI-written code is asserted without evidence."
-        }
+        {"id": "K2.1", "claim": "The ladder is modeled on proven provenance frameworks.", "role": "reason", "support": ["It draws most heavily on SLSA, which defines four levels of source-code confidence.", "It also draws on the ACM badging scheme and artwork certification."]},
+        {"id": "K2.2", "claim": "Each level adds a stricter control, from self-consistency to public attestation.", "role": "reason", "support": ["Level 1 is self-consistent: version-controlled, locally consistent, and validated by unit tests.", "Level 2 is published: public data plus a declaration of how AI was used.", "Level 3 is reproducible: instructions, hashes, and an attestation that the authors reproduced the result.", "Level 4 is traceable: public changelog, prompt transcripts, and supervision log back to raw data.", "Level 5 is regenerated: a different agent recreates the result within published tolerances.", "Level 6 is attested: independent, publicly verifiable attestations of regeneration."]},
+        {"id": "K2.3", "claim": "The ladder measures oversight of AI, not scientific correctness.", "role": "reason", "support": ["The scale is not intended to confirm that results are accurate representations of reality.", "Level 6 does not rule out corrupt observations, conceptual misunderstandings, or identical bugs introduced by agents."]},
+        {"id": "K2.4", "claim": "The level boundaries are a reasonable gradation of trust.", "role": "reason", "support": ["The author states the levels are somewhat arbitrary and may quickly become outdated."], "evidenceGap": "No validation shows that the levels track reader trust or error rates; the paper itself calls them somewhat arbitrary and its sections 'proposals at best or assertions at worst'."}
       ]
     },
     {
       "id": "K3",
-      "claim": "The PROOF Ladder gives a shared way to state how far an AI-assisted result can be trusted.",
+      "claim": "The open-source vaibify package implements these ideas and drives a project to PROOF Level 3.",
       "role": "reason",
       "children": [
-        {
-          "id": "K3.1",
-          "claim": "Six levels run from local self-consistency to independently attested regeneration.",
-          "role": "evidence",
-          "support": [
-            "The levels are Self-Consistent, Published, Reproducible, Traceable, Regenerated and Attested.",
-            "Level 6 requires independent, publicly verifiable attestations that researchers regenerated the results with multiple agents within the stated tolerances."
-          ]
-        },
-        {
-          "id": "K3.2",
-          "claim": "The ladder borrows from established provenance frameworks.",
-          "role": "evidence",
-          "support": [
-            "It draws most heavily on the four source-code levels of the SLSA supply-chain framework, and also on ACM badging and artwork certification."
-          ],
-          "evidenceGap": "The author calls the levels somewhat arbitrary, and the analogy to software supply chains is described as not a perfect match."
-        },
-        {
-          "id": "K3.3",
-          "claim": "Declaring the highest rung reached would show readers how robust an AI-assisted claim is.",
-          "role": "reason",
-          "support": [
-            "AI companies are announcing high-profile scientific results before peer review and without releasing the data products."
-          ],
-          "evidenceGap": "The paper offers no study or adoption showing readers would use or understand the declarations."
-        },
-        {
-          "id": "K3.4",
-          "claim": "Reaching a high level does not show that results are correct.",
-          "role": "rebuttal",
-          "support": [
-            "Level 6 only means people have publicly stated a result reached Level 5; corrupt observations, conceptual misunderstandings, or identical AI-introduced bugs can remain."
-          ]
-        }
+        {"id": "K3.1", "claim": "vaibify contains agents in Docker containers with restricted access.", "role": "evidence", "support": ["The container user is unprivileged (uid 1000) with no sudo.", "The default network posture allows public websites but no local network access.", "Zenodo and Overleaf credentials never enter the container; each container has a unique agent token."]},
+        {"id": "K3.2", "claim": "vaibify monitors files and requires human approval so silent changes are caught.", "role": "evidence", "support": ["It polls timestamps and SHA-256 hashes every 5 seconds by default.", "A researcher must confirm each step's results, and changes to a verified step flip downstream dependencies to failed."]},
+        {"id": "K3.3", "claim": "vaibify guides projects through Levels 1 to 3 with checkable requirements.", "role": "evidence", "support": ["Tables list Level 1, 2, and 3 requirements, including GitHub and Zenodo mirroring, an AI declaration, an archived environment, and a rebuild attestation.", "The AI moist-greenhouse example project was carried to Level 3 with archives on GitHub and Zenodo."]},
+        {"id": "K3.4", "claim": "vaibify was itself built by agents under strict automated testing, which shows the approach is workable.", "role": "evidence", "support": ["About 200,000 lines of code were written by agents without the author opening a source file.", "CI runs over 16,000 unit tests (about 95% coverage), 500 browser tests, about 350 invariant tests, and over 3,100 falsification tests."], "evidenceGap": "The author describes the package as one that 'mostly works' and says it needed thousands of prompts; no defect rate or independent audit is given."}
       ]
     },
     {
       "id": "K4",
-      "claim": "The vaibify package puts these ideas into practice up to PROOF Level 3.",
+      "claim": "Using agents with these controls will make verifying agent-written software cheaper than a human-only analysis.",
       "role": "reason",
-      "children": [
-        {
-          "id": "K4.1",
-          "claim": "vaibify sequesters agents in Docker containers with controlled access.",
-          "role": "evidence",
-          "support": [
-            "The container user is unprivileged with no sudo, and there are four network postures, with host-network access limited by default.",
-            "Zenodo and Overleaf credentials never enter the container, and each container has a unique agent token."
-          ]
-        },
-        {
-          "id": "K4.2",
-          "claim": "vaibify detects silent changes by polling file timestamps and SHA-256 hashes.",
-          "role": "evidence",
-          "support": [
-            "Polling runs every 5 seconds by default, and a modified verified step flips downstream dependencies to failed and notifies the researcher.",
-            "Dependencies are auto-detected across 11 coding languages, and researchers can add or reject them manually."
-          ]
-        },
-        {
-          "id": "K4.3",
-          "claim": "vaibify was itself built by AI agents under heavy automated testing and mostly works.",
-          "role": "evidence",
-          "support": [
-            "The package has about 200,000 lines of code, over 16,000 unit tests covering about 95% of the Python code, hundreds of browser and invariant tests, and over 3,100 falsification tests.",
-            "Sixteen automatic testing suites run through GitHub Actions on two Ubuntu and two macOS platforms.",
-            "The author notes it took thousands of prompts and many of the early prompts are lost."
-          ],
-          "evidenceGap": "The author is the only evaluator, and the paper reports no independent review or user study of the tool."
-        },
-        {
-          "id": "K4.4",
-          "claim": "A worked example reached PROOF Level 3.",
-          "role": "example",
-          "support": [
-            "A toy project estimating when AI data-center waste heat could cause a moist greenhouse was driven to Level 3 with archived environment and project deposits."
-          ],
-          "evidenceGap": "The example is a single toy case the author calls not publishable, so it shows the workflow runs but not that it generalizes."
-        },
-        {
-          "id": "K4.5",
-          "claim": "After about an hour of setup, researchers can generate and reproduce results faster than without agents.",
-          "role": "reason",
-          "evidenceGap": "The author labels this a hypothesis to be tested in coming years and reports no timing comparison."
-        }
-      ]
+      "evidenceGap": "The paper says whether verifying agent-managed results is harder than human-only analysis 'remains an open question' and that the animating assumption will be tested in coming years; it offers no time comparison."
     }
   ],
   "notes": [
-    "The author concedes that the sections are proposals at best or assertions at worst, and that the PROOF Ladder is qualitative and may soon be outdated.",
-    "The scope excludes whether results are scientifically accurate, so the argument covers provenance and reproducibility only.",
-    "The paper leaves open whether reaching Level 6 costs less than reaching Level 3 unaided.",
-    "vaibify supports only up to Level 3, so the higher rungs, including Level 6 attestation, are untested in practice."
+    "The paper's time-saving claim in the abstract is hedged ('could help'), so K4 records it as the author's hypothesis, not a result.",
+    "The moist-greenhouse example is offered only to show the workflow; the author says it is not publishable, so it supports K3.3 only as a demonstration.",
+    "Levels 4 to 6 are described but not implemented, so the ladder's upper rungs are untested in practice."
   ]
 }

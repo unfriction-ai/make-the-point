@@ -1,57 +1,139 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Chen et al., Accepted but Wrong: Silent Failures of LLM Code Repairs after API Migrations: abstract, introduction, discussion, threats, conclusion."},
-  "scqa": {
-    "situation": "After a runtime or API migration, an LLM repairs a business procedure and a release check decides whether to ship it.",
-    "complication": "Some wrong repairs run cleanly and return wrong results, and a check on typical inputs ships them.",
-    "question": "What makes a post-migration release gate adequate?",
-    "answer": "A release gate is adequate because of its inputs, not its assertion family: add inputs that exercise the documented change, such as release-note edge inputs from a blind writer, before shipping an LLM repair."
+  "source": {
+    "kind": "text",
+    "excerpt": "Chen et al., Accepted but Wrong: Silent Failures of LLM Code Repairs after API Migrations (arXiv 2611.08269v2), full paper text."
   },
-  "governingThought": "A release gate is adequate because of its inputs, not its assertion family: add inputs that exercise the documented change, such as release-note edge inputs from a blind writer, before shipping an LLM repair.",
+  "scqa": {
+    "situation": "After a runtime or API migration, an LLM repairs a business procedure and a pre-release check decides whether it ships.",
+    "complication": "Some repairs run cleanly yet return wrong results, and a gate built on typical inputs releases many of them.",
+    "question": "What makes a release gate adequate for catching accepted-but-wrong LLM repairs?",
+    "answer": "A release gate's inputs, not its assertion family, decide whether wrong LLM repairs ship: one release-note edge input, or a few from a blind capable writer, cuts wrong releases sharply, but a gate does not prove correctness."
+  },
+  "governingThought": "A release gate's inputs, not its assertion family, decide whether wrong LLM repairs ship: one release-note edge input, or a few from a blind capable writer, cuts wrong releases sharply, but a gate does not prove correctness.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
-      "id": "K1", "role": "reason",
-      "claim": "A gate on typical inputs lets many wrong repairs ship.",
-      "support": ["Over the complete repair space of 52 affected test tasks, the all-assertions gate on typical inputs released 0.410 of wrong repairs.", "GPT-5.6-luna still shipped 22 wrong repairs on typical inputs versus 0 with both input sources."]
-    },
-    {
-      "id": "K2", "role": "reason",
-      "claim": "One release-note edge input removes most of that leakage, and the effect replicates.",
+      "id": "K1",
+      "claim": "Typical-input gates release many wrong repairs, and one release-note edge input cuts this sharply.",
+      "role": "reason",
       "children": [
-        {"id": "K2.1", "role": "evidence", "claim": "Over the complete repair space, one edge input cut released wrong repairs sharply.", "support": ["Released wrong repairs fell from 0.410 to 0.065, with false rejection at 0.010."]},
-        {"id": "K2.2", "role": "evidence", "claim": "The effect held on changes built after it was first observed.", "support": ["On 15 unseen clusters the rate fell from 0.471 to 0.061 (Holm p 0.002)."]},
-        {"id": "K2.3", "role": "evidence", "claim": "The effect held across three open-weight model families without lowering correct completion.", "support": ["The edge input cut wrong releases per attempt in all three families; correct completion fell by at most 1 of 456 attempts, within the preregistered tolerance."]},
-        {"id": "K2.4", "role": "evidence", "claim": "The effect survived a larger menu and hard distractors.", "support": ["With 1491 fragments the edge input reached 0.045; with 233 hard distractors added it reached 0.058.", "Even so, 0.168 of hard wrong programs still passed (task means)."], "evidenceGap": "Repairs remain choices among author-written fragments, and 25 tasks still have fewer than 15 options, so the menu may not reflect free-form repair."}
+        {
+          "id": "K1.1",
+          "claim": "Over the complete repair space, the edge input lowered the share of wrong repairs released from 0.410 to 0.065 with false rejection unchanged at 0.010.",
+          "role": "evidence",
+          "support": [
+            "Cluster-level difference is -0.342 with 36 discordant clusters.",
+            "Effect holds for silent and explicit classes and in every leave-one-lineage-out subset."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The effect replicated on 15 unseen clusters built after it was first observed.",
+          "role": "evidence",
+          "support": [
+            "Rate fell 0.471 to 0.061 (difference -0.410, strict Holm p 0.002).",
+            "M4c is a deterministic function of the build and was known at F0."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The edge input cut wrong releases per attempt in all three open-weight families without lowering correct completion.",
+          "role": "evidence",
+          "support": [
+            "Qwen3-8B 0.233 to 0.057, gpt-oss-20b 0.181 to 0.020, qwen3.6-35b-a3b 0.120 to 0.018.",
+            "The edge-input effect also replicated on the large and hard-distractor menus."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "For model-written whole programs, the edge input cut false acceptance for two local models.",
+          "role": "evidence",
+          "support": [
+            "gpt-oss-20b 0.517 to 0.114 (Holm p 0.001); qwen3.6 0.653 to 0.113.",
+            "The predicted FA(E) of at most 0.10 was missed in both."
+          ]
+        }
       ]
     },
     {
-      "id": "K3", "role": "reason",
-      "claim": "A blind, low-cost model can supply nearly as valuable inputs as the author.",
-      "support": ["Three inputs from blind GPT-5.6-luna reached 0.070 over the complete repair space, and 0.058 on the hard menu.", "Two weaker local-model writers did not pass the preregistered test."],
-      "evidenceGap": "The 0.070 result is descriptive, not a preregistered hypothesis, and rests on one writer; the edge-input effect also shrinks sharply for GPT-5.6-luna's own free-form wrong programs (0.713 to 0.481)."
-    },
-    {
-      "id": "K4", "role": "reason",
-      "claim": "Letting the writer or the repairer decide which tests bind helps less than independent edge inputs.",
+      "id": "K2",
+      "claim": "A blind writer from a capable model can supply similar inputs cheaply, but the writer must be strong and must not decide what still binds.",
+      "role": "reason",
       "children": [
-        {"id": "K4.1", "role": "evidence", "claim": "Having the writer label which legacy outputs still bind filters out the useful inputs.", "support": ["The preregistered guarded gate reached only 0.157, so its test was not positive.", "Writers mislabel change-revealing inputs as non-binding."]},
-        {"id": "K4.2", "role": "evidence", "claim": "The repairing model's own self-tests helped less than the edge input.", "support": ["Self-tests lowered wrong releases in every family, but no self-test contrast survived Holm correction."]},
-        {"id": "K4.3", "role": "evidence", "claim": "Test-writer capability matters more than independence.", "support": ["On the 21 tasks where every writer has tests, the strongest writer gated best, and same-model cells were not worse than cross-model cells (0.161 versus 0.187)."], "evidenceGap": "This is a post-hoc matrix with four families and one prompt; the authors call it a hypothesis for a preregistered test."}
+        {
+          "id": "K2.1",
+          "claim": "Three inputs from a blind GPT-5.6-luna writer reached 0.070 at one call per task.",
+          "role": "evidence",
+          "support": [
+            "Close to the author edge input at 0.065, with no rise in false rejection on the first menu.",
+            "Passed preregistered tests on the large menu (0.053) and hard menu (0.058)."
+          ],
+          "evidenceGap": "Only one writer model passed; two local-model writers failed, and 3 kept inputs equal a hidden input (0.090 without them)."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Letting the writer flag which legacy outputs still bind backfired.",
+          "role": "evidence",
+          "support": [
+            "The guarded gate reached 0.157, above the 0.10 ceiling, so M4a is not positive.",
+            "The writer marked 35 of 176 inputs non-binding, disproportionately the change-revealing ones."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Writer capability matters more than independence, and models' own self-tests help less.",
+          "role": "evidence",
+          "support": [
+            "No self-test contrast survived Holm correction; smallest strict Holm p was 0.132.",
+            "On the 21 common tasks, same-model cells (0.161) were not worse than cross-model cells (0.187)."
+          ],
+          "evidenceGap": "The writer-by-repairer matrix is post hoc, with four families, one prompt and few wrong repairs per cell."
+        }
       ]
     },
     {
-      "id": "K5", "role": "reason",
-      "claim": "Stronger repairers need the gate less, but not never.",
-      "support": ["GPT-5.6-luna produced few wrong releases in any arm, so the absolute benefit of the edge input shrank with capability.", "In the free-form addendum, the edge input caught only part of GPT-5.6-luna's rarer wrong programs (0.713 to 0.481, descriptive)."]
+      "id": "K3",
+      "claim": "Stronger repairers need the gate less but not never, and a passing gate is not proof of correctness.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "GPT-5.6-luna still shipped wrong repairs on typical inputs, and its free-form wrong programs were hard for the edge input to catch.",
+          "role": "evidence",
+          "support": [
+            "22 wrong repairs in arm T versus 7 with the edge input and 0 with edge input plus self-tests.",
+            "Free-form FA only fell 0.713 to 0.481, and the edge input rejected 4 of 15 that passed its own tests."
+          ],
+          "evidenceGap": "Only 23 hidden-wrong candidates in 9 clusters; the result is descriptive and below the 20-cluster rule."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Hard legacy-matching wrong programs still pass the edge input.",
+          "role": "evidence",
+          "support": [
+            "0.168 of hard wrong programs passed (task mean); 0.104 pooled, 31 programs in 7 tasks.",
+            "Models rarely chose them: 3 releases with the edge input across all families.",
+            "Only 10 of 297 hard wrong programs pass both the edge input and the writer's inputs."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The share of wrong programs a gate releases depends on how the repair menu is built.",
+          "role": "evidence",
+          "support": [
+            "The typical-input gate released 0.406 on the earlier menu and 0.271 on the large menu (LM3 not positive).",
+            "Menu-independent counts of indistinguishable wrong programs grew from 113 to 445 with typical inputs."
+          ]
+        }
+      ]
     }
   ],
   "notes": [
-    "The contracts that define wrong are only partly validated: a blind AI audit flagged 34 of 73, three post-hoc human reviewers upheld none of its 11 strictness flags in 40 sampled contracts, and the class-label (R2) disputes remain open.",
-    "The first author, who co-wrote the tasks and contracts and knew the results, was one of the three human reviewers, and the review was not preregistered.",
-    "The authors state that their predeclared strong-evidence criterion is not met.",
-    "Main stages test choices among documented fragments, not free-form code; the free-form addendum covers only gpt-oss-20b and qwen3.6 confirmatorily, and its predicted false-acceptance level of 0.10 was missed.",
-    "The practitioner recommendation (ask an isolated model for a few edge inputs, compute expected outputs on the old runtime, gate on them) is the authors' inference from these results."
+    "The AI contract audit flagged 34 of 73 contracts; three post-hoc blind human reviewers upheld none of its 11 sampled strictness flags, and dropping disputed checks changed 0 verdicts, but class-label (R2) disputes remain open and the predeclared strong-evidence criterion is not met.",
+    "Repairs are mostly choices among author-written fragments, hidden inputs and contracts are author-written, and GPT-5.6-luna serves as writer, auditor and repairer.",
+    "The human review was post hoc, covered one criterion, and included the first author who knew the results.",
+    "Scope is three lineages (CPython, Node.js, SQLite); no web APIs or flagship-tier models were tested as writers or repairers."
   ]
 }

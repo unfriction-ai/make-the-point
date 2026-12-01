@@ -1,68 +1,148 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "DistDebug-Bench paper: benchmark of 120 real distributed-system bugs and evaluation of LLM agents."},
-  "scqa": {
-    "situation": "LLM agents do well on small, self-contained coding benchmarks, but production distributed systems are under-examined and diagnosis is not measured separately from patch generation.",
-    "complication": "Distributed-system failures have huge search spaces, distant root causes and noisy evidence.",
-    "question": "Can current LLM agents diagnose real distributed-system bugs at the code level, and what must change?",
-    "answer": "Current agents reach the relevant code but cannot reliably pinpoint the causal blocks, so harnesses need adaptive context construction, hypothesis-aware context management and correctness checks rather than broader search or bigger models."
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.03523",
+    "excerpt": "NeurIPS 2026 Evaluations and Datasets paper introducing DistDebug-Bench, 120 distributed-system bugs, with agent evaluation, failure-mode analysis and appendices."
   },
-  "governingThought": "Current agents reach the relevant code but cannot reliably pinpoint the causal blocks, so harnesses need adaptive context construction, hypothesis-aware context management and correctness checks rather than broader search or bigger models.",
+  "scqa": {
+    "situation": "LLM agents do well on code synthesis and issue-resolution benchmarks, which mostly use small, self-contained or test-backed settings.",
+    "complication": "Production distributed systems need diagnosis from weak, noisy evidence across large codebases, and no existing benchmark scores root-cause localization there.",
+    "question": "Can current LLM agents diagnose real distributed-system bugs at the code level, and what stops them?",
+    "answer": "Current LLM agents reach the right files in distributed systems but fail to pinpoint causal code, so future harnesses need adaptive context construction, hypothesis-aware context management and explicit correctness checks."
+  },
+  "governingThought": "Current LLM agents reach the right files in distributed systems but fail to pinpoint causal code, so future harnesses need adaptive context construction, hypothesis-aware context management and explicit correctness checks.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Agents navigate to relevant files but localize the causal blocks much less well.",
+      "claim": "Agents reach relevant code but not the precise causal blocks, especially when the report names no code.",
       "role": "reason",
       "children": [
-        {"id": "K1.1", "claim": "File coverage far exceeds block coverage and precision.", "role": "evidence", "support": ["GPT-6 Astra with Mini-SWE reaches 86.1% file coverage but 72.6% block coverage.", "Mini-SWE GPT-5.5 has 37.3% block precision and names 3.6 blocks per diagnosis."]},
-        {"id": "K1.2", "claim": "Performance falls sharply when the report does not name the causal code.", "role": "evidence", "support": ["GPT-6 Astra scores 65.6% block coverage on no-stack opaque bugs versus 94.8% on no-stack method-named bugs.", "Opaque reports make up 50 of 120 bugs, 42 of them without a stack trace."]}
+        {
+          "id": "K1.1",
+          "claim": "File-level coverage is far higher than block-level coverage, even for the best configuration.",
+          "role": "evidence",
+          "support": [
+            "GPT-6 Astra on Mini-SWE-Agent reaches 86.1% file coverage but 72.6% block coverage and 58.2% line coverage.",
+            "Mini-SWE GPT-5.4 shows a file-to-block gap of 14.5 points, which stays between 13.1 and 15.3 points when any single system is left out."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Coverage collapses when the report gives no direct code anchor.",
+          "role": "evidence",
+          "support": [
+            "The best configuration reaches 94.8% block coverage on no-stack method-named bugs but only 65.6% on the 42 no-stack opaque bugs.",
+            "12 of 17 configurations stay below 40% on the seven cross-component opaque bugs.",
+            "Opaque reports are 50 of the 120 bugs."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Changing the model or the harness shifts the coverage and precision balance but not the core difficulty.",
+          "role": "evidence",
+          "support": [
+            "Mini-SWE GPT-5.5 gains 10.5 points of block coverage over GPT-5.2-Codex, but block precision falls from 45.5% to 37.3% and blocks per diagnosis rise from 2.3 to 3.6.",
+            "For GPT-5.2-Codex, Mini-SWE gets 59.5% coverage and 45.5% precision, Codex CLI gets 49.9% and 52.7%, and OpenCode gets 51.4% and 49.3%.",
+            "Token use does not track coverage: Kimi K2.6 uses 2.8M tokens per run for 62.0% coverage, against 130K for GPT-6 Astra at 72.6%."
+          ]
+        }
       ]
     },
     {
       "id": "K2",
-      "claim": "Diagnoses are unstable from run to run, most of all on weak-evidence bugs.",
+      "claim": "Diagnoses are unstable from run to run because small tool-call differences send agents into different code regions.",
       "role": "reason",
       "children": [
-        {"id": "K2.1", "claim": "Even the leading model gives flaky diagnoses on a meaningful share of bugs.", "role": "evidence", "support": ["14 of GPT-6 Astra's 120 bugs are flaky, and other models have 19 to 36."]},
-        {"id": "K2.2", "claim": "Flakiness is concentrated where reports give little direct code evidence.", "role": "evidence", "support": ["Mini-SWE GPT-5.5 has 12/42 flaky no-stack opaque bugs (29%) versus 2/16 (12%) for no-stack method-named bugs."]}
+        {
+          "id": "K2.1",
+          "claim": "Repeated attempts on the same bug often disagree, most on weak-evidence bugs.",
+          "role": "evidence",
+          "support": [
+            "Flaky bugs range from 14 of 120 for GPT-6 Astra to 36 for DeepSeek V4 Flash and HY3.",
+            "For Mini-SWE GPT-5.5, 12 of 42 no-stack opaque bugs (29%) are flaky, against 2 of 16 no-stack method-named bugs (12%).",
+            "Taking the best of three attempts instead of the mean adds 3.8 to 7.1 points of block coverage."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Early differences in search terms and the first file opened cause the diverging diagnoses.",
+          "role": "evidence",
+          "support": [
+            "The first source file read differs across the three attempts for 27 to 32 of 120 bugs per model.",
+            "In ZooKeeper-3769, successful runs grep the logs for Exception and find the BufferUnderflowException, while failed runs grep for election terms and miss it."
+          ],
+          "evidenceGap": "The causal link rests on two hand-picked trace examples. The first-file count measures divergence, not whether divergence changes the diagnosis."
+        }
       ]
     },
     {
       "id": "K3",
-      "claim": "Failures stem from tunnel vision: early lock-in and unreliable self-correction.",
+      "claim": "Agents seldom revise an early hypothesis and have no reliable signal to check a diagnosis before finalizing.",
       "role": "reason",
       "children": [
-        {"id": "K3.1", "claim": "Agents rarely revise initial hypotheses or look beyond the initial evidence.", "role": "evidence", "support": ["Only 26 of 124 parseable runs (21.0%) showed late recovery, and 9 of 80 successful runs (11.25%).", "In ZooKeeper-2845 agents narrow early to the quorum subdirectory and settle on a wrong but coherent diagnosis."]},
-        {"id": "K3.2", "claim": "Small tool-call differences send runs into different evidence scopes.", "role": "evidence", "support": ["In ZooKeeper-3769, successful runs searched the log for Exception and found the BufferUnderflowException, while failed runs read line numbers or searched election logs."], "evidenceGap": "The mechanism is shown through two case studies, not measured across the benchmark."},
-        {"id": "K3.3", "claim": "Agents lack cheap, reliable signals to check a diagnosis before finalizing.", "role": "evidence", "evidenceGap": "The paper asserts this from trace inspection and gives no count or measurement."}
+        {
+          "id": "K3.1",
+          "claim": "Agents lock in on the first plausible code region and rarely recover.",
+          "role": "evidence",
+          "support": [
+            "Only 26 of 124 parseable runs (21.0%) are late recoveries, and only 9 of 80 successful runs (11.25%).",
+            "In ZooKeeper-2845 the report stresses quorum behavior, so agents stay in the quorum code and miss ZooKeeperServer.shutdown."
+          ],
+          "evidenceGap": "Late recovery is a proxy based on the first two inspected files. The paper says it does not show that agents fail to backtrack, and it reports no baseline for how often recovery should occur."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Diagnosis lacks a cheap pass/fail check, and agents do not cross-check the signals they already have.",
+          "role": "evidence",
+          "evidenceGap": "The paper asserts this from qualitative trace inspection and reports no measurement of agents testing or verifying hypotheses."
+        }
       ]
     },
     {
       "id": "K4",
-      "claim": "Broader search or model scaling does not fix this.",
+      "claim": "The low scores reflect real diagnosis failures, not label noise or answer leakage.",
       "role": "reason",
       "children": [
-        {"id": "K4.1", "claim": "Newer models trade precision for coverage.", "role": "evidence", "support": ["GPT-5.5 raises block coverage from 59.5% to 70.0% over GPT-5.2-Codex but block precision falls from 45.5% to 37.3%."]},
-        {"id": "K4.2", "claim": "More tokens do not buy better diagnosis.", "role": "evidence", "support": ["DeepSeek V4 Flash roughly matches GPT-5.2-Codex coverage with 3.5x the tokens.", "Kimi K2.6 uses 2.8M tokens per run and has 33 flaky bugs."]},
-        {"id": "K4.3", "claim": "Changing the harness shifts the coverage-precision balance but not the core difficulty.", "role": "evidence", "support": ["For GPT-5.2-Codex, Mini-SWE has 59.5% block coverage and 45.5% precision; Codex CLI has 49.9% and 52.7%."]}
-      ]
-    },
-    {
-      "id": "K5",
-      "claim": "Harness designs should add adaptive context, hypothesis-aware management and correctness checks.",
-      "role": "reason",
-      "children": [
-        {"id": "K5.1", "claim": "Tooling layers should infer intent and augment context automatically, for example with static analysis.", "role": "evidence", "evidenceGap": "This is a design proposal; the paper does not test it."},
-        {"id": "K5.2", "claim": "Each hypothesis path should accumulate its own evidence, with context switching or pruning.", "role": "evidence", "evidenceGap": "This is a design proposal; the paper does not test it."},
-        {"id": "K5.3", "claim": "Harnesses should inject correctness signals or use an evaluator sub-agent.", "role": "evidence", "evidenceGap": "This is a design proposal; the paper does not test it."}
+        {
+          "id": "K4.1",
+          "claim": "Most missed blocks are genuine misses.",
+          "role": "evidence",
+          "support": [
+            "In a blind audit of 20 zero-coverage GPT-5.4 diagnoses, 16 were incorrect or incomplete and 4 blamed a different plausible intervention point.",
+            "In a stratified sample of 92 attempts, two AI reviewers agreed that 4.5% of missed blocks were correctly localized, which would add 2.3 points of coverage.",
+            "Annotators agree strongly before adjudication, with block-level coverage agreement of 0.861 on the 51 retained cases."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Leakage controls and closed-book probes show agents are not retrieving the answer.",
+          "role": "evidence",
+          "support": [
+            "Removing future commits cut flagged GPT-5.4 attempts from 102 of 360 to 4 of 360.",
+            "Closed-book function coverage is 17.1% with the issue ID and 21.1% without it, against 46.7% with repository access.",
+            "Block coverage shows no clear link to issue age, with GPT-5.4 at Pearson r of -0.027."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Better diagnoses lead repair agents to the causal code.",
+          "role": "evidence",
+          "support": [
+            "In the six-bug pilot, repair attempts edited the gold block in 50.0% of runs with a high-coverage diagnosis, 11.1% with none and 0% with a low-coverage one."
+          ],
+          "evidenceGap": "The pilot has six bugs and three attempts per condition, with one author judging the patches. The paper calls it a small pilot."
+        }
       ]
     }
   ],
+  "prose": "Current LLM agents reach the right files in distributed systems but fail to pinpoint causal code, so future harnesses need adaptive context construction, hypothesis-aware context management and explicit correctness checks. Agents reach relevant code but not the precise causal blocks, especially when the report names no code. Their diagnoses are unstable from run to run because small tool-call differences send them into different code regions. They seldom revise an early hypothesis and have no reliable signal to check a diagnosis before finalizing. The audits, leakage controls and closed-book probes indicate that these low scores reflect real diagnosis failures.",
   "notes": [
-    "The paper gives no ablation showing that the proposed harness designs improve diagnosis.",
-    "The tunnel-vision account rests on trace inspection and a late-recovery proxy, not a controlled test.",
-    "Block coverage is the main metric and covers annotated causal code, not every valid intervention point."
+    "The design recommendations in the governing thought are proposals. The paper does not build or test any harness that implements them.",
+    "The claim that harnesses need these changes follows from K2 and K3, which rest on qualitative trace analysis more than on controlled experiments.",
+    "The two AI reviewers in the false-negative audit agree only modestly (Cohen's kappa 0.36), and the paper reports the stricter both-agree rate.",
+    "Pretraining exposure to the public issues cannot be ruled out. The paper says the leakage checks detect only explicit identifier matches."
   ]
 }

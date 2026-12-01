@@ -1,137 +1,39 @@
 {
-  "version": 1,
-  "mode": "analyze",
-  "source": {
-    "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "Readie: Low-Latency Code Sandboxes for AI Agents (arXiv 2611.22171), full paper text."
-  },
-  "scqa": {
-    "situation": "AI agents offload code execution to sandboxes, and sandbox latency directly affects task completion time.",
-    "complication": "Custom images, hand-built snapshots and shared fat images all start slowly, because no single snapshot is both compact and broad enough to cover diverse agent-generated code.",
-    "question": "How can a code sandbox start quickly on code it has never seen?",
-    "answer": "Code sandboxes for agents should start from a small set of learned startup snapshots, as Readie does, rather than from custom images, per-request snapshots or a fat image."
-  },
-  "governingThought": "Code sandboxes for agents should start from a small set of learned startup snapshots, as Readie does, rather than from custom images, per-request snapshots or a fat image.",
-  "horizontalLogic": "inductive",
-  "keyLine": [
-    {
-      "id": "K1",
-      "claim": "Existing sandbox approaches start slowly because the packages the code needs are not ready when the sandbox starts.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K1.1",
-          "claim": "Packages are not known in advance, so snapshots from earlier runs often cannot be reused.",
-          "role": "evidence",
-          "support": [
-            "In 30.8% of 6,833 agent sessions, agents import new packages after their first turn.",
-            "They keep requesting new packages until turn 3.7 on average."
-          ]
-        },
-        {
-          "id": "K1.2",
-          "claim": "Custom container images are slow when their layers must be downloaded.",
-          "role": "evidence",
-          "support": [
-            "With no layer cached, a pandas, PyTorch and NLTK image took 17.4 s to be ready over a 1 Gbit/s link.",
-            "Downloading and extracting the custom layer took 15.0 s of that."
-          ]
-        },
-        {
-          "id": "K1.3",
-          "claim": "A shared fat image is slow because every package is still imported from disk.",
-          "role": "evidence",
-          "support": [
-            "On the Kaggle Python image, importing pandas, PyTorch or NLTK from disk took 2.74–7.28 s, and with compiled bytecode 1.00–2.80 s.",
-            "Restoring a memory snapshot made the sandbox ready in 0.29–0.42 s."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "K2",
-      "claim": "A small set of compact snapshots can cover most requests, even though no single snapshot can.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K2.1",
-          "claim": "Snapshots and requests map one-to-many, so a few snapshots serve many requests.",
-          "role": "evidence",
-          "support": [
-            "Of 9,325 clustered requests, c1 serves 83%, and c2 and c3 serve 9% and 7%.",
-            "Only 1,731 of c1's 7,775 requests match it exactly.",
-            "Exact-match snapshots would need 1,306 snapshots and 351 GB to serve 90% of these requests."
-          ]
-        },
-        {
-          "id": "K2.2",
-          "claim": "A cost model of restore time plus residual import time lets snapshot choice be optimized under a storage budget.",
-          "role": "evidence",
-          "support": [
-            "Across 50 snapshots, restore time fit a line with slope 0.0031 s/MB and intercept 0.32 s."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "K3",
-      "claim": "Readie's learned snapshots start sandboxes faster than the alternatives at the same storage budget.",
-      "role": "reason",
-      "children": [
-        {
-          "id": "K3.1",
-          "claim": "On the test set at a 15 GB budget, Readie has the lowest total initialization and end-to-end time.",
-          "role": "evidence",
-          "support": [
-            "Total initialization was 0.33 h for Readie, against 7.31 h with no snapshots, 2.07 h with a fat image and 0.98 h with per-request snapshots.",
-            "Total end-to-end time was 2.96 h, against 9.85 h, 4.73 h and 3.88 h."
-          ]
-        },
-        {
-          "id": "K3.2",
-          "claim": "Readie matches per-request snapshots' initialization time with 14× less storage.",
-          "role": "evidence",
-          "support": [
-            "Total initialization was 0.22 h for Readie and 0.23 h for per-request snapshots, using 61 snapshots at a 20 GB budget against 279 GB."
-          ]
-        },
-        {
-          "id": "K3.3",
-          "claim": "Readie stays fast on workloads it was not planned on.",
-          "role": "evidence",
-          "support": [
-            "On 832 out-of-distribution requests, Readie initialized in 0.43 h against 0.87 h for per-request snapshots, 1.40 h for a fat image and 4.59 h with no snapshots.",
-            "Readie's mean initialization grew from 0.77 s to 1.86 s on that set."
-          ]
-        },
-        {
-          "id": "K3.4",
-          "claim": "Readie shortens agent benchmark runs.",
-          "role": "evidence",
-          "support": [
-            "Across DA-Code, DSBench and InfiAgent, initialization fell from 1.23 h to 0.14 h (9.1×).",
-            "End-to-end time fell from 4.40 h to 3.35 h (1.3×)."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "K4",
-      "claim": "A greedy facility-location algorithm finds a near-optimal set of snapshots quickly.",
-      "role": "reason",
-      "support": [
-        "At a 10 GB budget it cut total time by 23× on the planning set and 22× on the validation set.",
-        "It planned 15,299 requests in 139 s, against 299 s for k-medoids and 295 s for agglomerative Jaccard.",
-        "k-medoids improved on it by at most 7% on the planning set."
-      ],
-      "evidenceGap": "The exact MILP did not resolve within an hour even for 100 data points, so the greedy result is never compared with the true optimum. Near-optimal rests on a comparison with other heuristics only."
-    }
-  ],
-  "notes": [
-    "The paper claims container-level isolation and security through gVisor, but no experiment tests isolation.",
-    "The abstract's 1.3–3.3× end-to-end gain is not broken out the same way in the body, which reports 1.3× overall for the agent benchmarks.",
-    "Per-request snapshots in the out-of-distribution test are a hypothetical baseline, since a platform cannot snapshot code before it sees it.",
-    "The agent benchmark comparison replays one trajectory per task from a single agent model in sandboxes the authors reproduced."
-  ]
+ "version":1,"mode":"analyze",
+ "source":{"kind":"text","excerpt":"arXiv 2611.22171, Readie: Low-Latency Code Sandboxes for AI Agents (full paper text)"},
+ "scqa":{
+  "situation":"AI agents run generated code in code sandboxes, so sandbox startup latency directly affects task completion time.",
+  "complication":"Custom images, custom snapshots and a shared fat image all start slowly, because no single snapshot is both compact and broad enough to cover diverse agent code.",
+  "question":"How can a sandbox start fast for diverse, previously unseen agent code?",
+  "answer":"Build a small set of learned memory snapshots offline from a large workload, so each request restores the cheapest one and sandboxes start 3–22× faster than existing approaches at the same storage budget."},
+ "governingThought":"Build a small set of learned memory snapshots offline from a large workload, so each request restores the cheapest one and sandboxes start 3–22× faster than existing approaches at the same storage budget.",
+ "horizontalLogic":"inductive",
+ "keyLine":[
+  {"id":"K1","claim":"Existing sandbox approaches start slowly because the packages code needs are neither known in advance nor cheap to load.","role":"reason","children":[
+   {"id":"K1.1","claim":"Agents keep requesting new packages after their first turn, so earlier snapshots are not reusable.","role":"evidence","support":["In 30.8% of 6,833 agent sessions, agents import new packages after the first turn, until turn 3.7 on average."]},
+   {"id":"K1.2","claim":"Custom images are slow when the image is not cached on the host.","role":"evidence","support":["A sandbox from an uncached image with pandas, PyTorch and NLTK took 17.4 s to be ready, 15.0 s of it downloading and extracting the custom layer."]},
+   {"id":"K1.3","claim":"A fat image still pays for importing packages from disk.","role":"evidence","support":["On the Kaggle image, imports took 2.74–7.28 s from disk and 1.00–2.80 s with compiled bytecode, against 0.29–0.42 s restoring a snapshot."]}
+  ]},
+  {"id":"K2","claim":"A few compact snapshots can cover many requests, because the cost to serve a request is modelable and requests cluster around shared packages.","role":"reason","children":[
+   {"id":"K2.1","claim":"Requests map many-to-one onto a few snapshots.","role":"evidence","support":["Of 9,325 clustered requests, c1 serves 83%, and c2 and c3 serve 9% and 7%.","Snapshots matching requests exactly would need 1,306 snapshots and 351 GB to serve 90% of them."]},
+   {"id":"K2.2","claim":"Restore time is a constant plus a term linear in snapshot size, so snapshot cost can be priced.","role":"evidence","support":["Across 50 snapshots, the fitted line has α = 0.0031 s/MB and tbase = 0.32 s."],"evidenceGap":"The paper shows the fit only as a plot of 50 snapshots and reports no goodness-of-fit statistic."},
+   {"id":"K2.3","claim":"Snapshots learned from public and LLM-synthesized scripts generalize to practical workloads.","role":"reason","support":["The authors write that they expect the snapshots to cover most practical workloads, like a pre-trained model."],"evidenceGap":"This is stated as an expectation; the paper's own support is the out-of-distribution test, which uses the same data-science domains and a synthetic agent-generated set."}
+  ]},
+  {"id":"K3","claim":"Choosing snapshots by an explicit cost model with a greedy algorithm gives a good set quickly.","role":"reason","children":[
+   {"id":"K3.1","claim":"Greedy facility location gives near-optimal sets and beats the alternative algorithms.","role":"evidence","support":["At a 10 GB budget it cuts total time 23× on the planning set and 22× on the validation set.","Agglomerative Jaccard cuts it 12.7×; k-medoids improves on greedy by at most 7%."],"evidenceGap":"The exact MILP optimum did not solve even for 100 data points, so 'near-optimal' is never measured against the true optimum."},
+   {"id":"K3.2","claim":"The greedy algorithm plans fast.","role":"evidence","support":["It plans all 15,299 requests in 139 s, against 299 s for k-medoids and 295 s for agglomerative Jaccard."]}
+  ]},
+  {"id":"K4","claim":"Readie beats existing sandbox approaches in measured startup and end-to-end time.","role":"reason","children":[
+   {"id":"K4.1","claim":"At the same 15 GB budget, Readie initializes faster than every baseline on the test set.","role":"evidence","support":["Total initialization is 0.33 h, against 7.31 h with no snapshots, 2.07 h with a fat image and 0.98 h with per-request snapshots.","End-to-end time is 2.96 h against 9.85 h, 4.73 h and 3.88 h."]},
+   {"id":"K4.2","claim":"Readie matches per-request snapshots at 14× less storage.","role":"evidence","support":["With no storage limit, initialization is 0.22 h for Readie and 0.23 h for per-request snapshots, using 61 snapshots against 279 GB."]},
+   {"id":"K4.3","claim":"Readie stays fast on workloads it did not plan on.","role":"evidence","support":["On 832 out-of-distribution requests, Readie initializes in 0.43 h against 0.87 h for hypothetical per-request snapshots.","Mean initialization grows from 0.77 s to 1.86 s and p95 from 1.57 s to 7.07 s."]},
+   {"id":"K4.4","claim":"Readie shortens agent task time on real agent benchmarks.","role":"evidence","support":["Across DA-Code, DSBench and InfiAgent, initialization falls from 1.23 h to 0.14 h (9.1×) and end-to-end time from 4.40 h to 3.35 h (1.3×)."]},
+   {"id":"K4.5","claim":"Readie keeps container-level isolation while sharing snapshots.","role":"evidence","support":["Each sandbox is a gVisor container with its own network stack and a user-space kernel."],"evidenceGap":"The paper describes the mechanism but runs no security evaluation, and its isolation advantage over live-state sharing systems is asserted."}
+  ]}
+ ],
+ "notes":[
+  "The baselines are built by the authors: the benchmark sandboxes are reproduced on a python:3.12 image with a few listed packages, and per-request snapshots use an 8 GB LRU cache under the 15 GB budget, so the headline ratios depend on those choices.",
+  "Planning, validation and test sets come from the same sources and 16 data-science domains; the out-of-distribution set tests generalization within that kind of workload only.",
+  "Replay on the agent benchmarks reuses trajectories recorded once per task, so it does not capture how a faster sandbox would change agent behavior."
+ ]
 }

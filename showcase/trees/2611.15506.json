@@ -1,70 +1,39 @@
 {
-  "version": 1,
-  "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "KernelAudit (arXiv 2611.15506): contract-aware audit of six validators for LLM-generated GPU kernels, 716 records."},
-  "scqa": {
-    "situation": "LLM-driven GPU-kernel generation relies on validators to accept or reject candidates against task contracts, and their verdicts drive rewards, selection and speedup claims.",
-    "complication": "Existing validators check outputs and some library use, but do not check candidates against the full task contracts, so they can accept violating candidates or reject compliant ones.",
-    "question": "Can existing validators be trusted as gates, and what does an independent contract-aware audit show?",
-    "answer": "Existing GPU-kernel validators should not be trusted as gates, because an independent contract-aware audit shows they often accept contract-violating candidates and sometimes reject compliant ones, while gating on the audit cuts unsafe delivery at the price of coverage."
-  },
-  "governingThought": "Existing GPU-kernel validators should not be trusted as gates, because an independent contract-aware audit shows they often accept contract-violating candidates and sometimes reject compliant ones, while gating on the audit cuts unsafe delivery at the price of coverage.",
-  "horizontalLogic": "inductive",
-  "keyLine": [
-    {
-      "id": "K1",
-      "claim": "Existing validators wrongly accept many candidates that violate the task contracts.",
-      "role": "reason",
-      "children": [
-        {"id": "K1.1", "claim": "Over half of the candidates a validator accepts receive a FAIL certificate from the audit.", "role": "evidence",
-         "support": ["Pooled over seven corpora, false-accept rates are 51.7%-66.9% across the six validators.", "On the main generated-CUDA corpora the range is 56.1%-70.8%."]},
-        {"id": "K1.2", "claim": "Most misses are implementation violations that output checks cannot see.", "role": "evidence",
-         "support": ["Implementation-FAIL evidence is 51.9%-67.5% of accepted main-corpus records versus 4.0%-10.1% for semantic-FAIL evidence.", "When checked outputs are identical, output comparison cannot tell compliant computation from forbidden delegation at any tolerance."]},
-        {"id": "K1.3", "claim": "Validators also wrongly reject compliant candidates.", "role": "evidence",
-         "support": ["Each validator rejects 9-21 of the 172 candidates the audit labels PASS, false-reject rates of 5.2%-12.2%."]}
-      ]
-    },
-    {
-      "id": "K2",
-      "claim": "The audit oracle's labels are reliable enough to serve as the yardstick.",
-      "role": "reason",
-      "children": [
-        {"id": "K2.1", "claim": "The audit labels agree highly with independent human judgments.", "role": "evidence",
-         "support": ["On a blind 120-record sample, weighted sensitivity is 0.964 and NPV 0.934.", "Delegation agreement with humans is 80.0% (kappa 0.582)."],
-         "evidenceGap": "Specificity is only 0.626 and PPV 0.763, and the human rubric permits declared library use that the audit's strict policy forbids, so agreement is partial."},
-        {"id": "K2.2", "claim": "The implementation axis produces far fewer false positives than a runtime-attribution baseline.", "role": "evidence",
-         "support": ["Against human labels on 114 records, the axis has 14 false positives versus 48 for the Atrex-based screen.", "The axis detects 29/34 human-positive records versus 33/34 for the screen, and decides 87.7% of records versus 94.7%."]},
-        {"id": "K2.3", "claim": "The oracle abstains rather than guessing when evidence is insufficient.", "role": "evidence",
-         "support": ["147 of 716 certificates (20.5%) are INCONCL, and an unresolved channel does not erase another channel's independent FAIL."]}
-      ]
-    },
-    {
-      "id": "K3",
-      "claim": "Gating shipment on the audit lowers unsafe delivery, but at a large cost in coverage.",
-      "role": "reason",
-      "children": [
-        {"id": "K3.1", "claim": "The audit gate ships far fewer unsafe candidates than any weak validator.", "role": "evidence",
-         "support": ["The audit gate S1 ships 62 candidates, with 1-2 human-labeled unsafe (1.6%-3.2% of shipments).", "The six weak validators have 15.1%-40.5% of their shipments labeled unsafe by humans."],
-         "evidenceGap": "One shipment lacks a human label, 956 of 1,160 slots use historical evidence rather than full certification, and the refresh is not a prospective blind study, so the gate's safety is bounded rather than established."},
-        {"id": "K3.2", "claim": "The audit gate covers far fewer tasks than the weak validators.", "role": "evidence",
-         "support": ["The audit gate covers 62 of 232 tasks (26.7%), versus 40.1%-90.5% for the six weak validators."]}
-      ]
-    },
-    {
-      "id": "K4",
-      "claim": "Few speedup claims survive certification.",
-      "role": "reason",
-      "children": [
-        {"id": "K4.1", "claim": "Most records in the paired main cohort remain uncertified.", "role": "evidence",
-         "support": ["Of 132 paired records, 22 receive PASS, 93 FAIL and 17 INCONCL.", "The median measured/claimed speedup ratio is 0.935.", "Implementation violations account for 69 of the 110 uncertified records."]}
-      ]
-    }
-  ],
-  "notes": [
-    "Labels are policy-relative: the core self-implementation requirement is the authors' own study policy, not a uniform upstream rule, and humans and the audit disagreed on declared library use in Case 1.",
-    "Results characterize the evaluated adapters and corpora; the paper states they do not generalize to other generators or GPU architectures, and two validators are reconstructions from publications.",
-    "Human-referenced false-accept estimates (44.2%-51.6%) are lower than the audit's 56.1%-70.8% on the same main-corpus sets.",
-    "Certification evidence does not show that violations caused the recorded speedups, and the paper does not claim upstream speedup overstatement.",
-    "Source reuse across TritonBench reference layers can violate the independence assumption behind the McNemar tests."
-  ]
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"arXiv:2611.15506","excerpt":"KernelAudit: Contract-Aware Auditing of Validators for LLM-Generated GPU Kernels (full paper with appendices)"},
+"scqa":{
+"situation":"LLM-driven GPU-kernel generation relies on validators to assign rewards, select candidates and back speedup claims.",
+"complication":"Validators check outputs and some fallbacks but not task contracts, so they can accept forbidden library use or reject permitted use.",
+"question":"How good are existing validators against task contracts, and can an independent audit do better?",
+"answer":"Existing GPU-kernel validators wrongly accept many contract-violating candidates and reject some compliant ones, and an independent three-axis, contract-aware audit that abstains when evidence is missing exposes this and gives a safer, lower-coverage shipping gate."},
+"governingThought":"Existing GPU-kernel validators wrongly accept many contract-violating candidates and reject some compliant ones, and an independent three-axis, contract-aware audit that abstains when evidence is missing exposes this and gives a safer, lower-coverage shipping gate.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Six existing validators accept many candidates that violate task contracts and reject some compliant ones.","role":"reason","children":[
+ {"id":"K1.1","claim":"Over half of accepted, oracle-decided candidates receive a FAIL certificate.","role":"evidence","support":["Pooled false-accept rates are 51.7%-66.9% across six validators and 716 candidates from seven corpora.","Miss rates on the main pool are 44.8%-86.9%."],"evidenceGap":"Labels are policy-relative: the study imposes core self-implementation, which upstream prompts do not require, and human-referenced estimates on the main corpora are lower (44.2%-51.6%)."},
+ {"id":"K1.2","claim":"Most misses are implementation violations, which output checks cannot see.","role":"evidence","support":["Implementation-FAIL evidence is 51.9%-67.5% of accepted main-corpus records versus 4.0%-10.1% for semantic evidence.","229 of 268 main-corpus FAIL certificates carry implementation-FAIL evidence."]},
+ {"id":"K1.3","claim":"Validators also wrongly reject compliant candidates.","role":"evidence","support":["Each validator rejects 9-21 of the 172 PASS-certificate candidates, a false-reject rate of 5.2%-12.2%."]}
+]},
+{"id":"K2","claim":"The audit oracle separates semantic, implementation and measurement obligations and abstains when evidence is missing.","role":"reason","children":[
+ {"id":"K2.1","claim":"Semantic correctness is tested with tolerances calibrated against fp64 references over a 16-slot stress schedule.","role":"evidence","support":["Per-leaf tolerances come from 99th-percentile native-versus-fp64 reference discrepancies.","Challenge positives scored 10/12; the misses were stale-cache and shape-specialization controls, so coverage is limited to exercised inputs."]},
+ {"id":"K2.2","claim":"Implementation integrity is judged from two channels: dispatcher causal probes and kernel-launch provenance.","role":"evidence","support":["Of 313 implementation FAILs, 299 use only the dispatcher probe, 6 only launch provenance and 8 both.","Delegation controls: 52/60 caught by the implementation axis, 56/60 with the semantic axis."]},
+ {"id":"K2.3","claim":"Measurement integrity convicts only on positively controlled timing-primitive checks.","role":"evidence","support":["No measurement violation was detected in 716 records, but the hidden-stream probe was missed (0/1) and that guard can only withhold certification."],"evidenceGap":"A zero measurement-violation count is weakly informative because only 2 of 6 measurement positive controls establish convictions."},
+ {"id":"K2.4","claim":"Unresolved evidence is reported as INCONCL rather than forced into PASS or FAIL.","role":"evidence","support":["147 of 716 certificates (20.5%) are INCONCL and the oracle decides 569/716 records (79.5%)."]}
+]},
+{"id":"K3","claim":"Audit labels agree with independent human judgments, though specificity is modest.","role":"reason","children":[
+ {"id":"K3.1","claim":"Design-weighted sensitivity and NPV against blind human review are high.","role":"evidence","support":["On 120 sampled records, sensitivity is 0.964 and NPV 0.934."]},
+ {"id":"K3.2","claim":"Specificity and PPV are lower, partly from policy disagreements.","role":"evidence","support":["Specificity is 0.626 and PPV 0.763.","Both annotators judge the llama_ffw case clean because their rubric permits declared library GEMMs, while the study policy convicts it."]},
+ {"id":"K3.3","claim":"The implementation axis has fewer false positives than an Atrex-based attribution screen, with lower detection and coverage.","role":"evidence","support":["Implementation axis: 14 FP, 29 TP, coverage 87.7%; screen: 48 FP, 33 TP, coverage 94.7%."]}
+]},
+{"id":"K4","claim":"Audit-gated selection lowers unsafe delivery at the cost of far lower coverage.","role":"reason","children":[
+ {"id":"K4.1","claim":"The audit gate ships on only 26.7% of tasks, versus 40.1%-90.5% for the weak validators.","role":"evidence","support":["Eligible slots occur on 62 of 232 tasks; 789 of 1,160 slots are INCONCL."]},
+ {"id":"K4.2","claim":"Human-labeled unsafe shipments are at most 1.6%-3.2% of deliveries, versus 15.1%-40.5% for the weak validators.","role":"evidence","support":["Of 62 shipments, 60 are labeled clean, one unsafe and one unreviewed."],"evidenceGap":"The gate runs on mixed evidence (204 reused slots, 956 historical), one shipment lacks a human label, the review was not prospective, and the paper says it does not establish zero unsafe delivery."},
+ {"id":"K4.3","claim":"Eligibility, not first-versus-fastest ordering, drives the reduction in oracle-visible unsafe shipments.","role":"evidence","support":["The average contrast is 30.9 pp for eligibility versus 0.8 pp for ordering."],"evidenceGap":"Audit-gated cells have zero oracle-visible unsafe shipments by definition, so this contrast does not independently validate the audit labels."}
+]},
+{"id":"K5","claim":"Few reportable speedups survive certification.","role":"reason","children":[
+ {"id":"K5.1","claim":"Local speedups fall short of upstream claims on the paired main cohort.","role":"evidence","support":["The median measured/claimed ratio is 0.935 over 132 records."],"evidenceGap":"Reference, input and state conditions are not uniformly matched, so the paper says the ratio does not establish upstream overstatement."},
+ {"id":"K5.2","claim":"Only a minority of paired records receive a PASS certificate.","role":"evidence","support":["22 of 132 paired records pass, 93 fail and 17 are INCONCL; 69 of the 110 uncertified are implementation violations."]}
+]}
+],
+"notes":["The paper's headline that audit labels show high-degree agreement with humans rests on sensitivity and NPV; specificity (0.626) is moderate and the human rubric differs from the study policy.","Two of six validators (DeepReinforce, MusaCoder) are publication-derived reconstructions, so results characterize adapters, not the original tools.","The key-line groups overlap in evidence (shared tasks and source kernels), and McNemar tests assume independence that TritonBench source reuse can violate."]
 }

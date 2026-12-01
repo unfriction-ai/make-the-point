@@ -1,93 +1,65 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.05901, Retrieval Supersedes Scale: log level prediction via multiplex socio-technical context (abstract, introduction, RQ summaries)"},
+  "source": {"kind": "text", "ref": "arXiv:2611.05901", "excerpt": "Ouatiti et al., Retrieval Supersedes Scale: Efficient Log Level Prediction via Multiplex Socio-Technical Context"},
   "scqa": {
-    "situation": "LLMs predict log levels using in-context examples that are usually sampled at random.",
-    "complication": "Logging conventions vary by component and team, and random examples give median AUCs of only 0.56 to 0.76.",
-    "question": "How should in-context examples be chosen to predict log levels accurately and cheaply?",
-    "answer": "Retrieve in-context examples from clusters that combine code functionality and file ownership, and use small self-hosted frozen LLMs instead of larger or commercial models."
+    "situation": "LLMs predict log levels for logging statements using in-context examples, which prior work samples at random.",
+    "complication": "Random examples ignore that logging conventions vary by component and team, leaving median AUCs of only 0.56 to 0.76 without fine-tuning.",
+    "question": "How can frozen LLMs predict log levels more accurately and cheaply?",
+    "answer": "Retrieving in-context examples from multiplex clusters of code functionality and file ownership lets a frozen, self-hosted 7B model beat random retrieval, supervised predictors and larger commercial models, so practitioners should prefer small, self-hosted, retrieval-augmented models."
   },
-  "governingThought": "Retrieve in-context examples from clusters that combine code functionality and file ownership, and use small self-hosted frozen LLMs instead of larger or commercial models.",
+  "governingThought": "Retrieving in-context examples from multiplex clusters of code functionality and file ownership lets a frozen, self-hosted 7B model beat random retrieval, supervised predictors and larger commercial models, so practitioners should prefer small, self-hosted, retrieval-augmented models.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
-      "id": "K1",
-      "claim": "Random, diversity-first example sampling overlooks that logging conventions differ by component and team.",
-      "role": "reason",
+      "id": "K1", "claim": "Multiplex retrieval raises AUC over random retrieval, flat similarity retrieval and supervised predictors.", "role": "reason",
       "children": [
-        {
-          "id": "K1.1",
-          "claim": "Files that share owners or functionality share logging conventions.",
-          "role": "example",
-          "support": [
-            "Kubernetes SIG-Auth maintains authentication files in different components that may share conventions because the same people write them.",
-            "Hadoop's RetryInvocationHandler and Yarn's RequestHedgingRMFailoverProxyProvider both log each retry attempt at DEBUG."
-          ],
-          "evidenceGap": "Two hand-picked examples illustrate the idea but do not measure how widely conventions follow ownership or functionality."
-        }
+        {"id": "K1.1", "claim": "It beats random retrieval by a median of 0.07 AUC.", "role": "evidence",
+         "support": ["With CodeLlama-7B, AUC ranges from 0.83 (Wicket) to 0.97 (Elasticsearch).", "The gain over random retrieval is 0.02 to 0.17 across ten projects (Wilcoxon, alpha 0.01, d > 0.7)."]},
+        {"id": "K1.2", "claim": "It beats flat similarity retrieval on all ten projects.", "role": "evidence",
+         "support": ["The further median gain is 0.02 AUC (Wilcoxon, alpha 0.01), on top of flat similarity's own 0.05 gain over random."]},
+        {"id": "K1.3", "claim": "It beats DeepLV and ordinal logistic regression without task-specific training.", "role": "evidence",
+         "support": ["AUC is higher by a median of 0.12 over DeepLV and 0.19 over ordinal regression."]}
       ]
     },
     {
-      "id": "K2",
-      "claim": "Retrieval by functionality and ownership clusters improves AUC over existing approaches.",
-      "role": "reason",
+      "id": "K2", "claim": "Functionality and ownership each help on their own, and combining them helps most.", "role": "reason",
       "children": [
-        {
-          "id": "K2.1",
-          "claim": "The combined multiplex approach beats random-example LLM baselines.",
-          "role": "evidence",
-          "support": [
-            "Across four LLMs and ten Java projects, median AUC is 0.83 to 0.97, a median gain of 0.07 over random baselines.",
-            "The gain is statistically significant by Wilcoxon test at alpha 0.01."
-          ]
-        },
-        {
-          "id": "K2.2",
-          "claim": "Each signal helps on its own, and combining them helps more.",
-          "role": "evidence",
-          "support": [
-            "Ownership-only clusters add a median 0.02 AUC and functionality-only clusters add 0.05, both significant.",
-            "The combination outperforms the stronger single signal on all ten projects."
-          ]
-        },
-        {
-          "id": "K2.3",
-          "claim": "Frozen LLMs with this retrieval exceed supervised log level predictors.",
-          "role": "evidence",
-          "support": [
-            "Median AUC exceeds DeepLV by 0.12 and ordinal regression by 0.19."
-          ]
-        }
+        {"id": "K2.1", "claim": "Ownership-only retrieval improves AUC modestly.", "role": "evidence",
+         "support": ["The median gain over random retrieval is 0.02, up to 0.10 on Elasticsearch.", "JMeter shows a non-significant 0.005 deficit, and HBase has a 33% fallback rate."]},
+        {"id": "K2.2", "claim": "Functionality-only retrieval improves AUC more.", "role": "evidence",
+         "support": ["The median gain over random retrieval is 0.05, up to 0.12, even though HDBSCAN marks 17% to 49% of files as noise."]},
+        {"id": "K2.3", "claim": "Combining both signals outperforms the stronger single signal on all ten projects.", "role": "evidence",
+         "support": ["Multiplex AUC exceeds functionality-only AUC in every project, for example Hadoop 0.921 vs 0.865 and Wicket 0.827 vs 0.798."]}
       ]
     },
     {
-      "id": "K3",
-      "claim": "Precise retrieval matters more than model scale, so small self-hosted models are the better choice.",
-      "role": "reason",
+      "id": "K3", "claim": "Precise retrieval matters more than raw model scale.", "role": "reason",
       "children": [
-        {
-          "id": "K3.1",
-          "claim": "A 7B model with multiplex retrieval outperforms leading commercial models.",
-          "role": "evidence",
-          "support": [
-            "The 7B model reaches an average AUC of 0.89, 0.10 above GPT-4o and 0.16 above DeepSeek-V3.2."
-          ]
-        },
-        {
-          "id": "K3.2",
-          "claim": "Scaling up to a 34B model gives little accuracy for a large cost.",
-          "role": "evidence",
-          "support": [
-            "The 34B model adds only 0.01 AUC at a 322% increase in operational cost."
-          ]
-        }
+        {"id": "K3.1", "claim": "A multiplex-enhanced 7B model outperforms GPT-4o and DeepSeek-V3.2.", "role": "evidence",
+         "support": ["Average AUC is 0.89, against 0.79 for GPT-4o and 0.73 for DeepSeek-V3.2.", "On Elasticsearch the 7B model reaches 0.97 against 0.76 for GPT-4o."],
+         "evidenceGap": "The commercial models run zero-shot while the 7B model gets five retrieved examples, so the gap mixes retrieval with the presence of examples and does not isolate retrieval against scale."},
+        {"id": "K3.2", "claim": "Scaling the local model from 7B to 34B gives diminishing returns.", "role": "evidence",
+         "support": ["The 34B model gains 0.9% AUC (0.90 vs 0.89).", "Batch throughput falls 4.1 times and cost rises 322%, from $0.18 to $0.76 per 1k logs."]},
+        {"id": "K3.3", "claim": "Self-hosted batched inference is competitively priced and keeps code in-house.", "role": "evidence",
+         "support": ["The 7B model costs $0.18 per 1k logs, against about $0.07 for DeepSeek-V3.2 and $2.44 for GPT-4o.", "Self-hosting avoids sending proprietary code to external servers."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "The approach is cheap enough to run in real time and to refresh.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Retrieval is fast enough for IDE use.", "role": "evidence",
+         "support": ["FAISS retrieval has a median latency of 8.9 ms."]},
+        {"id": "K4.2", "claim": "Building and refreshing the clusters takes little time.", "role": "evidence",
+         "support": ["Functionality clustering takes about 20 minutes on Elasticsearch, ownership clustering a few minutes, and multiplex clustering a few minutes."]}
       ]
     }
   ],
   "notes": [
-    "Only the abstract, introduction and RQ summaries were read; method details and threats to validity were not checked.",
-    "The paper says its results prove that retrieval supersedes scale. The evidence covers ten Java projects and the models tested, so this is a strong generalization.",
-    "The ownership-only gain of 0.02 is small next to the functionality-only gain of 0.05, so most of the benefit comes from functionality and from combining the signals."
+    "Accuracy is measured as agreement with maintainer-assigned levels, which the authors concede are not certified optima and do not show better debugging or observability.",
+    "All ten projects are open-source Java, and ownership in them comes from voluntary contribution patterns, so generalization to industrial or non-Java systems is untested.",
+    "Ownership clusters are only moderately stable (median ARI 0.16 to 0.59, Kafka lowest), and the authors suggest periodic reclustering.",
+    "The CodeLlama models may have seen the studied projects in pretraining. The authors argue this is held constant across conditions but cannot rule out an interaction.",
+    "The single-signal ablation was run only on CodeLlama-7B, not on 34B."
   ]
 }

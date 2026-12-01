@@ -1,46 +1,154 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Testing Processor Contracts in Speculative Decoding Engines (arXiv 2611.04042): abstract, intro, problem formulation, RQ1 results, conclusion."},
-  "scqa": {
-    "situation": "Speculative sampling can speed up decoding while preserving the target distribution, provided logits processors see the right prefix and state at each verification position.",
-    "complication": "Speculative implementations can give processors unverified drafts or retain state from calls sequential decoding would not make, even when model logits are correct.",
-    "question": "Can processor-interface failures in speculative decoding engines be formalized, tested, and tied to observable differences in output distributions?",
-    "answer": "Speculative decoding engines can break the processor-prefix contract, and BADC testing links two source-confirmed causes, unverified draft exposure and state advanced without rollback, to measurable output-distribution differences, without showing BADC is a superior diagnostic or how common the failures are."
+  "source": {
+    "kind": "text",
+    "excerpt": "Paper: Testing Processor Contracts in Speculative Decoding Engines (arXiv 2611.04042), pasted in the prompt with supplement."
   },
-  "governingThought": "Speculative decoding engines can break the processor-prefix contract, and BADC testing links two source-confirmed causes, unverified draft exposure and state advanced without rollback, to measurable output-distribution differences, without showing BADC is a superior diagnostic or how common the failures are.",
+  "scqa": {
+    "situation": "Speculative sampling is meant to preserve the target distribution, and RL rollout systems rely on that preservation.",
+    "complication": "Logits processors that enforce constraints or guidance may receive the wrong prefix or state during verification, even when model logits are correct.",
+    "question": "Do shipping speculative engines honor the processor-prefix contract, and what can testing establish about it?",
+    "answer": "Speculative decoding engines can break the processor-prefix contract, with processors reading unverified drafts or keeping state without rollback so that sampling distributions change in the tested builds, but the evidence is event-specific and does not show diagnostic superiority or workload prevalence."
+  },
+  "governingThought": "Speculative decoding engines can break the processor-prefix contract, with processors reading unverified drafts or keeping state without rollback so that sampling distributions change in the tested builds, but the evidence is event-specific and does not show diagnostic superiority or workload prevalence.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
-      "id": "K1", "claim": "Speculative sampling is exact only if processors receive each position's logical prefix and a sequentially equivalent state.", "role": "reason",
+      "id": "K1",
+      "claim": "Speculative sampling is lossless only if processors see each position's logical prefix and sequential state.",
+      "role": "reason",
       "children": [
-        {"id": "K1.1", "claim": "A conditional composition lemma gives equality of the speculation-on and speculation-off laws under stated sampler, prefix and stop-rule conditions.", "role": "evidence", "support": ["Lemma 1 assumes conditions (i)-(iv), target use at each logical prefix, and the sequential stop rule applied before every emission, and concludes the laws are equal.", "The paper claims no converse."]},
-        {"id": "K1.2", "claim": "Processors can violate this contract by reading unverified drafts or by keeping state from uncommitted calls.", "role": "evidence", "support": ["llama-cpp-python's processor callback reads the whole evaluation buffer, including drafts.", "The built-in MinTokensLogitsProcessor counts drafts as generated tokens and releases the end-of-sequence mask early."]}
+        {
+          "id": "K1.1",
+          "claim": "A conditional composition result gives equal speculation-on and speculation-off laws under stated conditions.",
+          "role": "evidence",
+          "support": [
+            "Lemma 1 requires correct acceptance, residual and bonus steps, fresh verification randomness, deterministic drafts, targets taken at the logical prefix, and the stop rule applied before every emission.",
+            "The paper claims no converse and gives a counterexample."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Departures from the contract fall into context, state and stopping classes, plus a separate records class.",
+          "role": "evidence",
+          "support": [
+            "D1 context: a processor reads too long or too short a prefix.",
+            "D2 state: a stateful processor advances on calls sequential decoding never makes.",
+            "D3 stopping: a stop rule is evaluated per block. D4 records changes records, not the returned law."
+          ]
+        }
       ]
     },
     {
-      "id": "K2", "claim": "BADC makes these failures testable in fixed engine builds.", "role": "reason",
+      "id": "K2",
+      "claim": "Two source-linked causes were confirmed by frozen-repair interventions on tiny random models.",
+      "role": "reason",
       "children": [
-        {"id": "K2.1", "claim": "BADC combines enumerated references on tiny random models, checks of processor inputs and state, and simultaneous confidence bounds on predefined output events.", "role": "evidence", "support": ["Fresh repaired-engine samples bound the remaining differences on events fixed before confirmation."]},
-        {"id": "K2.2", "claim": "The 26 preregistered controls and probes behaved as registered, and the known defects were detected.", "role": "evidence", "support": ["All 7 controls behaved as registered and no S2 configuration was voided by calibration.", "Both public Transformers defects were detected through structural witnesses.", "Six probes failed channel S with eligible evidence."]}
+        {
+          "id": "K2.1",
+          "claim": "In llama-cpp-python, processors read unverified drafts from the evaluation buffer.",
+          "role": "evidence",
+          "support": [
+            "A prefix-parity processor emitted a forbidden token in 23,335 of 200,000 draws on 0.3.19 and 23,407 on 0.3.35, against none with speculation off.",
+            "MinTokensLogitsProcessor shifted the returned law by D = 0.1490 and 0.1475.",
+            "After the frozen repair, upper bounds on the remaining gap were 0.0020 and 0.0023."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "In Transformers, stateful processors advance state without rollback.",
+          "role": "evidence",
+          "support": [
+            "SynthID shifted the law by D = 0.6417 and classifier-free guidance by 0.0142, just above the 0.01 threshold.",
+            "The guidance repair bounded the remaining gap at 0.0032."
+          ],
+          "evidenceGap": "The guidance effect is barely above threshold, and SynthID was not repaired separately, so it is confirmed only through the shared cause."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The effects recurred on held-out tiny models and prompts.",
+          "role": "evidence",
+          "support": [
+            "The minimum-length probe was detected and repair-confirmed in 6 of 6 variants on each llama-cpp-python build.",
+            "The guidance probe was detected in 4 of 6 variants, and all 3 confirmations attempted were confirmed."
+          ]
+        }
       ]
     },
     {
-      "id": "K3", "claim": "Intervention experiments confirm two causes that change sampling distributions.", "role": "reason",
+      "id": "K3",
+      "claim": "On one trained checkpoint, the guidance-history fault changes an observable returned-output event.",
+      "role": "reason",
       "children": [
-        {"id": "K3.1", "claim": "Processors reading unverified drafts is a confirmed cause of distribution change.", "role": "evidence", "support": ["The llama-cpp-python mechanism at llama.py line 742 in release 0.3.35 was confirmed, and a frozen repair that passes the logical prefix fixes it."]},
-        {"id": "K3.2", "claim": "Processor state advanced without rollback is a confirmed cause of distribution change.", "role": "evidence", "support": ["The abstract states that preregistered, source-informed experiments confirm both causes."]},
-        {"id": "K3.3", "claim": "On a trained checkpoint, one pilot-selected prompt shows a large difference between ordinary and prompt-lookup decoding.", "role": "evidence", "support": ["Fresh samples give a 60.26-percentage-point lower bound on the first-token event probability difference, with nominal simultaneous 95% coverage under within-arm i.i.d. sampling."], "evidenceGap": "The result is for a single pilot-selected prompt and one predefined event, so it does not show the effect on typical prompts."}
+        {
+          "id": "K3.1",
+          "claim": "Conditional scores differ from the intended history at the first committed target call.",
+          "role": "evidence",
+          "support": [
+            "All 64 speculative requests per release had a history mismatch and conditional-score TV above 0.001.",
+            "Native guidance had witnesses at 6 of 8 fixed prompt states, including all four lookup-oriented states."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A predefined first-token event differs sharply between ordinary and prompt-lookup decoding.",
+          "role": "evidence",
+          "support": [
+            "Event rates were 80.37% ordinary, 14.16% native prompt lookup and 81.35% for the functional prefix-history control, with 1,024 requests per arm.",
+            "Nominal simultaneous 95% bounds give a gap of at least 60.26 percentage points, and a control gap of at most 6.95 points.",
+            "A second-host run with the same seeds matched all 3,072 first returned tokens."
+          ]
+        }
       ]
     },
     {
-      "id": "K4", "claim": "The evidence does not show that directed selection or BADC outperforms simpler methods, nor how common the failures are.", "role": "rebuttal",
+      "id": "K4",
+      "claim": "The evidence does not establish diagnostic superiority or workload prevalence.",
+      "role": "rebuttal",
       "children": [
-        {"id": "K4.1", "claim": "Directed selection shows no cause-recovery advantage over random selection.", "role": "evidence", "support": ["Controlled comparisons establish no cause-recovery advantage of directed selection."]},
-        {"id": "K4.2", "claim": "Permutation testing detects each tested family at least as often as BADC.", "role": "evidence", "support": ["The abstract reports this from the controlled comparisons."]},
-        {"id": "K4.3", "claim": "Workload prevalence, wider model and drafter transfer, and RL consequences remain open.", "role": "evidence", "support": ["The conclusion lists these as open, and historical vLLM families add no causes."]}
+        {
+          "id": "K4.1",
+          "claim": "Directed selection showed no cause-recovery advantage over random selection.",
+          "role": "evidence",
+          "support": [
+            "With the hypothesis event, both policies recovered the same number of causes in 9 to 10 of 10 campaigns.",
+            "A permutation comparator detected every tested family at least as often as BADC."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The workflow comparison against differential testing was inconclusive.",
+          "role": "evidence",
+          "support": [
+            "One eligible, record-only defect existed, and no session in either arm submitted a diagnosis or patch.",
+            "Neither BADC session ran the oracle, because every session hit its token cap after 1.3 to 4.7 minutes."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "The vLLM transfer test added no counted defect.",
+          "role": "evidence",
+          "support": [
+            "All 45 valid exposed V1 configurations were detected, but every family already had a public cause.",
+            "On V0, negative controls failed, so its 7 exposed detections are unattributed."
+          ]
+        },
+        {
+          "id": "K4.4",
+          "claim": "Prevalence in natural workloads remains unestimated.",
+          "role": "evidence",
+          "support": [
+            "Probes were selected using source reading and a disclosed pilot, which precludes prevalence estimates.",
+            "Natural workloads, long contexts, production-scale models and RL pipelines remain untested."
+          ]
+        }
       ]
     }
   ],
-  "notes": ["I read the abstract, introduction, problem formulation, RQ1 results and conclusion; I did not read RQ2-RQ4 or the appendices in full, so some support lines rest on the abstract's summary.", "K4 is a rebuttal-style limits group alongside reason groups, so the key line mixes kinds."]
+  "notes": [
+    "Probes were chosen using source reading and a pilot, so these are tests of supplied mechanisms rather than blind discovery.",
+    "Non-rejection is never read as conformance, and the returned-event bound covers one pilot-selected prompt and one checkpoint.",
+    "No trainer-engine path was run, so the RL motivation is not tested."
+  ]
 }

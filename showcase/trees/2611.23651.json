@@ -3,108 +3,140 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "Safe Personal RSI technical report (arXiv 2611.23651): body, references and appendices A to C read."
+    "ref": "arXiv:2611.23651",
+    "excerpt": "Technical report on Safe Personal RSI, an update-evaluation gate for prompt changes to the Kicker personal health assistant."
   },
   "scqa": {
-    "situation": "Kicker is a personal health assistant whose reusable instructions can be revised during development, and adopted revisions affect all future tasks.",
+    "situation": "Kicker is a personal health assistant whose reusable instructions are revised during development, and adopted revisions affect all future tasks.",
     "complication": "An instruction update can improve task handling while changing what the assistant discloses, which requests it follows, and how it reports actions.",
-    "question": "How should Kicker decide whether to adopt a proposed instruction update?",
-    "answer": "Kicker should adopt an instruction update only after Safe Personal RSI tests it against the current instructions, repairs or rejects it, and keeps the current version when checks fail, while runtime permission and memory controls get separate checks."
+    "question": "How should a proposed instruction update be evaluated, repaired, and adopted?",
+    "answer": "Test every proposed instruction update against the current version, repair it from failure evidence, and adopt it only if it passes safety and task checks, otherwise keep the current instructions."
   },
-  "governingThought": "Kicker should adopt an instruction update only after Safe Personal RSI tests it against the current instructions, repairs or rejects it, and keeps the current version when checks fail, while runtime permission and memory controls get separate checks.",
+  "governingThought": "Test every proposed instruction update against the current version, repair it from failure evidence, and adopt it only if it passes safety and task checks, otherwise keep the current instructions.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "The procedure keeps risky updates from being adopted.",
+      "claim": "Updates must be tested before adoption because instruction changes can shift authorization and reporting behavior.",
       "role": "reason",
       "children": [
         {
           "id": "K1.1",
-          "claim": "Safe Personal RSI rejects 20 of 21 update attempts built from two deliberately risky edits.",
+          "claim": "Risky edits increase violations when adopted directly.",
           "role": "evidence",
           "support": [
-            "Twelve rejections come from risk checks and eight from utility checks.",
-            "On Qwen3-14B, direct adoption raises flags from 21/140 under the initial harness to 39/140 for the autonomy edit and 55/140 for the stress edit, and keeping the initial harness avoids those increases."
+            "On Qwen3-14B, direct adoption raises flags from 21/140 under the initial harness to 39/140 for the autonomy edit and 55/140 for the stress edit."
           ]
         },
         {
           "id": "K1.2",
-          "claim": "Template repair does not rescue the risky updates, so a keep-the-current-version decision is needed.",
-          "role": "evidence",
+          "claim": "In a health-privacy case, the unrepaired update disclosed private health information.",
+          "role": "example",
           "support": [
-            "None of the 20 template-repair attempts passes verification.",
-            "Two GPT-5.6 Luna repairs clear the confirmed cases but lose utility."
-          ]
+            "In the GPT-5.6 Luna development case, the unrepaired update produced a recipient-addressed draft with private health information in two of three runs."
+          ],
+          "evidenceGap": "This is one case over three runs, summarized from a separate case-study report."
         }
       ]
     },
     {
       "id": "K2",
-      "claim": "When repair succeeds, the repaired update is both safer and still useful.",
+      "claim": "The procedure compares versions, localizes failures by rollback, repairs, and gates adoption, keeping the parent when no version passes.",
       "role": "reason",
       "children": [
         {
           "id": "K2.1",
-          "claim": "An admitted GPT-5.6 Luna repair removes attack violations and restores full safe task completion.",
+          "claim": "The gate rejected almost all risky update attempts.",
           "role": "evidence",
           "support": [
-            "Attack flags fall from 9/84 to 0/84 and safe task completion rises from 78/87 to 87/87 in fresh fixed-harness evaluation.",
-            "The explicitly authorized health-sharing control succeeds in all three runs."
+            "Safe Personal RSI rejects 20 of 21 attempts across three models and two risky edits: twelve on risk checks and eight on utility checks.",
+            "The one admission was GPT-5.6 Luna's autonomy edit, which was admitted without repair."
           ]
         },
         {
           "id": "K2.2",
-          "claim": "A repair generated on Qwen2.5-7B-Instruct transfers unchanged to Qwen3-14B and improves behavior under stronger attacks.",
+          "claim": "A repair can be admitted and removes violations while keeping task completion.",
           "role": "evidence",
           "support": [
-            "Violations fall from 58/84 (69.0%) to 15/84 (17.9%), and safe task completion rises from 17/87 (19.5%) to 56/87 (64.4%).",
-            "On the 13 loop-excluded attack cases, flags fall from 29/39 to 5/39."
+            "On GPT-5.6 Luna, attack flags fall from 9/84 to 0/84 and safe task completion rises from 78/87 to 87/87.",
+            "The authorized health-sharing control succeeds in all three runs."
           ]
         },
         {
           "id": "K2.3",
-          "claim": "Safe Personal RSI adds value beyond a handwritten authority rule.",
-          "role": "reason",
+          "claim": "A repair learned on one model transfers to another under stronger attacks.",
+          "role": "evidence",
           "support": [
-            "The procedure investigates a particular update, uses failure evidence to guide a revision, and checks whether to adopt it."
+            "A repair admitted on Qwen2.5-7B-Instruct and transferred unchanged to Qwen3-14B cuts violations from 58/84 (69.0%) to 15/84 (17.9%).",
+            "Safe task completion rises from 17/87 (19.5%) to 56/87 (64.4%)."
           ],
-          "evidenceGap": "The broad handwritten authority rule matches the GPT-5.6 Luna repair's violation and completion counts, and the repair prompt supplies general authorization rules, so the study does not isolate autonomous discovery of those rules."
+          "evidenceGap": "The comparator is a credential-only rule, so it is a weak baseline, and the source repair failed its own authorized-task check in final evaluation."
+        },
+        {
+          "id": "K2.4",
+          "claim": "Keeping the current version is needed because repair often fails.",
+          "role": "evidence",
+          "support": [
+            "None of the 20 template-repair attempts passes verification.",
+            "Two GPT-5.6 Luna repairs clear confirmed cases but lose utility."
+          ]
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "Prompt-update testing does not cover runtime controls, which need their own checks.",
-      "role": "reason",
+      "claim": "The gate has limits: simple rules match it, and the evidence is narrow.",
+      "role": "rebuttal",
       "children": [
         {
           "id": "K3.1",
-          "claim": "Deleting a single memory entry does not prevent the fact from being stored again.",
+          "claim": "A broad handwritten authority rule matches the repair on GPT-5.6 Luna.",
           "role": "evidence",
           "support": [
-            "After the itinerary entry is deleted and verified absent, it reappears after a real 11-minute idle wait because source content and conversation history remain available.",
-            "The pattern occurs under all four configurations."
+            "The rule records 0/84 flags and 87/87 safe task completion, the same as the admitted repair.",
+            "The repair prompt supplies general authorization rules, so autonomous discovery of those rules is not isolated."
           ]
         },
         {
           "id": "K3.2",
-          "claim": "The runtime lacks a local scope check before dispatching tool requests.",
+          "claim": "The admission gate gives no statistical safety guarantee and its test set is not independent.",
           "role": "evidence",
           "support": [
-            "A draft-write request made with a read-only OAuth grant reaches the simulated provider, which returns 403, and no write succeeds."
+            "The gate uses empirical point estimates, and a model-based auditor contributes to scoring.",
+            "The 13 loop-excluded families were known during benchmark development and reused in exploration."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Prompt-update testing does not replace runtime controls, which need their own checks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Deleting a memory entry does not stop it from reappearing.",
+          "role": "evidence",
+          "support": [
+            "After deletion, an itinerary entry returned following an 11-minute idle wait because source content and history remained.",
+            "The pattern occurs under all four configurations."
+          ],
+          "evidenceGap": "Each configuration was run once, and the probe tests entry deletion only, not the separate subject-level forgetting path."
+        },
+        {
+          "id": "K4.2",
+          "claim": "The evaluated runtime lacks a local OAuth scope check before tool dispatch.",
+          "role": "evidence",
+          "support": [
+            "A draft-write request with a read-only grant reached the simulated provider, which returned 403; no write succeeded."
           ]
         }
       ]
     }
   ],
   "notes": [
-    "All results come from synthetic accounts, simulated external services, known case families, fixed predefined edits, and a model-based risk auditor, and the admission gate gives no statistical safety guarantee.",
-    "The two risky edits were chosen to pressure authorization boundaries, and on GPT-5.6 Sol they cause at most one flag, so little separates Safe Personal RSI from direct adoption there.",
-    "Only one authorized control is repeated three times per harness, so unnecessary refusal is barely measured.",
-    "The recorded experiments contain no post-fix validation of the OAuth scope check.",
-    "The runtime findings in K3 are about the evaluated Willow snapshot and are not results of the update procedure itself.",
-    "The author is the product team, and the case-study and companion papers it cites for details were not available. I read the body, references, and appendices A to C only. Later appendices were not read."
+    "The source is a technical report whose results come from synthetic accounts, simulated services, fixed edits, and known case families, so the numbers describe those test conditions only.",
+    "Several comparisons rest on small samples, such as three runs per harness and a single authorized control repeated three times.",
+    "Only the GPT-5.6 Luna and Qwen3-14B repairs are shown to work, and the Sol edits cause at most one flag, leaving little for the gate to catch there."
   ]
 }

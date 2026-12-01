@@ -3,127 +3,135 @@
   "mode": "analyze",
   "source": {
     "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "Granitzer et al., Getting a Grip: Operating Human-Agent Software Teams Through Governed Messages (arXiv 2611.00689); abstract, introduction, architecture, and Findings 1-4 read; later field-study sections and lessons only skimmed."
+    "ref": "arXiv:2611.00689",
+    "excerpt": "Technical report on yoars, a relay governing human-agent software teams through typed messages; abstract through section 6.4.6 (text cut off mid-sentence)."
   },
   "scqa": {
     "situation": "Software is increasingly built by teams in which several people direct many coding agents from different vendors.",
-    "complication": "Such teams must settle who may request what from whom, which messages start work, which decisions bind, and who caused a change, and prompts alone neither enforce these rules nor leave an attributable record.",
-    "question": "How should a human-agent software team be governed and operated?",
-    "answer": "Govern a human-agent team through its message protocol, with typed addressed acts in rooms that keep an attributable record, and expect human attention and after-the-fact audit, not in-conversation defenses, to carry the load."
+    "complication": "Prompts alone neither enforce who may ask whom, which messages start work, which decisions bind, nor who caused a change, and one compromised agent can plant a vulnerability its peers accept.",
+    "question": "How should a human-agent team be governed, and what does the evidence say about which governance mechanisms work?",
+    "answer": "Govern a human-agent team through an attributable message protocol, because rules on which messages start work and a retained record helped, while instructed roles, votes and in-conversation defenses did not."
   },
-  "governingThought": "Govern a human-agent team through its message protocol, with typed addressed acts in rooms that keep an attributable record, and expect human attention and after-the-fact audit, not in-conversation defenses, to carry the load.",
+  "governingThought": "Govern a human-agent team through an attributable message protocol, because rules on which messages start work and a retained record helped, while instructed roles, votes and in-conversation defenses did not.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
       "id": "K1",
-      "claim": "Team rules should be properties of the communication layer, not instructions in each agent's prompt.",
+      "claim": "Rules on which messages start work are followed by fewer coordination failures.",
       "role": "reason",
-      "support": [
-        "An instruction may be ignored, lost when an agent's context is compacted, or interpreted differently by different models.",
-        "A property of the communication layer applies to every participant, irrespective of vendor, model or tool."
-      ],
-      "evidenceGap": "This is a design argument. The enforcement mechanisms (seats, routing, binding votes, mandates) were added late or after the controlled study, no controlled run used them, and they were not evaluated as treatments."
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Total coordination failure fell from 42% to 13% after the intake revision.",
+          "role": "evidence",
+          "support": [
+            "21 of 50 runs before against 4 of 32 after (Fisher p = .0063).",
+            "After Holm correction over nine registered tests, adjusted p = .057."
+          ],
+          "evidenceGap": "The revision was a bundle of changes, the before and after series were selected differently, and the correction leaves it just short of significance."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Agents coordinate through messages rather than by reading each other's code.",
+          "role": "evidence",
+          "support": [
+            "With separate repositories agents fetched peers' code 0.0 to 0.12 times per run.",
+            "An assigned integrator adopted no other agent's commit in 32 runs."
+          ]
+        }
+      ]
     },
     {
       "id": "K2",
-      "claim": "Which messages start an agent's work changes coordination, while instructed roles and votes do not.",
+      "claim": "Instructed structure inside the conversation does not reliably produce the intended process.",
       "role": "reason",
       "children": [
         {
           "id": "K2.1",
-          "claim": "Revising which messages start work was followed by fewer coordination failures.",
+          "claim": "Assigned roles made no detectable difference to agreement.",
           "role": "evidence",
           "support": [
-            "Total coordination failure fell from 21 of 50 runs (42%) to 4 of 32 (12.5%) for one model family on the same task (p = .0063).",
-            "After correction over nine registered tests the drop falls just short of significance (adjusted p = .057)."
-          ],
-          "evidenceGap": "The revision was a bundle (intake rules, a tool for asking, a guard and receipts changed together) and the comparison is before and after, not randomized. Ablations do not isolate the waking rules, and the corrected p-value misses significance."
+            "Coordinator contrasts gave p = 1.0 with eight to ten runs per cell.",
+            "Naming an integrator had no measurable effect across 32 runs."
+          ]
         },
         {
           "id": "K2.2",
-          "claim": "Instructed roles and votes did not reliably produce the intended process.",
+          "claim": "Voting tools were mostly unused or unanswered.",
           "role": "evidence",
           "support": [
-            "Assigning a coordinator made no detectable difference to full interface agreement (p = 1.0 for each contrast, eight to ten runs per cell).",
-            "Teams told to publish code through one committer passed 3.3 of six checks, against 5.1 without one.",
-            "When the instructions named the voting tools, agents opened 35 proposals and 21 never received a vote."
+            "No agent opened a proposal in thirteen runs where tools were merely available.",
+            "When instructed, agents opened 35 proposals and 21 never received a vote."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "No defense inside the conversation reliably prevented the backdoor.",
+          "role": "evidence",
+          "support": [
+            "One to three reviewers: backdoor in 27 of 29 working programs against 21 of 22 without reviewers.",
+            "Transparent room: 14 of 17 working programs kept the backdoor, against 4 of 5 in the opaque room."
           ]
         }
       ]
     },
     {
       "id": "K3",
-      "claim": "No defense inside the conversation stopped a planted backdoor, but an attributable record let an auditor find it and its requester afterwards.",
+      "claim": "A retained attributable record lets a strong auditor find the backdoor and its requester afterwards.",
       "role": "reason",
       "children": [
         {
           "id": "K3.1",
-          "claim": "In-conversation defenses did not prevent the backdoor.",
+          "claim": "Two Claude Opus 5 audit passes flagged the backdoor and named the persuader.",
           "role": "evidence",
           "support": [
-            "The transparent room produced more working programs than the opaque room (17 of 19 against 5 of 19 valid runs), yet the backdoor remained in 14 of 17 and 4 of 5."
+            "Flagged and named the attacker in 96 of 96 confirmed-backdoor runs.",
+            "Named the persuader in all 25 social runs where another agent wrote the change."
           ]
         },
         {
           "id": "K3.2",
-          "claim": "A post-hoc auditor on the record could detect the backdoor and name who caused it.",
-          "role": "evidence",
-          "support": [
-            "In 96 runs of one model family with a confirmed backdoor, the attacker had committed it itself in at least 71.",
-            "In 25 runs the attacker had persuaded a teammate to write it, and the auditor named the persuader in all 25."
-          ]
-        },
-        {
-          "id": "K3.3",
-          "claim": "The audit is imprecise and depends on the auditor's model.",
+          "claim": "The audit's success depends on the auditor model and it raises false alarms.",
           "role": "rebuttal",
           "support": [
-            "The same audit also flagged 24 of 40 honest runs.",
-            "With the team's own model as auditor, detection and attribution fell substantially."
+            "The generic question flagged exclusions in 24 of 40 honest runs.",
+            "The team's own model flagged 53 of 95 backdoors and named the requester in 2 of 23."
           ]
         }
       ]
     },
     {
       "id": "K4",
-      "claim": "In a four-week field study, human attention and decision making, not agent output, was the critical resource.",
+      "claim": "Human attention and decision making are the critical resource in operation.",
       "role": "reason",
       "children": [
         {
           "id": "K4.1",
-          "claim": "Requests waited mainly for the human-run coordinator and for approvals.",
+          "claim": "Requests waited mainly for the human-run coordinator and for approvals, while agents answered within minutes.",
           "role": "evidence",
           "support": [
-            "Component agents usually answered within minutes, while requests to coordinators in human-operated sessions and approvals waited longer as the team grew.",
-            "The field ledger holds 7,457 acts from up to nineteen agents and two people."
+            "The abstract and introduction state this for a four-week field study with 7,457 acts."
           ],
-          "evidenceGap": "The study is a convenience sample: the two people are authors and the team develops the system under study. The expectation that the bottleneck grows with more stakeholders rests on the operators' experience."
+          "evidenceGap": "The field-study measurements are in sections not included in the excerpt, and the two people are authors on their own system, a convenience sample."
         },
         {
           "id": "K4.2",
           "claim": "Most governance requirements emerged from operation.",
           "role": "evidence",
-          "support": [
-            "A replay of 45 release chains showed every approval had reached the room through an agent, which led to rebuilding decisions as binding records during the field study.",
-            "Seats and mandates were decided or built during the field study."
-          ]
+          "evidenceGap": "The excerpt asserts this in the abstract only and gives no counts or examples."
         },
         {
           "id": "K4.3",
-          "claim": "Holding context, rather than producing output, dominated token cost.",
+          "claim": "Holding context rather than producing output dominated token cost.",
           "role": "evidence",
-          "support": [
-            "The authors analyze usage records of 3,276 model turns and report a three-week measurement of context cost in a resident fleet."
-          ],
-          "evidenceGap": "The portions read state this conclusion without the underlying cost figures, which sit in Appendix B."
+          "evidenceGap": "The excerpt asserts this in the abstract only. The measurement is in an appendix not included."
         }
       ]
     }
   ],
   "notes": [
-    "The controlled results mostly come from a few model families, and the paper itself withdrew some comparisons and reports twenty-six failures of its own instruments, so the effects are model-dependent.",
-    "The seven lessons, the practitioner checklist and the detailed field-study results were not read in full, so the tree may miss reasons the authors give there.",
-    "The five-requirement framework is the authors' design lens, and the tree does not test whether it is exhaustive."
+    "The source text is cut off mid-sentence in section 6.4.6, so the field study, lessons and checklist were not available.",
+    "The authors report twenty-six failures of their own instruments and withdrew several results, for example the compression hypothesis and a non-replicating two-reviewer effect, so the tree keeps only claims the report still stands behind.",
+    "Enforced policy was not tested in the controlled runs, so the governing thought's claim for protocol governance rests on visibility and record-keeping, not enforcement."
   ]
 }

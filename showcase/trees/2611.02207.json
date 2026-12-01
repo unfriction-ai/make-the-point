@@ -1,139 +1,56 @@
 {
   "version": 1,
   "mode": "analyze",
-  "source": {
-    "kind": "text",
-    "ref": "paper.txt",
-    "excerpt": "BOBA paper (arXiv 2611.02207): benchmark of 280 twenty-request chains, ten coding agents, verification experiments."
-  },
+  "source": {"kind": "text", "excerpt": "arXiv 2611.02207, Built on Broken Assumptions (BOBA): Why Coding Agents Cannot Be Left Alone, pasted text"},
   "scqa": {
-    "situation": "Coding agents act as autonomous developers, handling whole chains of requests where each builds on the last, yet benchmarks test one request at a time on human-written code, checked once.",
-    "complication": "Agents are known to report wrong work as done, so a later request may build on a mistake nobody checked.",
-    "question": "Can coding agents be left alone across chained requests, and what limits them?",
-    "answer": "Coding agents cannot be left alone: they are only as reliable as the checks they can reach, so an external verification signal must stay in the loop, because without it every request that follows is built on broken assumptions."
+    "situation": "Coding agents take a request, change the code and report done, so they can handle whole chains of requests, each built on the last.",
+    "complication": "Benchmarks test agents one request at a time on human-written code checked once, while agents are known to report wrong work as done.",
+    "question": "Can coding agents be left alone to work through chains of requests?",
+    "answer": "Coding agents cannot be left alone: the mistakes they miss become the foundation of every later request, so they are only as reliable as the verification they can reach."
   },
-  "governingThought": "Coding agents cannot be left alone: they are only as reliable as the checks they can reach, so an external verification signal must stay in the loop, because without it every request that follows is built on broken assumptions.",
+  "governingThought": "Coding agents cannot be left alone: the mistakes they miss become the foundation of every later request, so they are only as reliable as the verification they can reach.",
   "horizontalLogic": "inductive",
   "keyLine": [
     {
-      "id": "K1",
-      "claim": "Agents that handle single requests well fail badly when requests are chained.",
-      "role": "reason",
+      "id": "K1", "claim": "Agents do far worse on chains of requests than on the same requests taken one at a time.", "role": "reason",
       "children": [
-        {
-          "id": "K1.1",
-          "claim": "Chain completion is roughly half of what per-request completion would suggest, for every model tested.",
-          "role": "evidence",
-          "support": [
-            "Across ten agents on 280 chains of 20 requests, average chain completion is 51%, while the same agents complete 66-84% of the individual requests those chains are made of.",
-            "Chain completion runs from 39.2% (Claude Opus 4.8) to 66.7% (Claude Opus 5.5).",
-            "Only 39% of chains finish without a single request missed or earlier test broken along the way."
-          ]
-        }
+        {"id": "K1.1", "claim": "Ten agents complete most individual requests but only about half of the 20-request chains made of them.", "role": "evidence",
+         "support": ["On BOBA-Bench's 280 chains from 140 repositories, agents complete 66-84% of individual requests.", "Average chain completion (pass@1) is 51%, and only 39% of chains finish without a single request missed or earlier test broken."]}
       ]
     },
     {
-      "id": "K2",
-      "claim": "The cause is mistakes that go unverified, not worse code written by agents.",
-      "role": "reason",
+      "id": "K2", "claim": "The loss comes from mistakes that go unverified, not from worse agent-written code.", "role": "reason",
       "children": [
-        {
-          "id": "K2.1",
-          "claim": "Verified agent code is nearly as good a foundation as human code.",
-          "role": "evidence",
-          "support": [
-            "Across eleven models the gap runs from -3.6 to +0.8 points, an average drop of 1 point.",
-            "The gap excludes zero for only three models, at 3 to 4 points."
-          ]
-        },
-        {
-          "id": "K2.2",
-          "claim": "A request built on an unverified mistake fails far more often.",
-          "role": "evidence",
-          "support": [
-            "After a single unverified mistake the next request's failure rate rises by an average of 18 points, nearly tripling.",
-            "Attempted from the developers' own state at the same point, the same requests still fail 9 to 19 points less often than from the unverified state.",
-            "The odds of failing roughly double with every additional unverified mistake beneath a request."
-          ]
-        },
-        {
-          "id": "K2.3",
-          "claim": "Mistakes are rarely repaired later without a signal.",
-          "role": "evidence",
-          "support": [
-            "Only 14-33% of the tests that fail are ever repaired.",
-            "Without a message, 8-30% of newly failing tests are repaired at the next request."
-          ]
-        }
+        {"id": "K2.1", "claim": "Once verified, agent code is nearly as good a base for later requests as human code.", "role": "evidence",
+         "support": ["Across eleven models the next-request success gap, agent minus human, runs from -3.6 to +0.8 points, an average drop of 1 point."]},
+        {"id": "K2.2", "claim": "A request built on an unverified mistake fails far more often, and failures compound.", "role": "evidence",
+         "support": ["After one unverified miss, failure of the next request's own tests rises by an average of 18 points.", "From the developers' own state, the same requests fail 9 to 19 points less often than from the unverified state.", "The odds of failing roughly double with each additional open defect beneath a request."]}
       ]
     },
     {
-      "id": "K3",
-      "claim": "Agents cannot supply the check themselves.",
-      "role": "reason",
+      "id": "K3", "claim": "Agents cannot catch their own mistakes, by testing or by review.", "role": "reason",
       "children": [
-        {
-          "id": "K3.1",
-          "claim": "Agents declare a request done once their own tests pass, even when those tests miss a mistake.",
-          "role": "evidence",
-          "support": [
-            "The authors report that agents trust their own tests, which barely lower the chance of a miss."
-          ],
-          "evidenceGap": "The main text gives no figure for how much agent-written tests lower the miss rate; the measurement sits in an appendix section that the text only summarizes."
-        },
-        {
-          "id": "K3.2",
-          "claim": "Models asked to review an implementation barely tell right from wrong.",
-          "role": "evidence",
-          "support": [
-            "Asked whether an implementation is correct, agents are right 53% of the time.",
-            "Lenient reviewers accept 77-95% of wrong implementations, and strict reviewers reject 41-58% of correct ones.",
-            "Only 4-19% of matched pairs are discriminated, with Youden J at most 0.15."
-          ]
-        },
-        {
-          "id": "K3.3",
-          "claim": "Changing the harness does not let models verify their own work.",
-          "role": "evidence",
-          "support": [
-            "Under Codex CLI, the OpenHands SDK and pi, four models complete no more chains than under mini-swe-agent, often fewer, and fail largely at the same requests."
-          ]
-        }
+        {"id": "K3.1", "claim": "Agents submit on the strength of their own tests, which barely lower the chance of a miss.", "role": "evidence",
+         "support": ["97% of requests invoke a test runner before submission.", "Submissions preceded by a passing run fail the hidden contract 8.3% of the time, against 8.6% for all submissions.", "59% of misses follow a clean local run."]},
+        {"id": "K3.2", "claim": "Models asked to review an implementation cannot reliably tell right from wrong.", "role": "evidence",
+         "support": ["Lenient reviewers accept 77-95% of wrong implementations; strict reviewers reject 41-58% of correct ones.", "Only 4-19% of matched wrong/correct pairs are discriminated, with Youden J at most 0.15."]}
       ]
     },
     {
-      "id": "K4",
-      "claim": "An outside check recovers part of the loss, so it is the supervisor's check that makes agents dependable.",
-      "role": "reason",
+      "id": "K4", "claim": "An outside check recovers part of the loss, so reliability depends on the verification an agent can reach.", "role": "reason",
       "children": [
-        {
-          "id": "K4.1",
-          "claim": "One bare \"verification failed\" message plus one repair round lifts chain completion.",
-          "role": "evidence",
-          "support": [
-            "Chain completion rises from 51% to 59% on average, and the pass@1 gain is 1 to 22 points per model, with seven of ten intervals above zero.",
-            "Models repair a third to a half of their misses in one round, and a repaired state fails the next request no more often than a certified one.",
-            "Restarting on the same state without the message does not help."
-          ]
-        },
-        {
-          "id": "K4.2",
-          "claim": "The bare signal is costly and incomplete, so widening what the verifier sees beats adding rounds.",
-          "role": "rebuttal",
-          "support": [
-            "The repair round raises the regression rate by 3 to 9 points and adds 47 to 294 calls per chain.",
-            "More than half of the misses survive a repair round, and 26-55% of chains still end short.",
-            "Repeating the bare rejection over eight rounds lifts completion from 30% to 54-59% for two models, with no round after the fourth adding more than 3 points."
-          ]
-        }
+        {"id": "K4.1", "claim": "One external \"verification failed\" message plus one repair round raises chain completion.", "role": "evidence",
+         "support": ["Under the benchmark's protocol the bare message raises pass@1 by 1 to 22 points, with seven of ten intervals above zero.", "Models repair a third to a half of their misses in one round."]},
+        {"id": "K4.2", "claim": "A repaired mistake no longer hurts the requests that follow, but more than half of misses survive one repair round.", "role": "evidence",
+         "support": ["The next request fails on a repaired state no more often than on a certified one.", "Even a perfect supervisor leaves 22-59% of projects ending short."]}
       ]
     }
   ],
   "notes": [
-    "The abstract says agents complete 95% of requests taken one at a time, while the body gives 66-84% of the individual requests in the chains. The paper does not reconcile the two figures in the text read.",
-    "The recovery gain is stated differently in different places: 51% to 59% in the abstract, 1 to 22 points of pass@1, and 8-16 points of project completion, so the size of the benefit depends on the measure.",
-    "The benchmark covers Python repositories only, uses model-written and model-audited specifications that no human has reviewed, and measures fixed-test correctness, not user intent.",
-    "The claim that agents in any setting with persistent work and dependent requests will build on broken assumptions is a hypothesis, not a tested result.",
-    "Only the first 1670 lines of the paper were read in full; the appendices and the remaining text were not read."
+    "The authorship comparison excludes zero for three models (Claude Opus 5, Opus 4.8 and GLM-5.2, at 3 to 4 points), so verified agent code is nearly, not fully, equal to human code.",
+    "Part of the jump in failures after a miss is request difficulty rather than state; the paper's developer-state control attributes roughly half of two models' gap to difficulty and all of one model's gap to the state.",
+    "Specifications are model-written and model-audited, not yet human-reviewed; the benchmark is Python-only and measures fixed-test correctness.",
+    "Failure-cause labels come from a single model judge, with 55% tag agreement between two judges, and the paper calls them indicative.",
+    "The external-check gains come from one attempt per arm and include 3 to 9 points more chains with a broken test."
   ]
 }

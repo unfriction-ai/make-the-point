@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Tool paper on Dhaani, an annotated-dataflow-diagram (ADFD) tool for greenfield construction and Fortran-to-Python migration."
+  },
+  "scqa": {
+    "situation": "LLMs generate plausible code quickly, and scientific software depends on assumptions that a port can silently change.",
+    "complication": "An end-to-end prompt gives developers little control over decomposition, interfaces, or the assumptions that must survive revisions.",
+    "question": "How can LLM-assisted greenfield construction and brownfield modernisation stay controllable and trustworthy?",
+    "answer": "Making an editable annotated data-flow diagram the inspectable contract between intent and implementation lets LLM-assisted construction and migration stay under human control and outperform baselines, with the strongest evidence for scientific procedural software."
+  },
+  "governingThought": "Making an editable annotated data-flow diagram the inspectable contract between intent and implementation lets LLM-assisted construction and migration stay under human control and outperform baselines, with the strongest evidence for scientific procedural software.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The ADFD makes decomposition, interfaces and dependencies visible and editable before code is accepted.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "In greenfield work, the user reviews the graph and contracts, then ratifies one process at a time in dependency order.",
+          "role": "evidence",
+          "support": [
+            "The user edits the ADFD and pre/post-conditions before any code is generated.",
+            "Each process is a bounded work item that the user accepts, revises or rejects, and each round is retained."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "In brownfield work, the tool recovers a repository-level ADFD from Fortran, generates Python in bounded dependency groups, and checks the result against the source graph.",
+          "role": "evidence",
+          "support": [
+            "A coverage check and an optional user checkpoint precede generation.",
+            "An ADFD inferred from the generated target is compared with the source graph to focus a correction pass on structural gaps."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Studies show the ADFD workflow beats matched baselines.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Greenfield construction produced working systems where baselines failed or were less accurate.",
+          "role": "evidence",
+          "support": [
+            "A 97.6% accurate peptide classifier, while the low/no-code systems were non-functional.",
+            "Astrophysics errors were 5–12× lower than the functional low-code baselines.",
+            "The approach gave the first reported success on all categories of the 600-task IPARC benchmark."
+          ],
+          "evidenceGap": "One engineer built two systems, and the paper states the full protocols and manual comparisons only by pointing to another study."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Migration made every planned target runnable and passed far more source-oracle probes than direct translation.",
+          "role": "evidence",
+          "support": [
+            "On 50 Fortran repositories, 382 probes were fixed before the generated ports were examined; 327 passed (85.6%), and 40 of 50 repositories passed all their probes.",
+            "Each direct baseline passed 83 probes."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The gain comes mainly from repository completeness, and the ADFD representation and workflow explain it.",
+          "role": "evidence",
+          "support": [
+            "The baselines had only 99 and 98 planned behaviours runnable.",
+            "Where baselines ran, conditional agreement was 83.8% and 84.7%, against 85.6% for Migrate.",
+            "Two no-ADFD ablations passed 11.0% and 3.7% of the same denominator."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The tool keeps code and artifacts local and records provenance.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Projects, generated code, diagrams and logs stay on the user's machine, and local models can be used.",
+          "role": "evidence",
+          "support": [
+            "Users can choose a cloud provider or a local Ollama server.",
+            "Cloud models receive the relevant specification or code context; local models avoid this transfer."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Provenance and cost are exposed so that failures can be located.",
+          "role": "evidence",
+          "support": [
+            "The results workspace shows per-stage time, model calls, tokens and provider cost.",
+            "It separates generation from assessment, which helps locate whether a gap came from inference, generation or refinement."
+          ],
+          "evidenceGap": "The paper describes these views but reports no user study or measurement showing they help locate failures."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper says its evidence is strongest for procedural scientific software and covers two greenfield systems, IPARC tasks and Fortran-to-Python only.",
+    "Migration is checked with targeted source-oracle probes, not exhaustive whole-program verification.",
+    "The .NET/C# and database capabilities have not been systematically evaluated.",
+    "The paper says it is not a usability evaluation, so claims about developer control rest on workflow design, not on user outcomes."
+  ]
+}

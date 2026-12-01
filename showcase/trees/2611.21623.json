@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Hassan et al., The Software Engineering Factory: Engineering Accountability and Control in the Age of Abundant Code (arXiv 2611.21623)"
+  },
+  "scqa": {
+    "situation": "AI agents can plan, write, test, review, and revise code at a volume no human organization can inspect line by line, yet engineering leaders still must answer for the code.",
+    "complication": "The ownership obligation is unchanged, but final code review cannot carry the burden of meeting it at this scale.",
+    "question": "What should replace final code review as the primary organizational control for owning code changes?",
+    "answer": "Engineering leaders should stop relying on final code review and adopt Software Engineering Factories that move control into the production process through protocols enforced by a deterministic engine."
+  },
+  "governingThought": "Engineering leaders should stop relying on final code review and adopt Software Engineering Factories that move control into the production process through protocols enforced by a deterministic engine.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Final code review cannot remain the primary control for owning code changes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Agents cannot own code, so humans and organizations inherit the result.",
+          "role": "reason",
+          "support": [
+            "An agent cannot care about the verdict, stake its reputation, answer for a failure, or accept a continuing maintenance obligation.",
+            "Once a human accepts agent output, the human and the organization own the result."
+          ],
+          "evidenceGap": "The authors argue this from the nature of agents and cite no data on how organizations actually assign accountability."
+        },
+        {
+          "id": "K1.2",
+          "claim": "The volume of agentic output overwhelms review capacity, and scaling review does not close the gap.",
+          "role": "reason",
+          "support": [
+            "Plausible work arrives faster than the organization can absorb, scrutinize, and own it.",
+            "The authors call the gap structural rather than a matter of throughput, so more reviewers or reviewing agents do not fix it.",
+            "AI makes large, intricate changes cheaper to create and Trojan horses easier to conceal."
+          ],
+          "evidenceGap": "No measurement of review load, review capacity, or review failure rates is offered."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Review after production cannot reconstruct the intent, provenance, decisions, and evidence that production did not preserve.",
+          "role": "reason",
+          "support": [
+            "A compromised toolchain can subvert a program without leaving evidence in the source being reviewed.",
+            "Architecture decision records, SLSA provenance, and in-toto attestations preserve context and origin during production."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "Agents reviewing other agents' work cannot manufacture accountability.",
+          "role": "reason",
+          "support": [
+            "No reviewer agent can accept organizational risk, commit to maintaining the software, or own the result.",
+            "Most agentic changes are produced in a private human-agent bubble that the organization cannot see into."
+          ],
+          "evidenceGap": "The claim rests on the argument that agents cannot be accountable, with no study of agent-review outcomes."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The SE Factory makes accountable ownership possible by moving control into the production process.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Protocols define how work moves, what evidence must exist, and who owns the result, and a deterministic engine enforces them.",
+          "role": "reason",
+          "support": [
+            "The engine is conventional code, not prompts, and controls stage transitions, evidence requirements, gates, and human escalation.",
+            "Agents cannot rewrite the protocol, skip a gate, or advance work on their own."
+          ],
+          "evidenceGap": "The source describes the design and tests it only through two benchmark cases, so enforcement in other settings is not shown."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Humans keep authority over consequential decisions without supervising every agent action.",
+          "role": "reason",
+          "support": [
+            "Humans define the scope and granularity of delegation, the boundaries, the escalation conditions, and the decisions that need accountable judgment.",
+            "Routine execution proceeds inside those boundaries, and the Factory summons humans at gates and exceptions."
+          ],
+          "evidenceGap": "No data shows that humans can exercise meaningful control at this level of delegation."
+        },
+        {
+          "id": "K2.3",
+          "claim": "An accountability ledger lets the organization reconstruct failures and improve the Factory.",
+          "role": "reason",
+          "support": [
+            "The ledger preserves intent, assignments, handoffs, evidence, deviations, escalations, gate decisions, and approvals.",
+            "Failures can be traced to where control failed instead of ending in blame based on end-stage artifacts."
+          ],
+          "evidenceGap": "No case study of a failure reconstructed or a Factory improved from the ledger is given."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Engineered structure makes the same underlying model more reliable.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Alibaba's Open Code Review protocol beat a general-purpose agent built on the same model.",
+          "role": "evidence",
+          "support": [
+            "On 200 real pull requests from 50 open-source repositories, labelled by more than 80 engineers, it had higher precision and F1 at roughly one ninth of the tokens.",
+            "It accepted lower recall as a deliberate tradeoff for fewer weak findings."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A staged, gated Factory protocol beat a single-shot agent on NL2RepoBench.",
+          "role": "evidence",
+          "support": [
+            "With GLM-5 and about 100 minutes per assignment, the Factory passed 52.9 percent of tests against 19.8 percent, and fully solved 27 assignments against 8.",
+            "It used about 2.4 times the tokens, so the gain was bought with computation.",
+            "On the subset with no baseline infrastructure issues, the Factory scored 57.5 percent against 39.0 percent."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Operating three Factory implementations across hundreds of teams supports the principles.",
+          "role": "evidence",
+          "support": [
+            "All three implementations went through multiple iterations, and two are open source."
+          ],
+          "evidenceGap": "The source reports no outcome data from these deployments and says only the two benchmark cases have quantitative results."
+        },
+        {
+          "id": "K3.4",
+          "claim": "Five decades of software engineering precedent point the same way.",
+          "role": "evidence",
+          "support": [
+            "Fagan's inspections cut defects through a repeatable procedure.",
+            "Boehm showed defects cost more the longer they survive.",
+            "DORA found high performers combine rigor and speed."
+          ],
+          "evidenceGap": "These results come from human-scale development and are offered by analogy, not as tests of agentic work."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Ten principles give leaders a scaffold for conceiving, building, and operating Factories.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The core principles establish trust and ownership: Engineer Trust, Face the Mess, Cast the Minds, and Own What You Shape.",
+          "role": "reason",
+          "support": [
+            "Trust comes from how work was produced and what can be proven, not from who produced it.",
+            "A human should own an outcome only when the system gives them the authority, evidence, and intervention points to shape it.",
+            "The poisoned-cake rule bars outside work from entering the Factory without passing through its protocols."
+          ],
+          "evidenceGap": "The XZ backdoor and the Minnesota hypocrite-commits incident show that review can miss malicious changes, but not that these principles prevent them."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Stage and Type, Gate and Steer, and Price It engineer the work into bounded, checkable, economical execution.",
+          "role": "reason",
+          "support": [
+            "Each stage gets a tightly scoped task, handoffs are validated, and state is persisted so execution can retry and resume.",
+            "Gates control advancement and steering call-outs inform the worker without removing its autonomy.",
+            "Protocol rigor and cost are matched to the value of the work and the consequences of failure."
+          ],
+          "evidenceGap": "Savings from load shifting and model substitution are described but not measured."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Open the Floor and Anticipate, Challenge, and Contain organize humans and agents into a visible workforce with bounded authority.",
+          "role": "reason",
+          "support": [
+            "Live work is visible, and workers escalate by pulling the Andon cord.",
+            "In a Superpowers pull request, 7 of roughly 59 reviewers reran the tests anyway, producing the bypass in 5 of 8 evaluation trials.",
+            "Challenge is assigned to an independent entity in an isolated context, and each worker's permissions, budgets, and egress are limited."
+          ],
+          "evidenceGap": "The one agent-behaviour case is a single pull request, so it shows that shortcuts occur but not how often."
+        },
+        {
+          "id": "K4.4",
+          "claim": "Start Now and Compound makes every run strengthen the next, so early starters gain an advantage.",
+          "role": "reason",
+          "support": [
+            "Each run deepens a living theory of the software system and strengthens the Factory's protocols, tools, and checks.",
+            "Protocol changes are tested on representative executions, versioned, and approved by an authorized human."
+          ],
+          "evidenceGap": "The claim that early starters gain a compounding advantage over late starters is asserted, with no comparison data."
+        }
+      ]
+    }
+  ],
+  "prose": "Engineering leaders should stop relying on final code review and adopt Software Engineering Factories that move control into the production process through protocols enforced by a deterministic engine. Final code review cannot remain the primary control because agents cannot own code, output volume overwhelms review, review cannot reconstruct what production did not preserve, and agent reviewers cannot be accountable. The Factory makes ownership possible through enforced protocols, retained human authority, and an accountability ledger. Engineered structure made the same model more reliable in two benchmarks, and the authors cite operational experience and decades of precedent. Ten principles give leaders a scaffold for building and operating Factories.",
+  "notes": [
+    "The paper calls itself a practitioner-led report and offers its ten principles as a conceptual scaffold, not an exhaustive or proven foundation.",
+    "Both quantitative results measure test pass rate or review precision, not accountability, maintainability, or long-term ownership. The authors state this limit for NL2RepoBench.",
+    "The authors built the Factory implementations and ran the NL2RepoBench comparison, so that result is self-reported and not independently replicated.",
+    "The Alibaba result is reported secondhand from the Alibaba group's own evaluation."
+  ]
+}

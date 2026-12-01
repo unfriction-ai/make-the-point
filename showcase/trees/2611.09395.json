@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Tracybot paper (arXiv 2611.09395): tool tracing agent-generated code to prompts, with focus group and survey evaluation."},
+  "scqa": {
+    "situation": "Developers increasingly make design decisions in conversations with LLM coding agents, and only the resulting code is committed.",
+    "complication": "The intent and reasoning behind the code stay in conversation history with no link to the lines they produced, so teammates cannot see them and they are easily lost.",
+    "question": "How can developers preserve the intent behind agent-generated code?",
+    "answer": "Tracing each agent-generated line to the Tasklet of planning and build prompts that produced it, as Tracybot does, preserves developer intent, and early evaluation found it clear and useful."
+  },
+  "governingThought": "Tracing each agent-generated line to the Tasklet of planning and build prompts that produced it, as Tracybot does, preserves developer intent, and early evaluation found it clear and useful.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Existing tools label AI-written code but do not preserve the reasoning behind it.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "The decisions behind agent-written code stay in the conversation, unlinked to the code.", "role": "evidence",
+         "support": ["The change is committed but the reasoning stays in the developer's conversation history, where teammates cannot see it."],
+         "evidenceGap": "This is the authors' own description of the workflow, backed by no measurement of how often intent is lost."},
+        {"id": "K1.2", "claim": "Current tools link code to whole sessions or single prompts, or show only summaries.", "role": "evidence",
+         "support": ["Git AI and Cursor Blame link a line to an agent session and show a summary.", "PromptTrace links a line to the single prompt that introduced it, which can be a short instruction such as \"go ahead\"."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "The Tasklet design keeps the intent behind each change available at the line level.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "A Tasklet groups the planning prompts with the build prompt, so a terse final request keeps its context.", "role": "evidence",
+         "support": ["The final request is often a short instruction like \"Go with the first option\"; recording only that would lose the planning prompts."]},
+        {"id": "K2.2", "claim": "Showing full prompts and responses keeps the options considered and the reasons for the choice.", "role": "evidence",
+         "support": ["The AI Blame view shows the full Tasklet when a highlighted line is clicked."],
+         "evidenceGap": "The claim that summaries drop options and reasons is asserted; the paper does not compare full conversations with summaries and lists that as future work."},
+        {"id": "K2.3", "claim": "Tasklet history and attribution upkeep stop later edits from hiding earlier reasoning.", "role": "evidence",
+         "support": ["Earlier Tasklets stay available for each line.", "Small human edits above a 0.75 BLEU similarity threshold leave the AI attribution in place."]},
+        {"id": "K2.4", "claim": "Important decisions can be exported as decision records kept in the repository.", "role": "evidence",
+         "support": ["A Tasklet becomes a MADR-format record, stored by default in docs/adr, with judgment sections left for the developer."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Practitioners and survey participants judged the tool clear and useful.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Most survey participants found the Tasklet design a clear representation of developer intent.", "role": "evidence",
+         "support": ["21 of 24 participants (87.5%) rated Tasklet clarity 4 or higher on a six-point scale.", "17 of 24 (70.8%) rated the interface as intuitive at 4 or higher."]},
+        {"id": "K3.2", "claim": "Focus group participants saw the tool as well integrated and safe for existing Git practice.", "role": "evidence",
+         "support": ["Participants described it as well integrated into the editor and free from added friction, and saw Git notes and hidden references as a safe design choice."]},
+        {"id": "K3.3", "claim": "Tracybot was perceived as useful for activities like code review.", "role": "evidence",
+         "support": ["The abstract states this perception."],
+         "evidenceGap": "The evaluation section reports no data or participant comments on code review."}
+      ]
+    }
+  ],
+  "notes": [
+    "The evaluation used a demonstration and screenshots; participants did not use the tool themselves.",
+    "19 of 24 survey participants had at most two years of professional experience, and the paper reports no baseline or comparison without Tracybot.",
+    "The paper does not test whether Tasklets improve understanding of a change; it names this as future work.",
+    "Participants raised limits: binary human-or-agent attribution, storage overhead, and possible misuse for monitoring developers."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.21618, The Defense Rests: courtroom-inspired multi-agent LLM framework (eTrustWare) for safety case generation"},
+"scqa":{
+"situation":"Safety cases show that mission-critical systems such as autonomous vehicles are safe, but building them by hand is complex, slow, and labor-intensive.",
+"complication":"Existing LLM approaches to assurance cases suffer from hallucinations, non-deterministic output, and limited validation, and only one prior work has used agentic AI.",
+"question":"Can a courtroom-inspired multi-agent LLM framework generate usable safety cases, and under what configuration?",
+"answer":"eTrustWare, a courtroom-inspired multi-agent LLM framework, can generate safety case drafts for expert refinement, working best with Claude Fable-5 and pattern-based one-shot chain-of-thought prompts."},
+"governingThought":"eTrustWare, a courtroom-inspired multi-agent LLM framework, can generate safety case drafts for expert refinement, working best with Claude Fable-5 and pattern-based one-shot chain-of-thought prompts.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","role":"reason","claim":"Splitting safety case work across adversarial courtroom roles addresses the weaknesses of single-agent LLMs.","evidenceGap":"The paper argues that one LLM limits perspective diversity and raises hallucination, and cites another team's code-vulnerability result. It never compares eTrustWare against a single-agent baseline on safety cases.","support":["Conventional automated systems rely on one LLM, which the authors say increases hallucinations, overconfidence, and errors.","A courtroom-inspired multi-agent approach for vulnerability detection outperformed single-agent and traditional multi-agent baselines."]},
+{"id":"K2","role":"reason","claim":"eTrustWare implements the analogy as a defense, prosecutor, jury, and judge workflow grounded in safety standards.","children":[
+ {"id":"K2.1","role":"evidence","claim":"The agents iterate until the jury's scores pass an acceptance gate.","support":["The Defense agent drafts the case from patterns; the Prosecutor critiques it; the Defense revises.","The Jury scores four GSN criteria from 1 to 5, and every score must be at most 2 for the case to reach the Judge.","Failing cases loop back, with at most three iterations."]},
+ {"id":"K2.2","role":"evidence","claim":"A RAG pipeline grounds the Prosecutor and Judge in assurance standards.","support":["The corpus is AMLAS and UL4600, chunked at 800 characters with 100 overlap, embedded with text-embedding-3-small and stored in Pinecone.","Each query retrieves the two most relevant chunks."]}
+]},
+{"id":"K3","role":"reason","claim":"Claude Fable-5 is the best LLM to drive the framework.","children":[
+ {"id":"K3.1","role":"evidence","claim":"Fable-5 has the lowest average tree edit distance and the highest average cosine similarity.","support":["Average TED is about 68 for Fable-5, 75 for DeepSeek-v4-pro, and 128 for GPT-5.5.","Average cosine similarity is about 0.57, 0.49, and 0.47 respectively."]},
+ {"id":"K3.2","role":"rebuttal","claim":"Fable-5 is the most consistent compromise even though DeepSeek-v4-pro sometimes scores highest.","evidenceGap":"The paper gives no variance or per-model consistency figures. The tables show DeepSeek-v4-pro with the best cosine score in several of the best-prompt cases, and Fable-5 scoring 0.21 on F1TENTH with the best prompt."}
+]},
+{"id":"K4","role":"reason","claim":"Patterns and richer prompting improve the generated safety cases.","children":[
+ {"id":"K4.1","role":"evidence","claim":"Supplying patterns usually improves both TED and cosine similarity.","support":["With one-shot plus CoT on GPT-5.5, TED falls from 170 to 74 for Baidu Apollo, 82 to 62 for Quanser QCar, and 128 to 72 for SimLingo.","Cosine similarity rises from 0.45 to 0.72, 0.53 to 0.73, and 0.48 to 0.63 on the same cases."],"evidenceGap":"The examples come from one model. The tables show counterexamples, such as Fable-5 on F1TENTH and Automated Valet Parking for GPT-5.5, where patterns did not help."},
+ {"id":"K4.2","role":"evidence","claim":"One-shot plus CoT plus patterns generally gives the best results.","support":["GPT-5.5 reaches its lowest TED on five of six cases under this strategy.","The authors concede that effectiveness varies across models and safety cases."],"evidenceGap":"The claim is stated as general, but Fable-5 and DeepSeek-v4-pro often do best under other strategies, and the paper does not say how many runs were done per cell."}
+]},
+{"id":"K5","role":"reason","claim":"The output is a draft that experts must still refine, and the evidence is preliminary.","children":[
+ {"id":"K5.1","role":"evidence","claim":"Generated cases do not yet consistently meet industry standards.","support":["Revisions may deviate from pattern structure or add GSN elements absent from the ground truth.","Generated cases were manually cleaned of hallucinated symbols before conversion to GSN."]},
+ {"id":"K5.2","role":"evidence","claim":"The evaluation is narrow and the cost is nontrivial.","support":["It covers six autonomous-driving safety cases and three commercial LLMs.","Each generation costs about CAD 0.20 to 2.","The authors say more domains, standards, LLMs, and prompting strategies are needed."]}
+]}
+],
+"notes":["The paper states that eTrustWare generates good drafts, but it measures only similarity to ground truth (tree edit distance and word-frequency cosine). No expert judged draft quality or safety adequacy.","No ablation isolates the courtroom mechanism, so the contribution of the prosecutor, jury, and judge roles is untested.","The tables report one value per cell, with no repeated runs or statistical tests, and the model comparison rests on those single values.","I did not recompute the reported averages from the tables."]
+}

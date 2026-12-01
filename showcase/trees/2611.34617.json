@@ -1,0 +1,34 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","excerpt":"arXiv 2611.34617, Evaluating More with Less: Black-Box Test Selection for AI Agents (full paper text pasted in prompt)"},
+"scqa":{
+"situation":"AI agents are evaluated on benchmarks where each task costs LLM calls, tool use and code execution, and agents need re-testing after every change to model, prompt, scaffold or tools.",
+"complication":"Running a full benchmark is costly, and test selection techniques for DNNs and LLMs often need model internals that proprietary agents do not expose.",
+"question":"Which black-box ways of selecting a subset of benchmark tasks work for agents, and for what purpose?",
+"answer":"No single black-box selection strategy serves both goals: adapted regression-testing strategies, led by Category Partition, best estimate an agent's Success Rate, LLM-as-judge difficulty strategies best expose failures early, and either cuts evaluation cost sharply."},
+"governingThought":"No single black-box selection strategy serves both goals: adapted regression-testing strategies, led by Category Partition, best estimate an agent's Success Rate, LLM-as-judge difficulty strategies best expose failures early, and either cuts evaluation cost sharply.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Adapted black-box regression-testing strategies are the most effective for estimating an agent's full-benchmark Success Rate.","role":"reason","children":[
+ {"id":"K1.1","claim":"Category Partition obtains the lowest median estimation error on five of the ten benchmarks at the 20% budget.","role":"evidence","support":["Its median error falls from 3.3 to 1.8 percentage points on SWE-bench Verified, from 9.3 to 4.4 on CORE-Bench Hard and from 4.8 to 1.7 on Online-Mind2Web, against Random.","The Nemenyi post-hoc test shows Category Partition significantly outperforms Random."]},
+ {"id":"K1.2","claim":"Difficulty-based selection yields larger estimation errors, so Random remains a strong baseline.","role":"evidence","support":["On SWE-bench Verified, Factor-Based LLM-as-Judge has a median error of 25.8 percentage points, against 3.3 for Random.","Random significantly outperforms all six difficulty-based methods and Historical Mid-Range."]}
+]},
+{"id":"K2","claim":"LLM-as-judge difficulty strategies are the most effective for exposing an agent's failures early.","role":"reason","children":[
+ {"id":"K2.1","claim":"Factor-Based LLM-as-Judge finds nearly twice as many failures as Random within the same task budget.","role":"evidence","support":["On SWE-bench Verified at the 20% budget it detects a median of 53.0 failures, against 27.4 for Random.","On Online-Mind2Web it detects a median of 44.0, against 30.3 for Random."]},
+ {"id":"K2.2","claim":"All six difficulty-based methods significantly outperform both Random and Historical Mid-Range on failure detection.","role":"evidence","support":["The Nemenyi test over 298 benchmark-agent blocks shows this, with Factor-Based LLM-as-Judge and its diversity variant ranked best."]},
+ {"id":"K2.3","claim":"The ranking holds when the judge is swapped for an older model, GPT-4o mini, with a 2023 training cutoff.","role":"evidence","support":["With GPT-4o mini, difficulty-based strategies still rank above Random for failure detection, and Random still ranks best for Success Rate estimation."],"evidenceGap":"The paper reports only that the overall pattern is similar, and it does not vary prompts or rule out training-data exposure."}
+]},
+{"id":"K3","claim":"Selecting a subset of tasks reduces evaluation cost substantially.","role":"reason","children":[
+ {"id":"K3.1","claim":"Category Partition cuts the cost of evaluating GPT 5.2 Codex on SWE-bench Verified by 79% with small estimation error.","role":"example","support":["Execution cost drops from $225 to $47 by running 100 of 500 tasks, with an absolute Success Rate error of 0.8 percentage points."]},
+ {"id":"K3.2","claim":"Category Partition cuts the cost of evaluating DeepSeek V3.2 on SWE-bench Multilingual by about 82%.","role":"example","support":["It runs 60 of 296 tasks, cutting cost from $114 to $20, with an error of 0.8 percentage points."]},
+ {"id":"K3.3","claim":"The extra cost of LLM judging is small and shared across agents.","role":"evidence","support":["Judging all ten benchmarks with Claude Sonnet 5 costs about $45.50 in total, and with GPT-4o mini about $0.93.","Each task is judged once and the scores are reused for every agent on that benchmark."]},
+ {"id":"K3.4","claim":"Judge-based selection saves less than black-box selection because it picks harder, costlier tasks.","role":"rebuttal","support":["At the 20% budget, Category Partition, TF-IDF and Adaptive Random save about 80-83%, while judge-based strategies save about 68-73%.","On SWE-bench Verified, Category Partition costs $47 and Factor-Based LLM-as-Judge costs $80."]}
+]}
+],
+"notes":[
+"The paper reports medians over agents and the headline single-agent examples may differ from those medians; for instance the 20% Category Partition median error on SWE-bench Verified is 1.8 points, against 0.8 for the cited agent.",
+"Random sampling also saves most of the cost, so the cost savings come from using fewer tasks rather than from any particular strategy.",
+"SWE-bench Mini overlaps with SWE-bench Verified, so the ten benchmarks are not fully independent.",
+"All results replay published agent outcomes and do not rerun agents, and the authors state they may not generalize beyond these ten benchmarks."
+]
+}

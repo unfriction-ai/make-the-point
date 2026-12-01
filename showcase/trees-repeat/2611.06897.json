@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "MCP-Eco dataset paper (arXiv 2611.06897): linked dataset of MCP servers, consumer configurations, and development activity."},
+  "scqa": {
+    "situation": "MCP lets LLM agents use external tools, and its software ecosystem has server projects and projects that consume them through configuration files.",
+    "complication": "Existing studies and datasets do not link servers to the repositories that declare them, omit development history, and give capability lists from only one channel.",
+    "question": "What resource lets researchers and practitioners study MCP servers, their consumers, and their development activity together?",
+    "answer": "MCP-Eco is a public relational dataset that links candidate MCP servers, their capabilities, consumer configuration declarations, and development records with provenance, but its links are not yet validated for accuracy."
+  },
+  "governingThought": "MCP-Eco is a public relational dataset that links candidate MCP servers, their capabilities, consumer configuration declarations, and development records with provenance, but its links are not yet validated for accuracy.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Existing MCP resources leave three gaps that a linked dataset fills.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Prior resources list host and client implementations, so none links a server to the repositories that declare it.", "role": "evidence",
+         "support": ["Prior resources include MCPCorpus with about 14,000 servers and 300 clients and a study of 8,060 servers and 341 clients."],
+         "evidenceGap": "The paper asserts the gap for all prior work without describing a systematic comparison."},
+        {"id": "K1.2", "claim": "Prior resources capture repository metadata at one point in time, not the pull requests, reviews, issues, and commits through which projects change.", "role": "evidence",
+         "evidenceGap": "The paper states this limit and gives no per-resource evidence."},
+        {"id": "K1.3", "claim": "Prior capability lists come from one channel, so advertised and observed interfaces cannot be compared within one resource.", "role": "evidence",
+         "evidenceGap": "The paper states this limit and gives no per-resource evidence."}
+      ]
+    },
+    {
+      "id": "K2", "claim": "MCP-Eco joins server, consumer, and development data while keeping provenance on every link.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "The server side covers 78,302 candidate projects with their capabilities and dependencies.", "role": "evidence",
+         "support": ["Candidates come from five directories, six package registries, and code search.", "Capabilities are stored as 284,845 tool, 20,795 resource, and 8,983 prompt records.", "The release holds 662,693 declared dependencies."]},
+        {"id": "K2.2", "claim": "The consumer side covers 16,165 candidate repositories and 9,200 parsed configuration declarations.", "role": "evidence",
+         "support": ["Of the 9,200 declarations, 5,975 resolve to 5,138 distinct repository-server pairs.", "Unresolved declarations keep a null server_id."]},
+        {"id": "K2.3", "claim": "Development records for both sides add pull requests, reviews, issues, and commits.", "role": "evidence",
+         "support": ["The release holds 1.73M pull requests, 620K reviews, 991K issues, and 9.34M commits.", "22,750 repositories have at least one development record.", "Reviews and review comments were fetched only for a sample of servers."]},
+        {"id": "K2.4", "claim": "Provenance fields let users filter by source and audit individual links.", "role": "evidence",
+         "support": ["Capability rows are tagged probe or glama.", "Declarations record a match_method, and candidates record a discovery_source.", "Consumer pull requests record the matched coding-agent signature."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "The linked data supports research and practitioner use.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Practitioners can inspect tool schemas and existing integration configurations.", "role": "example",
+         "support": ["A SQL query joins the reference GitHub server's probed tool schemas to RedisInsight's mcp.json declaration."],
+         "evidenceGap": "The paper shows one illustrative query and reports no user evaluation."},
+        {"id": "K3.2", "claim": "Researchers can study interface design, configuration practice, maintenance, and coding-agent contributions.", "role": "example",
+         "support": ["A researcher can link the arXiv server's tools to an issue report about asynchronous conversion interrupting download and read steps."],
+         "evidenceGap": "The listed research opportunities are proposed questions, and the paper reports no study that uses the dataset."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "The dataset's semantic accuracy is unvalidated and its counts describe a snapshot.", "role": "rebuttal",
+      "children": [
+        {"id": "K4.1", "claim": "Validation checked file integrity and consistency but not the accuracy of the contents.", "role": "evidence",
+         "support": ["The authors verified file integrity, reproduced table counts, and checked schema constraints.", "The precision of server discovery, consumer classification, and declaration matching remains to be evaluated."]},
+        {"id": "K4.2", "claim": "Matching and labeling can produce false links or hide real ones.", "role": "evidence",
+         "support": ["Token-based matching can resolve a bare argument to the wrong candidate and can hide real links.", "Candidate servers can include false positives and monorepos, and consumer labels rest on code-search signals."]},
+        {"id": "K4.3", "claim": "Counts describe configured linkage in one release, not runtime use or the MCP population.", "role": "evidence",
+         "support": ["The release is a snapshot exported on 2026-06-23.", "Probing covers only candidates reachable without credentials or local setup."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper's research opportunities and the claim that the dataset enables them are not tested by any reported analysis.",
+    "The release includes commit author emails and GitHub identities because PII scrubbing was off; the paper warns against profiling individuals."
+  ]
+}

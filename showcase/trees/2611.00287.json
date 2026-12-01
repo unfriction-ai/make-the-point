@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "VerusWeave: a benchmark for proof repair in concurrent Verus programs (arXiv 2611.00287)."},
+  "scqa": {
+    "situation": "Verus lets developers specify and prove concurrent Rust code, and coding agents can iteratively repair proofs using verifier feedback.",
+    "complication": "Existing Verus benchmarks cover concurrency-specific proof obligations, such as atomic operations tied to abstract protocols, only thinly.",
+    "question": "How can agents' ability to repair concurrent Verus proofs be evaluated?",
+    "answer": "VerusWeave is the first benchmark dedicated to concurrent Verus proof repair, and its initial results show agents repair isolated proof gaps far more often than whole-module proofs."
+  },
+  "governingThought": "VerusWeave is the first benchmark dedicated to concurrent Verus proof repair, and its initial results show agents repair isolated proof gaps far more often than whole-module proofs.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Existing Verus benchmarks leave concurrency-specific proof obligations underrepresented.", "role": "reason",
+      "support": ["Table II compares seven Verus benchmarks, whose focus areas are algorithms, data structures, competitive programming and similar programs; none targets concurrency."]
+    },
+    {
+      "id": "K2", "claim": "VerusWeave fills the gap with tasks built on two concurrency proof families.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "It has 75 focused tasks: 42 atomic-operation tasks and 33 state-machine inductiveness tasks.", "role": "evidence", "support": ["Table I lists per-module counts totalling 42 and 33 across 19 modules."]},
+        {"id": "K2.2", "claim": "It adds 17 full-module variants that remove all selected proofs at once.", "role": "evidence", "support": ["For 17 source modules, all selected proofs were removed simultaneously, reusing the focused tasks' obligations."]},
+        {"id": "K2.3", "claim": "The tasks come from open-source projects, namely Verified Memory Allocator, Verified Node Replication, vostd and the Verus examples.", "role": "evidence", "support": ["The authors say public projects exercising these mechanisms are scarce, so Verus repository examples were added."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "The evaluation harness checks repairs so that agents cannot pass by changing behavior.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Agents may only add proof code; they may not weaken specifications, alter executable code, add axioms, or use admit and assume.", "role": "evidence", "support": ["This proof-repair contract is stated for every agent."]},
+        {"id": "K3.2", "claim": "Each candidate is accepted only if it passes Verus and the Lynette cheat checker in a fresh container.", "role": "evidence", "support": ["Validation runs in a fresh container built from the benchmark base image."]},
+        {"id": "K3.3", "claim": "Agents are kept from copying public reference proofs.", "role": "evidence", "support": ["External search and download tools are disabled or blocked, and session logs are inspected manually to repeat runs that accessed external solutions."], "evidenceGap": "The authors concede that, because tasks come from public repositories and recent models were used, prior exposure to the source proofs cannot be excluded."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "An initial evaluation of four agent harnesses shows that module-wide repair is much harder than isolated repair.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Success on focused tasks was 75–85%, against 29–47% on full-module variants.", "role": "evidence", "support": ["Agents repaired 56–64 of 75 focused tasks and 5–8 of 17 full-module tasks."]},
+        {"id": "K4.2", "claim": "Coordinating multiple repairs within a module is what makes full-module tasks harder.", "role": "reason", "support": ["A follow-up with Claude Sonnet 4.6 solved five of the seven focused tasks every agent had failed, but only one of the seven unsolved full-module tasks."], "evidenceGap": "The success gap is compared across task sets, but no experiment isolates coordination from module size or the number of omissions. The authors call it only a suggestion."},
+        {"id": "K4.3", "claim": "Atomic-operation tasks with larger omissions and more atomic sites are the hardest.", "role": "evidence", "support": ["All seven focused tasks that every agent failed involved atomic operations, and success declined with larger omissions and more atomic sites."]},
+        {"id": "K4.4", "claim": "Greater resource use did not buy more successful repairs, and Pi had the lowest mean cost.", "role": "evidence", "support": ["Pi achieved among the highest success rates while keeping the lowest mean cost per attempt on both task sets."], "evidenceGap": "The paper reports no token, tool-call or cost figures and no correlation, so the claim cannot be checked from the text."}
+      ]
+    }
+  ],
+  "notes": [
+    "The evaluation covers four harnesses at medium reasoning effort and default configurations, with a single main model, so it is a baseline rather than a ranking.",
+    "The authors acknowledge that the four projects are not representative of Rust concurrency code in general.",
+    "The claim to be the first benchmark of its kind rests on the Table II comparison, which lists only seven other benchmarks."
+  ]
+}

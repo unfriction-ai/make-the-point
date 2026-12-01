@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "arXiv 2611.14946, LOHRE: execution-grounded UDT recovery via LLM-orchestrated hybrid analysis"},
+  "scqa": {
+    "situation": "Security analysis of stripped binaries needs recovered function interfaces and user-defined type (UDT) layouts, and LLM-based methods now automate part of this.",
+    "complication": "Static LLM methods lack execution-based validation, so plausible but wrong layouts survive, and they can miss evidence about shared UDTs spread across functions with no call relationship.",
+    "question": "How can UDT recovery be made accurate and efficient without fine-tuning?",
+    "answer": "LOHRE, a training-free hypothesize-validate-refine framework, recovers UDTs more accurately than static baselines by testing layouts with paired execution, compressing the feedback with EDH, and pooling evidence in a cross-function knowledge base."
+  },
+  "governingThought": "LOHRE, a training-free hypothesize-validate-refine framework, recovers UDTs more accurately than static baselines by testing layouts with paired execution, compressing the feedback with EDH, and pooling evidence in a cross-function knowledge base.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Testing inferred layouts against program execution catches errors that static LLM inference leaves in place.",
+      "children": [
+        {"id": "K1.1", "role": "evidence",
+         "claim": "Removing dynamic validation sharply lowers UDT Structural accuracy.",
+         "support": ["On RealType accuracy falls from 57.85% to 19.28%.", "On Windows RPC accuracy falls from 35.6% to 9.2%."]},
+        {"id": "K1.2", "role": "evidence",
+         "claim": "The execution-depth signal usually points to the right type.",
+         "support": ["Correct mutations increase depth in 82.4% of RealType cases.", "Incorrect mutations decrease depth in 62.2% of cases, and 9.7% misdirect into deeper error paths."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Compressing paired traces with EDH keeps feedback accurate and cheap.",
+      "children": [
+        {"id": "K2.1", "role": "evidence",
+         "claim": "Replacing EDH feedback with full traces lowers accuracy and raises cost.",
+         "support": ["RealType UDT Structural accuracy drops to 30.33% and Windows RPC to 14.3%.", "Mean token use is 521k versus 142k, 3.7 times higher, and runtime is 1183 s versus 401 s, 3.0 times higher."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "A cross-function knowledge base recovers UDT evidence that no single function exposes.",
+      "children": [
+        {"id": "K3.1", "role": "evidence",
+         "claim": "Removing the knowledge base lowers UDT Structural accuracy on both datasets.",
+         "support": ["RealType falls from 57.85% to 41.03%, a 29% drop.", "Windows RPC falls from 35.6% to 10.0%, a 72% drop."]},
+        {"id": "K3.2", "role": "evidence",
+         "claim": "The larger loss on Windows RPC reflects evidence scattered across functions there.",
+         "support": ["RealType UDTs are described as largely local to individual functions, while Windows RPC spreads shared UDT information across functions."],
+         "evidenceGap": "The two datasets also differ in OS, UDT size and compiler setting, and no test isolates scatter of evidence as the cause."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "The full workflow outperforms the alternatives it was compared against.",
+      "children": [
+        {"id": "K4.1", "role": "evidence",
+         "claim": "LOHRE beats the evaluated static baselines on every metric and setting.",
+         "support": ["UDT Structural accuracy is 2.47 to 4.18 times the baselines on RealType and 2.68 to 16.18 times on Windows RPC.", "Standard deviations over eight runs are at most 3.4 points."]},
+        {"id": "K4.2", "role": "evidence",
+         "claim": "LOHRE beats single-agent frameworks with the same tools while using fewer tokens.",
+         "support": ["On RealType-O3 UDT Structural accuracy is 56.1 versus 21.6 for the DeepSeek Harness and 40.1 for Claude Code.", "Those baselines use 5.01 and 4.52 times LOHRE's tokens."]},
+        {"id": "K4.3", "role": "evidence",
+         "claim": "Practitioners judge the generated documentation accurate and useful.",
+         "support": ["Ten participants rated ten reports; all aspects score 7.2 to 9.2 except return-value semantics.", "Fleiss' kappa is 0.56 to 0.65."],
+         "evidenceGap": "Only ten reports and ten raters, so the ratings are a small sample, and the study has no baseline documentation to compare against."}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper explains why full traces hurt accuracy by citing long-context studies and does not test that mechanism directly.",
+    "Baselines differ in backbone, training and inference budget, so the comparisons rank whole systems, not the LOHRE design alone.",
+    "Dynamic validation ran on only 83.8% of RealType cases; the rest fell back to static analysis.",
+    "Scoring uses exact name matching, which penalizes semantically equivalent names, and RealType may overlap model training data."
+  ]
+}

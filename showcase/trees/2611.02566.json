@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.02566", "excerpt": "CR-Bench-v2 paper: benchmark and evaluation of AI code review agents"},
+  "scqa": {
+    "situation": "Automated code generation is growing fast, and teams are adopting AI code review agents.",
+    "complication": "Existing code review benchmarks use noisy human comments and text-similarity metrics that fail to measure precision, so teams cannot tell how often an agent catches real defects.",
+    "question": "How well do AI code review agents detect real defects, and how should teams use them?",
+    "answer": "Use AI code review agents to assist human reviewers, not to gate merges, and test them against known defects first, because even the best catch only about one-third of known defects on CR-Bench."
+  },
+  "governingThought": "Use AI code review agents to assist human reviewers, not to gate merges, and test them against known defects first, because even the best catch only about one-third of known defects on CR-Bench.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "CR-Bench measures what earlier code review benchmarks miss: detection of verifiable defects and the usefulness of comments.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Earlier datasets lack multi-hunk or full-PR context, categorization, or a verifiable defect focus, and score by text similarity.", "role": "evidence",
+         "support": ["Table 3 compares prior datasets on four properties; most are scored with Exact Match, BLEU, or CodeBLEU.", "SWR-Bench has full PR context but scores against human-verified change points not tied to a verifiable defect."]},
+        {"id": "K1.2", "claim": "CR-Bench recasts SWE-Bench defects as PR review tasks labeled by category, impact, and severity.", "role": "evidence",
+         "support": ["Filtering reduces SWE-Bench from 2,294 to 584 instances and SWE-Bench Verified from 500 to 174.", "Each instance pairs a PR with a known defect, a fix patch, and taxonomy labels."]},
+        {"id": "K1.3", "claim": "Two metrics score defect detection (KDDR) and developer utility (Usefulness Rate) separately.", "role": "evidence",
+         "support": ["KDDR is the share of instances where at least one comment identifies the known defect.", "Usefulness Rate is (Bug Hits + Valid Suggestions) divided by total comments."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Current review agents detect only about one-third of known defects, so they are far from reliable gatekeepers.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "The strongest systems reach a KDDR of about 33%.", "role": "evidence",
+         "support": ["GPT-5.2 Reflexion scores 33.0% and GPT-5-mini Reflexion 33.7% on CR-Bench-Verified."]},
+        {"id": "K2.2", "claim": "Usefulness alone misleads: Gemini Code Assist writes useful comments but rarely hits the known defect.", "role": "evidence",
+         "support": ["Gemini Code Assist has a 78.0% Usefulness Rate but an 8.1% KDDR."]},
+        {"id": "K2.3", "claim": "Self-reflection improves detection for every backbone without lowering usefulness.", "role": "evidence",
+         "support": ["Reflexion raises KDDR for every backbone under every judge, significantly in 8 of 12 backbone-judge pairs.", "GPT-5.2 gains 2.9 to 5.7 points without reaching significance."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "The benchmark and its LLM judge are credible enough to support these conclusions.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "CR-Bench reproduces two established patterns from prior work.", "role": "evidence",
+         "support": ["Reflexion beats single-shot on every backbone.", "Both GPT-5 backbones beat both open-weight backbones under each strategy."]},
+        {"id": "K3.2", "claim": "The Claude Sonnet 4.5 judge is a statistically justified substitute for an individual expert annotator.", "role": "evidence",
+         "support": ["It matches the human majority on 71.7% of 60 reviews.", "Its Alt-Test winning rate is 67% at epsilon 0.3 and 100% at 0.5."],
+         "evidenceGap": "The study covers 60 comments from one system, and the judge is in the same model family as the one that wrote the references. The justification also holds only at epsilon of 0.3 or higher."},
+        {"id": "K3.3", "claim": "Judges differ in calibration, so agents must be compared under the same judge.", "role": "evidence",
+         "support": ["GPT-5.4 gives the highest Usefulness Rate for all nine systems and DeepSeek V4 Flash the lowest.", "Claude Sonnet 4.5 gives the lowest KDDR for eight of nine systems."]}
+      ]
+    }
+  ],
+  "notes": [
+    "All instances are open-source Python repositories, 11 in the verified split with Django contributing 63, so results may not transfer to other languages or proprietary codebases.",
+    "Claude Opus 4.5 generates the detectability filter, reference comments, and taxonomy labels, so its errors propagate to KDDR.",
+    "SWE-Bench is public and may be in model training data, which could inflate KDDR.",
+    "Each instance has one known defect, so KDDR does not measure whether an agent finds every defect in a PR.",
+    "The paper reports no cost or latency, so Reflexion's extra model calls are not weighed against its gains."
+  ]
+}

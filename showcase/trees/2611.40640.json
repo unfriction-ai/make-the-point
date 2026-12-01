@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.40640, BTAE: Bottom-Up Traceable Agentic Engineering (full paper)"
+  },
+  "scqa": {
+    "situation": "Autonomous coding agents increasingly perform repository-level, multi-turn software maintenance.",
+    "complication": "Existing scaffolds treat self-reported metadata, static checks and historical test passes as currently valid evidence, so stale tests, architectural drift, risk self-downgrades and unverified host claims pass completion gates.",
+    "question": "How can agentic engineering keep completion claims traceable and currently valid across multi-turn edits?",
+    "answer": "Decoupling structural facts from governance authority, by tracking a four-dimensional epistemic state per entity in a deterministic knowledge graph behind fail-closed gates, makes agent completion claims verifiable and sharply cuts false acceptance, provided policy files are anchored outside the agent's reach."
+  },
+  "governingThought": "Decoupling structural facts from governance authority, by tracking a four-dimensional epistemic state per entity in a deterministic knowledge graph behind fail-closed gates, makes agent completion claims verifiable and sharply cuts false acceptance, provided policy files are anchored outside the agent's reach.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Current agent scaffolds fail because they conflate self-reported, static and historical evidence with current validity.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Agent loops collapse an entity's lifecycle into one flag, so a declared approval or an old test pass is read as valid after the code changes.",
+          "role": "evidence",
+          "support": [
+            "Frontmatter such as design_status: approved and a historical result: passed are treated as current validity.",
+            "Baselines B0 to B3, which rely on such signals, falsely accept 49.5% to 100% of adversarial trials."
+          ],
+          "evidenceGap": "The failure mode is argued from the design of the baselines. The paper does not test real agent scaffolds such as Spec Kit or Kiro."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Prior traceability and repository-graph work is descriptive, so it cannot gate what a live agent may finalize.",
+          "role": "reason",
+          "evidenceGap": "The related-work section asserts that inferred links carry false-positive risk and cannot serve as gates. It does not measure those approaches."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Separating a fact-only graph from an authority-enforcing plane over an orthogonal four-dimensional state closes those gaps.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A deterministic, content-addressed Engineering Knowledge Graph records provenance-typed facts that never grant authority.",
+          "role": "reason",
+          "support": [
+            "Edges carry an explicit, static or inferred origin and a confidence value.",
+            "Generations are published atomically, and incremental builds are argued equal to cold builds (Proposition 1)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Each entity carries a state S(e) = (d, m, r, v), so approval, mapping, test result and validity cannot mask one another.",
+          "role": "reason",
+          "support": [
+            "Combinations such as (approved, implemented, passed, stale) are representable.",
+            "A single byte changed in an entity's ATMS assumption slice downgrades it to undercut and blocks finalization."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Five fail-closed gates cover approval, mapping, architecture, evidence and scope, which constrains an untrusted agent.",
+          "role": "reason",
+          "support": [
+            "G1 Ed25519 signed approvals and risk floors; G2 AST mapping; G3 ADR-scoped fitness; G4 manifest-bound JUnit evidence; G5 baselines, leases and host attestation.",
+            "Leave-one-out ablation shows each gate blocks faults the others miss."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Fault-injection results show EPE accepts far fewer bad completions than baselines without rejecting compliant work.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Anchored EPE cuts conditional false acceptance from 49.5% for the strong Git+CI+static stack to 11.1%.",
+          "role": "evidence",
+          "support": [
+            "62 of 560 adversarial trials were falsely accepted, 95% CI 8.7 to 13.9, against 277 of 560 for B3.",
+            "Paired McNemar tests report 215/0 discordant blocks against B3."
+          ],
+          "evidenceGap": "The 14 fault families, their trial counts and the baseline definitions were designed by the authors, so the comparison is not independent."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Compliant workflows are not rejected.",
+          "role": "evidence",
+          "support": [
+            "0 of 60 false rejections on standard compliant workflows."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "No silent acceptance occurs in the twelve in-coverage fault families.",
+          "role": "evidence",
+          "support": [
+            "0 of 480 trials, with a rule-of-three upper bound of 0.63%.",
+            "All 62 residual acceptances fall in non-Python artifacts and reflective dynamic-import forms."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The engine is cheap enough for interactive agent use and shrinks the context and evidence an agent must handle.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Graph reconstruction is deterministic and fast.",
+          "role": "evidence",
+          "support": [
+            "10 of 10 cold rebuilds gave one SHA-256 digest, with a 132.2 ms median.",
+            "Incremental rebuilds took 57.5 ms (2.30x), and 20 of 20 incremental builds matched cold builds."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Stratified C0-C3 context cuts payload by about 97.6% against loading the whole repository.",
+          "role": "evidence",
+          "support": [
+            "13 maintenance tasks averaged 11.9k tokens against 491.1k, with C0 charter and target design retained in 13 of 13.",
+            "Cache invalidated on 8 of 8 single-byte mutation probes."
+          ],
+          "evidenceGap": "The baseline is full-repository loading, which the paper itself calls an upper-bound reference and not a realistic retrieval baseline such as grep or BM25."
+        },
+        {
+          "id": "K4.3",
+          "claim": "ATMS slicing shrinks the evidence that must be re-checked by 78.9%.",
+          "role": "evidence",
+          "support": [
+            "Mean slice of 39.85 files against 189 manifest files across 13 targets.",
+            "10 of 10 disjoint leaf edits kept validity, and 10 of 10 upstream edits were flagged as undercut."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The protection holds only inside stated limits: anchored policy files, Python-visible code and a self-hosted evaluation.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Local protection degrades if an unisolated agent can edit configuration or engine code.",
+          "role": "evidence",
+          "support": [
+            "False acceptance rises from 11.07% anchored to 25.36% with local risk floors and 32.50% unanchored."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "The static Python analyzer misses reflective dynamic loading and non-Python artifacts, and over-blocks standard-library lazy loading.",
+          "role": "evidence",
+          "support": [
+            "All 40 non-Python artifact trials and 22 of 40 reflective dynamic-loading trials pass silently.",
+            "15 of 15 standard-library lazy-loading tasks are rejected."
+          ]
+        },
+        {
+          "id": "K5.3",
+          "claim": "The evidence comes from the authors' own 7,338-LOC repository and says nothing yet about real agent runs or team outcomes.",
+          "role": "evidence",
+          "support": [
+            "The paper reports no SWE-bench agent trajectories, third-party repository studies or longitudinal team trials."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The governing thought combines the proposal with its stated condition, since the paper's own results make the 11.1% figure depend on anchored policy boundaries.",
+    "K1 and K2 argue why the approach should work. K3 to K5 report what was measured. The key line mixes diagnosis, mechanism and measurement, so the siblings are not strictly one kind.",
+    "Headline figures come from a synthetic, seeded fault-injection suite built by the authors, and the 14 families may not match how real agents fail.",
+    "Lemmas 1 to 4 are proved in appendices that the supplied text does not include, so the formal claims were not checked here."
+  ]
+}

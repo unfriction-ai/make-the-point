@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Paper 'Bug Finding with Agentic Symbolic Execution' (arXiv 2611.15596): abstract, method, results, threats to validity."
+  },
+  "scqa": {
+    "situation": "Symbolic execution tools such as CrossHair can find bugs in Python code by checking it against contracts.",
+    "complication": "Real applications ship without contracts, and code that calls a database cannot run symbolically without a model of it, so the technique has rarely reached database-backed web applications.",
+    "question": "Can an AI agent remove those barriers so symbolic execution finds bugs at scale, and what does it add beyond LLM code inspection?",
+    "answer": "An AI agent that writes the contracts and synthesizes the database environment lets symbolic execution run at scale on database-backed Python applications and find bugs that LLM inspection alone misses, so it should supplement inspection-based bug finding."
+  },
+  "governingThought": "An AI agent that writes the contracts and synthesizes the database environment lets symbolic execution run at scale on database-backed Python applications and find bugs that LLM inspection alone misses, so it should supplement inspection-based bug finding.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Agent-synthesized environments make symbolic execution runnable on code it could not reach before.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "With the synthesized environment CrossHair executes most contracted functions, against almost none without it.",
+          "role": "evidence",
+          "support": [
+            "Of 5,406 contracted functions, bare CrossHair executes 243 (4.5%), framework initialization alone 1,595 (29.5%), and the full synthesized environment 4,394 (81%).",
+            "Every repository executes between 66% and 89% of its functions with the full environment."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Constrained ORM stubs and bounded lazy initialization are what recover the functions that framework setup leaves blocked.",
+          "role": "reason",
+          "support": [
+            "What stays blocked under framework setup is mostly argument construction, such as model instances whose constructor needs framework state, which lazy initialization and stand-ins supply.",
+            "The gain over framework setup is up to 69 percentage points, from 12% to 81%."
+          ],
+          "evidenceGap": "The ablation does not separate stubs, lazy initialization and stand-ins, so the gain is attributable only to them jointly."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Audit and witness validation keep the over-approximate environment from flooding the report with false positives.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Most CrossHair refutations are not real bugs, and the audit removes them.",
+          "role": "evidence",
+          "support": [
+            "Of 2,113 refuted functions, 241 are real bugs, 1,281 are false positives, 562 are tool artifacts and 29 are failures inside an installed library.",
+            "The audit judged 226 of 1,609 CrossHair finding functions to contain a real bug (14%)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Reported bugs are grounded in concrete behavior of the unmodified application.",
+          "role": "evidence",
+          "support": [
+            "1,050 of 1,064 functions judged buggy were reproduced by a unit test with no stubs.",
+            "920 of the 1,050 (88%) reproduced end-to-end through a public entry point."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The confirmed bugs are mostly real in the eyes of humans and maintainers.",
+          "role": "evidence",
+          "support": [
+            "One author rated a blind sample of 50 confirmed bugs from each method: 72% of the pipeline's and 70% of the baseline's were real.",
+            "Maintainers had fixed 22 of 45 high-ranked confirmed bugs checked against current code."
+          ],
+          "evidenceGap": "The blind rater was one author who knows both pipelines, and no maintainer reviewed the reports; the 22 fixes were made independently of this work."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Symbolic execution finds bugs that LLM inspection with the same model misses.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The pipeline finds bugs the baseline misses.",
+          "role": "evidence",
+          "support": [
+            "The pipeline finds 312 bugs the baseline misses, so running both finds 17% more bugs than the baseline alone.",
+            "Of the 69 bugs only CrossHair found, the baseline misses 45 (65%).",
+            "45 bugs were flagged by neither the planner nor the baseline, and 37 of them reproduce end-to-end."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The two methods find different kinds of bugs.",
+          "role": "evidence",
+          "support": [
+            "56% of the pipeline's witnesses are crashes and 30% wrong outputs; 57% of the baseline's assert a wrong output and 29% a crash.",
+            "CrossHair's bugs are mostly input-domain corner cases such as empty strings, missing fields and unusual characters that validation admits."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Many of CrossHair's bugs are found only because the agent synthesized the environment.",
+          "role": "evidence",
+          "support": [
+            "110 of 212 matched CrossHair bugs (52%) lie in functions executable only with the synthesized environment.",
+            "26 of the 45 bugs only symbolic execution finds lie in such functions."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Symbolic execution complements inspection and does not replace it.",
+      "role": "rebuttal",
+      "support": [
+        "The baseline reproduces more bugs overall (1,824 against 1,050), and more wrong-output bugs.",
+        "The authors state that symbolic execution does not find more or more important bugs than an LLM reading the code on this corpus."
+      ],
+      "evidenceGap": "Part of the comparison is asymmetric: 738 functions in both bug sets were witnessed only through the pipeline and are counted for the baseline without checking it reports the same bug."
+    }
+  ],
+  "notes": [
+    "The oracle is synthesized: each contract is the agent's reconstruction of intent, and a postcondition that asserts too little yields no counterexample, so the counts are a precision-oriented lower bound, not a recall measure.",
+    "The study reports one configuration per repository with no variance across runs, one frontier model, and eleven popular Django and SQLAlchemy applications, so the claim is limited to ORM-backed Python."
+  ]
+}

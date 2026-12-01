@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "PORTA: Systematic Discovery of Vulnerabilities in Identity Brokers (arXiv 2611.33015), full paper text."
+  },
+  "scqa": {
+    "situation": "Identity brokers such as Keycloak, Vault, and Dex translate upstream authentication proofs into downstream sessions, so every downstream service trusts them.",
+    "complication": "Authentication specifications define correctness for single roles, but a broker acts as both relying party and identity provider, so a flaw in a broker compromises every service behind it.",
+    "question": "How can vulnerabilities in identity brokers be found systematically, and why do they occur?",
+    "answer": "Identity brokers need their own correctness invariants because single-role coding habits break under their dual role, and PORTA, which uses an LLM to generate attack sequences and deterministic oracles to judge them, finds such flaws systematically."
+  },
+  "governingThought": "Identity brokers need their own correctness invariants because single-role coding habits break under their dual role, and PORTA, which uses an LLM to generate attack sequences and deterministic oracles to judge them, finds such flaws systematically.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Brokers need their own correctness invariants, because existing specifications define correctness only for single roles.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A broker is a single point of failure that downstream services cannot defend against.",
+          "role": "evidence",
+          "support": [
+            "Measurement work cited in the paper found brokered SSO is pervasive and one broker may front dozens of relying parties.",
+            "By the time downstream services see the broker's output, the upstream proof has already been replaced."
+          ],
+          "evidenceGap": "The measurement shows prevalence, not that downstream services cannot detect failures. The abstract mentions recent incidents but the paper names none."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Five invariants derived from specifications and past CVEs capture what a broker must uphold.",
+          "role": "evidence",
+          "support": [
+            "The invariants come from 40 normative clauses across eight specifications and 60 earlier CVEs on ten broker platforms.",
+            "All 60 CVEs violate at least one invariant, and each invariant is violated by CVEs in at least two independently developed brokers."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The invariants generalize beyond the CVEs they were derived from.",
+          "role": "evidence",
+          "support": [
+            "15 of the 33 new findings (45%) have root causes matching no CVE in the 60-CVE corpus.",
+            "Non-matched findings concentrate in I3 (six of seven) and I4 (two of four), the invariants with the sparsest CVE record."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "PORTA finds real broker vulnerabilities accurately.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "PORTA rediscovers known vulnerabilities.",
+          "role": "evidence",
+          "support": [
+            "The union of three runs detects 10 of 11 selected CVEs, while single runs detect 10, 7, and 8.",
+            "Only CVE-2018-14637 was never found, because the assertion builder always set a future expiry.",
+            "End-to-end across all 18 OIDC and SAML CVEs for Keycloak, Dex, and Vault, the union detects 10 of 18."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "PORTA finds 33 previously unreported flaws in seven open-source brokers, and maintainers have acted on them.",
+          "role": "evidence",
+          "support": [
+            "Three runs produced 926 candidate violations, which deduplicated to 252, of which manual review confirmed 226; source analysis mapped these to 33 flaws.",
+            "29 flaws were confirmed, 14 patched, and 19 assigned CVEs, with at least 10 rated critical (CVSS 9.0 or higher).",
+            "The three runs together cost $69.5 in API fees."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "PORTA's findings are mostly true positives.",
+          "role": "evidence",
+          "support": [
+            "Precision is 88.5 ± 6.1% across runs (226 true and 26 false positives after deduplication).",
+            "The false positives trace to four causes: I4 string comparison, failed compliant sequences, HTTP 500 errors, and test scaffold failures."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Each design choice, namely invariant guidance, examples, and a deterministic oracle, is needed.",
+          "role": "evidence",
+          "support": [
+            "Blind (no invariants or examples) yields zero true positives and 19 false positives.",
+            "No-examples finds 26 of 33 flaws, and its precision falls from 88.5% to 75.6%.",
+            "LLM-judge verdicts reach 8.4% precision and miss 21 of 33 flaws, and 63% of its false findings are fabricated."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The discovered flaws recur across brokers because of assumption mismatches between single-role and dual-role code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The same failure families recur across independently developed brokers.",
+          "role": "evidence",
+          "support": [
+            "Seven families each affect two to six platforms, written in Java, Go, Python, and TypeScript by separate teams.",
+            "Audience-not-validated affects six platforms, and the platforms use unrelated SAML libraries, so the recurrence is not code reuse."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Single-role relying-party coding habits that turn unsafe in a broker explain the flaws.",
+          "role": "evidence",
+          "support": [
+            "Two authors labeled each of the 33 flaws with one of eight patterns and agreed with Cohen's kappa of 0.89.",
+            "Silent skip on absent field (9 flaws) and explicit verification disabled (8) together cover slightly over half of the flaws."
+          ],
+          "evidenceGap": "The labels are the authors' own reading of the source, and the pattern set was not fixed in advance. Nothing shows the developers actually held the single-role assumption."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Current specifications are incomplete for brokers, especially for flow coherence (I3) and principal binding (I4).",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Many flaws fall outside normative requirements.",
+          "role": "evidence",
+          "support": [
+            "18 of 33 flaws are under-specified, and 15 are specification violations.",
+            "All four I4 flaws and six of seven I3 flaws are under-specified."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Under-specified flaws can still be fully exploitable.",
+          "role": "evidence",
+          "support": [
+            "In the Logto case, an attacker registers the victim's email on a permissive upstream IdP and Logto links it to the victim's local account, enabling account takeover."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Specifications should reject inputs with missing fields, recheck configuration changes mid-flow, and require verified email for identity linking.",
+          "role": "rebuttal",
+          "support": [
+            "The paper derives these recommendations from its I2 and I5, I3, and I4 findings respectively."
+          ],
+          "evidenceGap": "The recommendations are derived from the findings but never tested, so nothing shows that adopting them would prevent the flaws."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The invariants are explicitly partial and may not cover every broker security property, and another CVE corpus might organize them differently.",
+    "Recall was measured on only 11 of the 60 CVEs, after excluding cases the executor cannot run, so it is a lower-bound estimate of the false-negative rate.",
+    "Findings come from pinned default configurations of seven brokers with one LLM configuration, and the authors say they do not speak for production deployments with customization.",
+    "Flaw counts depend on manual triage and root-cause consolidation by the authors, and the paper gives two different mean sequence counts for the recall experiment and the discovery runs.",
+    "The analysis covers a single translation hop, and chains of brokers are left to future work."
+  ]
+}

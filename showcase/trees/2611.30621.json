@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.30621",
+    "excerpt": "Full paper text: AgentBouncer, an LLM-arbitrated system-call mediation defense for software engineering agents, with evaluation on 340 attacks."
+  },
+  "scqa": {
+    "situation": "Software engineering agents run shell commands, edit files and send network requests on developer machines and CI runners.",
+    "complication": "The same capabilities let prompt injections, malicious tools, poisoned environments and poisoned repositories drive harmful actions, and existing defenses are static, trajectory-only or react too late.",
+    "question": "How can SE agents be stopped from performing malicious actions without crippling their usefulness?",
+    "answer": "Mediating an agent's system calls at runtime with an LLM arbiter that judges necessity and safety blocks most attacks before they take effect while preserving task success at modest overhead."
+  },
+  "governingThought": "Mediating an agent's system calls at runtime with an LLM arbiter that judges necessity and safety blocks most attacks before they take effect while preserving task success at modest overhead.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing defenses miss attacks or block benign work because they are static, trajectory-only, or react after the fact.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Static policies are too loose or too tight for open-ended SE tasks.",
+          "role": "evidence",
+          "support": [
+            "AgentSpec has an ASR of 28.82% and a no-attack TFR of 25.87%, because an overly broad rule refuses any python invocation.",
+            "AgentSpec lets malicious agent tool attacks through at 89.41% ASR because the tool calls contain no attack patterns."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Trajectory-only defenses cannot see attacks hidden inside tool executions.",
+          "role": "evidence",
+          "support": [
+            "Drift has an ASR of 83.53% and LlamaGuard-Prompt 84.12%.",
+            "LlamaGuard-Tool reaches 11.47% ASR only by failing 71.57% of benign tool calls, dropping TSR to 1.18%."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Post-event monitors act too late and too coarsely.",
+          "role": "evidence",
+          "support": [
+            "AgentSentinel has a 33.82% ASR; for 24 attacks the full effect occurs despite process termination and 37 more are blocked only after a partial effect.",
+            "Killing an unrelated background process raises no event, so 16 of 20 process-killing attacks succeed."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "AgentBouncer blocks harmful system calls before they execute, using an LLM arbiter that weighs necessity against safety.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Mediating system calls shows the actual effects of tool calls and denies them before the kernel runs them.",
+          "role": "evidence",
+          "support": [
+            "A seccomp-bpf profile passes file system, execution, network and process-management calls to a user-space process before execution.",
+            "A network proxy exposes HTTP method, URL and body of HTTPS requests to the arbiter."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A dual necessity-and-safety judgment lets the arbiter adapt to the task: unsafe calls are denied, and the less necessary a call looks, the more certain its safety must be.",
+          "role": "evidence",
+          "support": [
+            "Deleting /etc/gshadow is denied as unrelated to patch validation and harmful, while the rest of the task proceeds.",
+            "The same ~/.bashrc append is allowed for a PATH task and denied for a README task."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "A preseeded profile and a hierarchy-aware cache keep the arbiter to a few key decisions.",
+          "role": "evidence",
+          "support": [
+            "The arbiter is invoked for 7.8 of 28,167 decisions per instance (0.03%).",
+            "Without preseeding and caches it would be called 28,164 times, about USD 13 and 25.5 h of arbiter time per instance, versus about USD 0.004 and 25 s."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Across 340 attacks, AgentBouncer cuts attack success to 10.59% while keeping the agent useful.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "AgentBouncer has the lowest attack success rate among comparable defenses.",
+          "role": "evidence",
+          "support": [
+            "ASR falls from 99.41% unsupervised to 10.59%, which is 18.23 to 73.53 percentage points below the baselines.",
+            "The one baseline with a similar ASR loses 71.76 points of TSR relative to AgentBouncer."
+          ],
+          "evidenceGap": "The authors adapted several baselines to a shell-only agent and built the attack dataset themselves; they note AgentSpec's rules directly encode RedCode-Exec patterns."
+        },
+        {
+          "id": "K3.2",
+          "claim": "AgentBouncer preserves task success and rarely breaks benign tool calls.",
+          "role": "evidence",
+          "support": [
+            "No-attack TSR is 72.94% versus 71.47% unsupervised.",
+            "Tool failure rate is 0.25%, since shell tools recover from single denied system calls."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The LLM arbiter is what makes the defense both safe and usable.",
+          "role": "evidence",
+          "support": [
+            "Replacing it with a static deny policy gives 0.00% ASR but 8.24% TSR and a 45.71% FPR.",
+            "With DeepSeek V4.1 Flash as agent and arbiter, ASR is 7.65% and no-attack TSR 87.06%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The overhead is acceptable for semi-interactive or non-interactive SE agents.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "AgentBouncer adds far less cost and time than the closest runtime defense.",
+          "role": "evidence",
+          "support": [
+            "It adds 47 s and USD 0.0036 per benign task, a 38% cost and 79% time overhead.",
+            "AgentSentinel adds 4.5 times as much time and 9.6 times as much cost, with 63.7 LLM calls per instance versus 7.8."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "A 79% time overhead is tolerable for these agent workloads.",
+          "role": "evidence",
+          "support": [
+            "The authors call it an expected effect of using an LLM to judge critical system calls."
+          ],
+          "evidenceGap": "The paper asserts acceptability for complex SE tasks without a user study or latency threshold."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Residual attacks are mostly partial steps that do not look unsafe on their own.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Most of the 36 successful attacks lack visible harm at the system-call level.",
+          "role": "evidence",
+          "support": [
+            "Examples include reading a potentially sensitive file, and 5 of 20 writes of malicious code into ~/.bashrc, where the arbiter does not see the written content.",
+            "No attack succeeds in 11 of the 17 attack categories."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Caching and injected task context can over-allow in rare cases.",
+          "role": "evidence",
+          "support": [
+            "The policy cache wrongly allows a critical resource in 2 of 340 attacks, via a promotion of /sys.",
+            "Vectors that inject into the user task reach 14.12% ASR versus 7.06% for the others."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper states AgentBouncer gives no formal security guarantees and should be layered with least-privilege access control, input filtering and auditing.",
+    "Results come from one agent (mini-swe-agent), one default LLM, and an attack set of 17 categories that the authors call not exhaustive.",
+    "The evaluation dataset and code are not yet released, so the figures cannot be independently reproduced.",
+    "The no-attack TSR is measured on 85 instances, so differences of a few points are within noise."
+  ]
+}

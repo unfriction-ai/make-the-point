@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.24165",
+    "excerpt": "Full paper: MemoSync, co-managing developer-agent metamemory across contexts (formative study, system, N=132 controlled study, 9-developer deployment)."
+  },
+  "scqa": {
+    "situation": "AI coding agents increasingly carry memory across sessions and projects, shaping the code they generate.",
+    "complication": "Developers cannot see what agents store, select, or apply, so the developer's meta-level judgments and the agent's object-level memory operations drift apart without either side noticing.",
+    "question": "How can developers and coding agents jointly manage agent memory so it stays aligned across contexts?",
+    "answer": "Treat agent memory as a shared, operable representation that the agent proposes and reports on and the developer reviews, edits, and scopes, as MemoSync does, because this closes the monitoring-control loop, raises memory alignment and task performance, and adds no perceived workload."
+  },
+  "governingThought": "Treat agent memory as a shared, operable representation that the agent proposes and reports on and the developer reviews, edits, and scopes, as MemoSync does, because this closes the monitoring-control loop, raises memory alignment and task performance, and adds no perceived workload.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Developer-agent memory misalignment arises because the metamemory loop is split across the human-agent boundary and agent memory is opaque.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Developers can only infer the agent's memory state from conversations and configuration files.",
+          "role": "evidence",
+          "support": [
+            "In the formative study of 12 developers, 11 could not confirm which rules the agent actually followed as configuration files grew.",
+            "Eleven of 12 rarely inspected individual memory entries, and 10 checked memory only when results went wrong.",
+            "One participant found over a thousand lines in the Codex memory list, many of them execution details."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Current practices (manual injection, static configuration files, automatic extraction) each weaken either monitoring or control.",
+          "role": "evidence",
+          "support": [
+            "Under the Static baseline, participants could inspect and edit the full file yet had the lowest monitoring accuracy on content (76.2%).",
+            "Under the Auto baseline, participants could not edit individual entries and performed fewer than one control action on average."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Developers want to monitor and control memory across four dimensions, and MemoSync pairs monitoring with control in each.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Formative participants asked for visibility and control over evolution, selection, execution, and impact of memory.",
+          "role": "evidence",
+          "support": [
+            "All 12 wanted agents to ask confirmation before writing memory and to surface outdated or conflicting entries.",
+            "Nine wanted to see and modify each turn's selected items before generation.",
+            "All 12 wanted real-time visibility into which memory the agent applies, with interruption.",
+            "All 12 wanted outputs to show which memory items shaped them and which were violated."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "MemoSync gives each dimension a monitoring and a control feature around every turn.",
+          "role": "evidence",
+          "support": [
+            "Before execution, developers review proposed memory changes, cross-project transfers, and the working-memory set.",
+            "During execution, inline citations expose memory use and Stop-and-correct lets developers interrupt and resume.",
+            "After execution, an independent audit gives a verdict per item and lets developers enforce an item on the next turn."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "In a 132-participant between-subjects study, MemoSync improved memory alignment and task performance over automatic and static baselines.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "MemoSync users achieved significantly higher task performance than both baselines.",
+          "role": "evidence",
+          "support": [
+            "MemoSync scored 59.8% of the maximum, versus 47.7% for Auto and 51.1% for Static (both p < .001)."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "MemoSync users reached the highest memory alignment on content.",
+          "role": "evidence",
+          "support": [
+            "Content alignment was 88.0% for MemoSync, 77.6% for Auto (p = .002), and 66.2% for Static (p < .001)."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "MemoSync narrowed the gap between perceived and actual memory application.",
+          "role": "evidence",
+          "support": [
+            "The absolute gap was 0.19 on a 1-5 scale under MemoSync, versus 0.42 for Auto and 0.38 for Static (both p < .001)."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "The alignment advantage was driven mainly by more accurate monitoring rather than by control.",
+          "role": "evidence",
+          "support": [
+            "The indirect effect via monitoring accuracy was +20.2 pp versus Static (CI 9.18 to 30.63) and +11.0 pp versus Auto (CI 0.01 to 21.50).",
+            "The indirect effects via control accuracy were not significant, and control accuracy was near ceiling in all conditions."
+          ],
+          "evidenceGap": "The authors call the mediation analysis exploratory, and the Auto contrast's interval barely excludes zero. Mediators were measured, not randomized, so the causal path is not established."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The added monitoring and control fit into everyday work without added perceived workload.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "MemoSync users did far more monitoring and control actions with no detected rise in workload.",
+          "role": "evidence",
+          "support": [
+            "MemoSync users averaged 70.3 monitoring actions versus 7.3 (Auto) and 8.7 (Static), and 25.3 control actions versus under one.",
+            "No condition differences were detected in monitoring workload, control workload, usability, or task time.",
+            "Equivalence tests supported workload equivalence within a medium effect against both baselines (all p ≤ .047)."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "In a week-long deployment, developers folded memory oversight into their own projects.",
+          "role": "evidence",
+          "support": [
+            "Six of nine participants showed more agent execution and longer continuous runs in the later half of the week.",
+            "One participant returned from other work to find the audit had flagged an unfollowed memory item they would otherwise have missed."
+          ],
+          "evidenceGap": "Nine participants, a qualitative interview-based analysis, and self-reported benefits do not show the pattern holds for developers generally."
+        }
+      ]
+    }
+  ],
+  "prose": "Treat agent memory as a shared, operable representation that the agent proposes and reports on and the developer reviews, edits, and scopes, as MemoSync does. Misalignment arises because the metamemory loop is split across the human-agent boundary and agent memory is opaque. Developers want monitoring and control across evolution, selection, execution, and impact, and MemoSync pairs the two in each. In a 132-participant study it raised task performance and content alignment over automatic and static baselines, and an exploratory mediation analysis attributes the alignment gain mainly to monitoring accuracy. It did so without added perceived workload, and a week-long deployment showed developers fitting it into daily work.",
+  "notes": [
+    "MemoSync's Content+Scope alignment advantage over Auto was not significant (p = .101), and the scope advantage over Auto was also not significant.",
+    "The comparison bundles all MemoSync mechanisms against two baselines, so it cannot say which feature produced the gains.",
+    "The controlled study used one DeepSeek-based agent, crowdsourced participants, and two structurally similar projects, so transfer to dissimilar projects is untested.",
+    "Authors' explanations for why results occurred, such as the audit and citation links reducing the perceived-actual gap, are stated as speculation."
+  ]
+}

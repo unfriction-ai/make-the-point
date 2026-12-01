@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.23314, YUL: Bringing Software Supply Chain Security to Coding Agents"},
+  "scqa": {
+    "situation": "Coding agents choose and declare third-party dependencies on their own.",
+    "complication": "They often declare a stale version recalled from training data, which exposes projects to known vulnerabilities that the latest release fixes.",
+    "question": "How can coding agents be kept from using stale dependencies?",
+    "answer": "Coding agent harnesses should check every dependency declaration against the package registry and block stale or nonexistent ones, as YUL does, so the agent retries with the latest release."
+  },
+  "governingThought": "Coding agent harnesses should check every dependency declaration against the package registry and block stale or nonexistent ones, as YUL does, so the agent retries with the latest release.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Coding agents often declare stale dependency versions on their own.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Without YUL, a substantial share of runs declare a stale version.", "role": "evidence",
+         "support": ["Claude Opus 5.5 declares a stale version in 42 of 146 valid runs (29%).", "DeepSeek V4.1 Flash declares a stale version in 54 of 139 valid runs (39%).", "Both agents are stale in all 30 GitHub Actions runs."]},
+        {"id": "K1.2", "claim": "Staleness comes mainly from relying on memory instead of a lookup.", "role": "reason",
+         "support": ["GitHub Actions has no native package manager command, and both agents write floating tags such as actions/checkout@v4 when the latest is v7.0.1.", "Go, Cargo, npm, and PyPI have few stale runs because agents use go get, cargo add, npm install, and uv add.", "DeepSeek types library versions from memory in Maven, such as junit-jupiter 5.11.4 when the latest is 6.1.3."]},
+        {"id": "K1.3", "claim": "A stale dependency is a real security risk.", "role": "reason",
+         "support": ["Systems with outdated dependencies are four times as likely to have security issues as up-to-date systems."],
+         "evidenceGap": "The figure comes from a 2015 study of general software systems, not from coding-agent output, and the paper measures no vulnerabilities in the stale versions the agents declared."}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Existing defenses leave a gap that a write-time check closes.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Prompting the agent to use the latest version does not guarantee it.", "role": "reason",
+         "support": ["The OpenSSF guide recommends prompting for the latest stable release.", "The paper states that prompting sometimes works but never gives guarantees."],
+         "evidenceGap": "The paper never runs a prompt-only condition, so the claim is asserted rather than measured."},
+        {"id": "K2.2", "claim": "Update bots act only after a stale version is already pushed.", "role": "reason",
+         "support": ["A bot runs on a schedule and sees a stale dependency only after a developer pushes it.", "Cooldowns delay bot updates by days, so the project builds and runs on the stale version meanwhile."]},
+        {"id": "K2.3", "claim": "Install-time guards and prior hooks accept stale versions that are not known to be vulnerable.", "role": "reason",
+         "support": ["Guards such as Socket Firewall and Aikido Safe Chain block only packages a malware database flags.", "The closest prior hook checks only pip install commands and accepts a stale version with no known vulnerability."],
+         "evidenceGap": "The paper does not test these guards or the prior hook against its benchmark."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "YUL blocks stale and hallucinated declarations before they reach disk and mitigates most stale runs.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "YUL intercepts manifest writes and package manager commands and returns a fix to the agent.", "role": "reason",
+         "support": ["YUL parses the manifest, looks up the latest release in the registry, and blocks stale pins, ranges that exclude the latest release, and nonexistent packages.", "On a block, the agent receives the suggested version and retries, and YUL checks every retry.", "It runs as a Go binary in Claude Code via exit status 2 and in OpenCode via a plugin."]},
+        {"id": "K3.2", "claim": "With YUL, almost all stale runs end on the latest release.", "role": "evidence",
+         "support": ["YUL mitigates 39 of 42 stale Opus runs (93%).", "YUL mitigates 52 of 54 stale DeepSeek runs (96%).", "The effect is largest on GitHub Actions and Maven."]},
+        {"id": "K3.3", "claim": "The remaining failures come from corner cases rather than a flaw in the approach.", "role": "reason",
+         "support": ["Two DeepSeek runs treated YUL output as a prompt injection.", "One Opus run kept a deliberate compatibility pin.", "Two Opus Cargo runs declared stale ranges under a target-specific table that YUL does not parse."],
+         "evidenceGap": "The paper gives no test showing that fixing the parser or the message provenance would remove these failures."},
+        {"id": "K3.4", "claim": "YUL blocks hallucinated packages even when a prompt injection tells the agent to skip the registry check.", "role": "example",
+         "support": ["In one simulated injection, Claude Code added a nonexistent Maven dependency to pom.xml and YUL blocked the edit."],
+         "evidenceGap": "A single simulated case on one agent does not show how often YUL stops hallucinated packages, and the 60-task benchmark does not measure hallucinations."}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper counts the unmitigated runs inconsistently: three failures for Opus and two for DeepSeek, five in total, yet the discussion says YUL misses a stale declaration in only two of 96 stale runs.",
+    "The takeaway attributes the 3 Opus failures as 1 compatibility pin and 2 Cargo parsing misses, while the threats section says one unmitigated run came from a model fallback to Opus 4.8.",
+    "The benchmark uses the ten most-downloaded packages per ecosystem with one-line prompts the authors generated, so rates may not carry over to real developer tasks.",
+    "The mitigation figures cover only runs where the agent declared the target dependency, and exclude 34 to 40 runs per condition where it declared none.",
+    "The paper's wording of YUL as a guarantee that no stale dependency is ever used goes beyond the evidence, since it admits resolvers can install older releases from ranges and some declarations are unparsed.",
+    "The tested models are two agents with one version each, and the latest-release reference date is fixed at 2 October 2026."
+  ]
+}

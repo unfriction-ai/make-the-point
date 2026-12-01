@@ -1,0 +1,29 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.28996: guidelines for responsibly integrating AI in software engineering, two-phase survey of 1,118 developers"},
+"scqa":{
+"situation":"Developers now use AI routinely across software engineering work and remain accountable for what they ship.",
+"complication":"Guidance on where AI should help, where it should stay out, and what to demand of it is speculative, sparse and contradictory, and AI strains practices such as code review.",
+"question":"How should developers responsibly integrate AI into their software engineering work?",
+"answer":"Developers should adopt the 35 validated guidelines: use AI to refine craft and delegate verifiable work while keeping judgment and accountability, and limit AI in relationship-centric work."},
+"governingThought":"Developers should adopt the 35 validated guidelines: use AI to refine craft and delegate verifiable work while keeping judgment and accountability, and limit AI in relationship-centric work.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"The guidelines are grounded in what developers themselves said about where they seek and resist AI.","role":"reason","children":[
+ {"id":"K1.1","claim":"They were synthesized from a large Phase 1 survey of developers.","role":"evidence","support":["860 valid Microsoft responses gave 2,580 answers to open-ended integration and resistance questions.","Reflexive thematic analysis yielded 105 task-level guidelines, grouped into 29 category guidelines and 6 cross-cutting ones."]},
+ {"id":"K1.2","claim":"Experienced developers and researchers reviewed them before validation.","role":"evidence","support":["12 developers and 5 empirical SE researchers reviewed them, leading to minor wording revisions."]}]},
+{"id":"K2","claim":"The guidelines held up when validated a year later with an independent sample across companies and domains.","role":"reason","children":[
+ {"id":"K2.1","claim":"Developers rated the guidelines clear, relevant and worth adopting.","role":"evidence","support":["258 developers at Microsoft, GitHub and Pfizer gave clarity 92%, relevance 91% and adoption 89%.","Every guideline was clear and relevant to a majority, and a majority wanted to adopt it."]},
+ {"id":"K2.2","claim":"Endorsement did not differ significantly between technology and biopharmaceutical domains.","role":"evidence","support":["Corrected Fisher's exact tests between Microsoft and Pfizer showed no statistically significant difference."],"evidenceGap":"Only 41 Pfizer participants were retained, so a null result is weak evidence of equivalence, and one company stands for the regulated domain."},
+ {"id":"K2.3","claim":"The guidelines are durable as AI tools evolve.","role":"evidence","support":["The authors waited a year on purpose, and ratings stayed high."],"evidenceGap":"A one-time survey a year apart with different participants measures endorsement, not whether developers sustain the practices, and the authors admit developers may endorse guidelines they would not sustain."}]},
+{"id":"K3","claim":"Developers want AI to refine their craft and handle verifiable work while they keep judgment and accountability.","role":"reason","children":[
+ {"id":"K3.1","claim":"Cross-cutting demands on AI drew the strongest support.","role":"evidence","support":["Cross-cutting guidelines were rated relevant by 97% and worth adopting by 93%."]},
+ {"id":"K3.2","claim":"Development and Infrastructure & Ops guidelines were strongly endorsed.","role":"evidence","support":["Development adoption was 93% and Infrastructure & Ops adoption was 92%."]},
+ {"id":"K3.3","claim":"Participants described operationalizing the guidelines by delegating verifiable work and retaining final judgment.","role":"evidence","support":["Participants described using AI to push back on their ideas while keeping final judgment.","Others wanted drafts for review, with sign-off on consequential messages."],"evidenceGap":"The operationalization claim rests on a few verbatim quotes from the 168 participants who answered open-ended questions, a minority of the 258."}]},
+{"id":"K4","claim":"Relationship-centric work divides developers, so teams should treat the guidelines as a shared vocabulary rather than a uniform rule set.","role":"reason","children":[
+ {"id":"K4.1","claim":"Meta-work guidelines drew weaker and more varied endorsement.","role":"evidence","support":["Meta-work relevance was 79% and adoption 78%, and MW2 adoption was 62% and MW7 adoption 61%, below the 70% threshold."]},
+ {"id":"K4.2","claim":"Endorsement varied with domain and with SE and AI experience.","role":"evidence","support":["Pfizer participants were more reluctant than Microsoft peers on Meta-work (71% vs. 80%).","Participants with more AI experience were less willing to adopt annotating AI contributions (78% vs. 86%)."],"evidenceGap":"These subgroup differences are reported descriptively, and the domain difference sits beside a finding of no significant domain difference."},
+ {"id":"K4.3","claim":"Guidelines can structure team norms and be encoded as agent skills.","role":"reason","support":["The authors suggest teams use the guidelines as retrospective conversation starters and encode them as agent skills or persistent instructions."],"evidenceGap":"This is the authors' proposal, and they state future research must test whether agents following the guidelines improve outcomes."}]}
+],
+"notes":["The authors claim endorsement shows durability and responsible integration, but they measured stated agreement, not outcomes such as quality or productivity.","Low response rates (14.9% in Phase 1, 8.3% at Microsoft in Phase 2), self-selection and three companies limit generality, which the authors acknowledge.","Phase 2 open-ended coding used AI models with human checks, which the authors flag as a possible source of inaccuracy."]
+}

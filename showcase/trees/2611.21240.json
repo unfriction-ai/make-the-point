@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.21240: scoping review (12 studies) plus two-wave developer survey (29 and 11) on Big Five personality and AI coding assistant perceptions."},
+  "scqa": {
+    "situation": "AI coding assistants are widely adopted and increasingly personalized, and personality is known to shape software engineering work.",
+    "complication": "It is unclear how developer personality shapes experiences with AI assistants, so personalization has no underlying theory and no SE-specific evidence exists.",
+    "question": "Does developer personality relate to how developers perceive AI coding assistants, and what follows?",
+    "answer": "Developer personality is plausibly associated with how developers experience AI coding assistants, so personality-aware support and personalization merit study in larger samples."
+  },
+  "governingThought": "Developer personality is plausibly associated with how developers experience AI coding assistants, so personality-aware support and personalization merit study in larger samples.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {"id": "K1", "claim": "Outside software engineering, the literature links personality to perceptions of LLM tools, but in outcome-specific ways.", "role": "reason", "children": [
+      {"id": "K1.1", "claim": "Almost every reviewed study found at least one Big Five trait associated with AI-tool perceptions.", "role": "evidence", "support": ["Twelve studies were included.", "Conscientiousness, Extraversion and Negative Emotionality each showed associations in five studies."]},
+      {"id": "K1.2", "claim": "The associations differ by trait and outcome rather than forming one uniform mapping.", "role": "evidence", "support": ["Conscientiousness was linked to higher usefulness and ease of use but to lower AI usage.", "Extraversion was linked to higher ease of use but, in one study, to lower usefulness."]},
+      {"id": "K1.3", "claim": "No study of this relationship exists in a software engineering context.", "role": "evidence", "support": ["None of the twelve papers came from the selected SE venues.", "Screening of 9343 candidates found no SE-specific paper."]}
+    ]},
+    {"id": "K2", "claim": "The developer survey offers first, tentative SE evidence of such associations.", "role": "reason", "children": [
+      {"id": "K2.1", "claim": "Higher Extraversion was associated with more positive private-use experiences in both survey waves.", "role": "evidence", "support": ["Wave 1: beta = .34, p = .04 (N=29).", "Wave 2: beta = .46, p = .01 (N=11).", "The same coefficient appeared when Wave 1 was limited to returning participants."]},
+      {"id": "K2.2", "claim": "The Agreeableness association is unstable across waves.", "role": "evidence", "support": ["Wave 1: associated with negative professional experiences (beta = .58, p = .03).", "The association vanished among returning participants (p = .82).", "Wave 2: associated with positive professional experiences (beta = .68, p = .02)."]},
+      {"id": "K2.3", "claim": "Personality is related to developers' actual experiences rather than to their expectations.", "role": "evidence", "support": ["No trait was significantly associated with recalled expectations in Wave 1.", "Significant coefficients appeared only in experience models."], "evidenceGap": "A null result in 29 respondents with five simultaneous predictors does not show that expectations are unrelated to personality, and expectations were not measured in Wave 2."}
+    ]},
+    {"id": "K3", "claim": "Findings so far are context-dependent, so any theory stays tentative.", "role": "reason", "children": [
+      {"id": "K3.1", "claim": "Organizational context and growing tool experience may explain why associations differ between expectations, professional use, private use and waves.", "role": "evidence", "evidenceGap": "The authors state that organizational influence was not measured and that the waves do not establish a temporal effect."},
+      {"id": "K3.2", "claim": "The samples are small and the analysis is exploratory.", "role": "evidence", "support": ["29 developers in Wave 1 and 11 in Wave 2, after one company was lost.", "Wave 2 model fit may be inflated, and half the constructs had alpha between .5 and .7.", "No correction for multiple testing was applied."]}
+    ]},
+    {"id": "K4", "claim": "Personality-aware support and tool design could serve developers better than uniform rollouts.", "role": "reason", "children": [
+      {"id": "K4.1", "claim": "Support that extends beyond initial onboarding may benefit developers more than one-time rollouts.", "role": "evidence", "evidenceGap": "This is inferred from small-sample associations; no study tested onboarding or support interventions."},
+      {"id": "K4.2", "claim": "Personalization options or adaptive interfaces could suit different developers with different configurations.", "role": "evidence", "evidenceGap": "The paper asserts this as worth investigating and presents no test of personalized tools."}
+    ]}
+  ],
+  "notes": [
+    "Neither the Wave 1 private-experience model nor the negative-experience model was significant overall, and adjusted R-squared values were .02 and .08.",
+    "The review was screened mainly by one author, and reported associations may be inflated by publication bias; the authors read it as showing that associations occur, not how strong they are.",
+    "The paper says the extension of personality effects to SE is highly probable but not proven."
+  ]
+}

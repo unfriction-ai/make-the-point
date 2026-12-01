@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Systematic mapping study of reliability and scalability across cloud-native, edge-native and AI-enabled systems (1,794 primary studies, 93-study core)."
+  },
+  "scqa": {
+    "situation": "Cloud-native systems now extend to the edge and host AI workloads, including AI agents.",
+    "complication": "Evidence on their reliability and scalability is scattered and uneven, and no earlier review grades mechanisms by evaluation setting across all three domains.",
+    "question": "What does the literature show about reliability and scalability mechanisms in these systems, and how strong is the evidence?",
+    "answer": "Production-grade evidence for reliability and scalability exists only in parts of cloud-native operations and AI-for-operations, while edge-native, physical-AI and agent-application evidence remains mostly simulation and testbed, so the main gaps are production evidence for edge systems, shared resilience benchmarks and dependable agentic operations."
+  },
+  "governingThought": "Production-grade evidence for reliability and scalability exists only in parts of cloud-native operations and AI-for-operations, while edge-native, physical-AI and agent-application evidence remains mostly simulation and testbed, so the main gaps are production evidence for edge systems, shared resilience benchmarks and dependable agentic operations.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Across the field, production evidence is a minority of what has been published.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Of studies with a determinable evidence level, most use prototypes or testbeds.",
+          "role": "evidence",
+          "support": [
+            "Of 1,003 studies with a determinable level, 66.2% used prototypes or testbeds, 18.0% simulations and 15.8% production data or deployments."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Production evidence varies sharply by topic, from 2.7% in benchmarking to 87.5% in empirical failure studies.",
+          "role": "evidence",
+          "support": [
+            "Benchmarking (C9) 2.7%, physical AI (C13) 2.9%, resilience testing (C4) 4.8%, fault tolerance (C1) 8.8%, agentic operations (C11) 39.3%, empirical failure studies (C5) 87.5%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Cloud-native mechanisms have production deployments in failure containment, root-cause analysis and autoscaling.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Cascading failure and overload have been contained in production.",
+          "role": "evidence",
+          "support": [
+            "RPCShield found more than 3,800 risks across over 6,000 Uber microservices, and owners remediated more than 1,300.",
+            "DAGOR coordinated load shedding in WeChat for five years."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Root-cause analysis is deployed at several operators.",
+          "role": "evidence",
+          "support": [
+            "MicroHECL at Alibaba cut localisation time from 30 to 5 minutes at a 68% top-3 hit ratio.",
+            "TraceRCA was applied at a commercial bank, and LatentScope at eBay."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Predictive autoscaling has saved resources in production.",
+          "role": "evidence",
+          "support": [
+            "AHPA at Alibaba raised CPU use by 10% and cut resource cost by more than 20%.",
+            "Proactive-reactive provisioning improved resource use by 10%-15%."
+          ],
+          "evidenceGap": "Both production results come from one large operator, so the claim for the wider field rests on a single operator."
+        },
+        {
+          "id": "K2.4",
+          "claim": "Cold-start mitigations are effective, but only in testbeds and trace replays.",
+          "role": "evidence",
+          "support": [
+            "No study in the cold-start category was coded as a production deployment.",
+            "FaaSLight cut code-loading latency by up to 78.95% in a testbed."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Edge-native and physical-AI reliability rests mainly on simulations and testbeds.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Edge studies lean on simulation more than cloud-only studies and report less production evidence.",
+          "role": "evidence",
+          "support": [
+            "Simulation accounts for 26.9% of edge studies versus 14.0% of cloud-only studies; production evidence is 10.3% versus 15.5%.",
+            "Only 3 edge or edge-cloud studies across C1-C9 report production deployments."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Cloud and edge fail differently, so the two need separate failure models.",
+          "role": "evidence",
+          "support": [
+            "In 11,965 fault-injection scenarios, cloud-edge deployments were about 80% more stable under network delay and partition, while cloud deployments were about 47% more resilient under bandwidth limitation."
+          ],
+          "evidenceGap": "This rests on one testbed study, so the generalisation to all edge systems is an inference."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Physical AI scales through offloading, with almost no production reliability evidence.",
+          "role": "evidence",
+          "support": [
+            "Physical AI (C13) has 2.9% production evidence, and no core study evaluates its reliability in production.",
+            "FogROS2 cut SLAM latency by 50% and motion planning 45-fold in testbeds."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "AI agents are in production for operations, but agent frameworks remain fragile and unreplicated.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "LLM agents that operate cloud systems report large production gains, made reliable by tool grounding, structural constraints and safety properties.",
+          "role": "evidence",
+          "support": [
+            "XiHe assisted over 3,000 incidents in 12 months and cut root-cause time by 25.8%.",
+            "KRCA cut diagnosis time by 77.3% over six months.",
+            "Tool access raised remediation success from 10.9% to 61.1% across 900 experiments."
+          ],
+          "evidenceGap": "Every production report comes from the operator that built the agent, with no independent replication or common benchmark."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Agent applications fail in framework-specific ways and have little production evidence.",
+          "role": "evidence",
+          "support": [
+            "Studies found 1,026 bugs in 1,577 pull requests, and 547 confirmed coding-agent safety failures among 16,586 issues.",
+            "Production evidence for agent applications is limited to one study."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The conclusions hold only for the documented corpus, and the method limits their strength.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Screening and coding were done by one author with LLM assistance and no inter-rater check.",
+          "role": "evidence",
+          "support": [
+            "A single author wrote the criteria, and an LLM applied them to titles and abstracts.",
+            "No inter-rater reliability statistic is reported, and the LLM-assisted screening corrected 567 of 1,794 included records."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Evidence levels and quality were judged from abstracts, and many studies could not be graded.",
+          "role": "evidence",
+          "support": [
+            "Evidence was undetermined for 44.1% of studies.",
+            "Appraisal scores are abstract-based reporting scores, not full methodological-quality assessments."
+          ]
+        },
+        {
+          "id": "K5.3",
+          "claim": "The search may have missed relevant work.",
+          "role": "evidence",
+          "support": [
+            "The database search retrieved only 21 of 62 eligible earlier-search records (33.9%).",
+            "Thirty-eight of 41 misses lacked an S1 title term."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper does not state its conclusion as one sentence; the governing thought is assembled from the abstract and conclusions.",
+    "K5 is a rebuttal-type branch: it qualifies the other branches rather than supporting the governing thought, so the key line is not strictly MECE reasons of one kind.",
+    "The paper's own statements that findings meet its synthesis rule rest on abstract-based appraisal, which the paper says is not a full-text quality assessment."
+  ]
+}

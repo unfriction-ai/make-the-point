@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "Naveed et al., multivocal literature review of 94 sources on monitoring production ML systems (arXiv 2611.23293); text truncated in Section 6.2."},
+  "scqa": {
+    "situation": "Production ML systems need monitoring after deployment, and knowledge about it is spread across academic and gray literature.",
+    "complication": "Existing reviews cover only parts of monitoring, and it is unclear how complete, automated, or well evaluated current approaches are.",
+    "question": "What does the literature show about how production ML systems are monitored and how well it works?",
+    "answer": "Production ML monitoring is imbalanced: it detects and reports problems well but is fragmented across system layers, weakly evaluated in live production, and leaves configuration, diagnosis and response to people."
+  },
+  "governingThought": "Production ML monitoring is imbalanced: it detects and reports problems well but is fragmented across system layers, weakly evaluated in live production, and leaves configuration, diagnosis and response to people.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {"id": "K1", "claim": "Support is strong for detecting and communicating problems but weak for diagnosing and resolving them.", "role": "reason", "children": [
+      {"id": "K1.1", "claim": "Detection and alerting are largely automated, while configuration and investigation retain substantial human involvement.", "role": "evidence", "support": ["Detect-stage techniques mostly run automatically and alerting is fully automated.", "Metric selection and schema definition are predominantly manual; Analyze-stage techniques are largely manual or semi-automated."]},
+      {"id": "K1.2", "claim": "Root-cause isolation is the most reported challenge yet has little direct support.", "role": "evidence", "support": ["Reported by 31 sources but addressed by only 12, mostly component attribution and post-hoc drill-down."]},
+      {"id": "K1.3", "claim": "Response mechanisms are limited to predefined actions.", "role": "evidence", "support": ["Responses are mainly guardrail enforcement in generative AI and automated retraining in traditional ML and deep learning."]}
+    ]},
+    {"id": "K2", "claim": "Monitoring is fragmented across system layers, limiting end-to-end diagnosis.", "role": "reason", "children": [
+      {"id": "K2.1", "claim": "No source covers all five layers and only eight cover four.", "role": "evidence", "support": ["Coverage concentrates on the inference layer; serving infrastructure receives the least attention."]},
+      {"id": "K2.2", "claim": "Monitoring leans on proxy metrics that show change but not harm.", "role": "evidence", "support": ["Concept drift is monitored in only two sources.", "Ground-truth unavailability is reported by 15 sources."]}
+    ]},
+    {"id": "K3", "claim": "Evidence of effectiveness is limited, especially for generative AI.", "role": "reason", "children": [
+      {"id": "K3.1", "claim": "Most approaches have no formal evaluation and few are evaluated in live production.", "role": "evidence", "support": ["Of 78 approach or tool sources, 45 give no formal evaluation, 24 offline or controlled, nine live production."]},
+      {"id": "K3.2", "claim": "Generative AI evidence is dominated by gray literature and vendor claims.", "role": "evidence", "support": ["Of 50 generative AI sources, 46 are gray literature and 33 are tool websites.", "Adoption claims such as 4,000 teams or 10 billion inferences are not evaluations of detection accuracy."]}
+    ]},
+    {"id": "K4", "claim": "Monitoring is a socio-technical capability whose main obstacles are organizational.", "role": "reason", "children": [
+      {"id": "K4.1", "claim": "Organizational and skill gaps are among the most reported challenges.", "role": "evidence", "support": ["Reported by 30 sources, addressed by only 10."]},
+      {"id": "K4.2", "claim": "Designing effective monitors lacks guidance on trade-offs, thresholds and standards.", "role": "evidence", "support": ["Deciding between monitoring tradeoffs is reported by 19 sources and addressed by 9; absence of standards reported by 9 and addressed by 2."]}
+    ]}
+  ],
+  "notes": [
+    "The source text is cut off in Section 6.2, so the six recommended directions are not mapped in the tree.",
+    "Counts come from the authors' own coding of a 94-source corpus selected by their search string; the review itself shows sources are heavily tool websites."
+  ]
+}

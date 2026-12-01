@@ -1,0 +1,31 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.09177, Analyzing Code Provenance in LLMs for Programming Education"},
+"scqa":{
+"situation":"LLMs generate working code instantly, so student submissions no longer reliably show learning and effort.",
+"complication":"Traditional plagiarism tools cannot tell training-data exposure from AI generation, and membership inference research has mostly ignored code.",
+"question":"Can membership inference on LLMs detect code provenance well enough to support process-oriented assessment?",
+"answer":"Extending Min-K% with synthetic non-member code lets educators flag code likely seen in LLM training, a first step toward process-oriented assessment, though detection is modest and trades off against provider privacy."},
+"governingThought":"Extending Min-K% with synthetic non-member code lets educators flag code likely seen in LLM training, a first step toward process-oriented assessment, though detection is modest and trades off against provider privacy.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","role":"reason","claim":"Product-based assessment and traditional plagiarism tools no longer suffice.","children":[
+ {"id":"K1.1","role":"evidence","claim":"LLMs can produce fully functional solutions instantly, so final code no longer reflects effort.","support":["Before generative AI, coding exercises reliably reflected understanding, effort, and problem-solving skills."],"evidenceGap":"The paper cites no data on how often students submit LLM code."},
+ {"id":"K1.2","role":"evidence","claim":"Similarity-based detectors cannot tell exposure to training data from direct AI generation.","evidenceGap":"The paper asserts this limitation and tests no traditional detector such as MOSS or JPlag against its method."}
+]},
+{"id":"K2","role":"reason","claim":"The extended Min-K% method with synthetic non-members can detect code membership.","children":[
+ {"id":"K2.1","role":"evidence","claim":"The synthetic non-member code is structurally far from the original member code.","support":["Mean normalized AST tree-edit distance was 0.996 over 500 code pairs."]},
+ {"id":"K2.2","role":"evidence","claim":"The method discriminates members from non-members on Stack Overflow code.","support":["Free models reached AUC 0.564 to 0.713 and TPR@5%FPR up to 18.19%.","Commercial models reached AUC 0.535 to 0.654 and TPR@5%FPR up to 10.14%."],"evidenceGap":"AUCs of 0.54 to 0.71 are modest, and they do not back the conclusion that the method reliably identifies AI assistance."}
+]},
+{"id":"K3","role":"reason","claim":"Free models detect memorization more sensitively than commercial models, which creates a detection-versus-privacy trade-off.","children":[
+ {"id":"K3.1","role":"evidence","claim":"Free models score higher on detection than commercial models.","support":["DistilGPT-2 reached AUC 0.713 against 0.654 for the best commercial model, Gemini-2.5-Flash.","Model size did not correlate with detection accuracy."],"evidenceGap":"Free models were tested on about 3000 samples per class and commercial models on about 200, so the gap may reflect sample size or the API setup."},
+ {"id":"K3.2","role":"evidence","claim":"Commercial models detect less because providers deliberately build in privacy protections.","evidenceGap":"The paper names differential privacy, noise injection, and API restrictions as causes. It tests none of them and cites a general source."}
+]},
+{"id":"K4","role":"reason","claim":"A student hackathon proof-of-concept shows the method can reveal where students rely on AI.","children":[
+ {"id":"K4.1","role":"evidence","claim":"On student notebooks, detection is moderate and varies widely by group.","support":["AUC ranged from 0.584 to 0.644 and TPR@5%FPR stayed below 9%.","Precision ranged from 0.233 to 0.895 across five groups."],"evidenceGap":"Only five consenting groups on one Titanic task were evaluated."},
+ {"id":"K4.2","role":"evidence","claim":"The method identified ChatGPT as the main LLM and feature engineering as the main use.","support":["GPT-5 received the highest attributed likelihood in all groups.","Students' shared conversation logs confirmed ChatGPT was the primary model."]},
+ {"id":"K4.3","role":"rebuttal","claim":"Membership detection may conflate AI generation with retrieval from sources such as Stack Overflow.","support":["The authors acknowledge this and treat both as reliance on external solutions."]}
+]}
+],
+"notes":["The conclusion's word 'reliably' is stronger than the reported AUCs, which are close to chance for several models.","Nothing in the paper establishes that flagged code reflects less learning, so the pedagogical value is argued rather than tested."]
+}

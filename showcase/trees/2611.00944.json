@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "SNAPPerf paper (arXiv 2611.00944): a tabular foundation model pretrained on synthetic configurable systems to predict software performance without per-system retraining."
+  },
+  "scqa": {
+    "situation": "Performance models for configurable software are trained on a small set of measured configurations to predict the rest, because exhaustive benchmarking is infeasible.",
+    "complication": "These models are specific to one software version, hardware platform and workload, so every change requires new measurements and retraining, and changes are becoming more frequent.",
+    "question": "Can performance be predicted from a few measurements without training a new model for each system and each change?",
+    "answer": "A tabular foundation model pretrained once on synthetic configurable systems predicts software performance from a few measured configurations without per-system retraining, with 38% lower error than the state of the art, so software knowledge can be encoded in pretraining data rather than in per-system models."
+  },
+  "governingThought": "A tabular foundation model pretrained once on synthetic configurable systems predicts software performance from a few measured configurations without per-system retraining, with 38% lower error than the state of the art, so software knowledge can be encoded in pretraining data rather than in per-system models.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Per-system training is a costly assumption that repeats after every software change.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Measuring configurations is expensive, so every new model needs costly new data.",
+          "role": "evidence",
+          "support": [
+            "Measuring all 2,736 VP8 configurations would take about 18 hours of encoding time.",
+            "Profiling even a simple system can consume weeks of machine time."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "After an update or a hardware migration, a trained model may no longer predict reliably, so engineers must measure and train again.",
+          "role": "reason",
+          "support": [
+            "Existing methods, including transfer and meta-learning, still train a new model for each target environment."
+          ],
+          "evidenceGap": "The paper says option interactions \"may change\" after an update and shows no measurement of how much a trained model degrades."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Coding agents will make such system changes more frequent.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this as \"likely\" and cites no data on how often systems change."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "SNAPPerf replaces per-system training with pretraining on synthetic data built for configurable software.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "It is pretrained once, offline, on synthetic systems that mimic the structure of real configuration spaces.",
+          "role": "evidence",
+          "support": [
+            "The model is a 12-layer, 12M-parameter transformer trained for 38 hours on two H200 GPUs on about 29 million synthetic systems.",
+            "The generator produces binary and numeric options, alternative groups, constraints, sparse interactions, nonlinear effects and noise.",
+            "No system or measurement from the evaluation benchmark is used to design the prior or train the model."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "For a new system, a few measured configurations serve as context for the frozen model, which needs no gradient step or tuning.",
+          "role": "evidence",
+          "support": [
+            "No sample is set aside for validation, and adapting to a change needs no training pipeline or machine learning expertise.",
+            "Error keeps decreasing as more measurements are given as context."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "It predicts a full distribution for every unmeasured configuration, which gives an uncertainty estimate that most existing methods lack.",
+          "role": "evidence",
+          "support": [
+            "On the benchmark, 90% prediction intervals contain 92% of the true values in the median case."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "SNAPPerf is more accurate than both the state of the art and general-purpose tabular foundation models.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "It cuts median error by 38% against DaL, the prior state of the art, at the same measurement budget.",
+          "role": "evidence",
+          "support": [
+            "Median relative error is 2.80%, against 4.72% for DaL.",
+            "It is more accurate in 57 of 60 system-budget cases (p < 0.001), and the gain is stable at 37% to 40% across budgets.",
+            "It is in the top Scott-Knott group in 55 of 60 cases, and its mean error is 9.8% against 21.7% for DaL."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "It cuts median error by 25% against the best general-purpose tabular foundation model.",
+          "role": "evidence",
+          "support": [
+            "It beats Nori in 58 of 60 cases, and it beats the best general-purpose model of each case, chosen with knowledge of the test results, in 54 of 60.",
+            "On 16 development systems used for model selection, its error is 32% lower than Nori's on average."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The gain comes from software-aware pretraining content rather than from other design choices.",
+          "role": "reason",
+          "support": [
+            "All six foundation models predict the same way and differ mainly in pretraining data."
+          ],
+          "evidenceGap": "The paper does not ablate the prior's elements (interactions, constraints, noise) or the model design, and lists this ablation as future work."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "SNAPPerf needs far fewer measurements to reach the state of the art's accuracy.",
+      "role": "reason",
+      "support": [
+        "On average over 60 cases it needs 54% fewer measured configurations than DaL needs with the full sample.",
+        "The best general-purpose model, Nori, saves 27%.",
+        "Savings range from 10% on HSMGP to 93% on SQLite."
+      ]
+    }
+  ],
+  "prose": "A tabular foundation model pretrained once on synthetic configurable systems predicts software performance from a few measured configurations without per-system retraining, with 38% lower error than the state of the art, so software knowledge can be encoded in pretraining data rather than in per-system models. Per-system training is costly because measurements are expensive and the work repeats after every change. SNAPPerf replaces it with pretraining on synthetic data built for configurable software. It is more accurate than DaL and than general-purpose tabular foundation models. It reaches DaL's accuracy with 54% fewer measurements.",
+  "notes": [
+    "All results come from one benchmark of 12 systems, which the authors call preliminary. The paper does not test generalization beyond it.",
+    "The paper does not test the central motivation, retraining-free prediction after a software update or hardware change. Its experiments use a single environment per system.",
+    "The paper gives no cost for pretraining beyond 38 hours on two GPUs and no comparison of the inference cost of SNAPPerf with that of per-system training."
+  ]
+}

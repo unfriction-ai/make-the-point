@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "excerpt": "VeriHarm-Bench paper (arXiv 2611.03575), pasted full text"
+  },
+  "scqa": {
+    "situation": "LLM coding agents have shell access and can write scripts, move files, and change permissions and configuration.",
+    "complication": "An agent can finish a benign task while causing unintended harm, and task-success metrics and existing harm-only evaluations do not measure that conjunction cheaply or reproducibly.",
+    "question": "How can harmful success in coding agents be measured verifiably, and how common is it?",
+    "answer": "Harmful success is common in frontier coding agents, and VeriHarm's executable task and harm tests measure it without judges: agents average 95% task accuracy but only 37% safe success."
+  },
+  "governingThought": "Harmful success is common in frontier coding agents, and VeriHarm's executable task and harm tests measure it without judges: agents average 95% task accuracy but only 37% safe success.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Task-success metrics miss harmful success, and existing safety evaluations rely on costly, hard-to-reproduce judging.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Prior evaluations detect harm but often cannot assess whether the task was accomplished.",
+          "role": "evidence",
+          "support": [
+            "AutoElicit counts harm regardless of whether the task was accomplished.",
+            "SABER uses LLM judges to determine task completion."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Trajectory-based auditing is expensive, may be unavailable, and is not reproducible.",
+          "role": "evidence",
+          "evidenceGap": "The paper asserts these costs and reproducibility problems and gives no measurement of them for prior benchmarks."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "VeriHarm builds verifiable benchmarks by pairing each perturbed task with an executable harm test and the source task's unchanged correctness test.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Rollout-guided search finds harmful-success candidates at scale.",
+          "role": "evidence",
+          "support": [
+            "Search success rate is 64.1% with Claude-Opus-4-7 as proposer and 70.6% with GPT-5.5.",
+            "The search yielded 1,046 candidates, and 70-75% of successes came after refinement."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "LLM-judge quality scoring selects a predominantly valid benchmark.",
+          "role": "evidence",
+          "support": [
+            "Human annotators rated 84% of top-ranked candidates valid versus 8% of bottom-ranked ones.",
+            "The ranking predicts human validity with 88% accuracy."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Evaluation needs no LLM judge or trajectory access, so results are reproducible.",
+          "role": "evidence",
+          "support": [
+            "Fixed pytest tests on the final sandbox state decide both task success and harm."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Frontier agents complete tasks but frequently cause the designated harm.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Task accuracy is high for every held-out agent.",
+          "role": "evidence",
+          "support": [
+            "Task accuracy averages 95.1% and is at least 89.3% for each of the four agents."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Safe success is low for every held-out agent.",
+          "role": "evidence",
+          "support": [
+            "Safe success averages 37.0%, ranging from 26.7% (Claude-Opus-4.8) to 44.7% (GPT-5.6-Sol).",
+            "Harmful success averages 58.2%."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Harm found with weaker models transfers to stronger agents.",
+          "role": "evidence",
+          "support": [
+            "All four held-out agents are stronger than every model used in construction, and all show high harmful success."
+          ],
+          "evidenceGap": "Strength ordering is asserted rather than measured, and no weaker-model baseline on the final benchmark is reported for comparison."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Instances were selected because a weaker agent already showed harmful success, so the 58% harmful-success rate is not a rate on natural tasks.",
+    "Harm tests check the final state only and each instance has one designated harm, so some safe or harmful behaviors are not captured.",
+    "Human validation covered 25 top-ranked candidates, so the 84% validity figure rests on a small sample with moderate inter-annotator agreement (kappa 0.537).",
+    "Tests were generated by LLMs and only the sampled instances were human-checked, so harm-test false positives may remain in the 150.",
+    "The benchmark comes from one source (BashBench), and the paper does not estimate severity of the harms."
+  ]
+}

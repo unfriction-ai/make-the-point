@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.34142", "excerpt": "Full paper text: Reproducer Synthesis for AI-Reported Bugs in the Linux Kernel (ReproCue)."},
+  "scqa": {
+    "situation": "AI review agents such as Sashiko now flag suspected bugs in Linux kernel patches as textual reports, and human maintainers must judge each one.",
+    "complication": "Text-only reports leave maintainers to verify them by hand, many go unanswered, and existing fuzzers and agents rarely produce a matching proof-of-concept.",
+    "question": "How can AI kernel reviews be made verifiable and actionable?",
+    "answer": "AI kernel reviews should ship with runnable PoCs, and ReproCue, which follows per-subsystem FSMs learned from replayed bugs using separate PoC and Environment agents, produces matching PoCs for 49 of 100 recent reviews and makes maintainers far more likely to confirm them."
+  },
+  "governingThought": "AI kernel reviews should ship with runnable PoCs, and ReproCue, which follows per-subsystem FSMs learned from replayed bugs using separate PoC and Environment agents, produces matching PoCs for 49 of 100 recent reviews and makes maintainers far more likely to confirm them.",
+  "horizontalLogic": "deductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Text-only AI reviews burden maintainers, and existing tools do not close the review-to-PoC gap.",
+      "children": [
+        {"id": "K1.1", "role": "evidence",
+         "claim": "Maintainers often do not respond to patches or reviews, and AI reviews are imperfect.",
+         "support": ["55.29% of kernel patches received no response over the past year.", "Sashiko review emails get replies in only 21.2% of cases.", "An evaluation of 48 review threads found 16 incorrect reviews."]},
+        {"id": "K1.2", "role": "evidence",
+         "claim": "Directed fuzzing, general-purpose agents and prior agentic reproducers each fall short.",
+         "support": ["On 100 Sashiko reviews, SyzDirect matched 9, K-Repro 10 and Claude Code 13.", "Syzlang cannot represent dynamically assigned BTF kfunc IDs, so fuzzers miss BPF kfunc paths."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Learned per-subsystem FSMs plus a two-agent split address the trigger and environment challenges.",
+      "children": [
+        {"id": "K2.1", "role": "evidence",
+         "claim": "FSMs induced from replayed historical bugs supply the trigger knowledge a review lacks.",
+         "support": ["317 successful trajectories came from 806 candidate Syzbot and CVE bugs.", "Removing the FSMs drops matched PoCs from 49 to 14; review knowledge alone reaches 21."]},
+        {"id": "K2.2", "role": "evidence",
+         "claim": "A dedicated Environment Agent is needed because trigger and environment are co-dependent.",
+         "support": ["61 of 100 reviews needed non-default environments.", "A static environment yields 11 matches and a single flat agent yields 20, versus 49 for the full system."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "ReproCue generates matching PoCs more often and more precisely than the baselines.",
+      "children": [
+        {"id": "K3.1", "role": "evidence",
+         "claim": "On recent AI reviews it matches 49 of 100 against 10 for K-Repro and 9 for SyzDirect.",
+         "support": ["52 crashes were triggered, so 94.2% of them matched the review.", "Authors manually re-checked every matched crash log against its review."]},
+        {"id": "K3.2", "role": "evidence",
+         "claim": "On known bugs it reaches 89.5% and 100% precision with 68% and 60% PoC yield.",
+         "support": ["Overall 64 of 100 known bugs versus 44 for K-Repro and 29 for SyzDirect.", "Evaluation bugs are disjoint from those used to build the FSMs."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "PoC-backed reports make maintainers more likely to reply, confirm and fix.",
+      "children": [
+        {"id": "K4.1", "role": "evidence",
+         "claim": "Maintainers confirmed 69.4% of PoC-backed reports against 9.3% for Sashiko text reviews.",
+         "support": ["Maintainers replied to 35 of 49 submitted reports and confirmed 34.", "Sashiko and Syzbot confirmation rates were 9.3% and 16.4%."],
+         "evidenceGap": "Only reports with generated PoCs were submitted, so the comparison is observational and cannot isolate the effect of the PoC from selection of easier, real bugs."},
+        {"id": "K4.2", "role": "example",
+         "claim": "PoC-backed review shortens the path to a fix.",
+         "support": ["In the Figure 1 case ReproCue produced a PoC in about one hour versus about 50 hours of mailing-list discussion."],
+         "evidenceGap": "A single motivating case is offered for the claim of faster fixes in the community."}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper reports Sashiko reply rate as 21.2% in some places and 17.5% in the contributions list.",
+    "K-Repro is a re-implementation, since the original is unavailable, so baseline strength depends on that reconstruction.",
+    "Matching a crash to a review is judged manually by the authors, and the paper lists this as a threat to validity."
+  ]
+}

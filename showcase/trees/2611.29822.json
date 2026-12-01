@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Empirical study (arXiv 2611.29822) of accessibility in 90 agent-generated websites and the effect of two accessibility Skills."
+  },
+  "scqa": {
+    "situation": "Coding agents let developers and non-professionals build websites from natural-language prompts with little code inspection.",
+    "complication": "Accessibility defects may propagate at scale, and prior work studied snippets or static pages and relied on users knowing to ask for accessibility.",
+    "question": "Can vibe coding produce accessible websites, and do agent-level Skills fix the gap?",
+    "answer": "Accessibility does not reliably emerge from vibe coding, and accessibility Skills help only partly while costing functional correctness, so agents need accessibility interventions by default, paired with regression checks."
+  },
+  "governingThought": "Accessibility does not reliably emerge from vibe coding, and accessibility Skills help only partly while costing functional correctness, so agents need accessibility interventions by default, paired with regression checks.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Agent-generated websites are inaccessible by default.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "None of the 90 baseline websites was fully accessible.",
+          "role": "evidence",
+          "support": [
+            "Mean accessibility score was 88.33, with 80.43 violated interface elements and 3.61 distinct violated Success Criteria per site.",
+            "13 WCAG Success Criteria were violated at least once."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Color contrast failed in every baseline website.",
+          "role": "evidence",
+          "support": [
+            "SC 1.4.3 was violated in 90 of 90 runs, averaging 62.71 violating elements."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Blind testers experienced the detected inaccessibilities.",
+          "role": "evidence",
+          "support": [
+            "Each of three blind testers reported issues on all three projects' websites."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "Baseline agents never verify accessibility, and neither agent nor effort level fixes this.",
+          "role": "evidence",
+          "support": [
+            "No baseline run performed an accessibility-specific verification action.",
+            "Agent (p = .823) and reasoning effort (p = .823) were not significantly associated with score; model was (p = .013).",
+            "Accessibility reasoning appeared in 39 of 81 readable runs but was not significantly associated with score."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Accessibility Skills improve outcomes but do not eliminate violations.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The general Skill raised accessibility scores.",
+          "role": "evidence",
+          "support": [
+            "Mean score across 24 matched pairs rose from 88.06 to 92.13 (paired t-test p = .004); 19 pairs improved and 5 worsened."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The contrast-specific Skill sharply cut contrast violations.",
+          "role": "evidence",
+          "support": [
+            "Mean SC 1.4.3 violation prevalence fell from 12.53% to 3.98% (Wilcoxon p < .001); 21 of 24 pairs improved."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "No Skill-enabled website became fully accessible.",
+          "role": "evidence",
+          "support": [
+            "Skill-enabled mean scores were 92.13 (general) and 92.56 (contrast-specific), below 100."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Skills worked because agents reasoned about and verified accessibility more.",
+          "role": "reason",
+          "support": [
+            "Runs with accessibility-specific verification actions rose from 0 of 24 to 11 of 24 (general) and 19 of 24 (contrast-specific)."
+          ],
+          "evidenceGap": "The paper shows verification activity rose alongside scores but does not test that it caused the gain; in baseline runs, accessibility reasoning was not associated with score."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Skills carry functional and accessibility regression costs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The general Skill sharply reduced functional correctness.",
+          "role": "evidence",
+          "support": [
+            "Mean correctness fell from 97.44 to 78.43, a paired decrease of 19.01 points."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The contrast-specific Skill reduced functional correctness less.",
+          "role": "evidence",
+          "support": [
+            "Mean correctness was 94.27, 3.17 points below no-Skill runs."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Plausible accessibility repairs introduced new accessibility barriers.",
+          "role": "evidence",
+          "support": [
+            "In several general-Skill runs, agents added descriptive aria-label values that did not preserve visible wording, increasing label-in-name violations."
+          ],
+          "evidenceGap": "The paper reports this for \"several\" runs without a count or a before-and-after measure."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Scores rely on automated checkers, and the Skills tested were mined popular Skills, not controlled artifacts.",
+    "LLM non-determinism means matched-run differences cannot be attributed only to the Skill; baseline replicates ranged about 6.6 score points.",
+    "The 24-pair RQ2 sample and the three blind testers are small, and results may not generalize beyond React and Vite websites or these model versions.",
+    "The recommendation to ship Skills by default rests on the improvement evidence while the functional-correctness drop is large, so the trade-off is argued rather than measured."
+  ]
+}

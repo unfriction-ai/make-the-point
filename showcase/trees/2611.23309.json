@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.23309, Repository-Grounded Rubrics for Execution-Free Evaluation of Coding Agents (Faros AI)"},
+  "scqa": {
+    "situation": "Coding agents are usually evaluated by running task-specific tests in a per-repository execution environment.",
+    "complication": "Tests may be missing, incomplete or encode one solution's choices, and building an environment for each repository is costly.",
+    "question": "Can a patch be scored without tests, an environment or a reference solution, and can that score be trusted?",
+    "answer": "Repository-grounded rubric scores are a cheap, graded, execution-free measure that orders patches in agreement with test outcomes on SWE-bench Verified, and they can complement tests where tests or environments cannot be assumed."
+  },
+  "governingThought": "Repository-grounded rubric scores are a cheap, graded, execution-free measure that orders patches in agreement with test outcomes on SWE-bench Verified, and they can complement tests where tests or environments cannot be assumed.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {"id": "K1", "claim": "The rubric method meets the requirements for evaluation without tests, an environment or a reference solution.", "role": "reason", "children": [
+      {"id": "K1.1", "claim": "Scoring needs no tests, execution environment or reference patch content.", "role": "evidence", "support": ["An agent explores the repository before the change and writes weighted binary criteria; a judge with no tools scores the diff.", "The reference patch is used only for its line count, to size the rubric."]},
+      {"id": "K1.2", "claim": "Scoring costs little per candidate.", "role": "evidence", "support": ["Rubric generation costs about $0.25 per task at the median.", "Judging costs about half a cent per candidate at the median."]},
+      {"id": "K1.3", "claim": "The output is graded and decomposable.", "role": "evidence", "support": ["The score is the weighted fraction of criteria satisfied, and per-criterion verdicts are retained for diagnostics."]}
+    ]},
+    {"id": "K2", "claim": "The score orders patches in agreement with test outcomes on SWE-bench Verified.", "role": "reason", "children": [
+      {"id": "K2.1", "claim": "Within a task, the score ranks resolved patches above unresolved ones.", "role": "evidence", "support": ["Mean per-task AUROC is 0.826 over 400 contested tasks and 5,834 patches, with a 95% interval of [0.805, 0.847].", "On the 415 tasks the prompt optimizer never saw, it is 0.838."]},
+      {"id": "K2.2", "claim": "Ranking systems by their failing patches agrees with ranking them by resolve rate.", "role": "evidence", "support": ["Spearman correlation is 0.968 over fifteen systems and 3,606 failing patches.", "It is 0.950 within the same task and 0.914 on the 42 tasks every system failed."]},
+      {"id": "K2.3", "claim": "The discrimination does not depend on recall of the reference solution.", "role": "evidence", "support": ["Per-task AUROC is 0.763 for resolved patches written differently from the reference, against 0.872 for reference-like ones.", "Excluding the two systems with the highest reference-patch line recall leaves AUROC at 0.819."], "evidenceGap": "The paper says the generator or judge may have recalled task solutions from training, and these controls cannot rule that out."}
+    ]},
+    {"id": "K3", "claim": "Scores are repeatable for a fixed rubric but vary more across regenerated rubrics.", "role": "reason", "children": [
+      {"id": "K3.1", "claim": "Repeated judging against a fixed rubric gives nearly identical scores and orderings.", "role": "evidence", "support": ["Across five runs, mean Pearson correlation is 0.985 and mean within-patch standard deviation is 0.020.", "Mean within-task Kendall tau-b is 0.960."]},
+      {"id": "K3.2", "claim": "Regenerating the rubric adds a larger source of variation, so comparisons must use the same rubric.", "role": "rebuttal", "support": ["Within-task Kendall tau-b across regenerations is 0.732 to 0.750.", "Task-level standard deviation is 0.0814 between rubric generations against 0.0200 within a fixed rubric."]}
+    ]},
+    {"id": "K4", "claim": "Disagreements between rubric scores and tests trace to identifiable causes, which is why the score complements tests rather than replacing them.", "role": "reason", "children": [
+      {"id": "K4.1", "claim": "Some tests reject valid solutions or accept patches that violate requirements.", "role": "example", "support": ["In django-16667 the tests assert an unstated return value, and none of fifteen patches resolve it, though nine score 1.0.", "In django-14122 a patch passes the tests but fails a rubric criterion on explicit ordering and scores 0.083 against 0.958 for the reference."]},
+      {"id": "K4.2", "claim": "Evaluation from text can miss execution-blocking defects.", "role": "example", "support": ["In astropy-8707 a patch with a malformed hunk and an import-time error scores 0.943."]},
+      {"id": "K4.3", "claim": "Criteria and verdicts contain errors.", "role": "example", "support": ["In django-10914, patches with the same effective settings change score 0.76 in three cases and 0.24 in one."], "evidenceGap": "The paper gives single cases and does not measure how often criteria are invalid, omitted or wrongly judged."}
+    ]},
+    {"id": "K5", "claim": "The validation is limited to ordering agreement with tests and does not establish absolute score meaning or wider generality.", "role": "reason", "children": [
+      {"id": "K5.1", "claim": "The score's magnitudes and its measurement of requirement satisfaction beyond test agreement are not validated.", "role": "evidence", "support": ["A boolean label cannot tell whether a score of 0.7 is closer to the truth than 0.6.", "Table 3 lists score distances and criterion legitimacy as not established."]},
+      {"id": "K5.2", "claim": "The results come from one benchmark, one language and one generator and judge configuration.", "role": "evidence", "support": ["All 500 tasks are Python tasks from SWE-bench Verified, with rubrics from one generator model and scoring by one judge configuration."]},
+      {"id": "K5.3", "claim": "The strategy prompt was tuned on benchmark labels.", "role": "evidence", "support": ["85 of the 500 tasks were used in optimization; AUROC is 0.760 on those against 0.838 on the other 415."]}
+    ]}
+  ],
+  "notes": [
+    "The proposed applications, such as repository-specific model comparison, acceptance criteria before coding, and failure-pattern analysis, are not tested on private repositories, and the repair-loop trials are described only as preliminary.",
+    "The optimization objective rewards a test-passing patch for scoring 1 and so can reproduce distinctions made by imperfect tests, which weakens the independence of the test-agreement evidence."
+  ]
+}

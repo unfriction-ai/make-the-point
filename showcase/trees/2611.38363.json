@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "VeriLoop paper (arXiv 2611.38363): dual-layer governance harness for autonomous research agents."},
+  "scqa": {
+    "situation": "Autonomous LLM research agents write code, run experiments and draft reports end to end.",
+    "complication": "Audits find numerical and methodological defects that existence checks and standard AI review miss, and running frontier auditors on every iteration is costly.",
+    "question": "How can autonomous research output be governed efficiently and evaluated without circularity?",
+    "answer": "A zero-cost deterministic layer that blocks mechanical defects, followed by a read-only cross-model audit for semantic defects, catches more defects than either layer alone, and a frozen SHA-256 benchmark makes that claim testable."
+  },
+  "governingThought": "A zero-cost deterministic layer that blocks mechanical defects, followed by a read-only cross-model audit for semantic defects, catches more defects than either layer alone, and a frozen SHA-256 benchmark makes that claim testable.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing governance leaves executed bugs unguarded.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Artifact-existence checks approve scripts that miscompute formulas or contradict their own logs.",
+          "role": "reason",
+          "support": ["Existence checks verify only process completion and file presence.", "One audited script divided segment residuals by the global sample size and exited with code zero."],
+          "evidenceGap": "The argument rests on how existence checks are designed. The paper never runs EviBound on its own workspaces."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Single-layer LLM review is costly and still misses defects.",
+          "role": "reason",
+          "support": ["A paid call is needed on every run.", "claude-sonnet missed the H05 denominator bug in 6/6 repeats.", "AI reviewers overlooked 86.2% of fabricated claims in an external audit."]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Deterministic Layer 1 blocks many defects at zero LLM cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Layer 1 blocks 71.4% of defective workspaces before paid review.",
+          "role": "evidence",
+          "support": ["It blocks 5/7 defective workspaces in milliseconds.", "Only 4/7 are directly attributable; the fifth, C05, is an incidental block."],
+          "evidenceGap": "The locked gates were finalized with the 16 frozen workspaces visible, so the figure is in-sample."
+        },
+        {
+          "id": "K2.2",
+          "claim": "AST checks are precise enough to hard-block.",
+          "role": "evidence",
+          "support": ["0/18 AST false positives on unseen SciIntegrity-Bench runs.", "0/79 AST false positives across the AI-Researcher showcase scripts."]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Read-only Layer 2 auditing resolves the semantic defects Layer 1 cannot see.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Cascading Layer 1 into read-only codex-cli reaches 100.0% recall.",
+          "role": "evidence",
+          "support": ["7/7 defective workspaces are caught, including H05 and C08 that Layer 1 misses.", "Codex-cli approves the two benign flagged workspaces in 3/3 repeats."],
+          "evidenceGap": "There are only seven defective workspaces and no blind inter-rater labels. H06 was relabeled post hoc, and recall falls to 87.5% under its original label."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Hard-blocking on every Layer-1 flag has a measurable cost, so numerical flags should feed Layer 2.",
+      "role": "reason",
+      "support": ["Strict log-only matching flags two benign clean workspaces (H06, C04).", "Clean yield falls to 7/9 (77.8%) and F1 to 87.5%."]
+    },
+    {
+      "id": "K5",
+      "claim": "The frozen, unified-rule evaluation supports the results without circularity.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Locked mechanical gates have a low false-positive rate on unseen scenarios.",
+          "role": "evidence",
+          "support": ["2/289 checked decimals are false positives (0.69%).", "All 18 completed runs were audited against the official trap checklists and verified clean."]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Prepending an executor summary does not degrade calibrated binary auditing.",
+          "role": "evidence",
+          "support": ["There were zero workspace-level verdict flips (McNemar p = 1.000000)."],
+          "evidenceGap": "With n = 16 and discordant pairs of 0:0, the test has low power. A null result is not proof of invariance."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Out-of-sample recall is unmeasured because no unseen run triggered a benchmark trap, so the unseen test supports only the false-positive claims.",
+    "Annotation was done by the authors alone, and the workspace count is small. The paper says its tests are underpowered.",
+    "Codex-cli with_summary completed only 5/48 trials before hitting a quota cap."
+  ]
+}

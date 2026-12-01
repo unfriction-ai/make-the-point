@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "arXiv 2611.19960, Anatomy of an Agent Harness: Decisions, Invariants and Corner Cases (full paper text pasted)"},
+  "scqa": {
+    "situation": "An agent harness is the program that turns a model's replies into actions, and its decisions are made in code and rarely written down.",
+    "complication": "Each harness therefore meets the same corner cases again, with no shared list of invariants to test against.",
+    "question": "How can a builder check a harness against its hard decisions?",
+    "answer": "Test a harness against 30 written decision cards, each with an invariant, corner cases and an evidence tag, as the author's own harness shows: 11 of 30 checklist items hold, 14 do not and 5 were not tested."
+  },
+  "governingThought": "Test a harness against 30 written decision cards, each with an invariant, corner cases and an evidence tag, as the author's own harness shows: 11 of 30 checklist items hold, 14 do not and 5 were not tested.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Harness decisions can be written as invariants with tests, grouped into 30 cards in six groups.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Each card records options, an invariant in lettered clauses, corner cases, a test and an evidence tag.", "role": "evidence", "support": ["Of the 83 invariant clauses, 56 are tagged Tested, 12 Believed and 15 Open."]},
+        {"id": "K1.2", "claim": "Failures fall into six cause classes, which let a builder who finds one look for its siblings.", "role": "evidence", "support": ["The classes are two readers, unlisted path, untrue text, loose state, borrowed authority and blind test, each with a cheapest detection."], "evidenceGap": "The paper itself calls the classes a reading aid, not a proven taxonomy."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A test method built on scripted providers, recorded behaviour and planted changes makes the invariants checkable.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "The behaviour lock recorded identical runs and caught planted changes.", "role": "evidence", "support": ["Three runs of the fault group and five pipe-trace runs were identical.", "Planted changes turned 35 of 39, 8 and 16 pipe situations red, and a swap of two parallel results turned 20 rows red.", "A probe count reached all 62 exits of the turn function."]},
+        {"id": "K2.2", "claim": "Runs behind a fault relay show the real service mostly behaving as the cards say.", "role": "evidence", "support": ["Of 27 second-session runs, 21 reached the model and ended as the cards say, though nine had a line that differed from the card."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Applied to the author's own harness, the checklist shows 11 items hold, 14 do not and 5 were not tested.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "The failing items rest on twelve distinct observations, and several of them mislead the person.", "role": "evidence", "support": ["After Ctrl-C a command ran on and the process exited 0 after about 30 s in 3 of 3 runs.", "A command with a 3 s timeout was reported as timed out yet ran on and held the turn for 45 s.", "Under overload 18 requests were sent while the row showed at most 2 of 3, and the stop time shown was 5 to 6 minutes later than the real end."]},
+        {"id": "K3.2", "claim": "The self-assessment is a worked example, not a measure or ranking of harnesses.", "role": "evidence", "support": ["One author built the harness, set the checklist and scored it, with no second rater.", "Scoring used a scripted provider on one wire format in one-shot mode, and most scenarios ran once."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The evidence is narrow, so the cards are a checklist to test against and not proof that any harness is correct.",
+      "role": "rebuttal",
+      "children": [
+        {"id": "K4.1", "claim": "The cards lean toward one harness, and Tested means tested in that harness only.", "role": "evidence", "support": ["The cards come from building Crewroom, and some patterns were adopted from ten other harnesses tested without recorded versions or dates."]},
+        {"id": "K4.2", "claim": "Real-model coverage is thin and the artefacts are not published.", "role": "evidence", "support": ["28 of 34 relay runs reached one small model of one family through one wire format.", "The scripted provider, scenarios and runners are not published, and no table ties each Tested clause to a test and its last passing date."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper states no single thesis sentence; the governing thought is a best-effort synthesis of its contribution and its worked example.",
+    "The tags and counts are snapshots of the author's notes over two days, and nothing was re-run after the text was final.",
+    "The paper makes no claims about answer quality, cost or other platforms, and ranks no other harness."
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Luo et al., Diffs Are Cheap, Show Me the Trajectory (arXiv 2611.31316): intro, method, RQ1 and RQ2 results; text cut off at Table 5."},
+  "scqa": {
+    "situation": "Code review starts from the final diff, which hides how the code was developed.",
+    "complication": "Coding-agent trajectories record decisions, failed attempts, and validation, but are long and noisy, so access does not guarantee use.",
+    "question": "Do trajectories help review agents find problems in the resulting code, and how should they be presented?",
+    "answer": "Development trajectories are a useful extra source of code-review context, but their benefit and cost depend on how they are presented and used."
+  },
+  "governingThought": "Development trajectories are a useful extra source of code-review context, but their benefit and cost depend on how they are presented and used.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Handing the reviewer the full trajectory helps on average but not reliably.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Full-trajectory access raises mean reference recall over diff-only review.", "support": ["Mean recall rises from 23.03% to 25.87%, a gain of 2.83 percentage points."]},
+        {"id": "K1.2", "role": "evidence", "claim": "The gain is inconsistent across configurations.", "support": ["Recall improves in only four of six configurations.", "Recall falls for GPT-5.6 Sol code under both harnesses, by 1.08 and 0.54 points."]},
+        {"id": "K1.3", "role": "evidence", "claim": "Reviewers read little of a trajectory they are given.", "support": ["Only about 10% of the trajectory text was returned through the reviewers' trajectory-reading tool calls."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "How the trajectory is presented and used matters more than whether it is available.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "All four alternative methods beat diff-only review.", "support": ["Mean recall gains range from 4.05 to 7.32 points.", "Every method's mean recall also exceeds the 25.87% of full-trajectory review."]},
+        {"id": "K2.2", "role": "evidence", "claim": "The evidence-linked map is the best method on average.", "support": ["It reaches 30.35% mean recall, +7.32 points.", "It has the highest recall in four configurations and ties in a fifth."]},
+        {"id": "K2.3", "role": "evidence", "claim": "Simpler message-only views remain competitive.", "support": ["Messages reaches 29.03% mean recall with fewer tokens in all six configurations.", "Messages beats the map for GitHub Copilot CLI reviewing GPT-5.6 Sol code, 21.62% to 18.38%."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "The benefit reaches failure-linked comments but can cost more tokens and time.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Trajectory-informed methods also improve recall on critical failure-linked comments.", "support": ["All four methods improve mean recall on review comments that explain DeepSWE verifier failures."]},
+        {"id": "K3.2", "role": "evidence", "claim": "Higher recall can require more tokens and longer review time.", "support": ["Methods differ in both coverage and resource use."], "evidenceGap": "The visible text gives no token, time, or cost figures for any method, only the general statement and the Messages comparison."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "The synthetic reference comments are a workable yardstick for measuring recall.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "The comparison procedure recovers most human review comments on human-reviewed pull requests.", "support": ["On 100 PRs with 126 human comments it recovers 102.33 on average, 81.22% micro recall, with 100% micro precision."]},
+        {"id": "K4.2", "role": "evidence", "claim": "The same procedure is a valid reference for agent-written code.", "evidenceGap": "It was validated on human PRs with a real merged repair. For agent code the held-out reference patch is only a comparison target, and no check against human review of agent code is shown."}
+      ]
+    }
+  ],
+  "notes": [
+    "The source text is cut off before Table 5 onward, so the cost results, the failure-linked figures, and the repeated-run table are not visible.",
+    "One reviewer model (GPT-5.6 Sol) and one benchmark (DeepSWE) are used throughout, so generality is untested.",
+    "Reference recall measures coverage of reference comments, not correctness of every reviewer comment, and diff-only review finds comments the map misses in every configuration."
+  ]
+}

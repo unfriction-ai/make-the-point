@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Huang and Liu, Task presentation and execution paths shape LLM mathematical performance (arXiv 2611.11102)."},
+  "scqa": {
+    "situation": "A language model can produce a long mathematical derivation that never yields a usable final answer, and the attempt is scored as a failure.",
+    "complication": "Scoring the attempt only as a failure gives no guidance on whether its text is still useful, whether candidates supply the missing help, or whether a shorter record keeps that help.",
+    "question": "What is the value of a failed submission's text, and what determines it?",
+    "answer": "A failed mathematical submission leaves text whose value for a later answer is conditional on what else is supplied and what is retained, so answering workflows should be judged by each input's contribution and not by single-answer success."
+  },
+  "governingThought": "A failed mathematical submission leaves text whose value for a later answer is conditional on what else is supplied and what is retained, so answering workflows should be judged by each input's contribution and not by single-answer success.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Failure to deliver an answer can come from the submission instruction, not from mathematical inability.",
+      "role": "reason",
+      "support": [
+        "On 65 development problems, an instruction permitting continued derivation produced no valid final answers in 390 short-output calls.",
+        "A single-line submission instruction produced 390 format-valid outputs, 389 of them parseable."
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A failed submission leaves text that improves a later answer.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "With candidates fixed, keeping the draft raises recovery accuracy by 13.13 percentage points.",
+          "role": "evidence",
+          "support": [
+            "On 198 failed-submission problems, the draft changed 39 answers from incorrect to correct and 13 from correct to incorrect.",
+            "Holm-adjusted p = 0.000410, 95% interval [6.06, 19.70]."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The draft gain is not explained by the mere chance of a second attempt.",
+          "role": "evidence",
+          "support": [
+            "Every condition uses a fresh call; the question-only call was correct on 18 of 198 (9.09%), against 67 (33.84%) with the draft."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The value of each input depends on the other information supplied.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Draft and candidate gains are subadditive.",
+          "role": "evidence",
+          "support": [
+            "Candidates add 37.37 points without a draft and 25.76 with one; the draft adds 24.75 points without candidates and 13.13 with them.",
+            "The interaction is -11.62 points, 95% interval [-19.19, -4.04], secondary-test p = 0.00301."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Candidates add nothing when a parseable initial answer is supplied as the draft, but add 27 points when the draft is absent.",
+          "role": "evidence",
+          "support": [
+            "On 200 parseable-initial-submission problems, draft with candidates and draft alone were both correct on 192; candidates alone were correct on 115 against 61 for the question alone."
+          ],
+          "evidenceGap": "The authors say cohort composition and draft content differ from the failure cohort, so this contrast does not isolate the effect of an initial answer being present. The 96% ceiling may also hide a candidate effect."
+        },
+        {
+          "id": "K3.3",
+          "claim": "A second completion model shows the same directions of effect on the same fixed materials.",
+          "role": "evidence",
+          "support": [
+            "The second model gains 9.60 points from drafts with candidates fixed and 30.30 points from candidates with drafts fixed, with an interaction of -11.62 points."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "What part of the draft is retained changes its value, independent of length.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "A trailing excerpt beats a leading excerpt of similar average length.",
+          "role": "evidence",
+          "support": [
+            "Excerpts average 581.7 and 583.8 tokens; trailing was correct on 116 of 198 against 96 for leading.",
+            "The difference is 10.10 points, Holm-adjusted p = 0.027."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The trailing excerpt keeps most of the full draft's benefit, while the leading excerpt keeps almost none.",
+          "role": "evidence",
+          "support": [
+            "Trailing minus no draft is 12.12 points and leading minus no draft is 2.02 points.",
+            "Full minus trailing is 1.01 points (interval [-2.53, 5.05]) and full minus leading is 11.11 points."
+          ],
+          "evidenceGap": "The full-versus-trailing interval does not establish equivalence, and the retention comparison was developed after the primary contrasts. On the 138 added problems, the trailing-versus-leading and trailing-versus-empty differences were not significant after Holm correction."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All primary results come from one 4B model, one cohort of 198 initially failed problems, and a source collection already used in the project.",
+    "The candidate sets contain the correct answer, so the authors say the candidate gain does not carry over to open problems without options.",
+    "Draft classification was automated and not reviewed by two human annotators.",
+    "The retention advantage is established only in the original Qwen setting, and the content responsible for it is left unresolved.",
+    "With English instructions on a 97-problem subset, the draft effect (7.22 points) was not statistically established.",
+    "The argument that workflows should be judged by each input's contribution is the authors' recommendation, and the tree rests it on the experimental results.",
+    "The tests use brief-submission instructions, so they do not compare the procedure with restarting or with a larger reasoning budget."
+  ]
+}

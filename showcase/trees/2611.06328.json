@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "EvoCodeAgent paper: project-level code generation with an evolving project state, tool-grounded verification, and experience reuse."},
+  "scqa": {
+    "situation": "LLM-based approaches are the main force in project-level code generation, which requires coherent multi-file systems with consistent cross-file dependencies.",
+    "complication": "Existing methods use static architectures, keep only local feedback, and rely on standalone LLM judges, which causes architecture-code drift, repeated errors, and unreliable validation.",
+    "question": "How can project-level code generation become more reliable and functionally correct?",
+    "answer": "EvoCodeAgent, a state-centric framework that co-evolves architecture and code, grounds verification in tools, and reuses abstracted repair experience, outperforms existing project-level code generation methods."
+  },
+  "governingThought": "EvoCodeAgent, a state-centric framework that co-evolves architecture and code, grounds verification in tools, and reuses abstracted repair experience, outperforms existing project-level code generation methods.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Reconciling predicted and realized relations in an evolving project state keeps architecture aligned with code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Fixed architectural blueprints drift from the implementation as generation proceeds.",
+          "role": "reason",
+          "evidenceGap": "The paper argues this from reasoning about how skeletons and implementations change and measures no drift in baseline outputs."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Removing co-evolution lowers performance and shrinks the context the model needs.",
+          "role": "evidence",
+          "support": [
+            "On CodeProjectEval with GPT-5, removing co-evolution drops pass rate from 27.73% to 21.08%.",
+            "Retrieved context averages 6,560.93 tokens against a 19,376.06-token project, or 33.9%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Tool-grounded verification gives more reliable feedback than standalone LLM judgment.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Standalone LLM judges are unreliable on long-context validation of intermediate artifacts.",
+          "role": "reason",
+          "support": [
+            "The paper cites prior work on long-context limits such as context dilution and attention degradation."
+          ],
+          "evidenceGap": "The cited work covers LLM hallucination in general, and the paper never measures ProjectGen's judge accuracy on these artifacts."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Removing the tools causes the largest loss in both pass rate and architecture consistency.",
+          "role": "evidence",
+          "support": [
+            "On CodeProjectEval with GPT-5, pass rate falls from 27.73% to 10.88% without tools.",
+            "Architecture consistency falls from 86.04 to 81.44, the lowest of the ablations."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Abstracting repair experience lets the agent avoid repeating mistakes across files and iterations.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Removing experience memory reduces pass rate while architecture consistency barely changes.",
+          "role": "evidence",
+          "support": [
+            "Pass rate falls from 27.73% to 17.23% without experience.",
+            "Architecture consistency is 85.90 against 86.04."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Retrieved experiences help more often than they hurt.",
+          "role": "evidence",
+          "support": [
+            "35.3% of retrievals improve results, 61.8% have no observable effect, and 2.9% cause regression.",
+            "Experiences are retrieved in 31.9% of cases."
+          ],
+          "evidenceGap": "The outcome labels are attributed to the retrieval without a control, so the improvements may have happened anyway."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "EvoCodeAgent beats the strongest baselines on pass rate at a competitive cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "It has the highest unit test pass rate in all four model and benchmark settings.",
+          "role": "evidence",
+          "support": [
+            "On DevBench it reaches 50.81% with DeepSeek-v3.2 and 60.48% with GPT-5.",
+            "On CodeProjectEval it reaches 7.02% and 27.73%, against 3.16% and 18.07% for ProjectGen.",
+            "The best GPT-5 gain over the strongest baseline is 53.5% relative."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "It reaches about 1.5 times ProjectGen's performance on CodeProjectEval with only a modest rise in tokens.",
+          "role": "evidence",
+          "support": [
+            "End-to-end generation takes 70.6 minutes and an estimated $3.17 per repository on CodeProjectEval."
+          ],
+          "evidenceGap": "The token comparison appears only in a figure, and the text gives no token counts for ProjectGen or the other baselines."
+        },
+        {
+          "id": "K4.3",
+          "claim": "It outperforms the Claude Code CLI agent while using far fewer tokens.",
+          "role": "example",
+          "support": [
+            "On the deprecated project with DeepSeek-v3.2, it passes 51.4% against 18.8% for Claude Code with external feedback.",
+            "It uses 685,589 tokens against about 2.2 million."
+          ],
+          "evidenceGap": "This is a single project from CodeProjectEval, so it does not establish the comparison across projects."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The benchmarks are small, with 10 DevBench tasks and 18 CodeProjectEval tasks, and the paper reports no variance or repeated runs.",
+    "Ablations run only on CodeProjectEval with GPT-5, and the co-evolution ablation is a partial removal that keeps predicted relations.",
+    "Baseline degradation is explained by design limits with no per-baseline error analysis beyond qualitative descriptions."
+  ]
+}

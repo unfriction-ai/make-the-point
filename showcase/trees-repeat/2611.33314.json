@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.33314, Building a Unified Inline Code Editing Model for GitHub Copilot: abstract, method, Phase 1 and 2 results, limitations."
+  },
+  "scqa": {
+    "situation": "GitHub Copilot's inline suggestions predict a developer's next edit using separate completion, nearby-edit and long-distance-edit models queried in a fixed sequence.",
+    "complication": "That setup cannot express an intent spanning distant locations in one response, can need several sequential model calls per suggestion, and always prioritizes completion even when a correction would serve better.",
+    "question": "Can one model predict all three edit types, and does doing so improve the system?",
+    "answer": "A single diff-patch model, trained in two phases and paired with client adaptations, replaces the three-model system: Phase 1 cuts latency and output tokens without a significant quality regression, and Phase 2 adds completion with a dismissal reduction that is not significant after multiple-comparison correction."
+  },
+  "governingThought": "A single diff-patch model, trained in two phases and paired with client adaptations, replaces the three-model system: Phase 1 cuts latency and output tokens without a significant quality regression, and Phase 2 adds completion with a dismissal reduction that is not significant after multiple-comparison correction.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "One anchored diff-patch output format can express all three edit types and several edits per response.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Letting one model choose among edit types avoids the baseline's fixed priority for completion.",
+          "role": "example",
+          "support": [
+            "For the same context, the baseline queries completion first and completes Fa to FastingPenguin, while the unified model rewrites Fa to Fish."
+          ],
+          "evidenceGap": "One illustrative example is the only support, and the paper reports no measurement of how often the fixed priority picks the worse suggestion."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Multi-edit responses let the client serve later edits from a cache without further model calls.",
+          "role": "evidence",
+          "support": [
+            "A single trigger in the three-model baseline can require up to four sequential model calls.",
+            "In the Phase 1 experiment, cached suggestion share rises by 8.86%."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The patch format is more compact than rewriting a full edit window.",
+          "role": "evidence",
+          "support": [
+            "Phase 1 output tokens fall by 58.93% relative to the three-model baseline, a highly significant change."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A two-phase training recipe makes the unification work.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Multi-edit supervision must be synthesized from single-edit data, because existing data biases the model toward stopping after one patch.",
+          "role": "reason",
+          "support": [
+            "Pseudolabeling and edit history playback extend samples up to 10 patches.",
+            "Initial SFT models emitted mostly one patch, and iterating the edit-shape distribution established multi-patch behavior, which indicates that data distribution was the limiting factor.",
+            "The SFT set has 17,454 samples, about half of the edit samples with more than one patch."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A binary LLM-graded reward, a shared patch validity taxonomy and grader boosting improve RL quality.",
+          "role": "reason",
+          "support": [
+            "RL improves STests MustAvoid and Total, Augmented HumanEval and abstention discernment over the SFT checkpoint, and keeps the multi-patch operating point.",
+            "A patch-count bonus to the reward raised patch counts but lowered POE acceptance and raised validity errors, so it was not used."
+          ],
+          "evidenceGap": "The reward, taxonomy and grader boosting are not ablated separately in the sections read, and the paper says it does not ablate judge strength, so the judge's contribution cannot be separated from the recipe's."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Completion has to be added in a second phase with its own training.",
+          "role": "reason",
+          "support": [
+            "Completion is over 70% of edit opportunities, and NES suggestions were more prone to dismissal than ghost text in earlier experiments.",
+            "Removing the separate completion model from the 2-in-1 model without extra training cut accepted suggestions by 22.45% and ARC at 30 seconds by 18.99%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Online A/B experiments show each phase achieves its intended effect against its own control.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Phase 1 reduces latency and tokens with no significant quality regression.",
+          "role": "evidence",
+          "support": [
+            "Against the three-model baseline, time to display falls 6.77% and time to produce 5.95%.",
+            "Shown, accepted, dismissed and ignored suggestions, recurring engagement and ARC show no statistically significant change."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Phase 2 with all four client adaptations reduces dismissed suggestions per user by 10.06%.",
+          "role": "evidence",
+          "support": [
+            "Relative to the 2-in-1 model paired with completion, dismissals fall 10.06% ± 9.85 (unadjusted p = 0.0453), and time to display falls 11.00%.",
+            "Output tokens rise 20.98%, and ARC changes are negative but not significant."
+          ],
+          "evidenceGap": "The dismissal result is not significant under Bonferroni correction across 12 metrics, and the paper says candidate selection may inflate effect sizes."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Client behavior must be co-designed with the model, because it changes suggestion outcomes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Suppressing the reappearance of ignored suggestions cuts dismissals with the checkpoint held fixed.",
+          "role": "evidence",
+          "support": [
+            "With the checkpoint fixed, suppression reduces dismissed suggestions per user by 22.40% relative to leaving it disabled."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The 3-in-1 model alone raises dismissals and lowers retained characters, and the client adaptations offset this.",
+          "role": "evidence",
+          "support": [
+            "Model only: dismissed suggestions +12.24% and ARC −13.27% at 30 seconds, both significant.",
+            "Model plus client: dismissed suggestions −10.06% and ARC −3.25%, which is not significant."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The two phases use different controls, exposure periods and users, so the paper does not claim a cumulative effect of the final system against the original three-model baseline.",
+    "Reported p-values are unadjusted across 12 metrics and 24 candidates, and the shipped models are reported from the experiments used to select them.",
+    "Much of the supervision and grading comes from a general-purpose frontier LLM judge, and POE samples are used for both grader calibration and evaluation.",
+    "The governing thought states the paper's net result, but the paper does not show that the Phase 2 model improves suggestion quality, since accepted suggestions do not differ significantly."
+  ]
+}

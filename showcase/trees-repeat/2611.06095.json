@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Empirical study of reasoning-trace overflow in seven small open-weight reasoning models on six code benchmark settings under a 32k output budget."
+  },
+  "scqa": {
+    "situation": "Small open-weight reasoning models are increasingly used for code generation and expose explicit reasoning traces before the final answer.",
+    "complication": "Reasoning shares a fixed output budget with the code answer, so a model can spend the whole budget reasoning and never return usable code.",
+    "question": "Is explicit reasoning worth its cost for code generation, and can it be controlled?",
+    "answer": "Explicit reasoning should be treated as a controllable resource for code generation, rather than an always-on capability."
+  },
+  "governingThought": "Explicit reasoning should be treated as a controllable resource for code generation, rather than an always-on capability.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Reasoning-trace overflow is a real failure mode that depends on task difficulty and model.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Overflow is rare on simple function-level tasks but frequent on harder code-generation benchmarks and for particular model families.",
+          "role": "evidence",
+          "support": [
+            "On several model-benchmark pairs, more than half of generations exhaust the full 32k-token budget while still reasoning.",
+            "On EvalPlus, OpenReason-7B overflows on 27.7% of tasks while the larger Qwen models almost never overflow.",
+            "Overflow rates on LiveCodeBench and CodeContests are substantial for several models."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Most complete overflow is associated with repetitive reasoning loops, though long reasoning also occurs without looping.",
+          "role": "evidence",
+          "support": [
+            "94% of overflowed generations contain a detected loop, ranging from 85-100% across most models, with OLMo3-7B at 62%.",
+            "22% of generations using more than half of the 32k budget contain no detected loop.",
+            "99% of generations that reason for more than 16k tokens but still answer contain no detected loop."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Overflow is not caused only by long code outputs.",
+          "role": "evidence",
+          "support": [
+            "CRUX-Input, a short-answer task, produces high overflow for Llama-R1-8B, OpenReason-7B, and CodeReason-7B."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The accuracy value of explicit reasoning is conditional on model and task.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Disabling reasoning can be competitive for overflow-prone models simply because it ensures an answer is produced.",
+          "role": "evidence",
+          "support": [
+            "On EvalPlus and BigCodeBench, reasoning-disabled inference is often competitive with no consistent best option.",
+            "For OLMo3-7B, reasoning-disabled inference performs similarly or better on several benchmarks.",
+            "OpenReason-7B changes little with reasoning on the harder benchmarks, and NVIDIA models often improve when reasoning is disabled on CRUXEval."
+          ],
+          "evidenceGap": "The paper attributes the competitiveness to guaranteed answer production, but the comparison does not isolate that mechanism from reasoning simply being unhelpful for these models."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Reasoning remains valuable for stronger, larger models on harder algorithmic and code-understanding tasks when they reach an answer.",
+          "role": "evidence",
+          "support": [
+            "Qwen3-32B improves by 25 and 30 percentage points on LiveCodeBench and CodeContests with reasoning enabled.",
+            "Across CRUX-Input and CRUX-Output, reasoning-enabled Qwen models are on average 34 percentage points above reasoning-disabled."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Inference-time controls can mitigate overflow, with budgeted transitions more reliable than prompt steering.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Prompt steering reduces overflow for some models but is inconsistent and can cost accuracy.",
+          "role": "evidence",
+          "support": [
+            "For Qwen3-8B, the aspects prompt reduces average overflow from 21.4% to 3.6% while retaining similar accuracy.",
+            "Llama-R1-8B and CodeReason-7B still overflow on more than 34% and 45% of tasks under their best prompt.",
+            "Every steering prompt increases average overflow for OpenReason-7B, and Qwen3-32B loses 17-19 percentage points under the concise and aspects prompts."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Budgeted transitions give more direct control and can improve accuracy for overflow-prone models.",
+          "role": "evidence",
+          "support": [
+            "For CodeReason-7B, a moderate transition budget improves pass@1 by almost 20 percentage points over standard reasoning.",
+            "Qwen3-8B, OLMo3-7B, and Llama-R1-8B exceed their reasoning-enabled baselines under suitable budgets.",
+            "For OpenReason-7B, immediate transition performs best on average."
+          ],
+          "evidenceGap": "The best budget per model is picked retrospectively by macro-average pass@1, so the gains are an upper bound and no deployable way to choose the budget is tested."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Budgeted transitions also cut the token cost of successful answers for overflow-prone models.",
+          "role": "evidence",
+          "support": [
+            "Llama-R1-8B averages roughly 15k output tokens under default reasoning versus 7.9k under its best transition budget.",
+            "Llama-R1-8B falls from roughly 300k to 61k tokens per correct answer.",
+            "CodeReason-7B falls from roughly 20k to 13k output tokens."
+          ],
+          "evidenceGap": "The efficiency figures use the retrospectively selected best transition budget, so they are an upper-bound comparison rather than a deployable result."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All results use greedy decoding, one sample per task, and a single 32k budget, so other decoding settings or budgets may change overflow rates.",
+    "The study covers only seven relatively small open-weight models on single-shot benchmarks; larger, closed, or agentic settings may behave differently.",
+    "The loop detector targets sustained periodic repetition and may miss shorter or semantic loops, so loop rates are conservative."
+  ]
+}

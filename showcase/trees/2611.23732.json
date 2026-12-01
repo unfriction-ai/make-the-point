@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Perspective paper arXiv 2611.23732: LLM reliability as a user-specific property, with ten modelling considerations and a six-workstream roadmap."
+  },
+  "scqa": {
+    "situation": "Public benchmarks such as MMLU, HELM and Chatbot Arena are used to compare LLM capabilities.",
+    "complication": "Users experience the same highly ranked model differently, and a benchmark score does not state how often a given user will meet a failure.",
+    "question": "What should evidence about an LLM service support, and for whom?",
+    "answer": "LLM reliability should be assessed for specified users and conditions of use, as versioned operational claims with stated uncertainty, rather than inferred from capability scores."
+  },
+  "governingThought": "LLM reliability should be assessed for specified users and conditions of use, as versioned operational claims with stated uncertainty, rather than inferred from capability scores.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Benchmark scores and bug counts answer a different question from operational reliability.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Fault counts do not give failure probabilities, because faults differ in how often use activates them.",
+          "role": "evidence",
+          "support": [
+            "In a study of nine large IBM products, about one third of observed faults had an average activation interval of roughly 5,000 years.",
+            "In the additive-rate illustration, removing 100 such faults cuts the failure rate by 0.02 per year, while removing one fault activated every five years cuts it by 0.2."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A benchmark score summarizes behaviour on selected tasks, while a reliability claim concerns failure probability in future use.",
+          "role": "reason",
+          "support": [
+            "Challenge-oriented benchmarks use curated, difficult tasks, so they sit closer to debug testing than to acceptance testing.",
+            "Supporting a reliability claim needs an explicit failure oracle, a justified link between test sampling and the operational profile, and statistical inference."
+          ],
+          "evidenceGap": "This is a conceptual argument from definitions. The paper reports no comparison of benchmark rankings against measured operational failure rates."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Reliability depends on how a particular user uses the software, so it is user-specific.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Users with different task mixes face different failure probabilities from the same model.",
+          "role": "evidence",
+          "support": [
+            "GPT-4o scored 90.9% and 55.2% on two reading-comprehension test sets, and changing only the assumed mix of the two changed its inferred reliability substantially."
+          ],
+          "evidenceGap": "The operational profiles in this example were illustrative, not measured, so no real user population is shown."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Users hold different requirements, and the raters who judge outputs differ from the users served.",
+          "role": "evidence",
+          "support": [
+            "PRISM documents variation in preferences and judgements across people and cultures."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "LLMs make every link of the reliability chain harder to model.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Oracles are noisy, so a recorded label is not an error-free account of failure.",
+          "role": "evidence",
+          "support": [
+            "Zhou et al. found instruction-adapted models were more often correct but also produced more plausible wrong answers, and human participants overlooked some errors, especially on difficult questions."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Task-preserving changes in wording can change behaviour inside one modelled demand.",
+          "role": "evidence",
+          "support": [
+            "Sclar and colleagues reported accuracy differences of up to 76 percentage points for LLaMA-2-13B across meaning-preserving prompt formats in few-shot settings."
+          ],
+          "evidenceGap": "The result shows that variation exists, not how often it causes failure in operation, which needs evidence on the formats users actually send."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Dependence between outcomes can make 2,000 responses carry far less information than 2,000 independent trials.",
+          "role": "reason",
+          "evidenceGap": "The paper states this as a general point with citations to traditional reliability work and gives no LLM measurement of the dependence."
+        },
+        {
+          "id": "K3.4",
+          "claim": "Changes to the service configuration make earlier evidence less relevant.",
+          "role": "evidence",
+          "support": [
+            "Chen et al. documented substantial behavioural differences between ChatGPT service versions assessed only months apart."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "A six-workstream research roadmap can turn this into assessable, renewable claims.",
+      "role": "reason",
+      "support": [
+        "The workstreams cover claim specification, dynamic operational profiles, graded outcomes with noisy judgements, local probabilistic robustness, interaction dependence, and inference with reassessment.",
+        "An illustrative customer-support claim accepts a service only if the one-sided 95% upper confidence bound on severity-3-or-higher failure probability is below 2.5%."
+      ],
+      "evidenceGap": "The paper states that the roadmap is not validated as a whole. The customer-support numbers are hypothetical, and published findings motivate individual problems only."
+    }
+  ],
+  "notes": [
+    "The author says the paper proposes research questions and candidate methods, not a validated end-to-end method, so the tree maps a position rather than a tested result.",
+    "Reliability claims are scoped as complementing, not replacing, separate safety and security arguments.",
+    "The paper's own discussion of benchmarks allows that they can contribute to reliability assessment when scope and sampling match intended use, so K1 is not a case against benchmarks."
+  ]
+}

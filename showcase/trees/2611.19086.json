@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv 2611.19086",
+    "excerpt": "Full paper: Beyond Benchmarks, LLMs and agentic patterns for static code analysis warning classification."
+  },
+  "scqa": {
+    "situation": "Static analysis tools produce many false positives, and studies increasingly use LLMs to classify warnings, reporting strong results on public datasets.",
+    "complication": "Public datasets may be memorised by LLMs, prior work ignores coding standards and agentic patterns, and performance on unseen data is unknown.",
+    "question": "How well do LLMs, with and without agentic patterns, classify static analysis warnings on unseen real-world data?",
+    "answer": "On unseen manually annotated datasets, LLM warning classification is dataset-dependent and only good for certain warning types, agentic patterns rarely help, so practitioners should evaluate LLMs on their own data rather than trust public benchmarks."
+  },
+  "governingThought": "On unseen manually annotated datasets, LLM warning classification is dataset-dependent and only good for certain warning types, agentic patterns rarely help, so practitioners should evaluate LLMs on their own data rather than trust public benchmarks.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "LLM performance on unseen warnings varies with the dataset and warning type, and is often modest.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Best-model F1 ranges from 0.52 to 0.96 across the four datasets, with Dataset 1 the strongest.",
+          "role": "evidence",
+          "support": [
+            "Abstract reports F1 from 0.52 to 0.96 for the best models.",
+            "On Dataset 1, OpenReasoning and O4-mini both reach 0.9496 accuracy, versus 0.6068 to 0.6752 on Dataset 2."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Errors concentrate in a few rules such as LawOfDemeter and Magic numbers.",
+          "role": "evidence",
+          "support": [
+            "On LawOfDemeter in Dataset 2, the three models are wrong on 23, 19 and 24 warnings.",
+            "On Magic numbers in Dataset 3, the models are wrong on 14, 14 and 15."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "No single LLM is best; the winner depends on the dataset.",
+          "role": "evidence",
+          "support": [
+            "O4-mini beats Gemini on Dataset 1 and OpenReasoning on Dataset 4.",
+            "No significant differences were found on Datasets 2 and 3."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "Classic ML models trained on the same data outperform the LLMs, mainly on Datasets 2 to 4.",
+          "role": "evidence",
+          "support": [
+            "The authors report that some ML models, even Random Forest, beat the LLM approaches on F1."
+          ],
+          "evidenceGap": "The comparison rests on box plots from an earlier study; no matching metrics or significance tests are reported for the ML versus LLM comparison."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Agentic patterns (Debating, Self-Consistency) do not improve classification in most scenarios and cost more.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Debating and Self-Consistency usually matched or lowered accuracy versus plain SCoT.",
+          "role": "evidence",
+          "support": [
+            "For Gemini on LawOfDemeter, SCoT scored 0.6364 against 0.3273 for Debating.",
+            "Only O4-mini on the Magic numbers rule improved."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Agentic patterns multiply cost and latency.",
+          "role": "evidence",
+          "support": [
+            "O4-mini cost per warning was 0.009134 USD for SCoT, 0.045668 USD for Self-Consistency and 0.036535 USD for Debating.",
+            "Self-Consistency needs five LLM calls and Debating four."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The negative result may not generalise beyond the two rules tested.",
+          "role": "rebuttal",
+          "support": [
+            "Agentic patterns were tested only on LawOfDemeter and Magic numbers."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Public benchmarks overstate real-world LLM utility, so evaluation should use private, unseen data.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Prior studies report near-perfect scores on public datasets that LLMs may have memorised.",
+          "role": "evidence",
+          "support": [
+            "Prior studies cited report F1 of 0.912 to 0.9892 on Juliet and OWASP.",
+            "Several of those studies acknowledge possible training-data overlap."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The authors' four datasets were not seen by LLMs and carry different false positive rates.",
+          "role": "evidence",
+          "support": [
+            "Datasets were manually annotated against defined standards, with false positive shares of 70.5%, 61.5%, 20% and 14.8%.",
+            "Annotation reliability was checked on 115 samples, with initial Cohen's kappa of 0.6547."
+          ],
+          "evidenceGap": "That the datasets were unseen is asserted; the source code is public and no contamination check is reported."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Memorisation explains the gap between public-benchmark and unseen-data results.",
+          "role": "reason",
+          "evidenceGap": "The authors state they did not evaluate why LLMs perform worse on unseen data, so memorisation is a hypothesis."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The datasets are small after filtering (139, 117, 150 and 298 warnings), and the RQ2 subset is only two rules, so the per-model gaps rest on few samples.",
+    "The source claims locally hosted LLMs can beat proprietary ones and that its results beat prior studies; the reported tables do not clearly support either, and the tree leaves both out.",
+    "Warnings from rules with no false positives were removed, which shifts class balance and limits comparison with prior work."
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "excerpt": "arXiv 2611.10027, NINJA: A Navigator-Inspector Joint Architecture for Context-Efficient Issue Localization, full paper with appendix and NeurIPS checklist."
+  },
+  "scqa": {
+    "situation": "Agent-based issue localization is a prerequisite for repository-level issue resolution, and most methods use a single agent that explores a repository in one growing context.",
+    "complication": "Accumulated trajectories compress the effective reasoning space, and a flat exploration structure makes it hard to balance file-level breadth with function-level depth.",
+    "question": "How can issue localization be made more accurate and context-efficient?",
+    "answer": "NINJA's navigator-inspector split, with independent inspector contexts and two-stage agentic fine-tuning, localizes issues more accurately than single-agent baselines, and a fine-tuned open 30B model surpasses Claude-Haiku-4.5."
+  },
+  "governingThought": "NINJA's navigator-inspector split, with independent inspector contexts and two-stage agentic fine-tuning, localizes issues more accurately than single-agent baselines, and a fine-tuned open 30B model surpasses Claude-Haiku-4.5.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The hierarchical split into a navigator and independent inspector contexts drives the gains.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Merging navigator and inspectors into one context sharply degrades localization.", "role": "evidence", "support": ["On SWE-Bench-Lite with Qwen3-Coder-30B, function-level Acc@5 falls from 71.1 to 41.5 and file-level Acc@5 from 79.3 to 43.5 without independent context."]},
+        {"id": "K1.2", "claim": "Multiple rounds of dispatch are needed because one round of exploration is often insufficient.", "role": "evidence", "support": ["Without multi-round dispatch, function-level Acc@5 falls from 71.1 to 65.6 and file-level Acc@5 from 79.3 to 69.9."]},
+        {"id": "K1.3", "claim": "Tracking explored files in the global state removes redundant inspector dispatch.", "role": "evidence", "support": ["Without dynamic scheduling, token cost rises from 51.7k to 58.7k and time from 85.4s to 93.8s, with function-level Acc@5 at 69.9 versus 71.1."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The gains come from the framework design, not from extra token use or task-specific training.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Under token budgets matched to CoSIL and OrcaLoca, NINJA still has much higher function-level Acc@5.", "role": "evidence", "support": ["At a 25k budget NINJA reaches 63.4 versus CoSIL's 24.6, and at 30k it reaches 66.4 versus OrcaLoca's 39.0."]},
+        {"id": "K2.2", "claim": "Giving the single-agent OrcaLoca the same SFT+PPO training does not close the gap.", "role": "evidence", "support": ["OrcaLoca function-level Acc@5 goes from 39.0 to 45.5 after SFT+PPO, while NINJA goes from 71.1 to 77.3."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Two-stage agentic fine-tuning is effective and keeps general ability, lifting an open 30B model above Claude-Haiku-4.5.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Fine-tuned Qwen3-Coder-30B inside NINJA beats Claude-Haiku-4.5 inside NINJA.", "role": "evidence", "support": ["On SWE-Bench-Lite, NINJA-30B scores 90.6 file-level and 77.3 function-level Acc@5 versus 84.0 and 76.3 for Haiku-4.5.", "On LocBench, NINJA-30B scores 86.7 file-level and 69.0 function-level Acc@5 versus 83.3 and 65.8."]},
+        {"id": "K3.2", "claim": "Both the SFT warmup and the PPO critic contribute.", "role": "evidence", "support": ["Function-level Acc@5 is 77.3 for SFT+PPO, 74.5 for SFT+DAPO, and 69.5 for direct PPO without SFT."]},
+        {"id": "K3.3", "claim": "Fine-tuning does not noticeably harm general reasoning.", "role": "evidence", "support": ["Averaged over six benchmarks, Qwen3-Coder-30B goes from 58.0 to 60.8 (navigator) and 60.0 (inspector), and Qwen3-14B from 85.3 to 85.1 and 84.6."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Better localization translates into better downstream issue resolution.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "NINJA's predicted edit hints raise the resolve rate well above no hints.", "role": "evidence", "support": ["With miniSWE-agent and Claude-Haiku-4.5 on SWE-Bench-Verified, the resolve rate goes from 28.8% to 45.2%, with ground-truth edit hints at 52.6%."]},
+        {"id": "K4.2", "claim": "Hints from the weaker no-independent-context variant help far less.", "role": "evidence", "support": ["That variant's hints reach 33.2%, 12.0 points below NINJA's."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The mechanism that context accumulation compresses the reasoning space is argued, not measured; the no-independent-context variant also uses about half the tokens (24.6k versus 51.7k), so it is confounded with compute.",
+    "The Haiku-4.5 margin on function-level Acc@5 is 1.0 point (77.3 versus 76.3), and the SFT teacher trajectories came from Claude-Haiku-4.5, so some of the result is distillation.",
+    "Downstream results in Tab. 5 come from a single run with no error bars; other results use three runs.",
+    "NINJA costs more runtime, roughly 2x and up to 2.6x other agent-based baselines, and experiments cover Python repositories only.",
+    "LocAgent and RepoSearcher were not retrained, so the baseline comparison is not training-matched for those two."
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.10530, Mismeasuring the Life of a Line of Code: 32.5 million line births in 120 TypeScript repositories, ten measurement pitfalls."
+  },
+  "scqa": {
+    "situation": "Studies of how long lines of code live, including lines written by AI agents, rest on choices about when a line counts as gone, how to treat living lines, whether to pool projects and how to evaluate a model.",
+    "complication": "The author got several of these choices wrong at first, and each error changed a conclusion.",
+    "question": "Which measurement choices matter, and what do line lifetimes look like once they are corrected?",
+    "answer": "Authors and reviewers of line-lifetime studies should check ten measurement pitfalls, because each changes conclusions, and once they are corrected removal can barely be ranked within a project while local revision can."
+  },
+  "governingThought": "Authors and reviewers of line-lifetime studies should check ten measurement pitfalls, because each changes conclusions, and once they are corrected removal can barely be ranked within a project while local revision can.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "How a line's end is defined changes the results.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "P1: Counting moved and rewritten lines as dead shortens a line's median life from 3.0 years to 1.3.",
+          "role": "evidence",
+          "support": [
+            "The matcher finds 8.3 million deleted lines that live on: 1.8 million moved, 6.5 million rewritten.",
+            "Token count flips from protective (hazard ratio 0.839) to risky (1.124) under naive events.",
+            "A model trained on naive events ranks true deaths worse (concordance 0.541 instead of 0.590)."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "P2: Counting any change as a death hides an outcome that can be predicted.",
+          "role": "evidence",
+          "support": [
+            "Within-project concordance falls from 0.71 to 0.56.",
+            "Any change, any deletion and removal rank at 0.54 to 0.57 within projects; local revision ranks at 0.71.",
+            "A quarter of lines leave with their file or in bulk, and a fifth are revised in small local edits."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "P3: Text metrics such as character entropy measure line size, not the property they name.",
+          "role": "evidence",
+          "support": [
+            "Entropy appeared as the strongest protective feature (hazard ratio 0.56, p below 10^-130).",
+            "Log length alone explains 75.2% of the variance of entropy.",
+            "The entropy residual after regression on log length has a hazard ratio of 1.009 per standard deviation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "How time, age and projects are modelled changes the effects found.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "P4: Regressing observed lifetimes discards the three quarters of lines still alive and misses effects.",
+          "role": "evidence",
+          "support": [
+            "On removed lines the fifteen features explain 3.0% of the variance of log lifetime and one coefficient is significant, against six in the Cox model.",
+            "Three of the six Cox effects point the other way in the regression."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "P5: Keeping rewritten lines at risk makes protective effects grow with age.",
+          "role": "evidence",
+          "support": [
+            "The loaders kept 19.8% of the sample at risk for 1,081 days on average after the line could no longer be deleted.",
+            "Token count's protection grew from 0.755 to 0.691 with the error, and fades from 0.789 to 0.896 once corrected.",
+            "A second corpus shows the same growth of token-count protection with age."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "P6: One hazard ratio for a whole life describes no age.",
+          "role": "evidence",
+          "support": [
+            "The Schoenfeld test rejects proportional hazards for fourteen of fifteen features.",
+            "Declarations are removed at half the rate of control-flow lines in the first ninety days (0.487) and no differently afterwards."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "P7: Treating all projects as one population turns project effects into syntax effects.",
+          "role": "evidence",
+          "support": [
+            "Baseline hazards of projects at the 10th and 90th percentiles are 12.5 times apart.",
+            "Loops (0.927) and try/catch (1.069) effects move to 1.030 and 0.937 with a project frailty.",
+            "Eleven of fifteen hazard ratios are further from one in the pooled model."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "How models are evaluated and tested inflates results because lines are born and removed together.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "P8: Splitting training and test data by file makes a barely predictable outcome look good.",
+          "role": "evidence",
+          "support": [
+            "Within-project removal concordance is 0.71 under a file split and 0.61 forward in time.",
+            "Overall concordance is 0.83 by file and 0.72 forward in time.",
+            "Lines of one commit share context and fate, and a file split puts them on both sides."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "P9: Judging a ranking by its top rewards obvious cases.",
+          "role": "evidence",
+          "support": [
+            "Thirty-seven of the top forty lines were debugging output, overlong lines, import lists or version constants.",
+            "With obvious cases set aside and ranking within projects, the top 1% is revised at 49% against a 21% base rate, 2.3 times as often."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "P10: Treating lines as independent makes nine of fifteen effects look significant only by assumption.",
+          "role": "evidence",
+          "support": [
+            "Intervals clustered by repository are 2.4 to 19 times as wide as naive ones.",
+            "Six effects stay significant, five under a jackknife and four under a Holm correction; with both corrections only token count remains.",
+            "Night-time commits go from p below 10^-100 to p = 0.22."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "After the corrections, removal depends on age and project but cannot be ranked within a project, while local revision can.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Removal belongs to modules and projects more than to lines.",
+          "role": "evidence",
+          "support": [
+            "Of 11.0 million deaths, 45% remove a whole file and 19% happen in commits deleting more than a hundred lines of the file.",
+            "Within-project concordance stays between 0.54 and 0.57 under every definition that includes removal.",
+            "A linear Cox model and code-model embeddings added nothing."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Local revision can be ranked moderately.",
+          "role": "evidence",
+          "support": [
+            "The same features rank local revision within projects at 0.71 on both samples.",
+            "Within strata of project and file size the model keeps 0.66, against 0.61 for version history alone.",
+            "Most of the signal lies in how and where a line was born."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "A checklist is needed because the practices behind the pitfalls are common in published studies.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Twenty of 22 lifetime studies let one event stand for every way an element ends.",
+          "role": "evidence",
+          "support": [
+            "Eight of 22 pooled elements of many projects without a project term, and ten used tests that treat elements as independent.",
+            "None of three predictive models was evaluated forward in time."
+          ],
+          "evidenceGap": "The coding was done with an AI assistant on only the 22 of 50 qualifying studies with an open copy, so it may not represent the field."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The pitfalls are measured on one TypeScript corpus of popular repositories, and the size of each depends on that corpus; only four were checked on a second corpus.",
+    "Several \"before\" numbers are the author's own earlier errors or estimated costs of avoided practices, so each pitfall's size depends on which other corrections are in place.",
+    "The within-project concordance measure for removal was chosen after the pre-set measure came out weak, and the revision protocol was written after its result was known.",
+    "The matcher finds about three deaths in four, so deaths are undercounted, and one annotator checked it.",
+    "The paper did not test whether developers would find revision rankings worth acting on."
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.20927, LEDGER: Auditable Agent Memory Under Change"
+  },
+  "scqa": {
+    "situation": "Coding agents work across many sessions and need a persistent memory of facts such as which database a service uses.",
+    "complication": "Facts change, sources differ in reliability, and users ask the agent to forget, yet memories leave these decisions to the model and are scored only on final answers.",
+    "question": "How should an agent memory handle changing, conflicting and deleted facts?",
+    "answer": "Agent memory should let explicit rules, not the language model, decide what is current, which source to trust and what to delete, because this keeps wrong and deleted values out of the evidence at a fraction of the context."
+  },
+  "governingThought": "Agent memory should let explicit rules, not the language model, decide what is current, which source to trust and what to delete, because this keeps wrong and deleted values out of the evidence at a fraction of the context.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Fixed rules keep stale, contaminated and deleted values out of the evidence sent to the model.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A less trusted source cannot override the user, so contaminating claims never reach the context.",
+          "role": "evidence",
+          "support": [
+            "LEDGER answers 62 of 67 contamination probes; full replay answers 31 of 67.",
+            "LEDGER+EP (fallback) sends a forbidden value in 16 probes, against 249 for full replay and 195 for transcript RAG."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Deletion by description erases the value from every store, so no deleted value reaches the model.",
+          "role": "evidence",
+          "support": [
+            "LEDGER and LEDGER+EP sent no deleted value in any evaluated probe, in either mode.",
+            "Full replay sent the deleted value in 46 probes, transcript RAG in 39 and Mem0 in 18."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Closing validity intervals instead of overwriting preserves the values that earlier-date questions need.",
+          "role": "evidence",
+          "support": [
+            "LEDGER answers 69 of 93 historical questions; Mem0, which overwrites in place, answers 27."
+          ],
+          "evidenceGap": "The paper says Mem0 and LEDGER also differ in extraction, routing and retrieval, so the comparison does not isolate overwriting as the cause."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Rule-based memory answers at least as accurately as replay, transcript RAG and Mem0 under the same model and prompt.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "On the synthetic coding workload LEDGER+EP beats full replay, the strongest baseline, on development and held-out seeds.",
+          "role": "evidence",
+          "support": [
+            "On development seeds LEDGER+EP answers 94.3% against 82.1% for full replay.",
+            "On held-out seeds it answers 91.1% against 83.3%, so the lead shrinks from 12.2 to 7.8 points."
+          ],
+          "evidenceGap": "The authors built the workload, the oracle and LEDGER together, and the workload encodes the same trust policy, so it tests policy-following, not whether the policy is right."
+        },
+        {
+          "id": "K2.2",
+          "claim": "On LongMemEval LEDGER+EP matches full replay's accuracy with 1% of its context.",
+          "role": "evidence",
+          "support": [
+            "Both reach 74.8% on a 210-question subset; LEDGER+EP injects 1,087 tokens against about 108k.",
+            "LEDGER+EP is 3.3 points ahead of transcript RAG and 3.8 points ahead of Mem0."
+          ],
+          "evidenceGap": "The paired interval for the difference from full replay runs from -6.2 to +6.2 points, and the gaps to RAG and Mem0 include zero, so the paper itself says this is not evidence of equivalence or of a difference."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The approach stays correct and cheap as the history grows.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Accuracy holds as history grows while replay and RAG degrade.",
+          "role": "evidence",
+          "support": [
+            "Over eight checkpoints on the 540-day replay, full replay falls from 89.4% to 70.5% and transcript RAG from 88.0% to 66.5%.",
+            "LEDGER stays between 85.0% and 93.3%, and LEDGER+EP (fallback) between 89.7% and 96.2%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Injected context stays far smaller than full replay's.",
+          "role": "evidence",
+          "support": [
+            "Per probe on the coding workload, full replay injects 1,069 tokens, LEDGER 17 and LEDGER+EP (fallback) 61.",
+            "At the last long-preset checkpoint, full replay injects 4,399 tokens, LEDGER 17 and LEDGER+EP 59."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The guarantees hold only under idealised assumptions, and the LLM extractor and router sometimes break them.",
+      "role": "rebuttal",
+      "support": [
+        "LEDGER fails 47 of 512 coding probes: 20 routing misses, 16 historical questions before the first caught value, and 4 stale answers from indirectly stated updates.",
+        "The guarantees rest on correct extraction, correct routing, a correct trust order and valid time starting when a value is stated."
+      ]
+    }
+  ],
+  "notes": [
+    "The strongest supported finding, as the authors state, is about evidence quality, not downstream agent success; no agent performs a downstream task.",
+    "The coding workload is synthetic and templated, and the paper reports a smaller lead over full replay on held-out seeds.",
+    "All extraction, routing and answering use one model family, and the judge audit covers three of seven configurations.",
+    "The ablations are single-run or confounded, and the paper notes it did not ablate the trust ranking or the episode retriever."
+  ]
+}

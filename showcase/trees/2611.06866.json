@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Dataset paper on GH-AWTrace, execution logs of GitHub Agentic Workflows."},
+  "scqa": {
+    "situation": "Agentic workflows let AI agents run recurring repository tasks on schedules or events, and prior studies examine their definitions, outputs and security.",
+    "complication": "Workflow definitions describe intended behavior and run outcomes summarize execution, while GitHub's retention limits delete the logs that show what happened.",
+    "question": "How can researchers study what happens during agentic workflow execution?",
+    "answer": "GH-AWTrace preserves and links execution logs, run records and workflow metadata so researchers can study failures, tool use and coordination, though it gives only partial observations."
+  },
+  "governingThought": "GH-AWTrace preserves and links execution logs, run records and workflow metadata so researchers can study failures, tool use and coordination, though it gives only partial observations.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Execution logs carry evidence that definitions and run outcomes lack, and retention limits make it perishable.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Workflow definitions describe intended behavior and run-level outcomes summarize execution without explaining the intervening actions.", "role": "reason", "support": ["Prior studies cover workflow specifications, outputs and security."], "evidenceGap": "The paper asserts this and offers no measurement of what definitions or outcomes fail to show."},
+        {"id": "K1.2", "claim": "GitHub deletes public logs after at most 90 days, so the evidence is unavailable over time.", "role": "evidence", "support": ["Retention policy deletes runs after 400 days and logs after at most 90 days."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The dataset links verified workflows, run records and log archives at scale.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Workflow identification was verified by checking the generator header.", "role": "evidence", "support": ["Of 25,227 candidate files, 63 lacked the header and 150 could not be retrieved, leaving 25,014 workflows in 5,051 repositories."]},
+        {"id": "K2.2", "claim": "Run records cover most workflows with runs and logs cover the 90-day window.", "role": "evidence", "support": ["The dataset holds 4,112,526 run records, 2,453,263 of them within 90 days.", "Of 1,633,215 downloaded archives, 562,877 contain log files, from 561,367 runs.", "Schema links repositories, workflows, runs and attempt logs through repo_id, path, run_id and attempt number."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The logs support studies of failures, tool use and multi-agent coordination.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Logs expose failures such as blocked tasks and provider failures, and whether recovery was attempted.", "role": "example", "support": ["178,151 of 562,877 nonempty archives (31.7%) link to runs with a failure conclusion.", "One scanner run shows provider authentication failing with HTTP 403 and two retries inside one run."]},
+        {"id": "K3.2", "claim": "Logs show visible agent decisions such as changing approach after a tool denial.", "role": "example", "support": ["An issue-triage agent changed its publishing command after a shell(cat) denial and then published its summary."], "evidenceGap": "Only two hand-picked examples illustrate this, with no systematic sample of how common such adaptation is."},
+        {"id": "K3.3", "claim": "Logs show within-run delegation and synthesis among agents.", "role": "example", "support": ["One review run dispatched three reviewers, got no response from one, and fell back to two-reviewer agreement."], "evidenceGap": "A single review run illustrates this, so the paper does not show how common delegation is."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The observations are partial, so claims beyond them need systematic sampling and validation.",
+      "role": "rebuttal",
+      "children": [
+        {"id": "K4.1", "claim": "Many archives are empty or missing, and the cause is not always known.", "role": "evidence", "support": ["Of the selected runs, 821,672 have no downloaded archive and 1,070,338 downloaded ZIPs contain no files.", "In an audit of 2,900 empty ZIPs, 2,699 show only skipped jobs and 195 list no jobs."]},
+        {"id": "K4.2", "claim": "Nonempty logs do not hold complete agent traces or prompts.", "role": "evidence", "support": ["Full prompt text is absent in the cases shown, so traces are not complete prompts or private reasoning."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper is a dataset paper, so the main claims describe the artifact. It reports no empirical study of whether the dataset improves research outcomes.",
+    "Only 6,040 of 25,014 workflows have logs, and schedule triggers dominate, so coverage skews."
+  ]
+}

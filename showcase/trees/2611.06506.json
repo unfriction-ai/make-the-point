@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.06506",
+    "excerpt": "Trace2Eval: Contextualized Evaluation of Coding Agents from Real-World Traces, full paper with appendices"
+  },
+  "scqa": {
+    "situation": "Coding agents are used in real workflows across many domains, and benchmarks have moved from function-level tests to repository-level issue resolution such as SWE-bench.",
+    "complication": "Static public tasks with reference patches or hidden tests are open to contamination, cover a narrow slice of delegated work, ignore the user's original files and dependencies, and judge correctness rather than overall artifact quality.",
+    "question": "How can coding agents be evaluated on real user workflows in a way that is authentic, contamination-resistant, renewable and measurable?",
+    "answer": "Build coding-agent benchmarks from real-world traces by recovering each request's original workspace and environment and scoring delivered artifacts with calibrated, human-grounded rubrics, which also yields feedback that improves artifacts."
+  },
+  "governingThought": "Build coding-agent benchmarks from real-world traces by recovering each request's original workspace and environment and scoring delivered artifacts with calibrated, human-grounded rubrics, which also yields feedback that improves artifacts.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing benchmarks do not reflect the work users delegate to coding agents.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "SWE-bench's task mix differs sharply from online coding traffic.",
+          "role": "evidence",
+          "support": [
+            "Total variation distance from the coding population is 0.2287 to 0.7877 for pooled SWE-bench versus 0.0060 to 0.0232 for the selected candidates.",
+            "Bug fixing is 67.4% of SWE-bench instances versus 13.8% of labeled coding traces.",
+            "Programming is 100.0% of labeled SWE-bench tasks versus 53.1% of coding traffic."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Public tasks and reference solutions are increasingly retrievable, so static collections invite contamination and benchmark hacking.",
+          "role": "reason",
+          "support": [
+            "The paper cites prior work on test-set contamination and on auditing agent benchmarks, and an OpenAI statement on SWE-bench Verified, but reports no contamination measurement of its own."
+          ],
+          "evidenceGap": "The claim rests on cited literature; the paper runs no test of contamination in the benchmarks it criticizes."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Correctness tests can pass an artifact that still fails the user's workflow.",
+          "role": "reason",
+          "evidenceGap": "The paper states that an app can implement tested operations yet omit the controls needed to use them, and gives no measurement or named example of a benchmark doing this."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Recovering the original workspace and environment from traces yields faithful, executable tasks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Replaying the recorded tool calls in the recovered context reproduces their original results.",
+          "role": "evidence",
+          "support": [
+            "Mean replay score is 0.9175 over 132 scored cases, and 119 of 132 (90.2%) score at least 0.8.",
+            "Replay-guided refinement raised the mean replay score from 0.8192 to 0.9175 on cases with both scores."
+          ],
+          "evidenceGap": "Replay only checks agreement with the tool calls the original agent happened to make; the limitations section admits task packages still sometimes lack core files after human verification."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Human reviewers accept most reconstructed workspaces.",
+          "role": "evidence",
+          "support": [
+            "Reviewers accepted 38 of 46 assessable reconstructions (82.6%), or 38 of 43 (88.4%) excluding binary-file limitations.",
+            "No unsupported file generation was found in 41 cases, and one of 41 included a solution-created file."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A calibrated, human-grounded rubric turns artifact quality into measurable scores.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The rubric's dimensions and weights come from what human reviewers say matters.",
+          "role": "evidence",
+          "support": [
+            "Eleven dimensions in accuracy, code quality and user experience are weighted 50%, 35% and 15%, set from expert judgment.",
+            "Functional completeness appears in 58.5% of reviewed rationales and executability in 33.8%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The judge agent agrees with adjudicated human scores well enough to partly replace manual annotation.",
+          "role": "evidence",
+          "support": [
+            "Overall usability agreement is 93.0% for the judge versus 92.9% for humans.",
+            "On feature richness the judge exceeds the human average in exact agreement and kappa."
+          ],
+          "evidenceGap": "Exact agreement trails humans on most dimensions, for example interface and interaction at 42.9% versus 83.0%. The calibration covers 56 artifacts, and the paper says human-agent agreement still leaves room for improvement."
+        },
+        {
+          "id": "K3.3",
+          "claim": "The scores separate models on user experience even when code quality is equal.",
+          "role": "evidence",
+          "support": [
+            "Under Claude Code, LongCat-2.0 and GLM-5.3 have near-identical code quality (90.85 versus 90.70), yet GLM-5.3 leads by 5.70 pp in user experience.",
+            "Under OpenHands, GLM-5.2 leads DeepSeek-V4-Pro in code quality but trails it by 7.48 pp in user experience."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Rubric feedback gives actionable guidance that improves artifacts.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Feedback-guided revision raises Total scores across nearly every model and harness.",
+          "role": "evidence",
+          "support": [
+            "Mean gain is 10.05 pp across 19 model-harness configurations, with a maximum of 19.28 pp for DeepSeek-V4-Pro under Claude Code.",
+            "Task-level outcomes still include regressions, for example 31 of 129 tasks for DeepSeek-V4-Pro under Claude Code."
+          ],
+          "evidenceGap": "Revisions are scored by the same judge family whose rationales produced the feedback, and R2 artifacts are not rescored by humans, so gains may partly reflect fitting the judge."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Targeted rubric feedback beats a second unguided development pass.",
+          "role": "evidence",
+          "support": [
+            "Under Claude Code, DeepSeek-V4-Pro gains 19.28 pp with feedback versus 5.78 pp when the original prompt is repeated.",
+            "Rubric-guided revision has a higher mean than the unguided pass in every configuration of the ablation table."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Case studies show score gains matching concrete, verified repairs.",
+          "role": "example",
+          "support": [
+            "A GLM-5.2 login service went from a failed build to a working endpoint, rising from 46.97 to 98.49.",
+            "A MiniMax-M3 commerce app stayed at code execution grade 1 because frontend and backend routes were inconsistent."
+          ],
+          "evidenceGap": "The cases are hand-picked illustrations, and the paper does not say how they were chosen or how typical they are."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Because the pipeline re-samples live traffic, the benchmark can be renewed as user needs and models change.",
+      "role": "reason",
+      "evidenceGap": "The paper describes a refreshable procedure but reports only one collection (June to July 2026) and no second refresh or drift measurement."
+    }
+  ],
+  "notes": [
+    "The distribution-alignment result is for the 300 algorithm-selected candidates, which the greedy algorithm optimizes to match the coding population. Alignment of the final 129 tasks is shown only in pie charts, not as a distance, and trace labeling is done by an LLM.",
+    "The benchmark's own recovery and judging components use Claude and GLM models, and the 129-task set is built from a single traffic population, so scores describe that setting rather than users in general, as the paper's ethics statement says.",
+    "Claude Code and OpenHands results use three samples per configuration, but the main tables report no per-run variance."
+  ]
+}

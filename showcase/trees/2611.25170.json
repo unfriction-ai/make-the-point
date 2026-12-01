@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.25170",
+    "excerpt": "Full paper: Before the Choice, an evidential framework (PREM) plus H1, H1b and H1c probing experiments on Gemma-4-31B-it."
+  },
+  "scqa": {
+    "situation": "An observable choice reveals the selected action, and probes can decode hidden-state content about unchosen alternatives in language models.",
+    "complication": "Decodability can come from the prompt, the observed choice or candidate representations, so it cannot by itself show that a model represented, computed or used an alternative future.",
+    "question": "What evidence is needed before decoding an unchosen trajectory counts as evidence of prospective representation?",
+    "answer": "Claims about prospective representations in language models need an evidential framework that separates content, computation and causal guidance, because decodability of an unchosen path alone does not establish any of them."
+  },
+  "governingThought": "Claims about prospective representations in language models need an evidential framework that separates content, computation and causal guidance, because decodability of an unchosen path alone does not establish any of them.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A visible choice cannot tell us which alternatives were represented, so content, computation and guidance need separate evidence.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Different internal mechanisms can produce the same observable action.", "role": "reason", "support": ["A left turn may follow deliberation over two paths, a cached response or a local decision rule, and these can be behaviorally indistinguishable."]},
+        {"id": "K1.2", "claim": "Decodable information need not be actively constructed or functionally used.", "role": "reason", "support": ["Principles P2 and P3 state that decodability does not establish active construction or sweep, and that recoverable information need not be used to make the choice."]},
+        {"id": "K1.3", "claim": "A failed detection constrains only the tested instrument and population.", "role": "reason", "support": ["Principle P4 holds that failed detection does not automatically demonstrate absence of the target across the model."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "PREM maps each competing explanation to a contrast that can exclude it.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Four contrasts (alternative specificity, reconstruction resistance, prospective computation, causal intervention) each license a limited inference.", "role": "evidence", "support": ["Table 1 lists K1 to K4 with the manipulation or comparator and the permissible inference for each."]},
+        {"id": "K2.2", "claim": "Holding the choice and candidate keys invariant while the target flips caps a key-and-choice decoder at 0.5 world-level accuracy.", "role": "evidence", "support": ["Proposition 1 says a deterministic decoder seeing only the choice and bitwise-identical keys returns the same candidate in both worlds, so it is correct in at most one member of a balanced pair."]},
+        {"id": "K2.3", "claim": "PREM is proposed as an organizational framework and is not validated by these results.", "role": "rebuttal", "support": ["K3 and K4 were not investigated, and the authors say the framework's wider utility and novelty need independent applications."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The preregistered H1 probe test did not meet its criterion.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "The probe scored far below a text-and-observed-choice baseline on sealed test data.", "role": "evidence", "support": ["Paired accuracy was 0.020 versus 0.195 for B3 on 293 admissible pairs from 200 families, a difference of -0.174 [-0.220, -0.129]."]},
+        {"id": "K3.2", "claim": "Only one of four required contrasts had a positive lower bound.", "role": "evidence", "support": ["The comparison with B1 passed, while B2, B3 and B6 failed, and H1 required all four."]},
+        {"id": "K3.3", "claim": "The verdict concerns the specific static-key instrument, not absence of representations.", "role": "rebuttal", "support": ["Follow-up diagnostics found static keys could not reliably recover even labels printed in the prompt, such as c1 or A1."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The exploratory follow-ups showed why identifiability, sensitivity and a dependence-aware null must constrain inference.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "The original target could be recovered by elimination from the chosen candidate.", "role": "evidence", "support": ["On DEV, predicting c2 and selecting the other candidate gave 0.818 paired accuracy versus 0.688 for the u2 pointer."]},
+        {"id": "K4.2", "claim": "The natural paired-accuracy null of 0.25 was invalid when predictions are dependent.", "role": "evidence", "support": ["A null simulation with anticorrelated preferences gave 100% false rejections under the old rule.", "The corrected sign-flip test on family means rejected at 0.0246 and 0.0224 across 5,000 null datasets per scenario."]},
+        {"id": "K4.3", "claim": "With sensitivity controls passed and keys bitwise invariant, the unchosen continuation was not detected.", "role": "evidence", "support": ["PC1 was 0.886 and chosen-continuation decoding 0.756, while late-key unchosen decoding was 0.521 (p = 0.18; 141 families)."]},
+        {"id": "K4.4", "claim": "Decoding rose to 0.703 when keys could vary, which does not locate a prospective computation.", "role": "evidence", "support": ["Early-pair accuracy was 0.703 (118 families), and a query-key interaction remains possible; the analysis was post hoc."]}
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The results show neither prospective simulation nor its absence, and their relevance to AI welfare is only methodological.",
+      "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "Backward reconstruction from rewards remains possible, so computation direction is unidentified.", "role": "evidence", "support": ["A solver with graph edges can recover unchosen states from terminal rewards, and even H1c pairs with identical keys allow it."]},
+        {"id": "K5.2", "claim": "The study is narrow: one model, one task family, low-rank bilinear probes and exploratory H1c.", "role": "evidence", "support": ["H1c was not run on a sealed TEST, and a 600-family TEST would have had power near 0.35.", "H2 and H3 were not tested."]},
+        {"id": "K5.3", "claim": "A chosen-over-unchosen decodability asymmetry is a post hoc hypothesis only.", "role": "evidence", "support": ["The chosen-side result of 0.712 comes from 26 families, versus 0.521 on 141 families for the unchosen late result, under different ordering and selection conditions."]},
+        {"id": "K5.4", "claim": "Evidential distinctions of this kind will be required by empirical AI welfare research.", "role": "reason", "evidenceGap": "The paper asserts this relevance but tests no welfare-relevant property and cites no demonstration that these distinctions are what such research needs."}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper acknowledges prior work on future tokens, unused continuations and probe controls, so its contribution is the mapping from claims to contrasts, not a new probe.",
+    "Its negative evidence comes from one model, so the tree supports a methodological conclusion more than a claim about language models generally."
+  ]
+}

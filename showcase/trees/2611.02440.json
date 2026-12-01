@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.02440",
+    "excerpt": "Harvesting SWE Benchmarks from Wild Vibe Coding Sessions (SessionFarmer, CropChat, CropEnterprise)"
+  },
+  "scqa": {
+    "situation": "Teams need reproducible coding-agent evaluation tasks from their own repositories, and vibe-coding sessions leave abundant logs and commit checkpoints.",
+    "complication": "Raw logs are fragmented and noisy: requirements evolve across turns, unrelated sessions attach to commits, and one goal can span several sessions.",
+    "question": "How can wild developer-agent sessions be turned into reliable, executable SWE benchmark tasks?",
+    "answer": "Reconstructing goal-centered work episodes from sessions and commits, then building a hermetic environment, a self-contained statement, quality rubrics and mutant- and solver-refined tests for each, turns noisy logs into executable SWE tasks that stay hard for current agents."
+  },
+  "governingThought": "Reconstructing goal-centered work episodes from sessions and commits, then building a hermetic environment, a self-contained statement, quality rubrics and mutant- and solver-refined tests for each, turns noisy logs into executable SWE tasks that stay hard for current agents.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Raw recording units do not match task boundaries, so the task unit must be a work episode.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Developers rarely state a complete specification in the opening message.", "role": "evidence", "support": ["87.6% of tasks cite at least 1 user turn after the opening message."]},
+        {"id": "K1.2", "claim": "Checkpoints attach unrelated sessions, so sessions must be filtered for actual contribution.", "role": "evidence", "support": ["Of 2,572 judged cluster-session pairs, 578 were rejected and 68 were uncertain.", "1,393 of 2,708 initial clusters had no confirmed session."]},
+        {"id": "K1.3", "claim": "One goal can span several sessions, and later sessions reshape the specification.", "role": "evidence", "support": ["14.0% of CropChat tasks and 14.3% of CropEnterprise tasks span multiple sessions.", "33 of 40 later sessions introduce substantive requirement updates."]},
+        {"id": "K1.4", "claim": "Full-episode context yields more complete task statements than narrower context.", "role": "evidence", "support": ["Full coverage on multi-session tasks rises from 26% (first message) and 54% (first session) to 75% (full episode).", "On single-session tasks it rises from 49% to 78%."], "evidenceGap": "The reference requirement ledger is built from the full episode and gold patch, which favours the full-episode condition, and it covers only 54 tasks."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Each episode becomes an executable task whose artifacts pass independent checks.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Environments recovered from session logs can be frozen and validated offline.", "role": "evidence", "support": ["337 of 338 qualified episodes ended with a validated environment.", "179 of 242 finalized tasks have at least 1 verified tool requirement; 42 proposals failed the verbatim evidence check."]},
+        {"id": "K2.2", "claim": "The original developers endorse the reconstructed episodes, statements and rubrics.", "role": "evidence", "support": ["Reviewers accepted episode boundaries in 94.6% and attributed sessions in 96.4% of reviews.", "100.0% of 52 statements were accepted; rubric criteria were endorsed at 97.0% (Clarity), 99.1% (Design) and 99.6% (Repository fit)."]},
+        {"id": "K2.3", "claim": "Closed-loop test refinement lowers false rejections and raises balanced accuracy.", "role": "evidence", "support": ["False-negative rate falls by 34.0 points for terra and 32.0 for gpt-5.5.", "Balanced accuracy rises by 8.9 and 7.2 points, while false-positive rate rises by 16.2 and 17.5 points."], "evidenceGap": "Labels come from one LLM judge on 30 tasks where refinement changed the suite, not from human review, and gpt-5.5's refined balanced accuracy (60.5%) stays below both reference benchmarks (63.8% and 76.3%)."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The resulting CropChat tasks stay hard and separate model-harness configurations.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Even the best configuration solves under 40% of tasks.", "role": "evidence", "support": ["kimi-k3 with Codex reaches 39.3% Pass@1; the range across 12 configurations starts at 21.1%."]},
+        {"id": "K3.2", "claim": "Harness sensitivity depends on the model.", "role": "evidence", "support": ["Pass@1 varies by only 1.1-1.2 points across harnesses for gpt-5.5 and terra, by 3.2 for glm-5.2, and by 8.4 for k3."]},
+        {"id": "K3.3", "claim": "Outcomes vary across repeated rollouts, so multi-run reporting is needed.", "role": "evidence", "support": ["22.8% of task-configuration pairs give inconsistent verdicts across 3 runs; 16.2% pass all 3 and 60.9% fail all 3."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Construction is cheap enough to refresh as teams keep recording sessions.",
+      "role": "reason",
+      "support": ["Amortized cost is 1.77 active worker hours per finalized task, including discarded candidates, with a 71.6% yield from qualified episodes.", "The paper cites over 40 hours of maintainer effort per task for FrontierCode."],
+      "evidenceGap": "The human-effort figure is from a different benchmark with different task design, and construction token totals exclude the session-relevance filtering pass."
+    }
+  ],
+  "notes": [
+    "The enterprise audit covers 28 tasks from one internal repository with 4 reviewers who wrote the original code, and CropEnterprise will not be released, so it cannot be independently checked.",
+    "CropChat is concentrated: 5 repositories supply 45.9% of tasks, which may limit how far the difficulty results generalize.",
+    "The paper gives 61 never-resolved tasks in Appendix C.4 but 63 in Appendix D.",
+    "The benchmark is built with gpt-5.6-sol and evaluated partly with gpt-5.6-terra, a possible same-family advantage the paper does not examine."
+  ]
+}

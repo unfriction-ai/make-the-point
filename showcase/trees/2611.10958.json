@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.10958, Hybrid Source Code Change Impact Analysis (katIA), full paper text."
+  },
+  "scqa": {
+    "situation": "Developers who change code need to know which other code entities are impacted, and change impact analysis (CIA) tools are meant to tell them.",
+    "complication": "Existing CIA approaches have low precision or low recall, and the datasets and setups used to evaluate them can bias the reported results.",
+    "question": "How can change impact analysis be improved and evaluated less biasedly?",
+    "answer": "Combining static impact analysis with LLM-based refinement, especially with a multi-agent variant, improves code change impact analysis, although the problem remains challenging."
+  },
+  "governingThought": "Combining static impact analysis with LLM-based refinement, especially with a multi-agent variant, improves code change impact analysis, although the problem remains challenging.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A manually labeled dataset is needed to evaluate CIA with less bias, and CONSTANTINOPLE provides it.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The prior ALEXANDRIA dataset has four limitations that can bias results.",
+          "role": "evidence",
+          "support": [
+            "It covers only method changes, omits method signatures, omits newly added methods, and defines no seed changes.",
+            "RIPPLE and ATHENA rely on heuristics to pick seeds: the most central method, or each method once."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "CONSTANTINOPLE's labels are a reliable ground truth.",
+          "role": "reason",
+          "support": [
+            "Three experienced evaluators labeled 263 commits and 1,931 entities in calibration, shared, and individual phases.",
+            "Average Jaccard overlap in the shared phase was 56%, and only 50% for seeds and 51% for impacted entities."
+          ],
+          "evidenceGap": "Overlap on seed and impacted labels was about 50%, the authors call it informal agreement, and the individual phase had no overlap check."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A single LLM prompt that refines the static impact set (katIA-SP) beats static analysis alone and the state of the art.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "LLM refinement raises F1 over the static impact set.",
+          "role": "evidence",
+          "support": [
+            "FQN-matching F1 rises from 14.6% to 22.4% with Gemini 2.5 Flash and to 25.2% with Qwen3 Coder Plus.",
+            "Precision with Gemini 2.5 Flash and Qwen3 Coder Plus more than doubles the static 15.8%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "katIA-SP outperforms RIPPLE.",
+          "role": "evidence",
+          "support": [
+            "CE-matching F1 is 27.0% with Gemini 2.5 Flash and 28.5% with Qwen3 Coder Plus, against 25.0% for RIPPLE."
+          ],
+          "evidenceGap": "The authors call the comparison an approximation: RIPPLE's numbers come from its own paper on 100 commits and method-level entities only, and a full replication was not possible."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Gemini 2.5 Flash is the most consistent model.",
+          "role": "evidence",
+          "support": [
+            "Gemini 2.5 Flash gave identical results across three runs for 262 of 263 commits.",
+            "Qwen3 Coder Plus did so for 110 commits and GPT-5.4 Mini for 57."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Splitting refinement across three specialized agents (katIA-MA) improves results further at higher cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "katIA-MA scores higher than katIA-SP with the same model.",
+          "role": "evidence",
+          "support": [
+            "With Gemini 2.5 Flash, FQN-matching F1 rises from 22.4% to 29.1% and CE-matching F1 from 27.0% to 33.3%.",
+            "Recall rises under both matchings, while CE-matching precision falls from 39.9% to 37.8%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The gain comes from the multi-agent decomposition.",
+          "role": "reason",
+          "evidenceGap": "The authors say the gain could come from the setup, the decomposed prompt, the structured intermediate results, or the extra model calls, and that an ablation study is still needed."
+        },
+        {
+          "id": "K3.3",
+          "claim": "The added time and cost of katIA-MA are acceptable.",
+          "role": "reason",
+          "support": [
+            "Median token usage rises 5.2 times, generation time 19.7 times, and cost 13.0 times.",
+            "Median generation time is 11.214 s against 0.570 s, and median cost is 0.626 US cents against 0.048."
+          ],
+          "evidenceGap": "The measurements are real, but the paper offers no benchmark or user need to show that 11 s per commit or the extra cost is acceptable in practice."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper reports F1 gains of a few points on small absolute scores (22% to 33%), and the authors say CIA remains a challenging problem.",
+    "Only one multi-agent configuration with one model was evaluated, so the multi-agent result does not show how it holds across other LLMs.",
+    "The dataset covers only Apache Java projects and excludes commits with more than five changed files, which limits generalization."
+  ]
+}

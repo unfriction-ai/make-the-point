@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.07324", "excerpt": "Full paper text: Rule-Guided and Trajectory-Aware Repair for LLM-Based HLS Generation (MementoHLS), with appendices."},
+  "scqa": {
+    "situation": "LLMs can generate HLS-C directly from natural-language specifications, and tool-feedback loops are used to repair failing candidates.",
+    "complication": "Tool feedback alone does not say which reusable repairs apply to a candidate or whether earlier edits actually helped, so multi-round repair stays unreliable.",
+    "question": "How can a fixed LLM be made to generate HLS-C that passes both the testbench and synthesis more reliably?",
+    "answer": "Pair executable, evidence-gated repair contracts (ERCL) with a tool-grounded trajectory ledger (RFL), on a candidate-bound review loop, to raise same-candidate TB∧Synth success across models and benchmarks."
+  },
+  "governingThought": "Pair executable, evidence-gated repair contracts (ERCL) with a tool-grounded trajectory ledger (RFL), on a candidate-bound review loop, to raise same-candidate TB∧Synth success across models and benchmarks.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "ERCL closes the knowledge-to-action gap by turning reusable cross-task HLS knowledge into executable repair contracts.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A retrieved match grants no repair authority; a contract acts only with sufficient applicability evidence and otherwise abstains.",
+          "role": "evidence",
+          "support": [
+            "Each contract carries positive, negative and historical evidence, permitted and prohibited edits, invariants, an operator with pre- and postconditions, and a validation obligation.",
+            "A failed precondition, exception, invariant violation or no-change result makes the contract abstain, and the edited candidate must still pass Parse, Compile, TB and Synth."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "ERCL alone improves joint success over feedback-only repair.",
+          "role": "evidence",
+          "support": [
+            "Llama-3-8B joint pass@1 on Bench4HLS: Feedback 21.4, ERCL 26.7; on HLS-Eval: Feedback 53.6, ERCL 55.7.",
+            "HLS-Eval joint pass@5: Feedback 63.8, ERCL 68.1."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "RFL closes the history-to-evidence gap by judging repair routes on actual tool outcomes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "RFL normalizes failures, credits the submitted route against its parent, vetoes falsified routes, and recovers from stagnation.",
+          "role": "evidence",
+          "support": [
+            "It hashes a failure signature with paths and timestamps removed, labels routes supported, contradicted or unresolved, keeps a local negative ledger, and detects repeated failures and A–B–A oscillation."
+          ],
+          "evidenceGap": "No experiment isolates veto, credit assignment or recovery, so the paper does not show which mechanism produces the gain."
+        },
+        {
+          "id": "K2.2",
+          "claim": "RFL adds to ERCL, and the full system beats either component alone on joint pass@1.",
+          "role": "evidence",
+          "support": [
+            "Adding RFL to ERCL-only raises joint pass@1 by 3.2 points on HLS-Eval and 5.7 on Bench4HLS.",
+            "Full MementoHLS reaches 58.9 and 32.4 joint pass@1, against 55.7 and 26.7 for ERCL alone and 54.5 and 21.5 for RFL alone."
+          ],
+          "evidenceGap": "Adding RFL to feedback-only repair gains just 0.9 and 0.1 points, and on HLS-Eval joint pass@5 the full system ties ERCL alone at 68.1, so RFL's independent benefit is small."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Candidate-bound review and single-commit execution make every tool outcome attributable to the repair route that produced it.",
+      "role": "reason",
+      "support": [
+        "The Reviewer binds Parse, Compile, TB and Synth results to one candidate_id, and the Arbiter commits at most one candidate per round."
+      ],
+      "evidenceGap": "The paper has no ablation without the Reviewer or Arbiter, so the claimed attribution benefit is argued from design rather than measured."
+    },
+    {
+      "id": "K4",
+      "claim": "The gains hold across model families, scales, domain adaptation, and benchmarks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Open-weight models gain on both benchmarks, including the 32B backbone.",
+          "role": "evidence",
+          "support": [
+            "Average gains over Zero-shot on Llama-3-8B and Qwen2.5-Coder-7B/32B are 16.1/12.1 points (pass@1/pass@5) on HLS-Eval and 15.1/10.4 on Bench4HLS.",
+            "Qwen2.5-Coder-32B HLS-Eval joint pass@1 goes from 56.4 to 75.5."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Four proprietary LLMs also gain.",
+          "role": "evidence",
+          "support": [
+            "Bench4HLS joint pass@1 and pass@5 improve by 5.88–15.29 and 7.06–10.00 points; the average gains are 11.0/8.5.",
+            "HLS-Eval joint pass@1 rises, for example 88.09 to 98.94, while pass@5 is already 100% for all four."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "MementoHLS complements LoRA fine-tuning rather than replacing it.",
+          "role": "evidence",
+          "support": [
+            "Llama-3 + FT on HLS-Eval goes from 40.9 to 50.6 joint pass@1 and from 59.6 to 65.9 pass@5."
+          ],
+          "evidenceGap": "The LoRA-adapted variants gain less than the base models, and no run combines FT with ERCL or RFL ablations, so \"complementary\" is asserted from one pairing."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Most of the gain arrives in early repair rounds at no higher cost than feedback-only repair.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "The first three rounds deliver most of the improvement.",
+          "role": "evidence",
+          "support": [
+            "On Bench4HLS the first three rounds give 74.1% and 83.3% of the final pass@1 and pass@5 gains; on HLS-Eval the ratios are 74.1% and 70.0%."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "MementoHLS uses fewer repair rounds and LLM calls than the other iterative variants.",
+          "role": "evidence",
+          "support": [
+            "It averages 3.84 rounds and 8.62 calls per trajectory on Bench4HLS, and 2.48 rounds and 5.89 calls on HLS-Eval.",
+            "Feedback-only repair reaches 21.4% Bench4HLS joint pass@1 against 32.4% for MementoHLS."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The ERCL's 71 contracts are hand-authored and frozen before evaluation, but how they were written and how closely they match benchmark failure patterns is not shown, so their generality to unseen algorithm families is untested; the authors list this as future work.",
+    "Pass@5 means at least one of five seeded trajectories succeeds, and each trajectory has up to five repair rounds, so MementoHLS and Zero-shot do not use equal compute.",
+    "Ablations use Llama-3-8B only, and no variance or significance figures are reported across seeds.",
+    "Published results for other methods (SAGE-HLS, HLS-Seek, ContractHIL-HLS) are given at stage level and are not same-candidate TB∧Synth, so the paper offers no direct head-to-head with them.",
+    "Latency results are mixed: Bench4HLS not-slower share moves only from 86.99% to 87.18%, and slower designs remain far slower than the reference."
+  ]
+}

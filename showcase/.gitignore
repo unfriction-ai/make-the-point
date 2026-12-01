@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+# third-party papers; refetch with scripts/fetch_text.py
+data/papers/
+data/raw/
+data/*.log
+# raw replies; each diagram re-renders from its tree with render-pyramid.py
+trees/*.reply.md
+trees-repeat/*.reply.md
+trees/*.log
+trees-repeat/*.log
+# slide frames and check frames rebuild with scripts/video.py
+video/slides/
+video/check/
+.DS_Store

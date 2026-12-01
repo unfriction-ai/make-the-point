@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "excerpt": "arXiv 2611.04356, CloakFEM: Agentic FEM Code Generation for Red-Teaming Computational Resource Exhaustion (full preprint with appendices)"
+  },
+  "scqa": {
+    "situation": "FEM solvers underpin scientific and engineering simulation and increasingly run in shared, automated computing environments.",
+    "complication": "Input-dependent solver cost could let a valid, runnable FEM program force excessive computation, but finding such inputs is hard because the program space is structured and heterogeneous, and solvers give no gradients.",
+    "question": "Can an adversary systematically generate valid, runnable FEM programs that exhaust solver computation?",
+    "answer": "FEM solvers have an exploitable efficiency-attack surface: CloakFEM's domain-guided LLM-agent search finds valid, solvable inputs that amplify solver work, up to 5,752.72x, beating generic black-box search."
+  },
+  "governingThought": "FEM solvers have an exploitable efficiency-attack surface: CloakFEM's domain-guided LLM-agent search finds valid, solvable inputs that amplify solver work, up to 5,752.72x, beating generic black-box search.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "CloakFEM's design makes black-box search over heterogeneous FEM programs feasible.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A solver-independent IR unifies heterogeneous native FEM formats while protecting solver settings.",
+          "role": "reason",
+          "support": [
+            "The IR exposes materials, conditions, geometry and mesh-node edits but not solver methods, tolerances, limits or resolution.",
+            "Source-specific writers rebuild the native input and restore protected blocks verbatim."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A deterministic validity gate keeps candidates runnable and solvable.",
+          "role": "reason",
+          "support": [
+            "The gate checks finite values, nondegenerate geometry, constitutive bounds such as E > 0 and -1 < nu < 1/2, and a converged solve.",
+            "The authors state the gate is an implemented predicate and does not guarantee physical realism or easy numerical solution."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Strategy, Generation and Selection agents steer the search using solver feedback without gradients.",
+          "role": "reason",
+          "support": [
+            "Ablations show the zero-knowledge Generation control drops geometric-mean amplification from 4.91 to 1.24 and P90 from 188.13 to 1.46.",
+            "Removing solver feedback or learned selection lowers the geometric mean to 3.52 and 2.70."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "CloakFEM finds large amplification across three FEM stacks and 1,068 seeds.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The headline case raises solver work from 43 to 247,367 iterations.",
+          "role": "evidence",
+          "support": [
+            "That is a 5,752.72x amplification, found by CloakFEM (GPT), and the baseline is not a one-iteration denominator.",
+            "Requiring a baseline count of at least three still yields P90 138.33x for GPT."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Amplification is long-tailed but common in the count-based cohort.",
+          "role": "evidence",
+          "support": [
+            "Median and P90 are 1.89x and 31.41x for DeepSeek and 2.60x and 127.01x for GPT.",
+            "Both models find high-cost inputs in every dataset source."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Amplification on the wall-time stratum is only exploratory and attenuates under remeasurement.",
+          "role": "rebuttal",
+          "support": [
+            "On a non-random 50-case Elmer cohort the median falls from 1.358 to 1.200 after five randomized repeats."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "CloakFEM beats generic black-box search.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Under the unrestricted 40-query cap, CloakFEM clearly outperforms five baselines.",
+          "role": "evidence",
+          "support": [
+            "On count metrics GPT reaches median 2.62x, P90 156.0x and 67.9% above 1.5x, versus 1.14x, 6.47x and 29.9% for evolutionary search.",
+            "CloakFEM reaches rho > 2 after a median of four queries versus twelve for evolutionary search.",
+            "The advantage holds at matched 10- and 20-query prefixes."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A smaller advantage remains under a matched bounded action space.",
+          "role": "evidence",
+          "support": [
+            "On 411 PDE-Agent pairs the geometric mean of paired ratios is 1.147 (95% CI 1.114 to 1.183) and the success rate above 1.5x is 9.5 points higher.",
+            "Both strict-relative medians stay near one (1.038 versus 1.017)."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Part of the unrestricted gain comes from domain knowledge rather than agentic search.",
+          "role": "rebuttal",
+          "support": [
+            "A non-LLM boundary-prior heuristic reaches P90 19.379 against 6.745 for evolutionary search.",
+            "CloakFEM still has the larger median, P90 and success rate on that subset."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Amplification stems from both problem-intrinsic and solver-specific sources.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Near-incompressible elasticity is a problem-intrinsic source that transfers across implementations.",
+          "role": "evidence",
+          "support": [
+            "42 of 45 elasticity attacks reproduce in scikit-fem, DOLFINx and ElmerSolver, with median amplification 10.99x, 10.25x, 10.25x and 10.69x."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Poisson and Stokes attacks show implementation-specific or boundary-problem-specific sensitivity.",
+          "role": "evidence",
+          "support": [
+            "Poisson median falls from 2.26x natively to 1.26x in Elmer.",
+            "17 of 34 Stokes attacks stay above 1.5x but only one preserves native magnitude."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Navier-Stokes low-viscosity difficulty transfers across implementations.",
+          "role": "evidence",
+          "support": [
+            "All three viscosity attacks transfer, with 9.00x and 9.50x versus 12.33x natively."
+          ],
+          "evidenceGap": "Three cases is too few to estimate a transfer rate, as the authors concede."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Simple runtime and solver-side defenses do not cleanly stop these inputs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "A single iteration threshold separates adversarial from benign load poorly.",
+          "role": "evidence",
+          "support": [
+            "Benign and adversarial iteration distributions overlap with coefficient 0.62 across 171 CG seeds.",
+            "At 1% false-positive rate the threshold detects only 34.5% of adversarial inputs."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "No tested solver configuration combines low residual amplification, low benign overhead and full completion.",
+          "role": "evidence",
+          "support": [
+            "AMG costs 5.01x benign overhead and leaves 2.12x time amplification.",
+            "GMRES-ILU costs 10.31x overhead and fails on five pairs.",
+            "Direct LU is clean in time at 2.00x overhead but stores a median 11x the original nonzeros, so it is scale-bounded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "The findings amount to a deployable denial-of-service threat to shared FEM services.",
+      "role": "reason",
+      "evidenceGap": "The authors establish controlled work amplification on public benchmarks, not production resource exhaustion, and say deployment risk depends on quotas and access controls."
+    }
+  ],
+  "notes": [
+    "The headline 5,752.72x comes from a single trajectory with one run per seed-method pair and unseeded LLM sampling.",
+    "The paper does not claim superiority under equal wall-clock or monetary cost; LLM proposal cost is substantial (about 9.9 to 13.3 minutes per seed).",
+    "The transfer cohort of 100 cases is retrospective and not a probability sample of the 1,068 seeds.",
+    "Some amplification may come from remeshing and larger systems rather than worse conditioning, as the annulus case grows from 2,099 to 2,512 nodes.",
+    "The Elmer maximum of 714.29x is a seed-driven ceiling reached by six of seven methods, so it is not attributable to agentic search."
+  ]
+}

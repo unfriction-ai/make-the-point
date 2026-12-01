@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Oertel, Klünder and Hebig, crossover experiment with 35 participants on comprehension of LLM-generated versus self-written code."},
+  "scqa": {
+    "situation": "Developers increasingly generate code with LLMs and must step in when the output is wrong, which depends on how well they understand that code.",
+    "complication": "Generating code may skip the mental-model building that writing it brings, creating a cognitive debt that is only deferred.",
+    "question": "How well do developers understand LLM-generated code compared with self-written code, and what follows?",
+    "answer": "Developers understand LLM-generated code worse than self-written code but better than unseen code, so LLM speedups carry a real but small comprehension cost, and delegation to LLMs should be decided consciously while cognitive debt in larger systems is studied further."
+  },
+  "governingThought": "Developers understand LLM-generated code worse than self-written code but better than unseen code, so LLM speedups carry a real but small comprehension cost, and delegation to LLMs should be decided consciously while cognitive debt in larger systems is studied further.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Measured comprehension of LLM-generated code is worse than of self-written code but better than of unseen code.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Participants found mutations faster in self-written code than in generated code.", "role": "evidence",
+         "support": ["Estimated 32.5 s per mutation for SELF against 41.6 s for LLM, a 21.7% reduction with p = 0.043.", "Participants solved the task in 2 min 3 s for SELF and 2 min 33 s for LLM on average."]},
+        {"id": "K1.2", "claim": "Participants found a larger share of mutations in self-written code than in generated code.", "role": "evidence",
+         "support": ["Participants found 88.5% of mutations in SELF mode and 80% in LLM mode."],
+         "evidenceGap": "The paper reports no significance test for the difference in share of mutations found."},
+        {"id": "K1.3", "claim": "Generated code was understood better than unseen code.", "role": "evidence",
+         "support": ["Estimated 41.6 s per mutation for LLM against 87.2 s for UNSEEN, a 52.3% reduction with p < 0.001.", "Participants found 80% of mutations in LLM mode and 66.9% in UNSEEN mode."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "LLM use trades programming speed for comprehension.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Working with the LLM sharply cut programming time.", "role": "evidence",
+         "support": ["Programming took 14 min 31 s on average with the LLM and 24 min 41 s without.", "Programming without the LLM increased time by 91.3%, p < 0.001."]},
+        {"id": "K2.2", "claim": "Heavy reliance on the LLM combined with low task engagement lowered comprehension.", "role": "evidence",
+         "support": ["A regression found significant effects of share of generated code used, copying of the task description into prompts, and their interaction on seconds per mutation."],
+         "evidenceGap": "The reliance and engagement variables are proxies the authors built for this analysis, and the paper does not show they measure reliance or engagement."},
+        {"id": "K2.3", "claim": "The comprehension cost shows up in the quality of work as well as in time.", "role": "evidence",
+         "support": ["Participants missed more mutations in LLM mode than in SELF mode."],
+         "evidenceGap": "The quality claim rests on an untested difference in mutation share, and mutation finding in a lab task is not shown to reflect real work quality."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Developers are aware of the comprehension difference and handle it in varied, task-dependent ways.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Self-rated comprehension tracked the measured comprehension proxy.", "role": "evidence",
+         "support": ["Each one-step rise in self-rated solution comprehension cut seconds per mutation by 19.6%, p = 0.041."]},
+        {"id": "K3.2", "claim": "Interviewees agreed they understand generated code less than self-written code.", "role": "evidence",
+         "support": ["All 33 interviewed participants agreed in general that understanding of generated code is lower.", "Nine said generated code feels like unknown code."],
+         "evidenceGap": "Ratings given right after the task showed no difference for 18 of 33 participants, so awareness of the gap was not uniform."},
+        {"id": "K3.3", "claim": "Participants' strategies for dealing with the difference vary with the task.", "role": "evidence",
+         "support": ["Eleven were more comfortable offloading less critical, simpler or easily verifiable tasks.", "Seven avoid LLMs for hobby projects or learning.", "Six invest more time in understanding solutions, and seven request smaller code portions."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "The cognitive debt in this setting was small and promptly repaid, but may grow with task size.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Small tasks show only modest comprehension differences.", "role": "evidence",
+         "support": ["Programming time was nearly halved with the LLM.", "Three participants saw no or negligible differences for tasks this small."]},
+        {"id": "K4.2", "claim": "The difference is expected to grow in larger systems.", "role": "evidence",
+         "support": ["Three participants expected the difference to grow as task size increases."],
+         "evidenceGap": "The study used only single-method tasks, so growth with size rests on three participants' expectations and was not measured."}
+      ]
+    }
+  ],
+  "notes": [
+    "Mutation finding may measure recall of the code rather than comprehension: 59.3% of mutations found in SELF mode were reported as remembered against 34.3% in LLM mode.",
+    "The sample is 35 participants recruited by convenience, in a lab task with a chat tool and a locally hosted Qwen3-32B model, which limits generalization to agentic or autocomplete use.",
+    "UNSEEN mode had five mutations against four in the other modes, which the authors say makes comparisons somewhat unfair."
+  ]
+}

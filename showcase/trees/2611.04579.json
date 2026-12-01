@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.04579, FreeForm Harness: a mobile-native agent harness for open and composable extensions."
+  },
+  "scqa": {
+    "situation": "Phones already hold the capabilities (location, notifications, state, reminder surfaces) that many everyday agent tasks need.",
+    "complication": "Current mobile agents fuse those capabilities into closed pipelines, so users and third parties cannot publish, install or recombine behaviors.",
+    "question": "How can mobile agents carry Web-style open publication and composition to on-device execution without losing mobile guarantees?",
+    "answer": "FreeForm Harness opens mobile agents to third-party and end-user extensions by freezing a small base, making location, triggering and resource control permanent but replaceable, and governing every extension under one plugin contract and one admission path."
+  },
+  "governingThought": "FreeForm Harness opens mobile agents to third-party and end-user extensions by freezing a small base, making location, triggering and resource control permanent but replaceable, and governing every extension under one plugin contract and one admission path.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The missing piece in mobile agents is an open recombination substrate, not capability.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Existing mobile agents expose capabilities only through fused or vendor-curated pipelines.",
+          "role": "evidence",
+          "support": [
+            "GUI agents such as AppAgent, Mobile-Agent-v3.5 and MobiAgent package capability inside fused pipelines whose parts are not externally installable.",
+            "Siri and Google Assistant expose location-based reminders only as built-in features."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "No vendor can pre-build the long tail of personal requests.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this from a few example requests and does not measure how large or varied the long tail is."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A three-layer split lets constraints be absorbed once while the extension surface stays open.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Separating replaceability from permanence yields a frozen base, a required layer and an open layer.",
+          "role": "reason",
+          "support": [
+            "L0 is non-replaceable and permanent, L1 is replaceable but permanent, and L2 is replaceable and non-permanent.",
+            "The partition is complete by construction, with an appendix membership witness."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Always-present L1 authorities absorb location, proactive triggering and scarce-resource contention.",
+          "role": "reason",
+          "support": [
+            "A single location producer governs sampling, accuracy and coordinate normalization.",
+            "Write-ahead registration with idempotent reconciliation keeps trigger commitments recoverable across process death.",
+            "An arbiter grants single-holder leases with priority, epoch invalidation and all-or-none multi-lease transactions."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Without these mechanisms the guarantees fail.",
+          "role": "evidence",
+          "support": [
+            "Removing rebinding and cleanup produced failures in 17 of 20 trials.",
+            "Removing write-ahead reconciliation produced 12 reconciliation mismatches in 30 kill-restart trials.",
+            "Replacing the arbiter with per-block acquisition split in 90 of 120 trials, where the broker kept a single holder in 120 of 120."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "One uniform plugin contract and a five-dimension composition space keep extensions composable, checkable and replaceable.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A declarative descriptor makes compatibility checkable before code runs.",
+          "role": "reason",
+          "support": [
+            "The 9-tuple descriptor declares required, optional and provided services, hook ownership, event prefixes, configuration and activation policy.",
+            "Rules include single hook ownership, single provider per service key, and instance narrowing relative to the class.",
+            "In 14 malformed-artifact probes all were rejected before activation, and all 4 conforming controls were admitted."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Behaviors project into trigger, data, action, slot and asset dimensions without widening the envelope.",
+          "role": "reason",
+          "support": [
+            "All 50 benchmark cases projected into the five-dimensional space with no new dimension.",
+            "30 of 36 substitutions were admissible without interpreter modification, and the other 6 forbidden tuples were refused."
+          ],
+          "evidenceGap": "The 50 cases come from anonymized requests and public recipes the authors selected for concrete delivery oracles. Fit within a space designed for them does not show it covers requests outside the benchmark."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Commissioned authoring extends openness to end users without a trust bypass.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Retrieval-first, tiered authoring serves requests the marketplace misses.",
+          "role": "reason",
+          "support": [
+            "Retrieval closed 17 of 50 cases and 27 entered commissioning.",
+            "Commissioned cases routed 4 to Tier 1, 22 to Tier 2 and 1 to Tier 3, and all 27 were admitted and executed."
+          ],
+          "evidenceGap": "Success depends on the commissioned Web coding agent, and Tier 3 rests on a single case, so it shows feasibility only."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Published and AI-generated artifacts pass the same device-local admission, so final trust stays on the device.",
+          "role": "reason",
+          "support": [
+            "Every artifact passes static checks, a tier-appropriate trial and user acceptance, and Tier 3 also needs a green cloud test report.",
+            "Preview rejected four machine-valid artifacts, which were revised once and then admitted."
+          ],
+          "evidenceGap": "No adversarial publisher study was run, so the fail-closed claim is only tested against the authors' own cases."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The Android prototype shows the design works at bounded mobile cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "FFH closes more of the benchmark end to end than a recipe-style automation baseline.",
+          "role": "evidence",
+          "support": [
+            "FFH closed 44 of 50 cases, with the other 6 ending as honest non-closure.",
+            "The automation baseline represented 38 of 50 and closed 17 of 50.",
+            "The automation baseline was local in only 3 of 36 substitutions."
+          ],
+          "evidenceGap": "The authors built the automation baseline themselves and chose the benchmark. Counting honest refusals as non-failures favors FFH."
+        },
+        {
+          "id": "K5.2",
+          "claim": "The openness pipeline repeats reliably.",
+          "role": "evidence",
+          "support": [
+            "Across 50 runs of a 10-case subset, 46 reached admission and successful execution (92%).",
+            "7 of 50 runs needed one standardized restatement of intent."
+          ],
+          "evidenceGap": "The runs used one coding-agent configuration on a 10-case subset, and the authors say this does not show robustness across models or prompts."
+        },
+        {
+          "id": "K5.3",
+          "claim": "Runtime cost is bounded.",
+          "role": "evidence",
+          "support": [
+            "Cold start took 380 ms median and replay recovery was at most 505 ms.",
+            "Install took 178 ms, replacement 335 ms and unload 19 ms.",
+            "Over an eight-hour run FFH used 4.1% battery, against 3.5% for the fully weakened variant and 3.2% for the automation baseline."
+          ],
+          "evidenceGap": "All measurements come from one device model, and trigger latency excludes wake-path costs."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The evaluation is run by the system's authors on a benchmark they built, so the architecture's advantages are not independently confirmed.",
+    "The paper reports no longitudinal non-programmer study, so the headline claim that everyone can be a developer is untested with real end users.",
+    "The 'Web infrastructure' framing is argued from the introduction and is not tested by the evaluation."
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.26312", "excerpt": "Lunghi et al., Static Analysis Guidance for Secure LLM Code Generation (full paper text)"},
+  "scqa": {
+    "situation": "LLMs write a growing share of code, it is often insecure, and cheap static analyzers could feed alerts back to the model.",
+    "complication": "Prior work uses costly iterative repair loops, and analyzers have false positives and a narrow scope, so it is unclear whether their alerts help.",
+    "question": "Can static-analysis alerts guide LLMs toward more secure code, and when?",
+    "answer": "Static-analysis guidance applied during generation is cheap but not a drop-in fix: use it with a capable model, on rules with a local fix, and after filtering alerts that conflict with the task."
+  },
+  "governingThought": "Static-analysis guidance applied during generation is cheap but not a drop-in fix: use it with a capable model, on rules with a local fix, and after filtering alerts that conflict with the task.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Analyzers see little of the insecurity and flag secure and insecure code alike.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Most insecure programs are never flagged, which caps what guidance can fix.", "role": "evidence",
+         "support": ["On SecEvalPlus, 62.0-87.3% of functional programs fail a security test, yet analyzers flag only 4.2-5.6% of them.", "On RiskyPy, built from analyzer flags, 6-20% of insecure programs are still unseen."]},
+        {"id": "K1.2", "claim": "Flags are barely more likely than base rate to mark insecure code.", "role": "evidence",
+         "support": ["On BaxBench with DeepSeek-V4.1-flash, 38.6% of flagged applications are exploitable against 41.0% of all functional ones.", "On RiskyPy, precision of 47.6-61.2% barely exceeds the 45.5-58.0% base rate of insecurity."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Guidance during generation is far cheaper than iterative approaches.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Comment and Steering stay near the baseline's output tokens.", "role": "evidence",
+         "support": ["They cost 0.9-1.9 times the baseline's tokens, against up to 24.1 times for iterative approaches.", "On RiskyPy with DeepSeek-V4.1-flash, Steering reaches 64.4% against FDSP's 66.2% using less than a fifth of the tokens."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Whether guidance helps depends on the model's capability.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Only DeepSeek-V4.1-flash gains clearly.", "role": "evidence",
+         "support": ["On RiskyPy, Steering raises its functional and secure share from 52.5% to 64.4%, a significant gain.", "Steering solves 25.0% of its RiskyPy rule pairs and breaks 5.5%."]},
+        {"id": "K3.2", "claim": "The Qwen2.5 models remove the flagged pattern but often break the program when the fix needs restructuring.", "role": "evidence",
+         "support": ["No strategy significantly improves either Qwen model's combined rate.", "On RiskyPy, Steering breaks 21.2% and 16.9% of pairs for the 14B and 72B models and solves 1.5% and 6.5%."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Alerts that contradict the task make models overcomply and break the program.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Models removed a required network binding despite being told to prioritize the specification.", "role": "evidence",
+         "support": ["On BaxBench, the required 0.0.0.0 binding was preserved in only 4 of 83 pairs where the rule fired.", "Steering drops DeepSeek-V4.1-flash's BaxBench functionality from 65.9% to 48.0%."]}
+      ]
+    },
+    {
+      "id": "K5", "claim": "Only rules with a local, mechanical fix reliably benefit.", "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "Replacing the XML parser is net-positive on two of three models, while restructuring fixes help mainly the stronger model.", "role": "evidence",
+         "support": ["use-defused-xml nets +28.3 for DeepSeek-flash and +3.0 for Qwen2.5-72B, but -6.1 for Qwen2.5-Coder-14B.", "subprocess-shell-true is net-negative on all three models."]}
+      ]
+    },
+    {
+      "id": "K6", "claim": "Measuring success with the guiding analyzer overstates the security gain.", "role": "reason",
+      "children": [
+        {"id": "K6.1", "claim": "Analyzer-clean gains rarely show up in the independent oracle.", "role": "evidence",
+         "support": ["On RiskyPy, analyzer-guided strategies significantly raise the share of working, analyzer-clean programs in 12 of 12 comparisons.", "The benchmark oracle confirms a significant security gain in only 2 of them."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The Qwen2.5 and DeepSeek models differ in family, release date, and size, so the paper cannot separate capability from these factors.",
+    "Per-rule samples are small and pairs from the same task are not independent; only six rules had ten or more pairs for any model.",
+    "RiskyPy security is judged by an LLM whose agreement with two human annotators is moderate, and the annotators agree with each other only fairly.",
+    "Results use greedy decoding, Python-only benchmarks, two analyzers with a frozen rule set, and API models averaged over three runs."
+  ]
+}

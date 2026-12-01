@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "excerpt": "arXiv 2611.15920, Spec-Driven PBT: deriving semantic invariants from specifications for agentic property-based testing (full paper with appendices)."
+  },
+  "scqa": {
+    "situation": "Coding agents now build whole applications from a product requirements document, code is produced faster than humans can review it, and agentic property-based testing (PBT) is used to check it.",
+    "complication": "Existing agentic PBT derives properties from the implementation, so a rule the code implements consistently but wrongly passes every test derived from it.",
+    "question": "Does deriving the test oracle from the specification before reading the code uncover bugs that code-driven PBT misses, and which kinds?",
+    "answer": "Agentic PBT should derive invariants from the specification before reading the code, because that finds a different set of bugs, mostly product-workflow violations, with far fewer tests than code-driven PBT, and the two approaches complement each other."
+  },
+  "governingThought": "Agentic PBT should derive invariants from the specification before reading the code, because that finds a different set of bugs, mostly product-workflow violations, with far fewer tests than code-driven PBT, and the two approaches complement each other.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Fixing the invariants from the specification first keeps the implementation from becoming the oracle.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A test author that reads buggy code tends to treat the bug as intended behaviour.",
+          "role": "evidence",
+          "support": [
+            "In the Discord kick case, the fix suggested by the code-driven method would have changed the correct endpoint to match the wrong flag.",
+            "The authors cite prior work reporting the same bias at function scale."
+          ],
+          "evidenceGap": "The paper itself calls the kick-fix observation anecdotal, and it rests on one case."
+        },
+        {
+          "id": "K1.2",
+          "claim": "The method enforces the boundary by recording natural-language invariants before the source is opened.",
+          "role": "evidence",
+          "support": [
+            "A tool-call audit of the Spec-only agents found none read the source before writing the ledger, and each cell wrote the ledger once."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Spec-Driven PBT needs far fewer tests to find bugs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "It writes less than half as many property tests.",
+          "role": "evidence",
+          "support": [
+            "566 tests against 1,384 on the 25 ViBench applications.",
+            "It wrote fewer tests on all 25 applications."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A larger share of its tests find bugs, giving higher yield.",
+          "role": "evidence",
+          "support": [
+            "34% of its tests are tied to a bug against 13% for the baseline.",
+            "0.22 candidate bugs per test against 0.08, higher on all 25 applications (sign test p of about 6e-8)."
+          ],
+          "evidenceGap": "The two prompts and workflows differ, and the authors say they cannot tell how much specification grounding causes the gap. In the controlled Spec-only versus Code-only run, Spec-only had the lower yield (0.11 against 0.23 bugs per test)."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The two methods find largely different bugs, so each adds coverage the other lacks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "On ViBench, nearly 60% of distinct bugs are found by only one method.",
+          "role": "evidence",
+          "support": [
+            "Of 169 distinct candidate bugs, 70 were found by both, 56 by Spec-Driven PBT alone and 43 by the baseline alone (Jaccard 41%)."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Total bug counts are comparable, so the complementarity does not come from one method simply finding more.",
+          "role": "evidence",
+          "support": [
+            "126 candidate bugs for Spec-Driven PBT against 113 for the baseline.",
+            "A sign test over the applications that differ gives p = 0.12, and the authors do not claim a significant difference."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The overlap is much higher where the specification is API-reference documentation.",
+          "role": "evidence",
+          "support": [
+            "On PBTBench the Jaccard index is 84% (288 of 342 distinct injected bugs found by both)."
+          ],
+          "evidenceGap": "The explanation that API documentation is more code-focused is the authors' hypothesis and is not tested."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Each method finds a different kind of bug.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Bugs unique to Spec-Driven PBT violate documented product workflows.",
+          "role": "evidence",
+          "support": [
+            "State and Lifecycle plus Logic and Computation make up 61% of its exclusive bugs against 31% for Code-driven PBT.",
+            "Example: a follow request left pending from when an account was private blocks following once the account is public.",
+            "Example: concurrent commits to one branch are accepted but lost, because the handler takes no row lock."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Bugs unique to Code-driven PBT concentrate on implementation robustness.",
+          "role": "evidence",
+          "support": [
+            "Input Handling makes up 49% of its exclusive bugs against 16% for Spec-Driven PBT.",
+            "Example: a malformed cart quantity or price returns HTTP 500 where sibling fields return 400.",
+            "Example: a username is validated as typed but stored Unicode-normalised, so the member cannot log in."
+          ]
+        }
+      ]
+    }
+  ],
+  "prose": "Agentic PBT should derive invariants from the specification before reading the code. Doing so keeps the implementation from becoming the oracle: the method records natural-language invariants first, and the audit found no source reads before the ledger. It also needs far fewer tests, 566 against 1,384, with 34% of them tied to a bug against 13%, though the authors cannot say how much of that comes from specification grounding. The two methods find largely different bugs: 70 of 169 were found by both, while total counts are similar and not significantly different. The kinds differ too: Spec-Driven PBT's unique bugs are state, lifecycle and logic failures in product workflows, while Code-driven PBT's are mostly input-handling failures.",
+  "notes": [
+    "ViBench has no ground-truth bug labels. Bug counts, deduplication and the taxonomy all come from LLM review. A human check of 25 sampled candidates found all genuine, which does not establish accuracy across the full corpus.",
+    "The headline comparison uses one agent run per method and cell, and the methods differ in both prompt and information access. Appendix G's repeated runs and the controlled ablation in Appendix F give a more mixed picture on yield.",
+    "The method depends on a thorough specification. The authors expect it to degrade with a thin or stale one, and they say PBT cannot replace human review."
+  ]
+}

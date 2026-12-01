@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.18964, Context Matters: Improving LLM-Based Code Summarization with Hierarchical Information (full paper text)."},
+  "scqa": {
+    "situation": "Developers rely on code documentation, and LLM-based summarization tools now generate it, so how much surrounding context to supply is a concrete design choice.",
+    "complication": "Prior work conflates hierarchical context with retrieval and few-shot learning and never tests stripping surrounding documentation, so tool designers have no empirical basis for the choice.",
+    "question": "Does adding class or module context, with or without surrounding documentation, make LLM summaries closer to developer-written documentation?",
+    "answer": "Prompts for LLM code summarization should include class- or module-level context and keep nearby documentation, because this brings summaries closer to developer-written references, though the size of the benefit depends on the model."
+  },
+  "governingThought": "Prompts for LLM code summarization should include class- or module-level context and keep nearby documentation, because this brings summaries closer to developer-written references, though the size of the benefit depends on the model.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Hierarchical context that keeps surrounding documentation raises similarity to developer-written references.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Documentation-Aware class and module prompts beat the function-only baseline for all three models.", "role": "evidence",
+         "support": ["All Baseline vs. DA contrasts are statistically significant (p < .001) on BERTScore, BLEU, ROUGE, and METEOR.", "Pooled BERTScore rises from 0.5566 at baseline to 0.6182 for Class DA."]},
+        {"id": "K1.2", "claim": "Keeping surrounding documentation (DA) beats stripping it (DI) at matched context levels.", "role": "evidence",
+         "support": ["All DI vs. DA contrasts are significant (p < .001), with effect sizes from negligible to r = 0.26.", "The DA median BERTScore exceeds DI in 12 of 12 repositories for GPT-4o-mini and DeepSeek, and 11 of 12 for Gemini."]},
+        {"id": "K1.3", "claim": "Code structure alone, without documentation, adds little.", "role": "evidence",
+         "support": ["Baseline vs. DI effects are negligible (r < .10) for DeepSeek and GPT-4o-mini.", "Only Gemini at module level reaches weak effects (r = 0.13–0.15)."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "The size of the benefit depends on the model.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Gemini shows medium effects of context.", "role": "evidence",
+         "support": ["Baseline vs. DA effect sizes are r = 0.31–0.36 across all four metrics."]},
+        {"id": "K2.2", "claim": "GPT-4o-mini and DeepSeek show mostly weak effects.", "role": "evidence",
+         "support": ["GPT-4o-mini Baseline vs. DA r = 0.07–0.26; DeepSeek r = 0.04–0.18."]},
+        {"id": "K2.3", "claim": "Gemini's larger metric gains come from adopting the surrounding documentation style, not from better information.", "role": "reason",
+         "support": ["Gemini's judge effects are only r = 0.08–0.16 even where its metric effects are medium.", "Gemini's DA outputs show low lexical overlap with the surrounding documentation (Jaccard 0.046 vs. 0.042)."],
+         "evidenceGap": "The style-alignment account is offered as the most consistent explanation and is not tested directly."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "The DA advantage is not an artifact of length, copying, memorization, or sample imbalance.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Summary length does not drive the result.", "role": "evidence",
+         "support": ["Length correlates negatively with every metric (Spearman rho −0.10 to −0.34).", "DA still exceeds DI within every length quartile."]},
+        {"id": "K3.2", "claim": "DA models do not simply copy neighboring docstrings.", "role": "evidence",
+         "support": ["On 400 sampled class-level targets per model, DA summaries are only marginally more similar to surrounding documentation than DI (Jaccard 0.065 vs. 0.058).", "Shared tokens are mostly generic API vocabulary."]},
+        {"id": "K3.3", "claim": "Memorization of SWE-Bench code does not explain the condition differences.", "role": "reason",
+         "support": ["Each of the 6,932 functions appears in all five conditions, so memorized content is shared across conditions.", "Generated summaries are about six times longer than their references."],
+         "evidenceGap": "The direct test, contrasting functions committed after the models' cutoffs with earlier ones, was not run and is left to future work."},
+        {"id": "K3.4", "claim": "Repository imbalance does not explain the result.", "role": "evidence",
+         "support": ["Astropy, matplotlib, and sympy supply 69.2% of rows, yet macro-averaged per-repository DA–DI BERTScore differences stay positive for all three models (+0.011, +0.064, +0.017)."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "An independent LLM judge confirms the direction of the DA preference, with weak effects.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "The judge prefers DA over DI for every model and context level.", "role": "evidence",
+         "support": ["Wilcoxon tests are significant for all six model and context pairs (r = 0.08–0.16, p ≤ .016).", "DA wins 52.0–57.3% of comparisons against DI."]},
+        {"id": "K4.2", "claim": "The judge is reliable enough to support aggregate DA versus DI comparisons.", "role": "reason",
+         "support": ["On a 20-task sample the judge agreed with each author on DA vs. DI in 65–70% of tasks (Cohen's kappa 0.30–0.40).", "Judge-rater alpha (0.33 and 0.41) exceeded rater-rater alpha (0.11)."],
+         "evidenceGap": "The calibration rests on 20 tasks and two raters, agreement is only fair, and the judge is a single model."}
+      ]
+    },
+    {
+      "id": "K5", "claim": "Class-level DA context is the better cost-benefit choice, since module context adds tokens without more gain.", "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "Class DA matches or beats Module DA on similarity.", "role": "evidence",
+         "support": ["Class DA has the highest pooled values on all four metrics.", "Class DA and Module DA do not differ significantly for Gemini and GPT-4o-mini, and Class DA significantly exceeds Module DA for DeepSeek on three metrics."]},
+        {"id": "K5.2", "claim": "Broader context costs far more prompt tokens.", "role": "evidence",
+         "support": ["Average prompt size is 277 tokens for Function-only, 4,506 for Class DA, and 13,233 for Module DA."]}
+      ]
+    }
+  ],
+  "notes": [
+    "Developer-written docstrings serve as a proxy for intent, yet the judge ranked the terse reference first in many cases and Gemini references won under 10%, so similarity to references is an imperfect quality measure.",
+    "The study covers Python only, three model families, and immediate class and module context, so the governing thought does not extend to other languages, smaller models, or call-graph and repository-level context.",
+    "The paper's own risk section says generated docstrings can be plausible but wrong, so the recommendation assumes human review."
+  ]
+}

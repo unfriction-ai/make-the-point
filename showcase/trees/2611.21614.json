@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.21614: placebo-controlled factorial experiment on token-budget enforcement and disclosure for LLM coding agents."
+  },
+  "scqa": {
+    "situation": "Organizations cap the tokens autonomous coding agents may spend, and must choose where to set the cap and whether to tell the agent about it.",
+    "complication": "Both choices are made without causal evidence, because cost tables are observational and enforcement and disclosure arrive entangled.",
+    "question": "What do an enforced token budget and its disclosure cause a coding agent to do?",
+    "answer": "Budget governance for coding agents is an enforcement-design problem: set and calibrate the cap, because telling the agent about it adds nothing beyond what any unrelated sentence adds."
+  },
+  "governingThought": "Budget governance for coding agents is an enforcement-design problem: set and calibrate the cap, because telling the agent about it adds nothing beyond what any unrelated sentence adds.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Enforcing a cap trades task resolution for large token savings, and the cap level sets the price.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A calibrated medium cap cut resolution by 20 percentage points.",
+          "role": "evidence",
+          "support": [
+            "Silent-bare resolved 53.5% of runs against 73.5% for baseline, a risk difference of -20.0 points (95% CI [-25.0, -15.4], p = .0002)."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The same cap cut tokens per resolved task roughly twelvefold.",
+          "role": "evidence",
+          "support": [
+            "Tokens per resolved task fell from 13,720 to 1,179."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Looser caps recover resolution.",
+          "role": "evidence",
+          "support": [
+            "On Pool A, resolution averaged 63.0%, 70.8%, and 82.4% at one-, two-, and four-attempt caps."
+          ],
+          "evidenceGap": "The dose-response comes from 29 QuixBugs tasks (18 confirmatory) with three or four seeds per cell and no reported confidence interval or test for the trend."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Disclosing the enforced budget never helped beyond a placebo sentence.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "At the medium cap the confirmatory contrast was a small, non-significant loss from disclosure.",
+          "role": "evidence",
+          "support": [
+            "Announced resolved 57.9% against 60.7% for silent-placebo, a risk difference of -2.8 points (95% CI [-6.2, +0.7], p = .11), inside the preregistered 10-point bounds."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "At the tight cap disclosure again showed no benefit and a nominally significant small cost.",
+          "role": "evidence",
+          "support": [
+            "Announced minus placebo was -4.2 points (95% CI [-8.1, -0.2]), unadjusted for multiplicity, and it reversed an earlier exploratory +7.4-point hint from Pool A."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Per-turn feedback and alternative wordings did not beat the neutral controls either.",
+          "role": "evidence",
+          "support": [
+            "Countdown resolved 58.0% against 58.7% for a neutral injected line.",
+            "Plan, consequence, and effective-budget wordings resolved 56.5%, 54.3%, and 58.7% against 57.9% for the primary wording."
+          ],
+          "evidenceGap": "These exploratory arms had 138 runs per cell and were not powered to bound effects below the 10-point threshold."
+        },
+        {
+          "id": "K2.4",
+          "claim": "The null held on a second task pool.",
+          "role": "evidence",
+          "support": [
+            "On Pool A at the medium cap, announced and silent-placebo resolved at the same rate (risk difference 0.0 points)."
+          ],
+          "evidenceGap": "The Pool A contrast rests on 18 confirmatory tasks and 72 runs per cell, and the paper gives no interval for it."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Any added sentence raises resolution under a cap, so prompt interventions must be tested against a placebo, not an empty prompt.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A content-free sentence raised resolution over silent enforcement.",
+          "role": "evidence",
+          "support": [
+            "Silent-placebo exceeded silent-bare by +7.2 points (95% CI [+4.0, +10.5], p = .0002), a contrast that survives Bonferroni correction."
+          ],
+          "evidenceGap": "Only one placebo wording was tested, so the paper cannot say whether the effect comes from the sentence's content (evaluation framing) or from adding any sentence."
+        },
+        {
+          "id": "K3.2",
+          "claim": "The sentence effect reflects prompt-composition sensitivity, so content is irrelevant at this scale.",
+          "role": "reason",
+          "evidenceGap": "The authors offer this as the most parsimonious explanation and admit the evaluation-framing alternative cannot be ruled out. No experiment varied the sentence."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Caps also made outcomes less repeatable across runs.",
+      "role": "reason",
+      "support": [
+        "Mean per-task outcome variance rose from 0.035-0.039 in uncapped cells to 0.050-0.059 in capped cells, about 1.5 times the uncapped level."
+      ],
+      "evidenceGap": "The paper concedes that variance of a binary outcome peaks at one half, so part of the rise just reflects resolution rates moving toward 50%. It reports the statistic descriptively with no test."
+    }
+  ],
+  "notes": [
+    "The conclusions hold only for function-level program repair, two open models served on CPU with 4-bit quantization, one custom minimal harness, and caps of one to four attempts. The paper says frontier models and repository-scale issues may differ.",
+    "The registration was internal and not deposited externally, and four logged amendments changed the design before confirmatory data: the cap rule, the feedback and output reserve, the Pool B tight cap, and the move of the confirmatory test from a cloud frontier-model arm to Pool B.",
+    "A quarter of baseline runs hit the invisible 40,000-token ceiling, so the 20-point enforcement cost may be understated.",
+    "The second model resolved 11.1% uncapped and 0% under every cap, so on a capability-constrained model the disclosure question cannot be tested.",
+    "Uncapped info-only runs resolved 2.9 points above baseline (p = .035, unadjusted); the authors read this as the same sentence effect but admit a chance finding cannot be excluded.",
+    "The four key-line reasons do not cover every secondary finding, such as the model-sensitivity and identifier-renaming results."
+  ]
+}

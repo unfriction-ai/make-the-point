@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Mancas and Mancas, arXiv 2611.06952, vibe debugging a Google AI Studio database app, with the ATVBM algorithm."
+  },
+  "scqa": {
+    "situation": "Google AI Studio Pro generated a medium-complexity database app by vibe coding, in Romanian and by a non-developer.",
+    "complication": "The generated app had many bugs and design errors, even though the tool claims its code is verified.",
+    "question": "How can users, including non-developers, get a working app from vibe-coded output?",
+    "answer": "Vibe-coded apps must be tested and vibe-debugged recursively, and the authors' ATVBM method lets even non-developers reach a bug-free, satisfactory app."
+  },
+  "governingThought": "Vibe-coded apps must be tested and vibe-debugged recursively, and the authors' ATVBM method lets even non-developers reach a bug-free, satisfactory app.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Google AI Studio's generated code is error-prone, so testing and vibe debugging are mandatory.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Each iteration left features wrongly or partly implemented, despite the tool's claims of verification.",
+          "role": "evidence",
+          "support": [
+            "The Export .accdb backup could not be opened by MS 365 Access in the first two versions.",
+            "Meta-axiom A3 was claimed as implemented but was missing for reports in the second version.",
+            "The generated .ps1 script looked for a different .xml file name than the one generated."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The tool added ON DELETE CASCADE to all foreign keys unrequested and undisclosed, which risks invisible data loss and cycles.",
+          "role": "evidence",
+          "support": [
+            "Deleting one county would cascade to hundreds of rows in 7 other tables.",
+            "SQL Server rejected the cascade on Excursii.ObiectivId because of a cycle."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The tool is nearly expert at database design and SQL but weak at GUIs, Python development, and automated testing.",
+          "role": "evidence",
+          "support": [
+            "The authors state this as their overall impression."
+          ],
+          "evidenceGap": "This is the authors' opinion from one app; no comparison or measurement of the tool's skill areas is given."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Iterating the authors' ATVBM test-and-vibe-debug loop converged on a satisfactory app.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Bugs and missing features dropped across iterations until the full retest found no regressions.",
+          "role": "evidence",
+          "support": [
+            "Iteration 1 fixed most bugs, and iteration 3 fixed the remaining A3 to A6, ER2 and ER6 issues.",
+            "The fourth iteration retest found no regressions or new bugs."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The app was shared with colleagues after four iterations, with some imperfections accepted.",
+          "role": "evidence",
+          "support": [
+            "The authors call it nearly perfect.",
+            "A misleadingly named submenu was left as is because of a deadline."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The method works for non-developers and in languages other than English.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A non-developer did about 80% of the testing and debugging effort, with the whole conversation in Romanian.",
+          "role": "evidence",
+          "support": [
+            "The second author, a non-developer, tested the functional behavior, about 80% of the effort.",
+            "The prompts were written mainly by the second author in Romanian."
+          ],
+          "evidenceGap": "One non-developer who works with a developer co-author, on one app, does not show that non-developers generally can do this."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "ATVBM is sound, complete, and optimal.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "ATVBM terminates, accepts any vibe-coded app, outputs only validated apps, and uses the minimum number of steps.",
+          "role": "evidence",
+          "support": [
+            "The authors say it is easy to prove formally, and give a brief argument that it terminates once the app is fine, expectations drop, or the user gives up."
+          ],
+          "evidenceGap": "No formal proof is given. Optimality is asserted without argument, and the termination case where bugs are accepted as features undermines 'only fully validated' output."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The effort cost is large: 56+ human work hours against 3h19' of tool time, which weakens the case that the approach is easy for non-developers.",
+    "The paper studies one app with one tool and does not test other tools, despite saying any similar tool could replace Google AI Studio.",
+    "Final correctness rests on the authors' own manual tests, so 'bug-free' is a claim about their test coverage."
+  ]
+}

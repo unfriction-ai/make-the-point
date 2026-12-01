@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.13055, Beyond the Document: Compiled Context and Governed Agents for Any Work Product (Rhodes & Kang, 2026)."},
+  "scqa": {
+    "situation": "Professional work is delivered as documents that keep the visible result but drop the research, evidence and authorization boundaries behind it.",
+    "complication": "Recipients must go back to the author or use a general-purpose assistant that does not inherit the producer's evidence or authority limits.",
+    "question": "What should be the unit of delivery for professional knowledge?",
+    "answer": "A completed work product should travel with its compiled context, evidence and interaction rules, because on four held-out packages readers with that context recovered more of the work's knowledge than readers with the document or raw files alone."
+  },
+  "governingThought": "A completed work product should travel with its compiled context, evidence and interaction rules, because on four held-out packages readers with that context recovered more of the work's knowledge than readers with the document or raw files alone.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Compiled context adds usable knowledge beyond prompting and raw retrieval.",
+      "children": [
+        {"id": "K1.1", "role": "evidence",
+         "claim": "A hosted reader with the full package succeeds on more questions than any baseline reader.",
+         "support": ["Pooled success is 96% for the full package versus 48% for ordinary source chat, 74% for instructions alone and 86% for instructions plus BM25 retrieval over raw files.", "On the 260 answerable questions per condition, success is 94% versus 79% for raw-file retrieval."],
+         "evidenceGap": "The full-package versus raw-retrieval comparison does not separate typed-fact compilation from retrieval orchestration, chunking and runtime controls, and the questions were written from the packages and favor a package-aware reader."},
+        {"id": "K1.2", "role": "evidence",
+         "claim": "The advantage over plain retrieval is uneven across packages.",
+         "support": ["The full package beats raw retrieval by 10 points on Whitaker and 24 on DFEOX.", "The gain is 2 points on Apple and 3 on RCA, neither statistically detectable."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "The package architecture works across different production paths.",
+      "children": [
+        {"id": "K2.1", "role": "example",
+         "claim": "Packages built in a Claude chat with a packaging skill are consumed as well as packages built by specialized agents.",
+         "support": ["The two chat-built packages, Apple and RCA, each reach 99% hosted success.", "One of them is an engineering postmortem outside financial services."],
+         "evidenceGap": "Both production paths, the signing pipeline, the schemas and both readers sit inside one vendor's ecosystem, so this shows no independent format conformance."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "A much smaller offline reader retains much of the packaged knowledge.",
+      "children": [
+        {"id": "K3.1", "role": "evidence",
+         "claim": "The 0.8B offline viewer outperforms the same small model without the package and sharply cuts bad answers.",
+         "support": ["It succeeds on 69% of all questions versus 20.25% for the baseline with instructions and 36.25% for the trained writer over raw passages.", "On answerable questions it reaches 54% versus 20% and 5% for those conditions.", "Of its 276 successes, 135 are correct declines.", "Responses scored −1 fall from 56.33% to 2.92%."]},
+        {"id": "K3.2", "role": "evidence",
+         "claim": "Retrieval selection and writer adaptation account for the offline gains.",
+         "support": ["The trained writer rises from 36.25% over raw passages to 51% over package lines, and the learned selector adds 18 points more."],
+         "evidenceGap": "The comparisons are between integrated configurations without matched input distributions or token budgets, so representation, training compatibility and selection effects are not isolated."}
+      ]
+    },
+    {
+      "id": "K4", "role": "rebuttal",
+      "claim": "Portable knowledge does not eliminate retrieval failure.",
+      "children": [
+        {"id": "K4.1", "role": "evidence",
+         "claim": "The offline viewer fails every record-level question in the Apple package.",
+         "support": ["It succeeds on 0 of 40 RECORD questions, declining on 114 of 120 attempts, while hosted Lens succeeds on all 40.", "The selector does not map period and filing qualifiers to the right row among many near-duplicate XBRL observations."]}
+      ]
+    },
+    {
+      "id": "K5", "role": "rebuttal",
+      "claim": "Security and governance properties of the format remain unvalidated.",
+      "children": [
+        {"id": "K5.1", "role": "evidence",
+         "claim": "The study checks digest consistency but not trust, enforcement or adversarial behavior.",
+         "support": ["It checked archive digests and manifest hashes, not an independent signature trust chain or approver authority.", "It does not test tamper refusal, revocation, prompt injection, audience-safe projection or offline-policy enforcement."]}
+      ]
+    }
+  ],
+  "notes": [
+    "All four packages, both producer paths, both readers, the question writer and both judges come from one vendor or one model family, so results are not independent of the authors' ecosystem.",
+    "The 25/40/35 question mix and the decline stratum inflate the success of conservative readers and are not a sample of real user questions.",
+    "The research bundle is not public, so no outside party can replicate the findings.",
+    "With four packages, inference to a wider population of tasks is limited."
+  ]
+}

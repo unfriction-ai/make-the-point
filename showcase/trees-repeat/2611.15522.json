@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "GHAgentCI paper (arXiv 2611.15522): dataset and cai-miner extractor for coding-agent invocations in GitHub Actions workflow histories."
+  },
+  "scqa": {
+    "situation": "Coding agents are increasingly invoked from GitHub Actions to review pull requests, triage issues and modify code.",
+    "complication": "Agentic workflows resemble ordinary CI files, and existing datasets cover agent-authored changes, configuration files or general workflow histories without linking agent evidence to triggers and safeguards.",
+    "question": "How can researchers study the integration of coding agents into CI over time?",
+    "answer": "GHAgentCI and its cai-miner extractor give researchers a validated, linked, longitudinal dataset of coding-agent invocations in CI workflow histories."
+  },
+  "governingThought": "GHAgentCI and its cai-miner extractor give researchers a validated, linked, longitudinal dataset of coding-agent invocations in CI workflow histories.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Detection must cover several integration mechanisms, because dedicated action references alone miss many agentic workflows.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "cai-miner detects four mechanisms through a declarative catalogue: dedicated actions, shell CLI calls, Copilot's reserved setup file, and gh-aw compiled workflows.",
+          "role": "evidence",
+          "support": [
+            "Strong-evidence records number 69,104 for uses, 64,822 for run, 8,805 for path and 36,657 for gh-aw.",
+            "The catalogue covers 12 named agents and was frozen before mining."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Separating strong evidence from weak signals keeps ordinary LLM applications from being classified as agentic.",
+          "role": "reason",
+          "support": [
+            "Only strong evidence classifies a revision as agentic; credentials and inference endpoints are weak.",
+            "Records keep their declaring scope and evidence kind."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Manual validation shows the strong evidence kinds are mostly accurate, with known weaker areas.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Dedicated-action and gh-aw matches are almost always real invocations.",
+          "role": "evidence",
+          "support": [
+            "96.1% of dedicated-action matches and 98.8% of gh-aw matches were confirmed in 576 stratified records.",
+            "Two authors labelled blind to the detector, with 97.7% agreement (kappa 0.96)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Shell-command and reserved-file matches are less reliable, and other kinds are weaker still.",
+          "role": "evidence",
+          "support": [
+            "Confirmation was 81.9% for run, 86.7% for path, 46.7% for parse-failed, 42.7% for weak-only and 51.0% for generic AI.",
+            "Weak-only and generic AI evidence is kept separate rather than counted as confirmed invocations."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Missed invocations are a limited problem.",
+          "role": "evidence",
+          "support": [
+            "Eleven of 200 keyword-selected unflagged workflows (5.5%) contained an agent invocation."
+          ],
+          "evidenceGap": "The 5.5% is a rate within a keyword-selected sample, and the paper says it is not overall recall, so it does not show that misses are limited."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The dataset is large and linked to triggers, declared constraints and other datasets.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "It covers a large, independently selected repository sample over time.",
+          "role": "evidence",
+          "support": [
+            "15,928 histories from 6,345 repositories, with 159,878 revisions and 205,832 agent-evidence records.",
+            "Repositories were selected independently of agent usage from 196,938 SEART candidates, and histories span July 2023 to October 2026."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Evidence is linked to workflow triggers, permissions, actor conditions and gh-aw settings, and to GHAgentFiles.",
+          "role": "evidence",
+          "support": [
+            "Step- and file-level records link to triggers, permissions and actor conditions.",
+            "36,660 gh-aw artifact revisions record engine, tools, network policy and sandboxing, and git metadata follows GHAgentFiles."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Exploratory analyses show the dataset can reveal how integration is changing.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Integration mechanisms are shifting away from dedicated actions.",
+          "role": "evidence",
+          "support": [
+            "Dedicated actions fell from 73.9% of new agentic workflows in 2025 Q2 to 42.1% in 2026 Q3.",
+            "gh-aw rose from 0.4% to 26.6% and CLI calls from 7.3% to 27.6% over the same period."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Declared safeguards are uneven across triggers.",
+          "role": "evidence",
+          "support": [
+            "Among issue- or comment-triggered workflows, 85% restrict actors but only 19% declare token permissions and 24% of dedicated actions are SHA-pinned.",
+            "Only 55% of 327 pull_request_target workflows restrict triggering actors."
+          ],
+          "evidenceGap": "The paper says inferred task labels and actor-restriction flags are exploratory and not definitive security assessments, so the rates show declared settings only."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Repositories often remove detected agentic workflows.",
+          "role": "evidence",
+          "support": [
+            "Kaplan-Meier estimates show 10% lose them within one month, 20% within three months and 44% within a year.",
+            "Removals cluster, as with 33 Pulumi repositories and 32 R-package repositories."
+          ],
+          "evidenceGap": "The paper admits that moving agents to external reusable workflows may look like abandonment, and clustered removals make repository histories dependent."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Detected evidence reflects workflow declarations, not observed executions.",
+    "The catalogue depends on vendor documentation that may be incomplete, and cai-miner may miss unrecognised wrappers, composite actions and external reusable workflows.",
+    "SEART sampling excludes small and inactive repositories, and default-branch first-parent traversal misses workflows on other branches.",
+    "Validation cannot establish overall recall."
+  ]
+}

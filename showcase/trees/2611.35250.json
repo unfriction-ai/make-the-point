@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "excerpt": "SWE-sweep: Can Agents Autonomously Find and Fix Bugs? (arXiv 2611.35250), full paper text with appendices"
+  },
+  "scqa": {
+    "situation": "Coding agents resolve well-specified, issue-conditioned tasks, and users increasingly delegate broad outcomes to them.",
+    "complication": "Existing benchmarks hand the agent a bug report, so they never test whether an agent can decide what is broken before anyone reports it.",
+    "question": "Can agents autonomously find and fix the many bugs present in a repository?",
+    "answer": "Current agents cannot yet autonomously maintain software: on SWE-sweep the best resolves only 4.7% of bugs, because discovering bugs, not repairing them, is the bottleneck."
+  },
+  "governingThought": "Current agents cannot yet autonomously maintain software: on SWE-sweep the best resolves only 4.7% of bugs, because discovering bugs, not repairing them, is the bottleneck.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Even the strongest agents resolve only a small fraction of bugs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The best model resolves 4.7% of 4,068 bugs and the rest score lower.",
+          "role": "evidence",
+          "support": [
+            "Sol 5.6 (xhigh) resolves 4.7%, Luna 5.6 (xhigh) 2.5%, Opus 5 (xhigh) 1.3%, and the other configurations 1.5% or less.",
+            "No model fully repairs any of the 100 repositories; the best repository score is 55.6%."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Results get worse as repositories get bigger and carry more bugs.",
+          "role": "evidence",
+          "support": [
+            "Sol 5.6 (xhigh) resolves 14.9% in repositories with fewer than 25 bugs and 2.2% in those with at least 75.",
+            "It resolves 13.4% below 100k lines of code and 1.2% above 500k."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Discovering bugs, not repairing them, is the main bottleneck.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Giving the agent the original issue texts raises success from single digits to most bugs.",
+          "role": "evidence",
+          "support": [
+            "On the first 20 repositories, Sol 5.6 (xhigh) goes from 4.8% with no information to 75.3% with issue texts."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Each added hint about bug location roughly doubles performance.",
+          "role": "evidence",
+          "support": [
+            "Sol goes from 4.8% to 11.0% with filenames and 19.2% with line ranges; Luna goes from 2.0% to 4.8% and 10.7%."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Agents often reach bug-relevant files without resolving the bugs in them.",
+          "role": "evidence",
+          "support": [
+            "By action 140 Sol has read 18.5% of gold-fix files and edited 6.2%, but only 1.7% have every corresponding bug resolved.",
+            "Agents read at least one bug-relevant file for 23.4%–38.5% of bugs but resolve 1.3%–5.0%."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "The repair step is about as hard as SWE-bench-style tasks.",
+          "role": "reason",
+          "evidenceGap": "The authors state this as 'likely' and offer no direct measurement against SWE-bench; the 75.3% issue-text result does not by itself show equal difficulty."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The benchmark's bugs are real, discoverable and fairly gradable, so low scores reflect agents rather than flawed tasks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Every bug passes executable checks against the base commit and the existing test suite.",
+          "role": "evidence",
+          "support": [
+            "Hidden tests fail without the gold fix and pass with it across 10 runs; base commit tests are rerun 10 times and flaky ones removed.",
+            "Any bug whose gold fix breaks a base commit test is excluded."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Human reviewers agree the bugs are valid and discoverable.",
+          "role": "evidence",
+          "support": [
+            "Four reviewers judged 50 random bugs; a 3-of-4 majority accepted 47 before and 49 after seeing the LM reasoning."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "An LM agent finds repository evidence of expected behavior for almost every bug.",
+          "role": "evidence",
+          "support": [
+            "A blind agent cites a repository-defined contract for 99.95% of bugs, most often a pre-existing test (88.1%).",
+            "A stricter test-expectation check flags about 12.4% as possibly needing more evidence."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "More compute and repeated attempts help, but with diminishing returns and unstable gains.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Repeated attempts recover more bugs, but later attempts add less.",
+          "role": "evidence",
+          "support": [
+            "For Luna 5.6 (xhigh) on the 5 largest repositories, 10 sequential runs raise recovery from 1.6% to 3.5% and 10 independent runs reach 4.1%."
+          ],
+          "evidenceGap": "The scaling study covers one model family on 5 repositories, so it does not establish the general claim for other models or repositories."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Agents stop early and sometimes undo correct repairs.",
+          "role": "evidence",
+          "support": [
+            "No run exhausts its budget; the longest uses 648 of 1,000 steps and 5.5 of 12 hours.",
+            "42 of 400 runs lose a previously resolved bug after a patch change, and 19 finish below their best checkpoint."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "SWE-sweep counts only bugs with an upstream issue and fix, so it under-counts real bugs; the authors say so and note an agent's other valid fixes earn no credit.",
+    "Bug validity rests mostly on LM judges requiring unanimity; the human audit covers only 50 of 4,068 bugs.",
+    "The paper's bottleneck claim comes from ablations that add hints; it does not separately measure how many bugs agents notice but misjudge."
+  ]
+}

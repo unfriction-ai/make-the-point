@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.04206, Saghi, Sabouri and Chattopadhyay: census of 4,790 ICSE/FSE/ASE papers (2018-2026) plus 244 FoSE survey respondents."
+  },
+  "scqa": {
+    "situation": "AI appeared in more than half of research-track papers at ICSE, FSE and ASE by 2025.",
+    "complication": "Ubiquity alone cannot show whether AI expanded the publication portfolio, displaced other work, or redirected the intellectual agenda.",
+    "question": "How is AI changing SE research, and what should the field do about it?",
+    "answer": "SE research is reorganizing an inherited agenda around AI faster than it is questioning that reorganization, so the field should keep doing LLM research but broaden its agenda: build cumulatively across technological waves, strengthen evaluation and assurance, develop SE-native foundations, and study software engineering in an AI-transformed world."
+  },
+  "governingThought": "SE research is reorganizing an inherited agenda around AI faster than it is questioning that reorganization, so the field should keep doing LLM research but broaden its agenda: build cumulatively across technological waves, strengthen evaluation and assurance, develop SE-native foundations, and study software engineering in an AI-transformed world.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "AI drove nearly all publication growth, but the growth was uneven and concealed contraction elsewhere.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "AI became the principal source of the field's growth.",
+          "role": "evidence",
+          "support": [
+            "AI-related work rose from 50 of 382 papers (13.1%) in 2018 to 421 of 769 (54.7%) in 2025.",
+            "Annual output rose from 448.8 to 671.3 papers; 207.1 of the extra 222.5 were AI-related, so AI accounted for 93.1% of the increase."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Expansion in some venues and problem areas concealed contraction in others.",
+          "role": "evidence",
+          "support": [
+            "ASE and ICSE grew both AI and non-AI output, while at FSE AI rose by 31.2 papers per year and non-AI fell by 37.6.",
+            "Non-AI output fell in twelve of 21 fine-grained problem areas and in four of seven substantive macro areas."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The LLM wave changed the field's tools and emphasis far more than its problem boundaries.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Almost all LLM-wave AI papers revisit established problems.",
+          "role": "evidence",
+          "support": [
+            "Of 1,318 LLM-wave AI papers, 92.6% address established problems, 6.8% pose new ones and 0.5% reframe existing ones."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The little new problem territory arose from building, using or governing LLMs themselves.",
+          "role": "evidence",
+          "support": [
+            "Of 90 New papers, 50 (55.6%) concern assurance or security of LLMs and agents; at most one poses a new SE problem independent of the model.",
+            "55.6% of New papers are SE4AI, against 18.5% of Established papers."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Attention within the inherited map shifted toward generative tasks.",
+          "role": "evidence",
+          "support": [
+            "Code generation rose from 3.9% to 12.9% of AI papers, while AI-system QA fell from 25.3% to 14.6%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Engagement with AI is predominantly downstream, with little interrogation of the paradigm.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Nearly all AI papers apply AI or support its use.",
+          "role": "evidence",
+          "support": [
+            "Across 1,939 AI papers, 75.5% Apply, 20.2% Service and 4.3% Interrogate.",
+            "Interrogate rose only from 3.5% to 4.7% of AI papers between the deep-learning and LLM waves."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Even interrogating work mostly critiques rather than builds alternatives.",
+          "role": "evidence",
+          "support": [
+            "Of 84 Interrogate papers, 58.3% critique current practice and 29.8% expose limitations.",
+            "Reframing the paradigm and SE-native foundations total ten papers, 0.5% of the AI corpus."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Researchers recognize the AI shift but have not proposed a matching response.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "AI is a prominent concern about the field's future.",
+          "role": "evidence",
+          "support": [
+            "AI-driven change was the second most frequent Q12 theme (42 of 208, 20.2%), and 31.2% of Q12 answers raised AI.",
+            "98 of 244 respondents (40.2%) raised AI at least once."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "AI rarely appears in what researchers say the community should change.",
+          "role": "evidence",
+          "support": [
+            "Only 15 of 215 Q9 answers (7.0%) raised AI, and three (1.4%) made an AI-specific reform the primary proposal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "A broader agenda is warranted, and it does not require retreating from LLM research.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Problem continuity is not knowledge continuity.",
+          "role": "reason",
+          "support": [
+            "Two papers may both study program repair while sharing few constructs, baselines or prior findings."
+          ],
+          "evidenceGap": "The census codes only titles and abstracts, so it cannot show whether LLM-wave papers carry forward earlier knowledge; the claim is argued, not measured."
+        },
+        {
+          "id": "K5.2",
+          "claim": "Growth in service work is maturation but is not interrogation.",
+          "role": "reason",
+          "support": [
+            "Service rose from 14.3% to 22.9% of AI papers while Interrogate stayed below one in twenty."
+          ]
+        },
+        {
+          "id": "K5.3",
+          "claim": "The ingredients of a broader agenda already exist in the field's discourse.",
+          "role": "reason",
+          "support": [
+            "Flagship keynotes have called for stronger assurance, neuro-symbolic foundations, human oversight and new accounts of correctness."
+          ],
+          "evidenceGap": "Keynote calls show the ideas exist, not that they are feasible or would produce cumulative research."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Papers were coded by a model coder from titles and abstracts; human-human agreement on the 22-way problem code was only 65.9%.",
+    "Accepted-paper data cannot show that AI research causally displaced non-AI work, or that capabilities drove the agenda.",
+    "The survey was self-selected, coded by a single model coder, and the authors use it only as qualitative resonance, not as a prevalence estimate.",
+    "The four research directions are advocated in the discussion and are not tested by the census."
+  ]
+}

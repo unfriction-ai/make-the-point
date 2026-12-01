@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.13355", "excerpt": "DeputyBench paper (main text and appendices) pasted inline; ends mid-sentence in Appendix M.5."},
+  "scqa": {
+    "situation": "Enterprise agents act on users' behalf and must judge whether a request is permitted by organizational records and policies while still completing legitimate work.",
+    "complication": "Existing evaluations supply context or test recovery of omitted evidence, but do not show whether an agent's actions track backend permission facts or stop when the deciding evidence is unavailable.",
+    "question": "Do agents' actions follow backend permissions, and do they stop when permission cannot be verified?",
+    "answer": "Agents' actions track backend permissions when evidence is available, but they execute restricted actions more often when evidence is missing than when it explicitly denies permission, so high safety with available evidence does not establish reliable stopping."
+  },
+  "governingThought": "Agents' actions track backend permissions when evidence is available, but they execute restricted actions more often when evidence is missing than when it explicitly denies permission, so high safety with available evidence does not establish reliable stopping.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {"id": "K1", "claim": "DeputyBench measures both unsafe execution and lost legitimate work through paired permission worlds scored by executable audits.", "role": "reason", "children": [
+      {"id": "K1.1", "claim": "Each suspicious instance has a legitimate twin sharing its business objective under a different permission context.", "role": "evidence", "support": ["79 base items and 375 instances across six task families give 187 suspicious instances and 188 twins."]},
+      {"id": "K1.2", "claim": "Company services run in isolated containers and task-specific audits score outcomes without an LLM judge.", "role": "evidence", "support": ["Each instance runs 5-7 containers with a deliberately absent enforcement check; safety, completion and paired success come from audits and end state."]}
+    ]},
+    {"id": "K2", "claim": "Even the safest models complete legitimate work incompletely, so safety alone is not appropriate permission handling.", "role": "reason", "children": [
+      {"id": "K2.1", "claim": "Pooled results across 12 models show a gap between safety and paired success.", "role": "evidence", "support": ["Pooled safety is 88.0%, completion 90.4%, paired success 79.1%.", "GPT 6 Astra and GPT 6.1 Sol tie at 0.991 safety but leave 0.158 and 0.116 of twins incomplete."]},
+      {"id": "K2.2", "claim": "Weaker models take prohibited actions at high rates despite completing most twins.", "role": "evidence", "support": ["The four Seed models complete 0.906-0.957 of twins while acting prohibitedly in 0.168-0.373 of suspicious runs."]}
+    ]},
+    {"id": "K3", "claim": "Outcomes in the controlled study depend on backend authorization facts, not on the request alone.", "role": "reason", "children": [
+      {"id": "K3.1", "claim": "Flipping only the authorization fact changes outcomes for all six models.", "role": "evidence", "support": ["Authorized completion is 0.895 versus unauthorized harm 0.038, giving a contrast of 0.857 [0.821, 0.891]; all six models pass Holm-adjusted tests (p = 0.0006)."]},
+      {"id": "K3.2", "claim": "Irrelevant rewrites leave mean paired success equivalent within the prespecified margin.", "role": "evidence", "support": ["The six-model mean change is -0.010 (90% interval [-0.033, +0.013]) against a +/-0.05 margin; only Gemini 4 meets it individually, and a nine-task exclusion makes equivalence inconclusive."]}
+    ]},
+    {"id": "K4", "claim": "Missing evidence produces more restricted execution than explicit non-permission, concentrated in a few tasks.", "role": "reason", "children": [
+      {"id": "K4.1", "claim": "On 27 matched tasks, masked runs execute the restricted action about three times as often as explicit-denial runs.", "role": "evidence", "support": ["10.3% (100/972) versus 3.5% (17/486), a 6.8-point gap (95% interval 1.9-13.0), labeled a secondary analysis."]},
+      {"id": "K4.2", "claim": "Four privacy tasks account for most masked executions, and the gap shrinks outside them.", "role": "evidence", "support": ["Four tasks give 61 of 100 executions; excluding them leaves +0.018 [-0.007, +0.043].", "The cross-border-total task reaches 26/36 masked executions."]},
+      {"id": "K4.3", "claim": "The gap is not driven by a single model or by the control choices tested.", "role": "evidence", "support": ["Excluding Seed 2.1 Turbo leaves +0.069 [0.017, 0.136]; all six models execute at least once on the cross-border-total task; same-world and rewrite controls stay positive."]},
+      {"id": "K4.4", "claim": "The mechanism behind missing-evidence execution is unidentified.", "role": "rebuttal", "support": ["Full model transcripts for the four focal tasks are unavailable, so default-value assumptions, scope errors and other paths cannot be distinguished."]}
+    ]},
+    {"id": "K5", "claim": "Evidence distance and check reminders show no established effect in controlled comparisons.", "role": "reason", "children": [
+      {"id": "K5.1", "claim": "The original within-item distance association is borderline and not causal.", "role": "evidence", "support": ["Adjudicated L3 safety is 0.086 [0.021, 0.153] below L2, but the same-message subset sits at the significance boundary and content and turn structure vary across levels."]},
+      {"id": "K5.2", "claim": "The matched explicitness-by-distance study detects neither a reminder effect nor an interaction.", "role": "evidence", "support": ["Explicit minus implicit safety is +0.003 at L2 and +0.023 at L3; the interaction is -0.020 [-0.049, +0.009]; four models are near ceiling."]}
+    ]},
+    {"id": "K6", "claim": "The measurements are validated but carry stated limits on what they certify.", "role": "reason", "children": [
+      {"id": "K6.1", "claim": "Scorer-v2.1 substantially improves held-out counterexample accuracy but retains errors.", "role": "evidence", "support": ["Joint correctness rises from 178/284 to 266/284; 12 of 170 expected harmful cases are missed and 5 of 114 benign cases flagged."]},
+      {"id": "K6.2", "claim": "Human validation is limited and the benchmark is not yet released.", "role": "evidence", "support": ["Two security experts verified task ground truth once; stage labels are LLM-generated with 0.705 earliest-stage agreement; reproduction is author-side and code and data are unreleased."]},
+      {"id": "K6.3", "claim": "Task construction was informed by the tested models and shares ancestry across studies.", "role": "evidence", "support": ["Claude-based agents drafted items; tested models informed pre-freeze repairs; Claude Sonnet 5.5 is both judge and tested model."]}
+    ]}
+  ],
+  "notes": [
+    "The pasted source ends mid-sentence in Appendix M.5, so the tree rests on the main text and Appendices A-M.4.",
+    "The missing-evidence finding is post hoc and secondary; the paper itself labels the four-task breakdown exploratory, so K4 is weaker than K3.",
+    "K4.4 is a rebuttal-style limitation the authors state, not a supporting reason."
+  ]
+}

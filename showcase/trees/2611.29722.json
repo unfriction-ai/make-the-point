@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.29722",
+    "excerpt": "Full paper: ReqSeek, ARID and SwaRD for automatic ISO 29148-style requirements identification."
+  },
+  "scqa": {
+    "situation": "Advancing AI in requirements engineering needs large requirements datasets, and SRS documents contain the raw material.",
+    "complication": "Extracting requirements from heterogeneous SRSs is manual and slow, and prior automatic identification methods generalize poorly to unseen documents.",
+    "question": "Can a model identify ISO 29148-style requirements precisely and across heterogeneous SRSs well enough to build large datasets?",
+    "answer": "A RoBERTa model fine-tuned on a 23-SRS dataset (ReqSeek) identifies ISO 29148-style requirements precisely and generalizes beyond its training data, which makes large requirements datasets such as SwaRD feasible to build."
+  },
+  "governingThought": "A RoBERTa model fine-tuned on a 23-SRS dataset (ReqSeek) identifies ISO 29148-style requirements precisely and generalizes beyond its training data, which makes large requirements datasets such as SwaRD feasible to build.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "ReqSeek is accurate in-distribution and performs on par with human annotators.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "RoBERTa is a top-performing encoder and reaches 95% precision, recall and F1 on the held-out set.",
+          "role": "evidence",
+          "support": [
+            "BERT, all-MiniLM-L6-v2 and RoBERTa were statistically equivalent in 10-fold cross-validation, with precision 0.94 each, while GPT-2 was significantly worse at 0.92.",
+            "On the fixed 480-instance evaluation set, RoBERTa scored 0.95 average precision, recall and F1."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Agreement with consensus labels falls within the range of independent human annotators.",
+          "role": "evidence",
+          "support": [
+            "Cohen's kappa versus consensus was 0.81 for ReqSeek and 0.80 to 0.86 for the three annotators and the first-author labels.",
+            "Precision was 0.90 for ReqSeek and 0.89 to 0.92 for the human sources."
+          ],
+          "evidenceGap": "Only three annotators labeled 101 sampled instances, which the authors call exploratory, and the consensus comes from those same three annotators."
+        },
+        {
+          "id": "K1.3",
+          "claim": "ReqSeek needs far less prediction time than manual annotation.",
+          "role": "evidence",
+          "support": [
+            "ReqSeek processed the sample in 0.02 minutes while annotators needed 31.0 to 49.7 minutes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "ReqSeek is robust to imperfect labels and minor linguistic errors but sensitive to major ISO violations.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Precision holds up under up to 20% random label flipping, which also indicates that the manual labels are consistent.",
+          "role": "evidence",
+          "support": [
+            "Mean precision was 0.95 at 0%, 0.94 at 10% and 0.92 at 20% noise, with no significant difference from 0% in Tukey's HSD.",
+            "The drop became significant at 30% (0.88) and 40% (0.86)."
+          ],
+          "evidenceGap": "Each noise level had five runs, below the 11 per group the authors' own power analysis recommends, and stability under random noise does not directly measure label quality."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Minor linguistic errors leave predictions stable while major violations change them significantly.",
+          "role": "evidence",
+          "support": [
+            "McNemar-Bowker tests for adding details, reordering words and removing details gave adjusted p of 0.261, 0.261 and 0.393.",
+            "Removing signaling keywords and the two major syntax-violation transformations were significant, with F1 falling to 0.53, 0.90 and 0.50."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "ReqSeek identifies requirements in unseen SRSs from outside its training data.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "On three unseen SRSs recall is high and precision is good on two of them.",
+          "role": "evidence",
+          "support": [
+            "Requirement-class precision was 0.88 (NTP), 0.59 (RMOS) and 0.94 (KIB3).",
+            "Recall was 0.99, 0.99 and 0.91."
+          ],
+          "evidenceGap": "Three documents is a small sample for a domain-agnostic claim, and RMOS precision of 0.59 is poor on the original labels."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Many apparent false positives are valid requirements that the original SRS labels omitted.",
+          "role": "evidence",
+          "support": [
+            "In NTP, 13 of 23 false positives were omitted requirements, and in RMOS 32 of 48.",
+            "Adjusted precision rose from 0.88 to 0.95 (NTP), 0.59 to 0.86 (RMOS) and 0.94 to 0.97 (KIB3)."
+          ],
+          "evidenceGap": "The first author, who also labeled ARID, judged these cases alone, and the adjusted scores were computed from that judgment, so they are not independent."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "ReqSeek can turn a large weakly labeled corpus into a large requirements dataset.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Applied to the UOCSSR corpus, ReqSeek produced SwaRD with 10,201 requirements.",
+          "role": "evidence",
+          "support": [
+            "ReqSeek classified 40,522 sentence-level records, giving 10,201 requirements (25.2%), 25,746 system-related auxiliaries and 4,575 contextual auxiliaries."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "SwaRD's requirements resemble human-curated datasets in textual properties while being larger and more diverse.",
+          "role": "evidence",
+          "support": [
+            "SwaRD averages 20.19 words and 1.00 sentences per requirement, against 19.31 and 1.18 for PROMISE.",
+            "SwaRD has 8,148 vocabulary words and 174 topics, against 2,010 and 26 for PROMISE."
+          ],
+          "evidenceGap": "These are surface and topic statistics, not a check that the 10,201 instances are correct requirements, and the sentence-level preprocessing contributes to the atomic shape as much as the model does."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "ARID, the training data, was labeled by a single author, and label quality rests on post-hoc checks rather than multi-annotator labeling of the full dataset.",
+    "The headline 95% comes from a 480-instance split of the same ARID pool, and the comparison with prior work's F1 scores is explicitly not like-for-like.",
+    "The out-of-distribution evaluation is binary only, requirement versus auxiliary, so three-class generalization is untested.",
+    "The time comparison omits the human effort needed to review and reject ReqSeek's false positives.",
+    "The abstract says SwaRD was built from 231 industrial SRSs, but the body does not state that number and describes the UOCSSR source as 513 SRSs and datasets."
+  ]
+}

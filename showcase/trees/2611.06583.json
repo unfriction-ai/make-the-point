@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.06583",
+    "excerpt": "PatchCon paper: patch-aware weighted supervised contrastive learning for function-level vulnerability detection, evaluated on PairVul-Linux and VentiVul."
+  },
+  "scqa": {
+    "situation": "Learning-based detectors classify functions as independent samples and are judged with standard classification metrics.",
+    "complication": "Vulnerability fixes are subtle edits, so detectors rarely tell a vulnerable function from its patched version, and patch pairs are underused as supervision.",
+    "question": "How can a detector learn to distinguish vulnerable functions from their patched counterparts?",
+    "answer": "PatchCon, which trains CodeBERT jointly on classification and a supervised contrastive loss that weights vulnerable–patched pairs as hard negatives, distinguishes patched from vulnerable functions better than the reproduced baselines."
+  },
+  "governingThought": "PatchCon, which trains CodeBERT jointly on classification and a supervised contrastive loss that weights vulnerable–patched pairs as hard negatives, distinguishes patched from vulnerable functions better than the reproduced baselines.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Treating patch pairs as heavily weighted hard negatives, with chunked max pooling for long functions, teaches the model security-relevant differences.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Patch pairs give stronger supervision than ordinary negatives because they share structure but differ in security semantics.",
+          "role": "reason",
+          "support": [
+            "A vulnerable function and its patched counterpart usually share most lexical and syntactic structures."
+          ],
+          "evidenceGap": "This is the authors' stated intuition; the source cites no measurement of how similar patch pairs are compared with random negatives."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Chunk-based max pooling preserves vulnerability signals from long functions.",
+          "role": "evidence",
+          "support": [
+            "Removing max pooling lowers PACC to 0.1551 from 0.3264.",
+            "PACC rises from 0.1551 at 512 tokens to 0.2755 at 1,536 and 0.3264 at 2,048, though 1,024 tokens scores 0.0880."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "PatchCon beats the reproduced baselines on PairVul-Linux.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "PatchCon has the highest pairwise accuracy and the largest confidence gap.",
+          "role": "evidence",
+          "support": [
+            "PACC is 0.3264 against 0.2060 for DELTA, 0.1505 for SCL-CVD and 0.0486 for CodeBERT.",
+            "MCG is 0.1838 against 0.0855 for DELTA; MCC is 0.2060 against 0.0596 for CodeBERT."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The pairwise gains are statistically significant.",
+          "role": "evidence",
+          "support": [
+            "All paired-bootstrap ΔPACC intervals are strictly above zero, e.g. +0.0694 to +0.1714 against DELTA.",
+            "The ΔMCC interval against DELTA, -0.0075 to +0.1256, includes zero."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "PatchCon matches a GPT-4o-based method at far lower cost.",
+          "role": "evidence",
+          "support": [
+            "PACC is 0.3264 against 0.2923 for Vul-RAG; PatchCon uses a 125M-parameter encoder and about 23 ms per function.",
+            "On the 59 shared pairs, PACC is 0.3729 against 0.2881."
+          ],
+          "evidenceGap": "Vul-RAG was scored on a different test split, and the 59-pair overlap the authors use for a like-for-like check is small."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Each design component contributes to the improvement.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Patch pairs are the essential ingredient.",
+          "role": "evidence",
+          "support": [
+            "Removing patch pairs drops PACC to 0.0718 and MCG to 0.0039, close to the CodeBERT baseline."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Patch-aware weighting improves on unweighted SupCon.",
+          "role": "evidence",
+          "support": [
+            "PACC rises from 0.2708 to 0.3264 and MCC from 0.1430 to 0.2060.",
+            "Weight 4 lowers PACC to 0.1736, so the benefit holds only within a limited range."
+          ],
+          "evidenceGap": "Each configuration was trained once with a fixed seed, so the 0.2708 to 0.3264 difference may include run-to-run variance."
+        },
+        {
+          "id": "K3.3",
+          "claim": "The contrastive strategy helps across pretrained backbones.",
+          "role": "evidence",
+          "support": [
+            "SupCon raises PACC for CodeBERT (0.2384 to 0.3218), GraphCodeBERT (0.0671 to 0.2870) and UniXcoder (0.0856 to 0.2593)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The advantage persists without CVE overlap and on newer vulnerabilities.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "PatchCon leads on test pairs from CVEs unseen in training.",
+          "role": "evidence",
+          "support": [
+            "On 154 unseen-CVE pairs PACC is 0.2403 against 0.1558 for DELTA and 0.1169 for SCL-CVD."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "PatchCon leads on vulnerabilities disclosed after the training data.",
+          "role": "evidence",
+          "support": [
+            "On VentiVul PACC is 0.1622 against 0.1351 for SCL-CVD and 0.1261 for DELTA; MCG ties DELTA at 0.0324."
+          ],
+          "evidenceGap": "VentiVul has only 111 pairs and the margin is small; the authors themselves say the differences among the top three should be read with caution."
+        },
+        {
+          "id": "K4.3",
+          "claim": "The advantage holds across function lengths and patch sizes.",
+          "role": "evidence",
+          "support": [
+            "PatchCon has the highest PACC in all four function-length bins, e.g. 0.3063 against 0.0901 for DELTA above 80 lines.",
+            "It leads on patches of 1 to 10 changed lines and is on par with DELTA above 10 lines."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All results come from Linux kernel C code, and each configuration was trained once with one seed, so training variance is not captured.",
+    "Hyperparameters were tuned sequentially and the sensitivity tables report test-set results, which may favour the chosen defaults.",
+    "The main split is at pair level, so the same CVE can appear in train and test; the authors address this with the unseen-CVE and VentiVul analyses."
+  ]
+}

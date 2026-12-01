@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.14664, Outcome Over Learning? Student use of AI code assistants for unit test writing (21 students, two tasks)."},
+  "scqa": {
+    "situation": "Students in CS programs have free, unrestricted access to AI code assistants, and many researchers argue their use should not be prohibited.",
+    "complication": "Little work observes directly how students use these tools, and over-reliance is linked to weaker critical thinking.",
+    "question": "How do students use AI code assistants to write unit tests, and how should educators respond?",
+    "answer": "Students mostly used AI code assistants to complete unit-test tasks rather than to learn, so educators should guide use through training, accountability, and task design instead of prohibiting it."
+  },
+  "governingThought": "Students mostly used AI code assistants to complete unit-test tasks rather than to learn, so educators should guide use through training, accountability, and task design instead of prohibiting it.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Students used the AI to do the task for them rather than to assist.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Most students asked the AI to generate the full test code.", "role": "evidence",
+         "support": ["90% did so in Classify Triangle and 84% in Process Cart."]},
+        {"id": "K1.2", "claim": "Most interactions were one-shot rather than conversational.", "role": "evidence",
+         "support": ["76% were one-shot in Classify Triangle and 79% in Process Cart.", "Students averaged two prompts in the first task and 2.7 in the second."]},
+        {"id": "K1.3", "claim": "Few students asked the AI to validate tests.", "role": "evidence",
+         "support": ["24% did in Classify Triangle and 5% in Process Cart."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Low confidence in unit testing may make delegating the work to AI appealing.",
+      "role": "reason",
+      "support": ["20 of 21 students rated their unit-test confidence at 3 or lower, while 11 of 21 rated their AI-assistant confidence at 4 or 5."],
+      "evidenceGap": "The confidence ratings sit beside the behaviour but nothing links low confidence to delegating; the authors say only that it may be appealing."
+    },
+    {
+      "id": "K3",
+      "claim": "This behaviour is concerning because it may cost students the practice that builds testing skill and critical thinking.",
+      "role": "reason",
+      "support": ["Prior work cited in the paper reports a negative correlation between over-reliance on GenAI and critical thinking."],
+      "evidenceGap": "The study measured no learning outcomes, test quality, or time on task, and the authors call their conclusions about learning interpretations rather than measured effects."
+    },
+    {
+      "id": "K4",
+      "claim": "Guiding AI use works better than prohibiting it.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Prohibition or restricted chat tools would be ineffective.", "role": "reason",
+         "support": ["Students have free alternatives and may use an unrestricted LLM alongside a limited one, or use these tools secretly."],
+         "evidenceGap": "The paper asserts this and reports no data on what happens when use is restricted."},
+        {"id": "K4.2", "claim": "Training, accountability, and task design make outcome-only use harder and learning-oriented use more likely.", "role": "reason",
+         "support": ["The authors propose upfront training, feedback built into the assistant, chat-log submission with rubrics, and tasks that require more than a pasteable deliverable."],
+         "evidenceGap": "None of the recommendations was tested in this study; the paper grounds them in the observed one-shot behaviour and in prior work."}
+      ]
+    }
+  ],
+  "notes": [
+    "The sample is 21 volunteers (of 32, with 11 excluded) from one third-year course at one institution, who received a grade bonus.",
+    "The title question and the framing of the recommendations go beyond the observed behaviour; the paper itself says it cannot say whether AI use helps or hinders learning.",
+    "Only 14.3% of students self-reported using AI for full code generation, which the paper says is inconsistent with observed practice."
+  ]
+}

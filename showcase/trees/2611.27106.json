@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.27106: benchmark of six Python implementations for schema-validated LLM business workflows."},
+  "scqa": {
+    "situation": "LLM outputs in business workflows are parsed, stored and acted on, and several Python libraries offer structured output.",
+    "complication": "Parseable output does not establish task correctness, and it is unclear how far the integration path matters under a shared model.",
+    "question": "What does a matched 5,400-row evaluation of six implementation conditions show about schema validity, task correctness and implementation differences?",
+    "answer": "Schema validity is not task correctness, and under one model and contract the integration path changes reliability sharply, so teams should score validity and correctness separately and justify frameworks against an SDK baseline."
+  },
+  "governingThought": "Schema validity is not task correctness, and under one model and contract the integration path changes reliability sharply, so teams should score validity and correctness separately and justify frameworks against an SDK baseline.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {"id": "K1", "role": "reason", "claim": "Schema validity and task-specific correctness are separable.", "children": [
+      {"id": "K1.1", "role": "evidence", "claim": "Many schema-valid extraction and compliance rows still fall below the quality threshold.", "support": ["Extraction had 642 flags among 1,194 schema-valid rows.", "Compliance QA had 370 flags among 609 schema-valid rows."]},
+      {"id": "K1.2", "role": "evidence", "claim": "Summarization is the exception, with few flags among valid rows.", "support": ["Summarization had 9 flags among 737 schema-valid rows and the highest mean quality, 0.817."]}
+    ]},
+    {"id": "K2", "role": "reason", "claim": "Under a shared model and contract, implementation binding paths are not interchangeable.", "children": [
+      {"id": "K2.1", "role": "evidence", "claim": "PydanticAI, LangGraph and DSPy reached near-ceiling schema validity and high quality.", "support": ["Schema validity was 100%, 100% and 99.8%.", "Mean quality was 0.935, 0.940 and 0.911."]},
+      {"id": "K2.2", "role": "evidence", "claim": "Plain SDK, Agno and CrewAI were far lower.", "support": ["Schema validity was 38.8%, 38.8% and 32.8%.", "Mean quality was 0.367, 0.365 and 0.308."]},
+      {"id": "K2.3", "role": "evidence", "claim": "Paired contrasts against the SDK confirm the two-regime pattern.", "support": ["PydanticAI minus SDK was 0.568, 95% CI [0.550, 0.585].", "Agno was statistically compatible with the SDK, and CrewAI was worse at -0.059."]}
+    ]},
+    {"id": "K3", "role": "reason", "claim": "Failures concentrate in particular condition-task cells rather than shifting all tasks equally.", "children": [
+      {"id": "K3.1", "role": "evidence", "claim": "CrewAI collapsed on the workflow task.", "support": ["Workflow schema validity was 0%, with an interaction residual of -0.243."]},
+      {"id": "K3.2", "role": "evidence", "claim": "DSPy underperformed specifically on SQL.", "support": ["Its SQL residual was -0.076."]},
+      {"id": "K3.3", "role": "evidence", "claim": "An easier task compresses the binding gap.", "support": ["Summarization residuals were positive for Plain SDK, Agno and CrewAI (+0.094, +0.087, +0.152) and negative for the strong binders."]}
+    ]},
+    {"id": "K4", "role": "reason", "claim": "The differences are system-configuration findings, and the mechanism ablations show only small gains.", "children": [
+      {"id": "K4.1", "role": "evidence", "claim": "Domain output validators add small quality lifts on PydanticAI.", "support": ["Compliance rose from 0.966 to 0.973 and workflow from 0.920 to 0.933; SQL stayed at 0.867."]},
+      {"id": "K4.2", "role": "evidence", "claim": "Typed dependencies add a modest quality increase.", "support": ["Compliance rose from 0.973 to 0.974 and workflow from 0.911 to 0.933."]},
+      {"id": "K4.3", "role": "evidence", "claim": "Retries are a cost center for fragile adapters, not a substitute for a reliable binding.", "support": ["Mean provider calls rose to 1.60 for DSPy and Agno and 2.20 for CrewAI with no quality gain."], "evidenceGap": "The ablation is a pilot of 5 samples per task, and its zero-retry plain SDK row shows 100% validity against 38.8% in the confirmatory matrix, which the paper does not reconcile."}
+    ]}
+  ],
+  "notes": [
+    "Quality flags are automated threshold candidates, not human-confirmed semantic errors, because blinded adjudication is incomplete.",
+    "All results use one model, gpt-4o-mini, with synthetic tasks, and the authors say adapter results are sensitive to package versions.",
+    "The recommendation to justify frameworks against an SDK baseline is argued in the discussion, not tested directly.",
+    "Effective sample size is distinct instances (300), not the 5,400 rows."
+  ]
+}

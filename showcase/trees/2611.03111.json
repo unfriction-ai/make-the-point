@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "COVE: A Task-Adaptive, Code-Based Ensemble for Proactive Verification of LLM Outputs (arXiv 2611.03111), industry paper with evaluation, ablation, deployment lessons and limitations."
+  },
+  "scqa": {
+    "situation": "LLMs are embedded in enterprise workflows, where a hallucinated or malformed output is a defect that can break parsers, corrupt records or force human rework.",
+    "complication": "The dominant industrial response is reactive verification, which often doubles or triples token spend and still generates the bad output first.",
+    "question": "How can teams verify LLM outputs cheaply enough to run on every request while raising correctness?",
+    "answer": "Wrap a single LLM call in deterministic, pure-Python checks that prevent errors before generation and validate afterwards, which raises accuracy and cuts cost without extra LLM calls."
+  },
+  "governingThought": "Wrap a single LLM call in deterministic, pure-Python checks that prevent errors before generation and validate afterwards, which raises accuracy and cuts cost without extra LLM calls.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "COVE raises accuracy over an unverified single LLM call.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Text accuracy rises from 45.2% to 82.1% across 11 datasets with no dataset regressing.",
+          "role": "evidence",
+          "support": [
+            "The 82.1% figure is an 81.7% relative improvement over the baseline.",
+            "Gains are largest on extractive and Boolean tasks and smallest on DROP."
+          ],
+          "evidenceGap": "This is one run per dataset on one model (GPT-4o-mini), with no variance or significance tests, and five of the 11 datasets are proprietary internal sets."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Image accuracy rises from 38.7% to 65.6% across 4 datasets.",
+          "role": "evidence",
+          "support": [
+            "The paper reports this as a 69.5% improvement.",
+            "It is strongest on chart understanding and weakest on dense document layouts (DocVQA)."
+          ],
+          "evidenceGap": "Each image dataset has only 50 examples, and the result is a single run without variance or significance tests."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Every component contributes, and preventing errors before generation matters most.",
+          "role": "evidence",
+          "support": [
+            "Removing POC drops accuracy from 82.1% to 66.8%, the largest drop.",
+            "Removing EPM, SOF, CMAD, OSP or the task-adaptive metrics drops it to 70.0%, 73.4%, 70.9%, 76.7% and 72.3%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "COVE lowers cost because it issues no extra LLM calls.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Verification overhead is negligible, so it can run on every request.",
+          "role": "evidence",
+          "support": [
+            "Measured pure-Python overhead is 0.26 ms mean and 0.58 ms p99, excluding the LLM call."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Token usage falls by 48 to 96%, about 72% on average, because prevented errors avoid regenerations.",
+          "role": "evidence",
+          "support": [
+            "The paper says the tokens spent on predictive correction are outweighed by the retries avoided."
+          ],
+          "evidenceGap": "The figure comes from a simulated error/retry cost model, which the paper calls a directional estimate, and not from measured production traffic."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Deterministic code checks are easier to trust, debug and adapt than LLM-based judging.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Each check is inspectable Python, which made failures easy to debug compared with LLM-as-judge.",
+          "role": "evidence",
+          "evidenceGap": "The paper asserts this from deployment experience and offers no comparison against LLM-as-judge on the same data."
+        },
+        {
+          "id": "K3.2",
+          "claim": "EPM and OSP let the system adapt to new document types without retraining the model.",
+          "role": "evidence",
+          "support": [
+            "EPM stores past failures with their fixes and reuses a fix when its success rate exceeds 0.5.",
+            "OSP learns expected output structure from examples in a pattern database."
+          ],
+          "evidenceGap": "The paper gives no measurement of improvement over time, and it concedes both components add overhead without benefit on the first requests of a new task."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The approach has limits on tasks where correctness cannot be checked from structure or metrics.",
+      "role": "rebuttal",
+      "support": [
+        "On DocVQA, accuracy stays near 20% because structural checks cannot compensate for a vision model that misreads the content.",
+        "For free-form creative writing and subjective summarization, COVE offers little.",
+        "EPM and OSP need representative examples before they help on a new task."
+      ]
+    }
+  ],
+  "prose": "Wrap a single LLM call in deterministic, pure-Python checks that prevent errors before generation and validate afterwards, which raises accuracy and cuts cost without extra LLM calls. COVE raises accuracy over an unverified single LLM call: text accuracy rises from 45.2% to 82.1% and image accuracy from 38.7% to 65.6%, and every component contributes, with preventing errors before generation mattering most. COVE lowers cost because it issues no extra LLM calls: overhead is 0.26 ms, and a simulated model gives 48 to 96% token savings. Deterministic code checks are easier to trust, debug and adapt than LLM-based judging. The approach has limits on tasks where correctness cannot be checked from structure or metrics.",
+  "notes": [
+    "The paper does not benchmark against chain-of-verification, self-consistency or LLM-as-judge, so the case that COVE beats reactive verification is indirect.",
+    "The claim that the full ensemble always outperforms any subset is stated, but the ablation removes only one component at a time.",
+    "The 0% to 100% jumps for POC, SOF and OSP are measured against baselines of zero because no code-based check existed, so they show the components work and not that they beat an alternative.",
+    "The paper does not publish full source for POC, EPM and OSP, and the internal datasets are proprietary, so the results cannot be independently reproduced."
+  ]
+}

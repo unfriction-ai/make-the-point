@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Scoping review of 93 core AI-enabled RPM/AAL systems, coded by decision-action coupling (A0-A3) and maturity (M0-M3), arguing for governed agentic robotics."},
+  "scqa": {
+    "situation": "AI-enabled remote patient monitoring is evolving from passive data collection toward systems that interpret patient states and initiate action, with robots making that transition physically visible.",
+    "complication": "Monitoring alone is insufficient for care, yet action-capable and embodied systems remain prototypes and pilots, and many papers do not report governance.",
+    "question": "Where is AI-enabled remote care headed, and what does it need to get from monitoring to safe care action?",
+    "answer": "Agentic robotics should be pursued as supervised, governed, ecosystem-embedded systems with auditable, interruptible workflows, because mature agentic care has not yet emerged, embodiment makes the move to action visible and risky, and governance is the gating requirement."
+  },
+  "governingThought": "Agentic robotics should be pursued as supervised, governed, ecosystem-embedded systems with auditable, interruptible workflows, because mature agentic care has not yet emerged, embodiment makes the move to action visible and risky, and governance is the gating requirement.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Mature agentic care has not yet emerged; the field is human led and concentrated at monitoring and decision support.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Most systems keep humans in charge of care action and remain at prototype or pilot level.", "role": "evidence",
+         "support": ["67 of 93 core systems (72.0%) sit at A1, where humans retain care action authority.", "Only 22 systems (23.7%) reach A2 or A3.", "52 systems (55.9%) are at M1, 30 (32.3%) at M2, and only 4 (4.3%) at M3."]},
+        {"id": "K1.2", "claim": "Sustained deployment is confined to conservative A1 tools.", "role": "evidence",
+         "support": ["All four M3 systems are A1.", "All A2 and A3 systems remain at M2 or below.", "Only 7 systems (7.5%) reach A2 or higher with M2 or higher; none reach A2xM3 or A3xM3."]},
+        {"id": "K1.3", "claim": "Better prediction models alone have not delegated more authority to AI.", "role": "evidence",
+         "support": ["Machine learning prediction rose to 8 of 22 systems in 2021-2023, yet 19 of 22 (86.4%) stayed at A1.", "A2 or A3 shares were 25.9%, 13.6%, and 27.3% across the three periods, with no steady rise."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Embodiment makes the transition from monitoring to action visible and raises the stakes of agency.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Embodied systems are disproportionately associated with higher decision-action coupling.", "role": "evidence",
+         "support": ["9 of 16 embodied systems (56.3%) reach A2 or A3, against 13 of 77 nonembodied systems (16.9%).", "Fisher's exact odds ratio is 6.33, p = 0.002."]},
+        {"id": "K2.2", "claim": "Errors by embodied systems can cause physical, relational, and clinical harm, not only informational harm.", "role": "reason",
+         "evidenceGap": "The paper argues this by contrast between a misclassifying dashboard and a robot moving in a home, and cites no incident data or harm measurements from the corpus."},
+        {"id": "K2.3", "claim": "Embodiment alone does not deliver deployment readiness.", "role": "evidence",
+         "support": ["No embodied system reaches M3.", "The cane-type fall prevention robot has physical embodiment but only local, technical contribution.", "The companion robot ElliQ is deployed commercially only because its action space excludes clinical authority."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Governance and accountable workflows, not model sophistication, are the gating requirement for action-capable care.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Governance is often unreported in current systems.", "role": "evidence",
+         "support": ["24 of 93 core papers (25.8%) had no identifiable governance mechanism or insufficient information.", "20 of 67 A1 systems (29.9%) and 2 of 8 A3 systems (25.0%) had no identifiable or determinable governance."]},
+        {"id": "K3.2", "claim": "Systems closest to deployment specify how action is authorized, supervised, or constrained.", "role": "evidence",
+         "support": ["All 7 systems at A2 or higher and M2 or higher document at least one governance mechanism; six report multiple mechanisms.", "Decision authority discriminated better than cloud, edge, hybrid, or robotic architecture."],
+         "evidenceGap": "Seven systems is a very small group, and the authors concede that pilots may simply document more through ethics review, so the pattern does not show governance enables deployment."},
+        {"id": "K3.3", "claim": "Deployment of action-capable systems is as much a governance challenge as a technical one.", "role": "reason",
+         "evidenceGap": "The authors offer this as a plausible interpretation of a descriptive, noncausal pattern and test no mechanism."},
+        {"id": "K3.4", "claim": "Regulation raises the urgency of governance.", "role": "evidence",
+         "support": ["EU AI Act high-risk obligations include risk management, logging, human oversight, robustness, and cybersecurity.", "These correspond closely to the reporting gaps seen in the corpus, though the review does not assess legal compliance."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The scale levels A0-A3 and M0-M3 and the SIDAG framework were created by the authors, so the headline counts depend on their own coding.",
+    "The embodied subset is small (16 systems) and drawn only from architecturally integrated robotics, so the findings do not generalize to healthcare robotics as a whole.",
+    "The agentic robotics horizon is prospective and goes beyond the maturity of any reviewed system; the review assesses neither clinical effectiveness nor legal compliance.",
+    "Two authors are affiliated with a company in the field, and AI-assisted extraction was used to fill some fields after human consensus."
+  ]
+}

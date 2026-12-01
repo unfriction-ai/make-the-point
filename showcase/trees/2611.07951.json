@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.07951, a 15-month case study of requirements in a public-sector ML classification pipeline."
+  },
+  "scqa": {
+    "situation": "Governments use ML to handle citizen input beyond manual capacity, and RE for ML often assumes requirements can be elicited upfront.",
+    "complication": "In the public sector, demands arrive vague, stakeholders speak different professional languages, and what counts as a good result is unknown in advance.",
+    "question": "How do requirements arise and evolve as a public-sector ML experiment moves toward operational use?",
+    "answer": "In public-sector ML, requirements emerge from experiments, model outputs, integration work and institutional artifacts rather than upfront elicitation, so experimentation and integration belong to the requirements process."
+  },
+  "governingThought": "In public-sector ML, requirements emerge from experiments, model outputs, integration work and institutional artifacts rather than upfront elicitation, so experimentation and integration belong to the requirements process.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Requirements existed but were rarely written down, and institutional demand did not define them.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Most requirements and criteria stayed tacit.",
+          "role": "evidence",
+          "support": [
+            "Only 38 of the 95 reconstructed requirements and criteria (40%) were formalized in an issue or meeting note.",
+            "None of the 17 success criteria was formalized."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "AI was the delivery team's offer, endorsed but never sponsored, and the team wrote down its own requirements.",
+          "role": "evidence",
+          "support": [
+            "The requesting body's director said AI does not enter at the level of political definition and was absent from the first work plan.",
+            "No functional or non-functional requirement was first recorded by the requesting body, the product team, or moderation.",
+            "Interviewees described AI as never a delivery priority and as still running in the lab."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Requirements surfaced after modeling began, from decisions, model outputs and integration.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The central requirement, the classification categories, had no owner and was settled by a government taxonomy chosen for legitimacy.",
+          "role": "evidence",
+          "support": [
+            "The category dictionary went through several hands and was rejected when it seemed nearly done.",
+            "The VCGE was described as the best parameterized option available then, and as giving legitimacy to explain where themes came from.",
+            "Interviewees called the VCGE the language of the administration, not of the citizen."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Classification requirements surfaced when stakeholders reacted to concrete outputs.",
+          "role": "evidence",
+          "support": [
+            "Unsupervised topics imposed a very large cognitive load on managers, which pushed the move to supervised learning.",
+            "Domain experts judged a sample still very far off, which identified inadequacies but set no threshold."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Operational requirements surfaced when the component met data, teams and third-party infrastructure.",
+          "role": "evidence",
+          "support": [
+            "The product expected three categories with their scores but received one category with three scores.",
+            "Lab GPUs were unavailable in the external production infrastructure, so deployment required CPU inference.",
+            "Writing results for existing proposals needed credentials to a production table that the team lacked."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Acceptance rested on layered judgment, with no shared threshold and no evaluation in use.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "No shared quantitative threshold existed for accepting the classification.",
+          "role": "evidence",
+          "support": [
+            "E01 expected a high hit rate but admitted that nobody had defined what that would be.",
+            "E04 observed that presenting the F1 did not tell stakeholders what the result meant.",
+            "Of the 61 artifact criteria, only one records a domain judgment and none an institutional condition."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The classifier's usefulness to its end recipients was never validated.",
+          "role": "evidence",
+          "support": [
+            "E01 stated that the feature's usefulness was never evaluated.",
+            "Neither C10 nor C12 shows that the supervised classifier was deployed in production.",
+            "Citizens were not interviewed and no interview reports validation with them."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper's practical recommendations, such as a requirement-revealed field in experiment reports and an early sample-based review protocol, are proposals. The case study does not test them.",
+    "Single case with an insider first author, six interviews and no government-side artifacts, so the evidence for the tree is mostly one team's account. The paper itself flags these limits.",
+    "Several interview-based claims rest on one participant, and seven of the 13 consolidated episodes rest mainly on artifacts, as the paper acknowledges.",
+    "The paper's absence findings, on bias and citizens, are bounded by its design, and the guide did not ask about algorithmic bias."
+  ]
+}

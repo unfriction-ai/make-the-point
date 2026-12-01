@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Short paper on trajectory-based failure prediction for SWE agents on SWE-bench Verified."},
+  "scqa": {
+    "situation": "Trajectory-based predictors read a partial agent run to flag failure, and the flag is used to stop, retry, or switch models.",
+    "complication": "Pooled metrics, oracle gaps, and alarms can all look like evidence of run-specific learning when they arise from issue difficulty, model ability, or chance.",
+    "question": "Do current failure predictors, and the actions built on them, learn anything about the run itself?",
+    "answer": "Current failure predictors mostly predict the issue and the model, not the run, so failure prediction should explain why a run fails and be evaluated on repeated-run, closed-loop, equal-budget settings."
+  },
+  "governingThought": "Current failure predictors mostly predict the issue and the model, not the run, so failure prediction should explain why a run fails and be evaluated on repeated-run, closed-loop, equal-budget settings.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Predictors learn issue difficulty and model ability, and what they gain from the trajectory is equivalent to zero.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Pooled AUROC is almost entirely a cross-issue measure, so a score that never sees the run can match it.",
+         "support": ["99.66% of 494,109 failed–successful pairs compare different issues.", "A run-blind issue-difficulty score reaches 0.92 pooled AUROC while trajectory predictors reach 0.62–0.63."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Within an issue, knowing the model beats the predictors, and the predictors mostly reproduce the model ability ranking.",
+         "support": ["Model identity reaches 0.72 within-issue AUROC against 0.60–0.61 for predictors.", "Predictors score 0.68–0.69 on consistent pairs but 0.42 on upsets, and all ten TF-IDF configurations fall below 0.5 on upsets."]},
+        {"id": "K1.3", "role": "evidence", "claim": "Adding the trajectory score to difficulty and model identity gains nothing measurable.",
+         "support": ["Pooled AUROC change is equivalent to zero in all 18 configurations, for example −0.001 with 90% interval [−0.003, 0.000].", "A conditional logit finds no within-issue gain in any configuration."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "The oracle gap is not evidence of issue-specific strengths that switching can exploit.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "The observed oracle gap and upset rate are no larger than chance produces.",
+         "support": ["The best single model solves 76.8% of issues and some model solves 86.8%, a 10.0 pp gap.", "In none of eight comparisons is an observed value significantly above the no-specialization reference after Holm correction."]},
+        {"id": "K2.2", "role": "evidence", "claim": "Choosing a model per issue before the run brings no measurable gain on held-out runs.",
+         "support": ["Choosing from an issue's past runs gains +0.09 pp [−0.36, 0.63] on new runs.", "A router for new issues gains +0.41 pp [−1.83, 2.85] over the best single model.", "45% of failures (448 of 994) occur on 64 issues no model solves."]},
+        {"id": "K2.3", "role": "evidence", "claim": "Escalation gains come from the extra attempt, not from a better-suited model.",
+         "support": ["Escalating every failure to one fixed second model gains +6.91 pp.", "In the toy world, running A twice (0.91) beats taking either of A or B (0.88)."]},
+        {"id": "K2.4", "role": "rebuttal", "claim": "Specialization is real but sparse.",
+         "support": ["44% of upsets found in half A recur in half B against 19% expected by chance (p = 0.004).", "The recurring upsets occur on about 15 of 522 issues, and specialization explains 4.6% of outcome variation."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Alarms miss the bad runs that a retry can fix.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Bad runs are common, so retrying has real room to repair failures.",
+         "support": ["The same model often solves an issue in some runs and fails it in others.", "Run-to-run variation accounts for 42% of outcome variation."],
+         "evidenceGap": "This comes from a pilot with two older Llama models, and the paper treats every failure with a success elsewhere as a bad run without testing a retry."},
+        {"id": "K3.2", "role": "evidence", "claim": "Alarms cannot tell a bad run from a hard issue or a weak model.",
+         "support": ["Predictor scores carry nothing beyond difficulty and model identity.", "64–82% of score variance lies between issues.", "A cold restart triggered by the Fail-Fast predictor adds only 0.2 pp."],
+         "evidenceGap": "The paper infers this from the RQ1 results and one prior study. It never measures retry success on its own predictors' alarms."}
+      ]
+    }
+  ],
+  "prose": "Current failure predictors mostly predict the issue and the model, not the run, so failure prediction should explain why a run fails and be evaluated on repeated-run, closed-loop, equal-budget settings. Predictors track issue difficulty and model ability and add nothing from the trajectory. The oracle gap is no larger than chance and per-issue switching gains nothing on held-out runs. Bad runs are common, but alarms cannot target them.",
+  "notes": [
+    "The evidence comes from one benchmark and scaffold, from released labels, and from trajectory-based predictors only.",
+    "The paper has not measured how much specialization its no-specialization reference can detect, so non-rejection does not prove specialization is absent.",
+    "The call for cause-explaining predictors and closed-loop evaluation is a proposal, and the paper does not build or test such a predictor."
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.41880, measurement of protocol-era behavior of 1,000 registry-listed remote MCP endpoints in October and November 2026."
+  },
+  "scqa": {
+    "situation": "The 2026-07-28 MCP revision removed the initialization handshake, so a remote endpoint can expose legacy requests, the modern protocol, or both.",
+    "complication": "Early adoption reports describe vendor support but give no estimate from a random sample of registry entries, and authentication and shared infrastructure may distort what is visible.",
+    "question": "Should clients that need broad reach across registry-listed remote endpoints keep legacy initialization fallback?",
+    "answer": "Clients seeking broad reach across the sampled endpoints should retain legacy initialization fallback."
+  },
+  "governingThought": "Clients seeking broad reach across the sampled endpoints should retain legacy initialization fallback.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Legacy-observed-only behavior still dominates among endpoints whose era can be observed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The legacy-observed-only share is high at both dates.",
+          "role": "evidence",
+          "support": [
+            "The share is 0.797 in October and 0.729 in November among era-observable entries.",
+            "In November, 400 of 549 era-observable entries expose only legacy evidence."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The dominance survives allowance for shared infrastructure.",
+          "role": "evidence",
+          "support": [
+            "The domain-cluster intervals are [0.685, 0.870] and [0.592, 0.824], and both lower bounds exceed the prespecified 0.30 threshold.",
+            "With one entry per hostname the shares are 0.757 and 0.683."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The observed shift toward modern interfaces is small and concentrated.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Only a small share of legacy-only entries show a transition to dual-era evidence.",
+          "role": "evidence",
+          "support": [
+            "27 of 422 initially legacy-observed-only entries became dual-era, a share of 0.064, and none became modern-observed-only."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "One domain accounts for most of the transitions.",
+          "role": "evidence",
+          "support": [
+            "16 of the 27 transitions occur under the largest changing domain; excluding it leaves 11 of 406 (0.027)."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Many transitions may reflect a change in access rather than new modern support.",
+          "role": "evidence",
+          "support": [
+            "17 of the 27 transitions began with an HTTP 401 response to discovery in October.",
+            "Excluding the 36 pairs with blocked baseline discovery leaves 10 of 386 (0.026)."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "The fixed-panel rise in modern-era evidence is not clearly distinguishable from zero once clustering is considered.",
+          "role": "evidence",
+          "support": [
+            "Modern-era evidence rose from 127 to 149 entries, a paired change of +0.022.",
+            "The domain-cluster interval is [-0.001, +0.061] and includes zero."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A modern-only client would fail to connect to legacy-only servers.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A mismatch between a modern-only client and a legacy-only server prevents the connection.",
+          "role": "evidence",
+          "support": [
+            "The paper says the specification defines the compatibility relationship between modern-only clients and legacy-only servers."
+          ],
+          "evidenceGap": "The study measures endpoint responses only. It ran no client interoperability test, so the failure is inferred from the specification and not observed."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The estimates cover unauthenticated behavior only. Authentication blocked 292 entries in October and 275 in November, so credentialed endpoints are outside the claim.",
+    "The observable set shrank from 626 to 549 entries, so the October and November shares describe different populations.",
+    "The classifier used no negative control, so an endpoint that returns a supportedVersions field for arbitrary methods would be recorded as modern.",
+    "The domain-cluster intervals, the concentration analyses, and the sensitivity analyses were added after the November results were inspected, and the paper calls them descriptive.",
+    "Only two waves, one month apart, were measured. The paper says this does not identify a transition curve or its causes.",
+    "K2.3 is the tree's reading of the 401 finding. The paper says access-control, gateway, deployment, code, and SDK provenance cannot be distinguished by this design."
+  ]
+}

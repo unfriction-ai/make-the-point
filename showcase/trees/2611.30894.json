@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.30894: survey (N=36) and interviews (N=4) on software engineers' views of chain-of-thought messages in the Cline coding agent."},
+  "scqa": {
+    "situation": "Coding agents can show their chain-of-thought (CoT) as a separate message meant to give software engineers transparency and explainability.",
+    "complication": "Agent planning and tool use make CoT messages long and complex, and no one has established whether they work as an explainability tool for software engineers.",
+    "question": "How do software engineers experience CoT messages, and how should they be redesigned?",
+    "answer": "CoT messages are valuable to software engineers for transparency, scrutability and trust, but verbosity, expertise mismatch and detachment limit their use, so coding agents should adopt a shared user model, context-situated visual structure and links, and voice delivery."
+  },
+  "governingThought": "CoT messages are valuable to software engineers for transparency, scrutability and trust, but verbosity, expertise mismatch and detachment limit their use, so coding agents should adopt a shared user model, context-situated visual structure and links, and voice delivery.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The CoT message is a useful explainability tool for software engineers.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Its scrutability value appears when the agent makes mistakes.",
+          "role": "evidence",
+          "support": [
+            "Engineers re-attach the CoT message to the conversation when they detect hallucinations or errors in the final response.",
+            "P11 scanned the CoT after the agent output nothing else; P6 said the CoT is an important tool to investigate when the output has errors."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The CoT message supports transparency and trust towards the agent.",
+          "role": "evidence",
+          "evidenceGap": "The abstract and conclusion assert this, but the findings report no quotes or measures on transparency or trust."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Comprehension difficulties lead engineers to use the CoT message selectively or abandon it.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Verbosity is the leading cause of difficulty.",
+          "role": "evidence",
+          "support": [
+            "P13 and P18: \"Too much text/Too long\".",
+            "P3: \"I get too lazy to read everything\"."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Technical content that does not match the user's expertise makes the CoT hard to use.",
+          "role": "evidence",
+          "support": [
+            "P14, P26, P24 and P17 cited unfamiliar jargon or reasoning that did not match their expectations.",
+            "P17, a DevOps engineer, found the agent's plan did not reason like a DevOps engineer and worked around it with a persona prompt."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Engineers perceive the CoT message as detached from the conversation.",
+          "role": "evidence",
+          "support": [
+            "P6 called it the agent \"monologue-ing, like it's talking to itself\"; P14 said \"the agent is just there, doing its' own thing\".",
+            "P3 and P25 reported circular, repetitive CoTs."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Some engineers ignore the message and judge the final output themselves.",
+          "role": "evidence",
+          "support": [
+            "P5: \"It (CoT) has nothing to do with me\"; P11: \"The (final) answer is more important to me\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Design changes to the CoT message can address these problems.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A \"getting-to-know\" phase would give the agent and user a shared mental model that aligns CoT messages with user expertise.",
+          "role": "reason",
+          "evidenceGap": "This is a proposal drawn from team-modelling literature, and the paper does not test whether it reduces misalignment."
+        },
+        {
+          "id": "K3.2",
+          "claim": "A hierarchical summary with an on-demand detailed chain, plus a toggle to a step-by-step flowchart, would ease reading of planning-phase CoT.",
+          "role": "reason",
+          "support": [
+            "Only 19.4% of respondents wanted visualizations for the text parts of the CoT and 8.3% for source code.",
+            "P6 said visualizations added to code would be bloat."
+          ],
+          "evidenceGap": "Low respondent interest in visualization does not show that the flowchart helps. The design is shown only as a wireframe and was not evaluated."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Visual links between CoT premises and generated output would narrow the gulf in finding error causes and reduce detachment.",
+          "role": "reason",
+          "support": [
+            "P6 suggested \"visual links of answers back to the chain of thought\" and P10 suggested \"grouping of relevant contexts and reasoning\"."
+          ],
+          "evidenceGap": "Two participant suggestions and an analogy to the Callisto notebook tool do not establish that the links work or generalize across software engineering tasks."
+        },
+        {
+          "id": "K3.4",
+          "claim": "Voice delivery of the CoT would spread the load across channels and make the agent feel attached to the interaction.",
+          "role": "reason",
+          "evidenceGap": "This rests on two learning and communication theories. No participant asked for voice and nothing was tested."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Evidence is a survey of 36 people, mostly from one company plus students from one university, and 4 short follow-up interviews, so the themes are suggestive rather than representative.",
+    "Only one agent (Cline) in planning mode was studied; the claim that the findings generalize to execution mode is asserted, not shown.",
+    "The design considerations are the authors' proposals. The paper reports no evaluation of any of them.",
+    "The paper's thematic section numbering and code counts are incomplete in the source text."
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Paper on Dr. Greens, an agent skill that detects and repairs energy smells in Python code (arXiv 2611.23203)."
+  },
+  "scqa": {
+    "situation": "Software consumes growing amounts of electricity, and inefficient code patterns called energy smells waste energy at scale.",
+    "complication": "Existing tools use fixed static rules and cannot verify savings, and LLM optimizers target execution time, so energy smells go unfixed once code reaches production.",
+    "question": "How can developers find and fix energy smells early, with verified savings and unchanged behavior?",
+    "answer": "Developers should run Dr. Greens, an agent skill that grounds a coding agent in an energy smell taxonomy, a static analyzer and an independent verifier, to detect and repair energy smells in Python code as they write it."
+  },
+  "governingThought": "Developers should run Dr. Greens, an agent skill that grounds a coding agent in an energy smell taxonomy, a static analyzer and an independent verifier, to detect and repair energy smells in Python code as they write it.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Energy checks should shift left because energy smells are costly to fix late and cannot be judged statically alone.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Smells become costlier and riskier to fix once code is in production, and developers rarely consider energy.",
+          "role": "evidence",
+          "support": [
+            "Only 18% of 122 surveyed programmers reported considering energy efficiency during implementation.",
+            "Energy smells are often de-prioritized over more prominent bugs and issues."
+          ],
+          "evidenceGap": "Cost of late fixing is asserted by analogy to bugs; the paper measures neither fix cost nor risk."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Whether a pattern wastes energy depends on hardware, workload and measurement method, so repairs need measurement under realistic inputs.",
+          "role": "reason",
+          "support": [
+            "Savings depend on hardware, input workload and measurement methods, according to prior work the paper cites.",
+            "Some measured repair cases cost more energy on some inputs while saving on others."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Existing approaches leave four gaps that Dr. Greens addresses.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Static analysis tools use hand-written rules, so they cannot reason about runtime context or verify energy savings.",
+          "role": "evidence",
+          "support": [
+            "Agentic refactoring that relies on static analyzers inherits these weaknesses and can even degrade energy efficiency."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "LLM-based optimizers mainly target execution time, which does not consistently predict energy.",
+          "role": "evidence",
+          "support": [
+            "The paper cites prior work showing that faster code is not always more energy-efficient."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Most approaches lack an iterative optimization loop guided by measured energy, and most work at a small scope.",
+          "role": "evidence",
+          "support": [
+            "EffiSkill and ECO lack energy-guided iteration, and LASSI-EE measures energy only through a fixed GPU-code workflow.",
+            "EffiSkill and EnergAgent target competitive programming problems and single scripts or functions."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Dr. Greens combines a taxonomy, a static analyzer and an agent-independent verifier in a four-step workflow.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The taxonomy and measured repair cards guide the agent to confirm or reject suspicions.",
+          "role": "evidence",
+          "support": [
+            "The skill uses 12 energy smells and 65 root causes with cards built on 230 measured before-and-after cases.",
+            "For 59 of the 65 root causes, at least one case saves energy without costing more on any input."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A static analyzer catches patterns the agent may overlook across thousands of functions.",
+          "role": "evidence",
+          "support": [
+            "The analyzer has 40 new rules and 31 Ruff rules covering 49 of the 65 root causes, validated on 515 test cases of which 319 are false-positive checks."
+          ],
+          "evidenceGap": "The analyzer flags only 17.9% of functions, and the paper shows it raised the smelly count in only four of six model and repository combinations."
+        },
+        {
+          "id": "K3.3",
+          "claim": "An independent verifier and input generator keep the evidence outside the agent's control.",
+          "role": "evidence",
+          "support": [
+            "The agent never edits the repository, a separate generator creates measurement inputs, and every repair is re-measured after the session.",
+            "A repair counts as equivalent only if return value, argument state, printed output and files written all match."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Dr. Greens produces verified energy savings and finds more smells than a baseline skill without the taxonomy.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Most measured repairs save energy, with a substantial median saving.",
+          "role": "evidence",
+          "support": [
+            "Of 258 measured repairs, 68.6% saved energy (95% CI 63.3% to 73.2%), with a median saving of 24.9% (95% CI 17.8% to 26.7%).",
+            "Sonnet and Haiku saved energy on 67.3% and 70.7% of their measured repairs."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The taxonomy widens what the agent finds, though it adds smaller savings.",
+          "role": "evidence",
+          "support": [
+            "Both taxonomy skills find more smelly functions than Core on every repository with both models.",
+            "Core has the highest median savings in five of six combinations but produces 48 saving repairs, against 66 for Core+Tax and 63 for Full."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "The results hold across the repositories and models tested and make energy-efficient development more feasible.",
+          "role": "evidence",
+          "evidenceGap": "The evaluation has 18 sessions, one per repository, skill and model, on three repositories and one Python-only setup, and feasibility for developers is asserted rather than tested."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The verifier is both the oracle and part of the system, and the LLM-generated measurement inputs may not represent real workloads, as the paper's threats section acknowledges.",
+    "The paper has no comparison against existing energy smell tools, so the claim that it fills the four gaps rests on the Core baseline and on literature positioning."
+  ]
+}

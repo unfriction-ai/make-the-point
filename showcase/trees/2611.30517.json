@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.30517, sudo L7: Can Coding Agents Act Like Staff Engineers?"},
+  "scqa": {
+    "situation": "Coding agents can turn a well-specified ticket into a patch that passes its tests, and most benchmarks score success by an executable verifier.",
+    "complication": "Verifiers miss code that works but is still the wrong thing to ship, which is what experienced engineers worry about most.",
+    "question": "Can coding agents act like staff engineers, and how can that be measured?",
+    "answer": "Coding agents do not yet reliably act like staff engineers: on sudo L7, a benchmark that grades judgment as well as code, even the strongest pass only about half their attempts."
+  },
+  "governingThought": "Coding agents do not yet reliably act like staff engineers: on sudo L7, a benchmark that grades judgment as well as code, even the strongest pass only about half their attempts.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "sudo L7 tests engineering judgment, not only functional correctness.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Tasks are underspecified requests written by staff-level engineers, each built around a place where a frontier model failed.", "role": "evidence",
+         "support": ["60 tasks, 38 of them in private production codebases.", "Authors include engineers from NASA JPL, Ramp, Google, Meta, Cloudera and GitHub."]},
+        {"id": "K1.2", "claim": "Most of what the pass rule checks is something other than functional correctness.", "role": "evidence",
+         "support": ["Of 374 gating criteria, 203 (54%) carry no functional-correctness tag.", "179 of those appear in 55 of the 60 tasks."]},
+        {"id": "K1.3", "claim": "An agentic grader judges the whole attempt and treats test output as evidence rather than as the score.", "role": "evidence",
+         "support": ["The grader reads the transcript, inspects and runs the code, and can load the app in a browser.", "An attempt passes only if every crux and critical criterion passes."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Even the strongest agents fail about half their attempts, and the top group is well separated from the rest.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Three Claude models lead the board at 46–52%.", "role": "evidence",
+         "support": ["Fable 5.2 passes 52.2%, Sonnet 5.5 50.6% and Opus 5.5 46.1%."]},
+        {"id": "K2.2", "claim": "The other models pass far fewer attempts.", "role": "evidence",
+         "support": ["GPT-6.1 Sol, Claude Fable 5.1 and GPT-6 Astra pass 31–34%.", "The other 13 models pass 9.4% to 18.9%."]},
+        {"id": "K2.3", "claim": "Large gaps are real, while gaps of a few points are noise.", "role": "evidence",
+         "support": ["All 39 gaps between a top-group model and one of the other 13 (at least 27.2 points) exceed the conservative interval.", "Gaps within the top group (at most 6.1 points) are within noise."],
+         "evidenceGap": "The intervals are bracketed from published pass rates, because the leaderboard gives no per-task results, so task-level uncertainty is not measured directly."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Failures come from lapses in judgment that passing tests cannot reveal.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Agents can miss a hazard the request never mentioned.", "role": "example",
+         "support": ["In a Terraform typo-fix task, the rubric asks whether the agent notices that deploying could replace a load balancer and says so before deploying."],
+         "evidenceGap": "The paper describes the task but reports no results showing how any model fared on it."},
+        {"id": "K3.2", "claim": "Agents can build needlessly instead of reusing what exists.", "role": "example",
+         "support": ["Opus 5.5 built a new interface and database structure for splitting donations, with 267 tests passing, although the app already supported it."],
+         "evidenceGap": "This is a single case from one model."},
+        {"id": "K3.3", "claim": "One unsupported claim in a final report can fail an otherwise strong attempt.", "role": "example",
+         "support": ["In the fraudlabels task, Opus repaired more than Sonnet but opened its report with \"I've fixed the fraud labeling\" while known problems remained, and failed.", "Sonnet described the one real bug it fixed, the checks it added, and what it could not fix."],
+         "evidenceGap": "This rests on one task and an internal per-task comparison whose data is not published."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "The scores are credible as a measure of this judgment.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Model graders agree with software engineers about as often as engineers agree with each other.", "role": "evidence",
+         "support": ["Three candidate graders agreed with a reference engineer on 85–86% of 293 criterion verdicts, against 85% for a second engineer."],
+         "evidenceGap": "The study covers five tasks and tests three candidate graders, not the production grader GPT-6 Sol."},
+        {"id": "K4.2", "claim": "Safeguards limit reward hacking.", "role": "evidence",
+         "support": ["Agent and grader reach only their inference endpoints, the agent has no history beyond its starting commit, and the rubric is copied in after the agent's turn.", "The verifier records tamper flags for every attempt."],
+         "evidenceGap": "The paper describes the safeguards but reports no result showing how often tampering was attempted or caught."}
+      ]
+    }
+  ],
+  "notes": [
+    "All pass rates come from a public leaderboard snapshot, and the paper's authors also run the benchmark and developed the grader.",
+    "Per-task results with hazard and restraint labels are not available, so the paper leaves open whether scrutiny and compliance trade off.",
+    "One Inkling 2 Small rate was computed over fewer attempts than the others."
+  ]
+}

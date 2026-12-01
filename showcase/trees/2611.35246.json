@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.35246",
+    "excerpt": "Full paper: Do Language Models Still Need the Compiler? Direct Editing of Executables and the Decoding Bottleneck."
+  },
+  "scqa": {
+    "situation": "Software sometimes must be changed without its source code, so maintenance means patching the executable, which a language model could do itself.",
+    "complication": "It is unknown how often models can change a small executable by editing its bits, with or without source code or a disassembler listing, and where failed runs fail.",
+    "question": "Do language models still need the compiler to change an executable?",
+    "answer": "Whether a model still needs the compiler depends on the model: one edits small AArch64 executables with the bits alone, one needs only a disassembler listing, and four fail most runs even with it, so a disassembler should run before the model."
+  },
+  "governingThought": "Whether a model still needs the compiler depends on the model: one edits small AArch64 executables with the bits alone, one needs only a disassembler listing, and four fail most runs even with it, so a disassembler should run before the model.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Models differ widely in how often they edit the bits correctly.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Claude Opus 5.5 solves nearly every run with the bits only.",
+          "role": "evidence",
+          "support": [
+            "It solves 491 of 500 runs with the bits only and 498 of 500 with the listing.",
+            "Its output is the shortest of all models and none of its runs is cut."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "DeepSeek-V4.1-Flash needs only the disassembler listing.",
+          "role": "evidence",
+          "support": [
+            "It goes from 48 to 98 percent solved with the listing, a gain of 50 points.",
+            "Its mean output falls from 42,985 to 7,240 tokens."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Four models fail most runs even with the listing.",
+          "role": "evidence",
+          "support": [
+            "gpt-oss-120b, Qwen3-235B, Nemotron-3 Super and MiniMax-M3 solve 38, 22, 18 and 28 percent with the listing.",
+            "With the bits only they solve 5 to 18 percent."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Two bottlenecks explain the failures: decoding the bits into instructions, and producing a correct edit once they are given.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The listing reduces the decoding bottleneck for five of six models.",
+          "role": "reason",
+          "children": [
+            {
+              "id": "K2.1.1",
+              "claim": "The paired gain from the listing is significant for five models.",
+              "role": "evidence",
+              "support": [
+                "McNemar adjusted p is below 0.001 for five models; Claude Opus 5.5 has 9 pairs solved only with the listing against 2 only with the bits (adjusted p = 0.720).",
+                "The listing raises the levels solved on more tasks than it lowers for each of the five models."
+              ]
+            },
+            {
+              "id": "K2.1.2",
+              "claim": "Decoding costs output tokens.",
+              "role": "evidence",
+              "support": [
+                "DeepSeek-V4.1-Flash produces about 83 percent fewer tokens with the listing, and about half its bits-only runs hit the output limit.",
+                "In task D2_04 the same model needs 49,516 tokens with the bits only and 3,730 with the listing."
+              ]
+            },
+            {
+              "id": "K2.1.3",
+              "claim": "The measured gain also includes the change of representation, not decoding alone.",
+              "role": "evidence",
+              "support": [
+                "The authors state the 6,000 runs cannot separate the form of the bytes from their decoding.",
+                "A hexadecimal control for Claude Opus 5.5 solves 194 of 200 runs, against 191 with the bits and 200 with the listing."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Even with instructions given, four models cannot produce a complete, applicable and correct edit.",
+          "role": "reason",
+          "children": [
+            {
+              "id": "K2.2.1",
+              "claim": "Most unsolved runs fail before the tests.",
+              "role": "evidence",
+              "support": [
+                "Of 3,519 unsolved runs, 548 reach the tests and fail them; the rest are cut, not applicable or give no edit."
+              ]
+            },
+            {
+              "id": "K2.2.2",
+              "claim": "Byte-order slips cause many inapplicable edits.",
+              "role": "evidence",
+              "support": [
+                "With the listing, a quarter to nearly two thirds of the not applicable runs of the four models are slips; reversing bytes would solve 65 of 242 slips."
+              ]
+            },
+            {
+              "id": "K2.2.3",
+              "claim": "Insert-logic changes and larger edits are rarely solved by the four models with the listing.",
+              "role": "evidence",
+              "support": [
+                "The four solve at most 6.3 percent of the 175 insert logic runs with the listing.",
+                "The authors note the kind of change and edit size overlap, so the two effects are not independent."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The few failures of the strongest model sit in single bits of an encoding.",
+          "role": "reason",
+          "children": [
+            {
+              "id": "K2.3.1",
+              "claim": "Ten of Claude Opus 5.5's 11 failures differ from the compiled change by one bit.",
+              "role": "evidence",
+              "support": [
+                "Eight are in family I5, where the edit keeps the signed condition gt where the compiler uses unsigned hi.",
+                "The failures persist with hexadecimal input and disappear with the listing; repeated calls solved 17 of 60."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Source information matters little compared with the listing.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Source information changes the result only for two models, and only with the bits only.",
+          "role": "evidence",
+          "support": [
+            "Cochran's Q gives adjusted p below 0.001 for DeepSeek-V4.1-Flash and 0.009 for Claude Opus 5.5 with the bits only; no other test is significant.",
+            "DeepSeek's widest spread between levels is 27 points, about half of the 50-point listing gain."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The null results for the other conditions do not show that source information has no effect.",
+          "role": "evidence",
+          "support": [
+            "With 100 tasks per level the intervals for paired differences are wide, and the authors say the data show no detectable effect, not no effect."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "A patching pipeline should run a disassembler before the model and add simple tool checks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The listing is the only factor that helps five of six models and it can lower cost.",
+          "role": "evidence",
+          "support": [
+            "A DeepSeek-V4.1-Flash solved run costs 0.11 USD with the bits only and 0.012 USD with the listing.",
+            "For Claude Opus 5.5 the listing costs slightly more per solved run: 0.064 versus 0.055 USD."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "A byte-order check, edits measured against the compiler's bytes, and a high output limit would improve the method.",
+          "role": "reason",
+          "evidenceGap": "The authors say these elements were derived from observing all 100 tasks with none held out, and the method itself was not tested on new tasks."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The findings cover about 1.5 kilobyte AArch64 executables generated from 20 families, and six models with one attempt per run.",
+    "The tasks each change one line of source, and the authors do not claim they are representative of real fixes.",
+    "Edits that pass the hidden tests were not checked for behaviour outside those tests.",
+    "The Nemotron-3 Super provider limit of 32,768 tokens bounds its results, especially on insert logic."
+  ]
+}

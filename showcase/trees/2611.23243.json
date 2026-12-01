@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Luo and Leon-Garcia, Agent-Native Applications: A New Application Paradigm (IEEE Access, 2026)."
+  },
+  "scqa": {
+    "situation": "Applications have traditionally run on logic authored in advance, with reachable behavior bounded by explicit code and workflow rules.",
+    "complication": "LLM agents can now supply runtime reasoning as core application logic, but their stochastic, context-dependent proposals can include unsafe actions that are hard to anticipate.",
+    "question": "How should agent-native applications be specified and run so that useful agentic reasoning is kept while behavior stays within a permissible space?",
+    "answer": "Treat agent-native applications as a new paradigm and govern them with a behavioral envelope in a declarative application specification, enforced at runtime by an application orchestrator (control plane) and an agent mesh (data plane)."
+  },
+  "governingThought": "Treat agent-native applications as a new paradigm and govern them with a behavioral envelope in a declarative application specification, enforced at runtime by an application orchestrator (control plane) and an agent mesh (data plane).",
+  "horizontalLogic": "deductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "LLM agents are becoming capable enough to take on core application roles once held by deterministic logic.",
+      "role": "reason",
+      "support": [
+        "A 25-hour Codex run and multi-day Claude Code workflows guided by persistent memory and test oracles show long-horizon iterative work.",
+        "Multi-agent teams have coordinated on compiler-building and browser-scale coding tasks."
+      ],
+      "evidenceGap": "These are coding and scientific-computing demonstrations. The paper itself says agents remain stochastic and are only approaching the threshold, and none of the examples shows an agent running an application's core logic."
+    },
+    {
+      "id": "K2",
+      "claim": "The same generality that makes agents useful creates a control problem that conventional bounding does not solve.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Deterministic programs have behavior bounded by explicit control flow, while agents propose actions from a probabilistic space whose long tail includes unsafe tool use and data disclosure.",
+          "role": "reason",
+          "support": [
+            "The paper contrasts a small reachable trace set for deterministic software with a much larger proposed trace region for an unconstrained agentic application."
+          ],
+          "evidenceGap": "The trace-space contrast is a conceptual formulation that the paper says gives no complete operational semantics, and it reports no measurement of how often unsafe proposals occur."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Prompt-level and node-local guidance cannot be relied on alone, so enforcement must sit outside any individual agent.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts that the architecture must not depend on an agent's self-restraint and offers no comparison with node-level guardrails."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A declarative specification that encodes a behavioral envelope, enforced by a control plane and a data plane, bounds realized behavior while keeping agentic flexibility.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A portable declarative specification defines the application graph and the envelope, independent of any runtime or agent framework.",
+          "role": "reason",
+          "support": [
+            "The graph has four node types: agents, tools, data nodes, and HITL checkpoints.",
+            "The envelope covers access scope, autonomy, mandatory or requestable human oversight, sub-agent limits, permitted graph changes, and cost and time budgets.",
+            "Listing 1 declares max_sub_agents 3, max_delegation_depth 2, a cost limit of 1.00 USD, and a mandatory checkpoint on write_note."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The agent mesh, as the data plane, mediates policy-relevant interactions inline and produces audit events.",
+          "role": "reason",
+          "support": [
+            "Each mediated interaction ends in allow, block, sanitize, or escalate-to-human.",
+            "The mesh intercepts HITL checkpoints, inspects ingress and egress traffic at the application boundary, and emits a structured event stream."
+          ],
+          "evidenceGap": "The paper states that this holds only if all policy-relevant access passes through the mesh, and it leaves the mesh's physical realization open."
+        },
+        {
+          "id": "K3.3",
+          "claim": "The application orchestrator, as the control plane, governs graph-level coordination and evolution without being able to widen the envelope itself.",
+          "role": "reason",
+          "support": [
+            "It handles decisions that need cross-node history, aggregate behavior, or changes to the graph.",
+            "A deterministic reference monitor validates each proposed graph or permission change against the specification before the runtime applies it.",
+            "Changing the envelope requires a specification update authorized independently of the orchestrator."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The ANR prototype shows the specification, enforcement, human oversight, and bounded graph evolution working in an executable system.",
+      "role": "evidence",
+      "support": [
+        "The authors ran 50 executions of each of three specifications with Claude Haiku 4.5, half with fault injection.",
+        "In fault-injected runs, agents proposed 56, 45, and 86 out-of-bounds actions across the three scenarios, and none were realized after mesh mediation.",
+        "Emergency response instantiated a hazmat coordinator through a declared graph-evolution rule."
+      ],
+      "evidenceGap": "The paper states the counts are descriptive and not a performance or security evaluation. HITL used a scripted auto-approve backend, and ANR is a single-process prototype with simplified policies and no comparison against alternatives."
+    },
+    {
+      "id": "K5",
+      "claim": "A trust layer of security, governance, and observability, plus data, cloud, and network foundations, makes the paradigm governable and practical in domains such as emergency response and supply chains.",
+      "role": "reason",
+      "support": [
+        "Scoped permissions and identity limit the blast radius of prompt injection and compromised peers.",
+        "In the emergency scenario an evacuation order is intercepted at a mandatory checkpoint and the incident commander expands it by one block.",
+        "In the supply-chain scenario the mesh blocks or sanitizes outbound messages that reveal low inventory."
+      ],
+      "evidenceGap": "The use cases are hypothetical walk-throughs. The paper states they show architectural possibilities rather than validated readiness for high-stakes deployment."
+    }
+  ],
+  "notes": [
+    "The paper is a conceptual architecture proposal. Its own limitations section says the trace-space formulation is conceptual and the prototype does not evaluate task quality, overhead, scalability, or security effectiveness.",
+    "The tree reads the paper as a chain from capability to problem to architecture to demonstration. K5 bundles the trust layer, the foundations, and the use cases, so it may overlap with K3 on mesh and orchestrator duties.",
+    "The paper states that enforcing contextual-judgment constraints remains an open question, and probabilistic ML or LLM policy checks give no absolute assurance."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.21176, Scientific Coding with Large Language Models: Evidence from Finite Element Analysis"
+  },
+  "scqa": {
+    "situation": "LLMs are being used to automate scientific programming, including finite element analysis, where code must be numerically and physically correct.",
+    "complication": "Code can run and look plausible while implementing the wrong computation, and agents that test their own code can still submit incorrect implementations.",
+    "question": "How reliably can LLMs implement and verify finite element code, and what limits trust in it?",
+    "answer": "Consistency across attempts and independent verification are the main obstacles to trusting LLM-generated scientific code, because agents' own checks pass incorrect implementations and a separate tester raises reliability."
+  },
+  "governingThought": "Consistency across attempts and independent verification are the main obstacles to trusting LLM-generated scientific code, because agents' own checks pass incorrect implementations and a separate tester raises reliability.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {"id": "K1", "claim": "Without execution feedback, several LLMs implement hard finite element tasks well, but implementing skill does not predict testing skill.", "role": "reason", "children": [
+      {"id": "K1.1", "claim": "The best single-pass model succeeds in most implementation trials.", "role": "evidence", "support": ["Claude Fable 5.1 reaches 87.1% single-pass function correctness; GPT-6 Astra and Gemini 4 Argon reach 82.4%."]},
+      {"id": "K1.2", "claim": "Model rankings differ between implementation and test generation.", "role": "evidence", "support": ["Fable 5.1 leads implementation but reaches 49.9% joint test success, while GPT-6 Astra leads testing at 82.6%.", "GPT-5.6 Luna has 54.1% function correctness yet ranks third in test generation."]}
+    ]},
+    {"id": "K2", "claim": "Agentic execution and revision help, but gains are uneven and do not guarantee consistency.", "role": "reason", "children": [
+      {"id": "K2.1", "claim": "Agents solve some tasks that never succeeded in single-pass trials and improve reliability on others.", "role": "evidence", "support": ["Across 102 model-task combinations, SimpleAgent newly solves 10 and improves reliability on 31; OpenHands newly solves nine and improves 22.", "DeepSeek V4 Flash 0731 rises from 32.9% to 65.9% function correctness with SimpleAgent."]},
+      {"id": "K2.2", "claim": "Gains vary by model and harness, and regressions occur.", "role": "evidence", "support": ["SimpleAgent loses one model-task combination and degrades 11; OpenHands loses five and degrades 13.", "83 of 510 OpenHands trials end at a token or wall-time limit.", "GPT-5.6 Luna's Pass^3 moves from 38.8% to 38.2% with SimpleAgent."]},
+      {"id": "K2.3", "claim": "A high chance of at least one success in three attempts coexists with a much lower chance that all three succeed.", "role": "evidence", "support": ["Claude Opus 5 with SimpleAgent reaches 96.5% Pass@3 but 77.1% Pass^3.", "No model-harness combination among the six models exceeds 78.8% Pass^3."]}
+    ]},
+    {"id": "K3", "claim": "Agents submit incorrect code after passing their own checks because their self-verification is weak.", "role": "reason", "children": [
+      {"id": "K3.1", "claim": "Agents test too narrowly and rely on generic checks.", "role": "evidence", "support": ["Of 249 failed agentic submissions, 73.1% show inadequate test coverage and 70.3% show generic consistency checks.", "GPT-5.6 Sol tested only an axis-aligned unit cube and then failed the distorted-mesh case."]},
+      {"id": "K3.2", "claim": "Agents' tests often share an error with the implementation.", "role": "evidence", "support": ["71 of 249 failed cases (28.5%) show non-independent verification.", "Kimi K3 used the same wrong reading of a material parameter in its code and its expected test values."]}
+    ]},
+    {"id": "K4", "claim": "A separate tester agent raises reliability by acting as an approximate external oracle.", "role": "reason", "children": [
+      {"id": "K4.1", "claim": "The coder-tester configuration achieves the highest observed scores.", "role": "evidence", "support": ["GPT-6 Astra as coder with Fable 5.1 as tester reaches 97.6% Pass@3 and 88.8% Pass^3, at a recorded cost of $65.72.", "The reversed pairing reaches 91.8% Pass@3 and 84.7% Pass^3."], "evidenceGap": "The paper calls this exploratory, tests only two model pairings, and does not compare against single-agent systems at the same compute budget. Its cost exceeds SimpleAgent's $38.54 for Opus 5."},
+      {"id": "K4.2", "claim": "The tester exposes numerical errors the coder missed and guides successive corrections.", "role": "example", "support": ["On the T3 2D hyperelasticity task, tester feedback led Fable's candidate from seven failing tests to a final version that passed all 27 tester checks and the independent evaluation."], "evidenceGap": "This is a single hand-picked trajectory, so it illustrates the mechanism without showing how often it occurs."}
+    ]}
+  ],
+  "notes": [
+    "The self-verification categories come from LLM judges with adjudication; the authors acknowledge misclassification is possible, and no human check of the final labels is reported.",
+    "The failure analysis covers only 249 completed incorrect submissions, so it cannot show how often passing self-tests coincides with correct code.",
+    "The study covers 17 tasks and five trials per task, and the harnesses differ in prompts, tools, and submission rules.",
+    "OpenHands had internet access, and some runs downloaded from the public FEM-Bench repository, which may affect its results."
+  ]
+}

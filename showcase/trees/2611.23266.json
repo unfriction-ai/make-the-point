@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Registered report (arXiv 2611.23266): Skill Roulette, a planned study of skill invocation rates across LLM coding agents."
+  },
+  "scqa": {
+    "situation": "Agent skills package procedures for coding agents, and an agent decides from a skill's name and description whether to load it.",
+    "complication": "An agent can finish a task without invoking a relevant skill, and task success does not show whether it did.",
+    "question": "How reliably do coding agents invoke relevant skills, and which factors affect that?",
+    "answer": "The study will measure skill invocation rates with pre-specified repeated trials and exact tests across 8 harness-model configurations, to find which metadata, pool, context, and task factors change whether agents invoke a relevant skill."
+  },
+  "governingThought": "The study will measure skill invocation rates with pre-specified repeated trials and exact tests across 8 harness-model configurations, to find which metadata, pool, context, and task factors change whether agents invoke a relevant skill.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Invocation reliability matters because a skill guides the agent only after its body loads.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A missed invocation is invisible in task success.",
+          "role": "evidence",
+          "support": [
+            "Successful task completion does not establish whether an agent invoked a relevant skill or followed its procedure."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Unreliable invocation compounds across workflows that need several skills.",
+          "role": "example",
+          "support": [
+            "If 4 independent invocations each have probability 0.6 and there is no recovery, all 4 occur about 13% of the time; at 0.5 each, about 6%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Repeating identical trials across a controlled design isolates invocation from task completion.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Nine hypotheses vary metadata, pool, instructions, task wording, composition, and skill presence.",
+          "role": "evidence",
+          "support": [
+            "H1 to H4 change skill metadata and pool composition, H5 to H7 change instructions and task wording, H8 combines tasks, and H9 tests an unrequested action.",
+            "The planned 20,400 trials cover 4 task categories, 4 harnesses and 2 models, with 10 repetitions per experimental condition."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A baseline admission gate ensures that a miss reflects the manipulation rather than a poor task-skill match.",
+          "role": "evidence",
+          "support": [
+            "Claude Code with Sonnet 5.5 must show 0 misses in 60 trials per category, giving a one-sided 95% Clopper-Pearson lower bound above 0.95."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Retaining filler invocations avoids biasing comparisons.",
+          "role": "evidence",
+          "support": [
+            "Excluding filler invocations could bias a comparison when a manipulation also reduces target invocation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Pre-specified exact tests with chance-controlled support criteria keep the conclusions disciplined.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Each support criterion is set so that chance support stays at or below 5%.",
+          "role": "evidence",
+          "support": [
+            "Comparisons use Boschloo's exact test at alpha 0.05 within each configuration, and Table 10 gives chance support between 1.3% and 4.7% for the nine hypotheses' criteria."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The design accepts low power in some comparisons in exchange for breadth.",
+          "role": "rebuttal",
+          "support": [
+            "With k = 10, two conditions differ significantly only when their rates differ by at least 0.4, and 10-versus-10 comparisons have 18.2% power at a 0.25 difference.",
+            "A non-significant result does not establish the absence of an effect."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The measured rates will apply only to this synthetic setting.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The repository, authored pool, and single task per category are synthetic.",
+          "role": "evidence",
+          "support": [
+            "The rates do not estimate invocation in established codebases or marketplace-derived pools."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Several confounds are left uncontrolled.",
+          "role": "evidence",
+          "support": [
+            "The design does not separate metadata detail from text length, does not control target position in the skill list, and does not isolate harness features.",
+            "Only the reference configuration must pass the admission gate, which may favor it."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The source is a registered report: it plans trials and reports no results, so every claim about findings is a prediction of what the study can show.",
+    "The invocation measures do not assess whether an invoked procedure is followed correctly or improves the work."
+  ]
+}

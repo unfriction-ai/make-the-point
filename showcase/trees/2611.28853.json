@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "excerpt": "arXiv 2611.28853, CivilCADBench paper (abstract, main text and appendix)."
+  },
+  "scqa": {
+    "situation": "Civil infrastructure is designed, built and maintained through drawing sets, and engineers often must rebuild editable CAD files from prints or adapt existing files to new parameters, which is manual and repetitive work that MLLM agents could automate.",
+    "complication": "Prints drop the layer of every entity, and existing benchmarks score either reading answers or 3D shape, so nobody knows whether models can deliver a correct, layered, consistent drawing file.",
+    "question": "Can frontier MLLMs understand, reconstruct and design civil drawing sets, and where do they fail?",
+    "answer": "Frontier MLLMs read and redraw printed civil drawings accurately but recover the file structure behind them poorly, in layers, cross-sheet consistency and parameter-driven values, which only a file-level benchmark against designers' source files can show."
+  },
+  "governingThought": "Frontier MLLMs read and redraw printed civil drawings accurately but recover the file structure behind them poorly, in layers, cross-sheet consistency and parameter-driven values, which only a file-level benchmark against designers' source files can show.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing benchmarks cannot show whether a model can deliver a drawing file, so a file-level benchmark is needed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "CAD generation benchmarks score the shape of 3D parts, which ignores layers and cross-sheet consistency.",
+          "role": "evidence",
+          "support": [
+            "Table 1 lists CADBench, BenchCAD and Param. CAD Bench as scored on 3D shape, with no Sets or Layers coverage."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Drawing benchmarks mostly test reading, or score proxies such as tool calls and parameters, not the drawing file.",
+          "role": "evidence",
+          "support": [
+            "DrafterBench grades tool calls and TriView2CAD reads fifteen bridge-pier parameters.",
+            "Table 1 shows none of the compared benchmarks covers U, R and D with layers and sets together."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "A print discards layers, so a file can print correctly and still be wrongly organised.",
+          "role": "evidence",
+          "support": [
+            "Moving every entity to one layer scores 71.8 and swapping rebar and outline scores 80.7, with 0 pixels changed."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "CivilCADBench measures drawing work against the designers' own files with a deterministic scorer.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Input and ground truth come from the same source file, so no manual labels are needed.",
+          "role": "evidence",
+          "support": [
+            "232 pages, 28 sets and 19 design tasks from over 250,000 entities, with the input a monochrome 200 dpi plot of the source file."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The scorer penalises real errors and ignores harmless ones.",
+          "role": "evidence",
+          "support": [
+            "Fault injection on 232 ground truths: content faults lower the score, a 3 mm page shift scores 98.6, and the two layer-only faults cost most (81.0 and 86.7)."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The understanding items are reviewed by experts and diagnose which binding failed.",
+          "role": "evidence",
+          "support": [
+            "2,183 items; three civil engineering experts reviewed every item, after a compiler check and a second LLM agent check.",
+            "Multi-sheet parents carry short-answer probes that separate misreading from failing to combine."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Models read and redraw what a print shows well but degrade on what printing discarded.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The best models read and trace printed content accurately.",
+          "role": "evidence",
+          "support": [
+            "GPT-6 Astra scores 93.3 on Single-Sheet items and 91.2 on L1 pages; the two GPT-6 models score 89.7 to 95.3 on every understanding tier."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Layer assignment is weak even when the geometry is right.",
+          "role": "evidence",
+          "support": [
+            "Layer-aware F1 is 59.9 and 58.9 for the GPT-6 models against geometry F1 of 95.5 and 94.8.",
+            "A verifier script that flags off-layer entities changes the GPT-6 L1 scores by only -0.1 and +0.6."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Rebuilding a whole set costs consistency, and the cause is thin per-page effort.",
+          "role": "evidence",
+          "children": [
+            {
+              "id": "K3.3.1",
+              "claim": "Set pages score lower than the same pages alone, and shared values are reproduced only partly.",
+              "role": "evidence",
+              "support": [
+                "Pages score 3.4 and 4.5 points lower in a set for the GPT-6 models and 22 to 29 lower for the other models.",
+                "Shared values are reproduced at 85 and 83% by the GPT-6 models and 18 to 62% by the others."
+              ]
+            },
+            {
+              "id": "K3.3.2",
+              "claim": "Models do not scale their effort to set size, so each page gets a fraction of its solo effort.",
+              "role": "evidence",
+              "support": [
+                "A set run takes 1.2 to 2.5 times the steps of a page run although a set holds 5 to 14 pages."
+              ],
+              "evidenceGap": "Step counts show less effort per page but do not show that this causes the loss; the claim that no model plans over a set is asserted with no direct test."
+            }
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Design fails most clearly, because models know what a change touches but miscompute what it becomes.",
+          "role": "evidence",
+          "children": [
+            {
+              "id": "K3.4.1",
+              "claim": "Fewer than half of the changed values are written correctly, and edits can lose to copying the reference page.",
+              "role": "evidence",
+              "support": [
+                "Design recall is 48 and 49% for the GPT-6 models and 6 to 40% for the others.",
+                "Copying the reference page would score 6.0 and 8.9 points higher than the two GPT-6 models."
+              ]
+            },
+            {
+              "id": "K3.4.2",
+              "claim": "Errors in the design rules propagate downstream, so one early mistake spoils the totals.",
+              "role": "evidence",
+              "support": [
+                "In the abutment-cap task GPT-6 Astra derives 7902 instead of 8712 mm for bar 3 and leaves bar 4 unchanged, so every total is wrong.",
+                "The GPT-6 models remove 82 and 81% of the values that must go."
+              ],
+              "evidenceGap": "The propagation account rests on one worked example; no measurement shows how often one early error causes downstream errors across the 19 tasks."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Reading a drawing well predicts little about producing one.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "A model can read worse than another and still rebuild better.",
+          "role": "evidence",
+          "support": [
+            "DeepSeek-V4.1-Flash scores 60.4 against 72.2 for GPT-5.6 Sol on Single-Sheet items but 81.3 against 59.8 on L1 rebuilding."
+          ],
+          "evidenceGap": "The claim rests on one model pair; the stated reason, that a file needs every entity, style and value, is given as plausible and not tested."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The abstract's 60% layer score and 48% design score are for the best overall model; GLM-5.3-Flash has a higher layer-aware F1 (70.8), which the paper discusses.",
+    "The nine target layers come from per-project mapping rules, so the claim that layers are inferable from what an entity depicts is argued as fair but not tested against human drafters.",
+    "The controls on the agent loop use only 8 control pages and three models.",
+    "Data are bridge and tunnel drawings only, and the scorer does not check structural adequacy or code compliance."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"arXiv:2611.21452","excerpt":"Full paper: A Taxonomy and Taxonomy-Guided Benchmark Reduction for Spreadsheet Tasks, with appendices."},
+"scqa":{
+"situation":"Teams build AI spreadsheet agents and must compare many candidate configurations, but one full-benchmark run took about four hours and roughly $1,000 in tokens.",
+"complication":"A reduced benchmark chosen only for predictive accuracy can cluster in a narrow region of the task space and leave whole categories of spreadsheet work untested, and no coverage definition exists for spreadsheet agents.",
+"question":"How can a small subset of tasks keep both predictive accuracy and coverage of spreadsheet work?",
+"answer":"Select reduced benchmarks with a spreadsheet-task taxonomy that breaks near-ties in predictive accuracy by taxonomic diversity, which widens coverage at little or no cost in accuracy, and reselect the subset as configurations drift."},
+"governingThought":"Select reduced benchmarks with a spreadsheet-task taxonomy that breaks near-ties in predictive accuracy by taxonomic diversity, which widens coverage at little or no cost in accuracy, and reselect the subset as configurations drift.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"A taxonomy of externally observable task properties gives benchmark coverage a concrete meaning.","role":"reason","children":[
+ {"id":"K1.1","claim":"Existing spreadsheet benchmarks define only ad-hoc task categories, not a taxonomy built for coverage-oriented reduction.","role":"evidence","support":["SheetCopilot defines six task categories, SheetAgent five types with 36 subtypes, and MiMoTable categorizes by meta-operation.","Each defines its own categories; none is a systematic taxonomy for benchmark reduction."]},
+ {"id":"K1.2","claim":"The taxonomy was built iteratively from the literature and Microsoft product-team feedback, and its dimensions separate real tasks into distinct groups.","role":"evidence","support":["It follows the Nickerson et al. method on a corpus from SpreadsheetBench and an internal Microsoft benchmark.","Annotating SpreadsheetBench shows a few task types and domains dominate while many hold only a handful of tasks, and nearly all instructions are well-specified."],"evidenceGap":"Label quality rests on one author's spot-check of a sample, with no formal agreement statistic, and the corpus is a convenience sample."}
+]},
+{"id":"K2","claim":"Breaking near-ties by taxonomic diversity widens coverage at little or no cost in predictive accuracy, acting as a regularizer.","role":"reason","children":[
+ {"id":"K2.1","claim":"Coverage rises steeply while fit on the selection data falls only slightly.","role":"evidence","support":["Optimistic R2 stays high and falls only slightly as epsilon grows.","The diversity score rises steeply and saturates by epsilon of about 0.1 to 0.2."]},
+ {"id":"K2.2","claim":"On configurations held out of selection, moderate epsilon often improves honest R2.","role":"evidence","support":["At k=10, epsilon=0.1 improves honest R2 over epsilon=0 in three of four Table II cells, and one cell turns negative to positive.","The optimistic-minus-honest gap shrinks, which the authors read as reduced overfitting."],"evidenceGap":"One of four cells gets slightly worse, several remain negative in absolute terms, and the authors call the gain reduced overfitting, not strong prediction."},
+ {"id":"K2.3","claim":"The gain comes from the taxonomy, not from relaxing the greedy objective.","role":"evidence","support":["On the complete-case matrix at k=10, taxonomy-guided selection beats epsilon-band random under all three validation strategies at epsilon 0.05 and 0.1.","Diversity-only selection has the lowest honest R2 of any method, so the predictive stage is needed."],"evidenceGap":"The 99 executions map to only 46 distinct treatments, so this is not independent replication, and on the imputed logs epsilon-band random is marginally higher for Nested K-Fold at epsilon 0.1 (0.401 vs 0.396)."}
+]},
+{"id":"K3","claim":"The benefit is largest where data is noisy and the task budget is small.","role":"reason","support":["The benefit concentrates in low min_completion_rate rows, where noisy inner-CV scores make tiny R2 gaps mostly noise.","At k of 7 and 10 the epsilon sweep shows visible gains, while at k of 20 and 30 the curves flatten."]},
+{"id":"K4","claim":"The reduced benchmark does not transfer reliably across time, so it must be reselected as configurations drift.","role":"reason","children":[
+ {"id":"K4.1","claim":"Predictive accuracy degrades as the test moves further in time from the training data.","role":"evidence","support":["Honest R2 orders Nested K-Fold above Walk-Forward Expanding above Walk-Forward Sliding across the epsilon sweep.","Sliding often turns negative, meaning it predicts worse than the mean score."]},
+ {"id":"K4.2","claim":"A small epsilon of about 0.05 to 0.1 is the recommended operating point.","role":"evidence","support":["Beyond epsilon of about 0.2 to 0.3 coverage has saturated while honest R2 keeps falling.","0.1 worked best on the principal sweep and 0.05 was more reliable on the complete-case matrix."]}
+]}
+],
+"notes":["All evidence comes from one industrial source with few, correlated configurations, so the authors say replication is needed before generalizing.","The claims concern task-count reduction (about 100x at k=10), not measured token, runtime, or monetary savings.","K4.2 is a tuning recommendation grouped with the drift claim, so the sibling set is not strictly MECE.","The RQ2 patterns rest on appendix figures that the text does not reproduce numerically."]
+}

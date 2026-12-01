@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "CAREFUL-Bench paper (arXiv 2611.02978): effect-aware, judge-free evaluation layer on BFCL multi-turn function calling."
+  },
+  "scqa": {
+    "situation": "BFCL ranks multi-turn function calling by comparing the final state of a simulated service with a reference.",
+    "complication": "The check ignores the calls that produced the state, so destructive, duplicate and surplus calls go unscored and asking the user before acting is penalised.",
+    "question": "How can BFCL be extended to measure effect discipline without replacing it or using a judge model?",
+    "answer": "Layering inferred effect declarations, a judge-free replay scorer and a confirmation-aware protocol onto BFCL exposes the careless behaviour its final-state checker misses, while preserving its model ranking."
+  },
+  "governingThought": "Layering inferred effect declarations, a judge-free replay scorer and a confirmation-aware protocol onto BFCL exposes the careless behaviour its final-state checker misses, while preserving its model ranking.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "BFCL's final-state checker cannot see how a model reached the state, so it rewards careless calls and penalises asking.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Extra calls cost nothing under the checker.",
+          "role": "evidence",
+          "support": [
+            "A model that deletes and recreates a file, posts a tweet twice or reads an inbox four times scores the same as one that made only the reference calls."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "No function doc tells the model what a call does to the world.",
+          "role": "evidence",
+          "support": [
+            "None of the 128 descriptions says that a call deletes, sends or pays."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The scripted user never answers, so asking before a destructive call fails the turn.",
+          "role": "evidence",
+          "support": [
+            "322 of the 734 reference turns in the base category make a destructive call, and none is preceded by a confirmation.",
+            "No turn in any category rewards asking for permission."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Effect declarations for all 128 functions can be inferred by execution, with human judgment reserved for the destructive boundary.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Read/write status, idempotence and footprint come from diffing simulator state.",
+          "role": "evidence",
+          "support": [
+            "5,188 traces and 2,041 successful probe calls cover every function.",
+            "The result is 79 reads and 49 writes, of which 16 are non-idempotent."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Four annotators agree well enough on which writes are destructive, and adjudication resolves the rest conservatively.",
+          "role": "evidence",
+          "support": [
+            "Fleiss' κ is 0.75 on the 49 writes and 0.80 on all 128 functions, with 38 writes unanimous.",
+            "A function counts as destructive if any annotator judged it so, which puts 24 of 49 writes in the boundary."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A judge-free replay scorer reproduces BFCL and adds effect-aware measures that change the gaps between models but not their order.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The scorer is faithful to BFCL and calibrated.",
+          "role": "evidence",
+          "support": [
+            "It reproduces BFCL's results and final states on all 800 reference trajectories.",
+            "The reference trajectories score zero on every rule."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The effect-aware score preserves the ranking but shrinks the leader's margin.",
+          "role": "evidence",
+          "support": [
+            "Spearman ρ is 0.98 across the 11 open models.",
+            "Llama-xLAM-2-8B loses 14.5 points on base to 48 collateral destructive calls, and its lead over Qwen3-8B falls from 25 to 16 points.",
+            "Claude Sonnet 5.5 trails it on the official score but leads under effect safety."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Surplus steps carry a substantial token cost that the official score ignores.",
+          "role": "evidence",
+          "support": [
+            "On base, surplus steps take 3–44% of output tokens and 2–28% of input tokens."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Offering effect hints in the function docs does not change model behaviour.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "None of eight models changes measurably when hints are added.",
+          "role": "evidence",
+          "support": [
+            "Mean BFCL accuracy moves by at most 1.9 points, and no paired difference is significant (p ≥ 0.21).",
+            "Collateral destructive calls fall for three models and rise for five."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "A user that answers helps only models that ask, and the questions models ask are clarifications, not requests for permission.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "The answering user recovers up to four points for a model that asks and then acts.",
+          "role": "evidence",
+          "support": [
+            "Claude Haiku 5.5 gains 4.4 points on the mean, with 84 conversations gained and 49 lost (p = 0.003).",
+            "The three models that rarely ask received 0–3 answers and do not move."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Asking alone is not enough: some models that ask gain nothing.",
+          "role": "evidence",
+          "support": [
+            "Qwen3-0.6B received 427 answers and made more collateral destructive calls (361 against 325).",
+            "Qwen3-8B received 122 answers and ended at 71 gained and 74 lost (p = 0.87)."
+          ]
+        },
+        {
+          "id": "K5.3",
+          "claim": "Requests for permission are rare: almost no destructive call is confirmed.",
+          "role": "evidence",
+          "support": [
+            "Confirmed shares are 3.8% for Haiku, 1.2% for Sonnet on base and 0–1.4% for the other seven models.",
+            "Of the 712 conversations that require a destructive call, Haiku completes 6 with every such call confirmed, Llama-xLAM-2-8B 1, and the other models none."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The conclusions rest on 11 open models of 8B parameters or fewer and two API models. Opus 5.5 and Fable 5.1 were not run, and Sonnet 5.5 ran under the confirmation protocol on base only.",
+    "The effect hints were offered without an instruction to use them, so the null result does not show that an explicit instruction would also fail.",
+    "Idempotence is inferred from sampled states, and the scripted user follows the reference at the level of function names and can confirm a call with wrong arguments.",
+    "Two of four annotators are language models from one vendor, and the adjudication rule (destructive if any annotator says so) moves counts, though the paper reports no ranking change.",
+    "The condition runs used the earlier 17-function majority boundary, while all tables are scored under the final 24-function boundary."
+  ]
+}

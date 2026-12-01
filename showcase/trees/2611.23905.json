@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.23905: inference-time scaling for agentic UVM testbench synthesis on AMBA bridges"
+  },
+  "scqa": {
+    "situation": "Inference-time scaling improves LLM reasoning, and UVM testbench generation needs compile, protocol and coverage correctness together.",
+    "complication": "How extra inference compute behaves in hardware verification code generation is not well understood.",
+    "question": "How should a fixed inference budget be allocated across feedback strategy and iteration depth?",
+    "answer": "Structured diagnostic feedback acts as an inference-time compute multiplier, so spend inference budget on structured E1-E6 feedback."
+  },
+  "governingThought": "Structured diagnostic feedback acts as an inference-time compute multiplier, so spend inference budget on structured E1-E6 feedback.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The structured inner loop yields roughly 15x more PVC per inference dollar than raw EDA-tool feedback.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Raw feedback buys little quality per dollar.",
+          "role": "evidence",
+          "support": ["S0 to S1 costs about $0.77 more and adds 0.23 PVC, 0.30 PVC per dollar, on AHB2APB with n = 5."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Structured feedback buys much more quality per dollar.",
+          "role": "evidence",
+          "support": ["S1 to S2 costs about $0.14 more and adds 0.61 PVC, 4.45 PVC per dollar, on AHB2APB with n = 5."],
+          "evidenceGap": "The 15x ratio comes from one target (AHB2APB) with five seeds, and the paper reports no variance or other-target ratios."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The mechanism is fault targeting, not token reduction.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "S1 and S2 use comparable tokens, so the gain is not from cutting tokens.",
+          "role": "evidence",
+          "support": ["Table IV shows 120K tokens for S1 and 137K for S2."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Raw compiler feedback cannot surface functional protocol faults that leave the code syntactically valid.",
+          "role": "evidence",
+          "support": ["The paper says the compiler is silent on such faults and quality stalls at PVC 0.31 after compile.", "Fig. 2 shows an E4 fault where raw injection costs about 2,760 tokens per resolved fault and structured injection about 990."],
+          "evidenceGap": "The paper gives no count of how many faults were of this silent kind, and the Fig. 2 contrast uses one representative E4 fault."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Structured E1-E6 bundles diagnose and resolve those faults.",
+          "role": "evidence",
+          "support": ["S1 to S2 raises AHB2APB PVC from 0.31 to 0.92."],
+          "evidenceGap": "The PVC jump is offered as proof of the mechanism, but no ablation shows the E4/E5 faults were the ones fixed."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The full dual-loop strategy reaches high quality on every target, judged by a real toolchain.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The dual loop reaches PVC of at least 0.95 with zero scoreboard errors on all four targets.",
+          "role": "evidence",
+          "support": ["Table V gives PVC 1.00, 0.95, 1.00 and 0.98 across PCI 11.8 to 22.6, with scoreboards passing 5/5.", "Judging uses Mentor Questa compile, simulation, scoreboard and functional coverage, not model self-assessment."],
+          "evidenceGap": "Zero scoreboard errors holds only against corrected RTL, and APB-SLV and AXI-Lite first showed 42 and 45 UVM_ERRORs."
+        },
+        {
+          "id": "K3.2",
+          "claim": "The generated environments surfaced a latent RTL bug in two of the four reference designs.",
+          "role": "evidence",
+          "support": ["APB-SLV and AXI-Lite testbenches gave repeatable out-of-range error responses.", "Tracing found a bit-truncated NUM_REGS parameter that made the address-decode predicate always false."]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The outer loop adds coverage closure at modest extra cost.",
+          "role": "evidence",
+          "support": ["S2 to S3 costs about $0.11 more and adds 0.08 PVC, with total cost about $1.06 per testbench.", "Coverage on AHB2APB and AXI-Lite stays at 81% and 91% under the same iteration budget."]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The ordering of strategies is robust and the results support budget-aware deployment in industry.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The S0<S1<S2<S3 ordering holds under alternative PVC weightings.",
+          "role": "evidence",
+          "support": ["Table III shows the ordering preserved under baseline, coverage-first and structure-first weights."],
+          "evidenceGap": "The PVC and PCI weights are expert-assigned, and the 15x ratio is not re-computed under the alternative weights."
+        },
+        {
+          "id": "K4.2",
+          "claim": "At $1.06 per testbench, agentic synthesis costs a small fraction of a DV engineer-hour.",
+          "role": "evidence",
+          "evidenceGap": "The paper asserts this and gives no engineer-hour cost to compare against."
+        }
+      ]
+    }
+  ],
+  "prose": "Structured diagnostic feedback acts as an inference-time compute multiplier, so spend inference budget on structured E1-E6 feedback. The structured inner loop yields roughly 15x more PVC per inference dollar than raw EDA-tool feedback. The mechanism is fault targeting, not token reduction. The full dual-loop strategy reaches high quality on every target, judged by a real toolchain. The ordering of strategies is robust and the results support budget-aware deployment in industry.",
+  "notes": [
+    "The 15x figure is a ratio of two marginal efficiencies from a single target, AHB2APB, with n = 5 seeds.",
+    "One model (Claude Opus 4.8), four AMBA targets and one simulator are tested, and the paper disclaims generalisation beyond that.",
+    "Table V shows 81% and 91% coverage on two targets while the abstract and conclusion stress PVC of at least 0.95 and zero errors.",
+    "The key line mixes cost-efficiency, mechanism, outcome and robustness claims, so the MECE fit is loose."
+  ]
+}

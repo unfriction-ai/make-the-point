@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Case study of a temporary AI innovation team at a Norwegian financial organization."},
+  "scqa": {
+    "situation": "Organizations embed AI into products that permanent teams own, and use dedicated innovation teams to hold scarce AI competence.",
+    "complication": "Such teams must hand solutions to permanent product teams, and how to organize this work is poorly understood.",
+    "question": "What enables an innovation team to build embedded AI, and what tensions arise when the permanent team must adopt it?",
+    "answer": "Separation enables exploration of embedded AI, but integration with the receiving product team is necessary for adoption."
+  },
+  "governingThought": "Separation enables exploration of embedded AI, but integration with the receiving product team is necessary for adoption.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Structural separation with high autonomy within a clear mandate let the team explore embedded AI.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Freedom from ownership and maintenance duties kept the team exploring.", "role": "evidence", "support": ["I8 said that if the team had to own its solutions, the innovation curve would flatten out."], "evidenceGap": "Rests on one participant's view; no comparison with a team that owned its solutions."},
+        {"id": "K1.2", "claim": "Management set a concrete goal but left tools, approach, and rhythm to the team.", "role": "evidence", "support": ["The founders described a very broad assignment with a high degree of freedom.", "I10 said no one above them tells them what to do."]},
+        {"id": "K1.3", "claim": "Separation was a precondition for the exploratory work.", "role": "reason", "support": ["The work was uncertain, data-dependent, and hard to plan against product delivery routines.", "The team worked in a flexible rhythm instead of the Focus-Flex cadence."], "evidenceGap": "The authors argue this; the study did not observe an AI team working inside a product team's routines."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Embedding AI competence and senior, motivated members inside the team removed external dependencies.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Data scientists were full team members rather than internal consultants.", "role": "evidence", "support": ["I6 described a model where a data scientist is embedded in a team.", "I12 called dependencies on other teams the biggest blocker and said owning the product end-to-end made things easier."]},
+        {"id": "K2.2", "claim": "Senior, self-directed members motivated by exploratory work let the team operate without close follow-up.", "role": "evidence", "support": ["I12 said the team had everything it needed within the team, so there were few external dependencies."], "evidenceGap": "Seniority and motivation are shown by self-reports from the team, not independently measured."},
+        {"id": "K2.3", "claim": "The Python-versus-Java stack divide is a friction the team could not remove.", "role": "rebuttal", "support": ["Eleven of fifteen participants noted that data scientists used Python while FinTech systems ran on Java.", "I4 described a Python solution rejected in review and translated into Java."]},
+        {"id": "K2.4", "claim": "Expertise awareness and co-location compensated for limited redundancy.", "role": "reason", "support": ["Researchers observed members clarifying across desks and gathering at whiteboards.", "I10 said there was no exchange of experience because the team was so specialised."], "evidenceGap": "A single case of an effective team without redundancy does not establish redundancy is unnecessary, and effectiveness was not measured."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The same separation made adoption depend on coordination with the permanent product team, and that coordination was strained.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Project Alpha sat outside Team Local's roadmap, creating a priority and capacity gap.", "role": "evidence", "support": ["I14 said it is driven by Team Innovate and not in their roadmap.", "I2 said Team Local might get to work on it ten percent of the time."]},
+        {"id": "K3.2", "claim": "The gap caused concrete friction in pull-request reviews and unannounced changes.", "role": "evidence", "support": ["Researchers observed pull-request review delays and a member blocked awaiting approval.", "A retrospective said the team was waiting too long for pull requests and felt a cold shoulder.", "I14 said an AI component changed a daily-use application without warning."]},
+        {"id": "K3.3", "claim": "Existing coordination mechanisms coordinated managers more than developers.", "role": "evidence", "support": ["PM meetings were meant weekly but held about every other week.", "I14 said PM status meetings were not enough because developers had not communicated directly."]},
+        {"id": "K3.4", "claim": "Co-location of the specific interdependent people matters more than building-wide proximity.", "role": "evidence", "support": ["When Team Local moved to the floor below, I14 reported no difference."], "evidenceGap": "Based on one participant's report of one move."},
+        {"id": "K3.5", "claim": "Positioning as a guest and transparency reduced friction but could not close the structural gaps.", "role": "evidence", "support": ["I8 described the team as tourists in Team Local's domain.", "I11 described sharing plans before implementation so there were no big surprises."], "evidenceGap": "The authors argue these practices reduced friction; no evidence compares outcomes with and without them."}
+      ]
+    }
+  ],
+  "notes": [
+    "Data collection ended before the handover, so the paper's claims concern conditions for adoption, not adoption outcomes.",
+    "The study is a single case in one organization and sector, and the seven success factors are offered as analytically generalizable propositions.",
+    "Access was arranged through a key informant in Team Innovate, which risks privileging that team's account."
+  ]
+}

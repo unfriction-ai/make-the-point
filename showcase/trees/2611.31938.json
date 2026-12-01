@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.31938",
+    "excerpt": "CAPE: Coordinating Calibration and Search for Tool-Use Policies, main paper and supplement."
+  },
+  "scqa": {
+    "situation": "A tool call can fail even when the operation is correct, because the tool parses delimiters, dates or record layouts under a configuration the agent cannot inspect, so a policy for choosing calls can be compiled before deployment by calibrating candidate calls and searching over the results.",
+    "complication": "Calibration and search draw on one compilation budget, and calibrating everything first or re-solving after every query each delays useful policies.",
+    "question": "How should a compiler split a limited budget between calibration and search to build the best tool-use policy?",
+    "answer": "Make an executable policy the common object of calibration and search, acquiring effects only where they can extend or improve it and tightening bounds only where that ends calibration early, which reaches the optimum with less compilation time and completes more configurations than eager search or LLM retry."
+  },
+  "governingThought": "Make an executable policy the common object of calibration and search, acquiring effects only where they can extend or improve it and tightening bounds only where that ends calibration early, which reaches the optimum with less compilation time and completes more configurations than eager search or LLM retry.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Calibration and search compete for one compilation budget, so neither eager acquisition nor eager re-solving works well.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Acquiring every effect before searching spends calibration on configurations the policy never reaches.",
+          "role": "evidence",
+          "support": [
+            "In the traced JSON case, CAPE closes candidate P25 with eight queries where full-row acquisition issues 88.",
+            "The full-row ablation issues 848.1 and 563.3 more queries on JSON at C = 3/5 and completes 4.26 and 3.69 fewer percentage points."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Re-solving the partially known model after every query delays the next useful effect.",
+          "role": "evidence",
+          "support": [
+            "An earlier exact-replanning solver spent about 22 seconds replanning after about 600 queries on a bird-strike projection.",
+            "On its development workload it reached 93.60% CSV completion at C = 5 where eager exact search reached 98.44%."
+          ],
+          "evidenceGap": "The evidence is one request and one development workload from an earlier solver, not a controlled measurement."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "CAPE keeps an executable policy at all times and uses it, with optimistic bounds, to direct calibration.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A call becomes usable once its effects are known on the configurations that reach it, so policies need only local effects.",
+          "role": "evidence",
+          "support": [
+            "In the running example, probe Q13 completes all three reached configurations in two calls while any program-first continuation completes at most two.",
+            "Q13 is usable although its effects on the fourth configuration are unknown."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The stored policy and optimistic bounds give coverage and optimality guarantees.",
+          "role": "evidence",
+          "support": [
+            "Proposition 1: every accepted root witness preserves the initial policy's completions within C calls, and objective values are nondecreasing.",
+            "Equality of root lower and upper values certifies optimality over the full catalog.",
+            "Independent dynamic programming and fresh replay audited every returned policy and found coverage preserved."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Tightening bounds only on the action being acquired balances computation against calibration.",
+          "role": "evidence",
+          "support": [
+            "On CSV at C = 3, tightening everywhere cuts calibration from 8.814 to 7.658 seconds and is 0.741 seconds faster than selective tightening.",
+            "At C = 5 it adds 1.192 seconds of bound computation with similar calibration, and selective tightening is 1.145 seconds faster."
+          ],
+          "evidenceGap": "The support shows tightening everywhere wins at C = 3, which cuts against selective tightening as the better default, and the paper gives no rule for choosing the mode."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "In experiments CAPE reaches near-optimal policies faster and completes more configurations than the alternatives.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "CAPE matches the independent optimum while compiling faster than eager exact search.",
+          "role": "evidence",
+          "support": [
+            "CAPE attains the optimum in 502 of 504 compilations and certifies 498 at runtime.",
+            "Mean compilation time is 11.449 seconds against 14.673 for eager exact search, 22.0% less."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Once the configuration family outgrows the allowance, CAPE returns policies with higher completion at similar compilation time.",
+          "role": "evidence",
+          "support": [
+            "At 128 configurations CAPE completes 21.88 points more than eager exact and 14.06 more than matched AND/OR, with all three near 27 seconds.",
+            "At 256 configurations the gains are 5.57 and 4.00 points, and all four paired intervals exclude zero."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Compiled policies complete more configurations in execution than an LLM that revises its serialization from error feedback.",
+          "role": "evidence",
+          "support": [
+            "CAPE completes 15.38 to 34.66 percentage points more than LLM retry, with all four paired 95% intervals above zero.",
+            "On JSON at C = 5 it needs 1.475 calls per configuration against 2.682."
+          ],
+          "evidenceGap": "The LLM retry controller was redesigned as program-first after an earlier full-catalog controller used many probes and lost coverage, and CAPE's total time is 6.2 to 10.2 seconds higher once compilation is counted."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Every result comes from two tools, CSV and JSON ingestion, on eight Vega sources with one DeepSeek proposal per request, so generality to other tools is not shown.",
+    "Program-only search compiles far faster than CAPE on CSV, about 3.6 against 10.8 seconds, so the speed claim holds only against eager and lazy exact baselines.",
+    "Several time savings have intervals that include zero, such as CSV at C = 5 against eager exact, and some allowance cells show CAPE below a control."
+  ]
+}

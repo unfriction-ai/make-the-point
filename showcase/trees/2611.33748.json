@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "REFORGE: LLM-assisted RTL bug repair with structured context and verification feedback (arXiv 2611.33748), full paper."},
+  "scqa": {
+    "situation": "LLMs can write and repair RTL, and repair is usually reported as a single repair rate.",
+    "complication": "Passing compilation or a testbench does not establish defect removal, behavioral preservation, security, or implementation feasibility.",
+    "question": "How should LLM-generated RTL repairs be generated, checked, and reported?",
+    "answer": "LLM-generated RTL repairs require explicit multi-stage verification evidence rather than a single pass/fail outcome, and REFORGE supplies it by separating LLM proposal from tool-based acceptance."
+  },
+  "governingThought": "LLM-generated RTL repairs require explicit multi-stage verification evidence rather than a single pass/fail outcome, and REFORGE supplies it by separating LLM proposal from tool-based acceptance.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "A single repair rate hides large differences in the evidence behind each repair.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Counting testbench-passing variants overstates repairs compared with applying all applicable checks.", "role": "evidence",
+         "support": ["Compilation retains 629 candidates, functional replay 430, unbounded equivalence 140, and the cost gate 109.", "Functional replay alone reports 3.9 times more repairs than the full set of applicable checks."]},
+        {"id": "K1.2", "claim": "Security-clean outputs may lack functional verification.", "role": "evidence",
+         "support": ["All 199 selected CWE candidates satisfy the differential security check, but their functional status is UNCHECKED.", "Original CWE selection rates of 26/27, 27/27, and 27/27 do not express this difference."]},
+        {"id": "K1.3", "claim": "A common delivery count can contain different proof strengths.", "role": "evidence",
+         "support": ["Of 430 functional selections, 140 reach unbounded VERIFIED and 290 reach BOUNDED-k at k up to 20.", "PPA outcomes also split: 236 CirFix variants meet budget, 81 exceed it, and 82 lack a complete cost result."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Structural design context and verification feedback increase the number of runs that deliver a checked repair.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "On CirFix, delivery rises as context and then diagnosis are added.", "role": "evidence",
+         "support": ["Runs with a checked repair go from 32/63 (bare) to 45/63 (context) to 51/63 (context plus diagnosis).", "Every configuration repairs the Hack@DAC OpenTitan defect."],
+         "evidenceGap": "The authors say the result is an association: guided runs use 47% more new tokens, there is one seed per configuration, and the 63 observations are 21 bugs on three backends, so rates are descriptive and not compute-matched."},
+        {"id": "K2.2", "claim": "The benefit depends on the backend.", "role": "evidence",
+         "support": ["Diagnosis raises solved benchmarks from 18 to 20 for Codex and from 14 to 18 for Grok.", "Sonnet stays at 13 of 21."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Source-level variation among verified repairs does not establish hardware diversity.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Variants with identical PPA are functionally equivalent.", "role": "evidence",
+         "support": ["A Yosys SAT miter proves all 408 variant pairs from 16 identical-PPA groups equivalent, with no counterexample or timeout."]},
+        {"id": "K3.2", "claim": "The cheaper similarity views are only a proxy for hardware equivalence.", "role": "evidence",
+         "support": ["The netlist view places only 192/372 checkable pairs above 0.999 similarity, though the miter proves equivalence for the identical-PPA pairs."]},
+        {"id": "K3.3", "claim": "Verification feedback can reduce dispersion among selected variants.", "role": "evidence",
+         "support": ["In one matched CirFix/Codex case, unguided dmin is 0.348 and guided dmin is 0.163.", "For Codex, diagnosis raises checked delivery from 18 to 20 benchmarks but lowers five-candidate target attainment from seven to three."],
+         "evidenceGap": "The support is one matched case and one backend, with unequal compute and a Sonnet threshold discrepancy that the authors say prevent a causal reading."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Separating proposal from acceptance makes acceptance repeatable and independent of LLM judgment.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Fixed tools and inputs decide acceptance, and the LLM never sees the answer.", "role": "evidence",
+         "support": ["Acceptance runs required checks under fixed tool configurations.", "Neither the golden design nor a ground-truth repair enters the prompt.", "Each run retains its configuration, generated RTL, per-tool logs, verdicts, tokens, and time."],
+         "evidenceGap": "No repeated runs test repeatability; every run uses seed zero, and the exact model snapshot and decoding temperature are unavailable."}
+      ]
+    }
+  ],
+  "notes": [
+    "The first-of-its-kind claim and the comparison with prior systems rest on the authors' own Table I ratings.",
+    "The evaluation covers 21 CirFix bugs, ten CWE examples (nine usable for security conclusions), and one Hack@DAC bug, so generality is untested.",
+    "The CWE suite uses one generation round, so it cannot show whether feedback helps in later rounds."
+  ]
+}

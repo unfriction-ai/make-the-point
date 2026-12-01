@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.30017",
+    "excerpt": "OWE-Bench paper: 26 long-horizon engineering tasks, hidden-case scoring, deployment gap, time-limit effects."
+  },
+  "scqa": {
+    "situation": "Frontier agents can carry out substantial engineering work end to end, but a human still decides whether the work is ready to use.",
+    "complication": "Existing benchmarks report final-artifact quality and do not show whether agents can judge their own work or know when to stop.",
+    "question": "Can agents tell when the engineering job is done?",
+    "answer": "Agents can tell which of their versions is better, but they cannot tell whether work will hold up on unseen cases or when to stop, so deployment readiness is still a gap that OWE-Bench measures."
+  },
+  "governingThought": "Agents can tell which of their versions is better, but they cannot tell whether work will hold up on unseen cases or when to stop, so deployment readiness is still a gap that OWE-Bench measures.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "OWE-Bench can measure this because it separates development evidence from sealed hidden evaluation on hard, expert-built tasks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The 26 tasks are expert-authored, long-horizon and have no pass mark.",
+          "role": "evidence",
+          "support": [
+            "26 tasks across software, physical engineering, ML and scientific computing, with 4 to 18 hours per task.",
+            "Continuous scores are normalized between a baseline and an evidence-based ceiling."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Hidden cases are scored by an isolated offline verifier that agents cannot query.",
+          "role": "evidence",
+          "support": [
+            "Only declared artifact paths are frozen, and grading uses pristine checking code.",
+            "Scores come from execution, geometry or simulation, never an LLM judge."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The tasks are hard and exploit attempts did not distort the results.",
+          "role": "evidence",
+          "support": [
+            "Fable 5.2 leads at 54.6%, leaving 45.4 points to the ceilings.",
+            "38 of 2,912 trials contained an exploit attempt, none raised a score by tampering, and zeroing eight scores changes no rank."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Agents can tell which of their versions is better.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Picking among eight attempts by development score recovers about half of the oracle's gain.",
+          "role": "evidence",
+          "support": [
+            "Development selection beats a random attempt by 6.4 points (95% CI 5.1 to 7.6), and the gain is positive on 20 of 21 tasks.",
+            "It holds on fresh aircraft flights and concrete buildings, and models keep their rank (rank correlation 0.96)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Within a run, agents already submit close to their best version.",
+          "role": "evidence",
+          "support": [
+            "The submitted artifact falls short of the best one by under 2 points.",
+            "Choosing among a run's submissions by development score gains 0.006 reward (Holm p = 0.051)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Agents cannot tell whether their work will hold up beyond the cases they have.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Provided-case scores overstate hidden-case performance, by 18 points on average.",
+          "role": "evidence",
+          "support": [
+            "The gap is 10 to 22 points for 13 of 14 models and 35 for Gemini 4 Argon.",
+            "Without the two tasks whose development data differ by design, the gap is 12 points.",
+            "Grading on visible cases would move Argon from eighth to fifth."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Agents' own forecasts overshoot their hidden scores by 21 points and underestimate the gap.",
+          "role": "evidence",
+          "support": [
+            "All 14 models overestimated, and 80% intervals held the hidden score in only 55% of runs.",
+            "Agents expected a 5.5-point gap against the actual 18."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "More checking does not close the gap, because the checks resemble the cases agents already have.",
+          "role": "evidence",
+          "support": [
+            "In-run estimates overstate hidden performance by 25 points.",
+            "Checking CAD pipelines have about the same gap as non-checking ones, and removing Sol's checks lowers development scores more than hidden ones.",
+            "A validate-before-submit instruction changed behavior but not hidden scores (-0.1 points, 95% CI -1.8 to 1.7)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Agents' sense of when to stop follows the stated time limit more than the task's demands.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Models scale differently with time: GPT models work to the limit, Claude models stop at a set share.",
+          "role": "evidence",
+          "support": [
+            "Astra and Sol use about 95 to 100% of every limit, while Fable 5.2 uses 82 to 88% and Opus 5.5 60 to 75%.",
+            "Astra leads at limits up to 1/8, while Fable 5.2 leads by 10 points at the full limit."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Changing Opus's stated limit changed its score even though it never reached the limit.",
+          "role": "evidence",
+          "support": [
+            "Told eight hours instead of four, Opus scored 14.3 points higher on aircraft and 7.1 higher on storm surge.",
+            "Doubling the limit raised Opus by 7.6 points pooled, yet GLM-5.3 did not respond."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Splitting the budget into more attempts does not beat one longer run.",
+          "role": "evidence",
+          "support": [
+            "The full-length run wins by 5.7 points (95% CI 4.2 to 7.2), and no task had two shorter runs beating one longer one.",
+            "Even picking the better half-length run in hindsight loses by 3.4 points."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The paper's proposed explanation for why some agents fit their provided cases is training that rewards passing visible tests.",
+      "role": "reason",
+      "evidenceGap": "The authors call this speculative and say they have not tested it for any model."
+    }
+  ],
+  "notes": [
+    "Task difficulty was filtered adversarially, so scores describe this selected suite and not typical engineering work.",
+    "Some development-hidden gaps are by design (bearing-fault-transfer, sentinel2-gapfill), so a raw gap is not always overfitting.",
+    "Agent forecasts were made after the run from its log, not at submission time.",
+    "The time-limit findings rest on Opus for longer limits and on a single GLM-5.3 task for the contrast, so generality across models is limited."
+  ]
+}

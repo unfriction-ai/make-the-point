@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "OpenRE-Bench paper (arXiv 2611.13925): benchmark harness for LLM multi-agent requirements-engineering frameworks with mined GitHub issues."
+  },
+  "scqa": {
+    "situation": "LLM-based multi-agent frameworks for requirements engineering, such as MARE, iReDev and QUARE, are becoming common.",
+    "complication": "Each framework is evaluated on its own runtime, metrics and small curated system descriptions, so results are not comparable.",
+    "question": "How can these frameworks be compared fairly and reproducibly on realistic inputs?",
+    "answer": "OpenRE-Bench is a reusable, open-source harness that runs heterogeneous multi-agent RE frameworks under one contract and builds its cases from mined GitHub issues, as a reproducible tool rather than a ranking of frameworks."
+  },
+  "governingThought": "OpenRE-Bench is a reusable, open-source harness that runs heterogeneous multi-agent RE frameworks under one contract and builds its cases from mined GitHub issues, as a reproducible tool rather than a ranking of frameworks.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A shared run harness with a single-adapter extension mechanism lets heterogeneous frameworks be compared under identical conditions.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Every framework runs behind one input, phase-artifact and metric contract.",
+          "role": "evidence",
+          "support": [
+            "All adapters consume the same CaseInput and emit Phase 1-4 artifacts plus a run record.",
+            "Metrics are computed identically for every adapter, and ISO verifiability is deterministic rather than judged by an LLM."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A new framework joins by implementing a single adapter, leaving cases, metrics and other adapters untouched.",
+          "role": "evidence",
+          "support": [
+            "An adapter exposes three callables plus one registry line.",
+            "ArgRE joined through the adapter and ConfigRE reused the harness, with the harness and other adapters used unchanged."
+          ],
+          "evidenceGap": "Both reuse cases come from the authors' own group, so no independent adopter shows the extension mechanism works."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A reproducible GitHub issue-mining pipeline grows the case corpus from real feature requests without handcrafting.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The pipeline can be replayed and audited stage by stage.",
+          "role": "evidence",
+          "support": [
+            "It uses a fixed seed of 42, committed timestamped API snapshots, offline replay and per-stage input/output logging.",
+            "Seven independently runnable steps are reported in a funnel table."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Mining real issue trackers addresses the external-validity gap of small curated system descriptions.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts that mining is a natural way to close the gap. It presents no comparison showing that results on mined cases differ from results on curated ones."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The retained issue pool is mostly genuine requirements.",
+          "role": "evidence",
+          "support": [
+            "An audit of an earlier gate configuration with two raters (kappa 0.65) gave 84.0% precision on retained issues.",
+            "A two-stratum estimate of pool precision is 85.9%."
+          ],
+          "evidenceGap": "The audit covered an earlier configuration with the keyword gate on, not the v1.0 pipeline, and the sample was 50 retained and 30 dropped issues."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Reference runs of three frameworks demonstrate the harness end to end at low cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Heterogeneous adapters execute under one protocol, emit contract-valid artifacts and yield seed-stable, recomputable metric profiles.",
+          "role": "evidence",
+          "support": [
+            "Five mined cases and three seeds per adapter (n=15) with claude-haiku-4-5 gave small standard deviations, such as P3 elements 24.9 ± 0.3, 30.0 ± 0.0 and 35.0 ± 0.0.",
+            "All reported runs are LLM-backed and none is fallback-tainted."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Reproduction is inexpensive and packaged.",
+          "role": "evidence",
+          "support": [
+            "The single-seed matrix of 60 runs costs $3.59 and the three-seed matrix of 180 runs costs $10.96.",
+            "A key-free offline setting reproduces the pipeline at zero cost, and the release has a pinned environment, a Docker image and a 651-test suite."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The reference results are protocol demonstrations, not framework rankings.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The shared representation and deterministic scaffolds bias what the scores can show.",
+          "role": "evidence",
+          "support": [
+            "Deterministic Phase 1 scaffolds fix element counts (MARE 25, iReDev 30, QUARE 35) before the LLM runs.",
+            "Semantic preservation and ISO verifiability must not be read as scaffold-independent rankings."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Fidelity, contamination and suite size limit what the runs show.",
+          "role": "evidence",
+          "support": [
+            "MARE and iReDev are reimplemented from their papers.",
+            "Two of five mined windows postdate the model's training cutoff, and v1.0 holds only ten cases."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The 18 aggregated issues were selected by community reactions, and the paper concedes they cannot validate the filter.",
+    "Scope is a three-framework, single-model (claude-haiku-4-5) demonstration, so the paper claims infrastructure value rather than empirical findings about the frameworks.",
+    "Because the authors built QUARE and the harness began as its evaluation back-end, adapter neutrality is self-assessed."
+  ]
+}

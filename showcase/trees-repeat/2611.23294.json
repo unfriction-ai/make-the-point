@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.23294, multi-agent root-cause analysis workflow for autonomous haulage software, evaluated on 12 incidents."
+  },
+  "scqa": {
+    "situation": "Driverless mining trucks run safety-critical software, so every failure must be traced to its root cause from a sparse ticket and a multi-gigabyte recording.",
+    "complication": "A single LLM agent anchors on the reporter's theory, trusts bad timestamps, and settles on the first plausible explanation.",
+    "question": "How should LLM analysis be organized to localize incidents and find plausible defects without letting the reporter's theory or an early hypothesis dominate?",
+    "answer": "A multi-agent RCA workflow with bias-isolated intake, shared non-neural evidence, and corroborating specialist analysts localizes faults better than a single agent at higher cost, but rating explanation correctness remains hard."
+  },
+  "governingThought": "A multi-agent RCA workflow with bias-isolated intake, shared non-neural evidence, and corroborating specialist analysts localizes faults better than a single agent at higher cost, but rating explanation correctness remains hard.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Isolating the reporter's causal theory in one separate analyst prevents anchoring while keeping the theory's knowledge available.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Hiding the theory from the other analysts avoided the anchoring that trapped the baseline.",
+          "role": "evidence",
+          "support": [
+            "In C02 all three baseline hypotheses followed the reporter's speed-control theory and missed the defect.",
+            "In C02 the structured analyst, which never saw the theory, was the only one to trace the overspeed to the suppressed terrain search."
+          ],
+          "evidenceGap": "The paper names C02 as the only clear instance of the baseline being completely anchored by a bad hint."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Keeping the theory with a dedicated seed evaluator preserves useful operator insight.",
+          "role": "evidence",
+          "support": [
+            "In C09 the seed evaluator was the sole source of a hypothesis that both experts rated 5.",
+            "In C07 the seed evaluator, while falsifying the reporter's theory, found the real defect."
+          ],
+          "evidenceGap": "The support rests on two cases out of six tickets that carried a theory."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Building shared evidence once with non-neural tools cuts cost and gives every analyst the same inspectable starting point.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Centralized, mostly scripted extraction more than halved cost per incident.",
+          "role": "evidence",
+          "support": [
+            "An earlier prototype with per-analyst telemetry queries had a median cost of 2,109 credits per incident.",
+            "The current workflow has a median cost of 869 credits per incident."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The event chain is useful in its own right, even when hypotheses fail.",
+          "role": "evidence",
+          "support": [
+            "None of 48 usefulness ratings called the chain misleading.",
+            "Each expert rated the chain as narrowing the search to the right area or better in 9 of 12 cases.",
+            "In C03 and C05 no expert accepted a hypothesis, yet both rated the chain as narrowing the search."
+          ],
+          "evidenceGap": "The raters knew the fix and were members of the development team, which exposes the usefulness ratings to hindsight bias."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Parallel specialists using different RCA techniques find more defects, and agreement among them helps ranking.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The workflow located the faulty code more often than a single agent with the same model and tools.",
+          "role": "evidence",
+          "support": [
+            "At top-3 the workflow found the module in 11 of 12 cases, the file in 10, and the function in 6, against 9, 8, and 4 for the baseline.",
+            "At top-1 the counts were 9, 8, and 5 against 6, 6, and 2."
+          ],
+          "evidenceGap": "The gap is two cases on 12 incidents from one codebase, which the authors say may reflect run-to-run variation, and the two setups also differ in budget, prompting, and output schema."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Counting how many analysts reach a hypothesis is a useful ranking signal.",
+          "role": "evidence",
+          "support": [
+            "Eight of the nine accepted hypotheses had two or more contributing analysts.",
+            "E1's first correct hypothesis was at rank 1 in 7 of 9 solved cases, against 4.7 expected under random order."
+          ],
+          "evidenceGap": "E2's ranks matched random order, the workflow's ranking scores had a Spearman correlation of 0.02 with mean expert correctness, and the corroboration rule pushed the correct C02 hypothesis down to third."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The gains come with a higher cost and an evaluation problem that code-location accuracy does not solve.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The workflow costs about eight times as much as the single agent.",
+          "role": "evidence",
+          "support": [
+            "The median cost was US$8.69 per incident for the workflow against US$0.94 for the baseline.",
+            "The per-case cost ratio had a median of 8.5, ranging from 5.7 to 13.4."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Rating causal explanations is itself a hard evaluation problem.",
+          "role": "evidence",
+          "support": [
+            "The two experts accepted a top-three hypothesis in 9 and 4 cases, respectively, with ordinal alpha of 0.33.",
+            "Code-location accuracy and expert correctness agreed in only 8 of 12 cases.",
+            "In C03, C05, and C12 the workflow named a file or module fixed by the gold patch, but no expert accepted its hypotheses."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All results are descriptive: 12 incidents from one industrial codebase, one model, and no experts rating baseline outputs, so the comparison with the baseline rests only on code location.",
+    "The paper's contribution claim of confirming the effectiveness of the approach is stronger than its own discussion, which says the results support no general claims.",
+    "The four design choices are not tested one at a time; only the isolation and cost choices have a direct comparison, the baseline or the earlier prototype."
+  ]
+}

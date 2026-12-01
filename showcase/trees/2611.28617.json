@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.28617",
+    "excerpt": "VeriLadder paper: five-level tool-verified Verilog dataset built by multi-agent specification refinement."
+  },
+  "scqa": {
+    "situation": "LLMs that write Verilog learn from instruction-code pairs, and public RTL data is scarce.",
+    "complication": "Existing datasets check code only for syntax, never measure or repair how well the instruction specifies the design, and offer one wording and no functional hard negatives.",
+    "question": "How can scarce public Verilog data be made reliable and useful for training RTL models?",
+    "answer": "Label synthesizability, grade instructions, and repair them until an independent LLM rebuilds a formally equivalent circuit, then add verified paraphrases and one-fact variants, which makes Verilog models train better."
+  },
+  "governingThought": "Label synthesizability, grade instructions, and repair them until an independent LLM rebuilds a formally equivalent circuit, then add verified paraphrases and one-fact variants, which makes Verilog models train better.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Public Verilog training data is unreliable: much of the code does not synthesize and most instructions do not determine their circuit.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A large share of public designs fail synthesis or produce no circuit.",
+          "role": "evidence",
+          "support": [
+            "28% of RTLCoder and 43% of PyraNet designs fail synthesis.",
+            "11.8% of RTLCoder designs synthesize to an empty circuit; 16.3% of the effectively synthesizable ones carry a critical warning.",
+            "PyraNet's LLM quality rating correlates 0.08 with whether a design synthesizes."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Most original instructions do not let another LLM rebuild the circuit.",
+          "role": "evidence",
+          "support": [
+            "The builder rebuilds an equivalent circuit from the original instruction for only 26.1% of 14,385 designs.",
+            "Adding the exact port list lifts this only to 36.7%.",
+            "An open-source builder gets 28%, so the low rate comes from the instructions, not the builder."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Four rubric grades measure whether a specification is precise enough, independent of who grades.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The grades predict whether a circuit can be rebuilt.",
+          "role": "evidence",
+          "support": [
+            "The average of the four grades separates rebuilt from not-rebuilt instructions with ROC AUC 0.89.",
+            "Instructions averaging below 3 are rebuilt under 5% of the time; those averaging 4 or more, 69.3%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Two LLMs from different families give nearly the same grades.",
+          "role": "evidence",
+          "support": [
+            "On 297 designs, gpt-6-luna and Claude Haiku 5.5 agree with Spearman 0.91 on the average grade.",
+            "Both find the same improvement from original to refined text (+1.58 vs +1.63)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Rewriting instructions under a formal equivalence test repairs most of them without turning them into code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Refinement raises the share of rebuildable designs sharply, with either builder.",
+          "role": "evidence",
+          "support": [
+            "Rebuild share rises from 26.1% to 78.2% for the pipeline builder.",
+            "An open-source builder rises from 28% to 71% on 1,460 sampled designs.",
+            "Finite-state machines rise from 4.2% to 65.6%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Refined specifications describe behavior rather than copying the code.",
+          "role": "evidence",
+          "support": [
+            "Only 0.7% contain Verilog syntax, against 7.0% of original instructions.",
+            "Median structural similarity of verified rebuilds to the original code is 0.24.",
+            "Specification length grows roughly with the 0.22nd power of code lines."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Stored refinement trajectories teach a model to refine specifications.",
+          "role": "evidence",
+          "support": [
+            "11,247 accepted trajectories and 9,719 failed specifications with counterexamples are released."
+          ],
+          "evidenceGap": "No experiment trains a model on the trajectories; the claim rests on their existence."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Verified paraphrases and one-fact variants supply wording diversity and hard negatives.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Paraphrases differ substantially in wording yet keep the same circuit.",
+          "role": "evidence",
+          "support": [
+            "97.2% of 33,317 paraphrases pass the round trip.",
+            "Paraphrases change a median 81% of tokens and share a median 7% of four-word sequences."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "One-fact variants are genuine, specification-following hard negatives.",
+          "role": "evidence",
+          "support": [
+            "8,397 variants each have a counterexample and pass the round trip.",
+            "The builder follows the changed fact in 86.6% of attempts and falls back to the original in 6.4%."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Paraphrases and variants improve robustness and contrastive or preference learning when used for training.",
+          "role": "evidence",
+          "evidenceGap": "They are only used to test two builders; no training run with paraphrases, preference optimization or contrastive learning is reported."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Training on the levels improves Verilog models.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Level 1 labels raise the share of synthesizable generated code.",
+          "role": "evidence",
+          "support": [
+            "KTO training lifts all eight models by 10.9 to 55.6 points on 7,900 test prompts.",
+            "Llama-3.1-8B goes from 16.9% to 72.5%."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Refined specifications beat original instructions as training text.",
+          "role": "evidence",
+          "support": [
+            "With the same verified code, Qwen2.5-Coder-7B pass@1 rises from 39.4% to 44.7% on VerilogEval v2 and 31.2% to 41.6% on RTLLM v2."
+          ]
+        },
+        {
+          "id": "K5.3",
+          "claim": "Fine-tuning lifts Qwen2.5-Coder-7B-Instruct from 31.7% to 50.0% pass@1 on VerilogEval v2 and 35.0% to 45.2% on RTLLM v2.",
+          "role": "evidence",
+          "support": [
+            "Reported on both benchmarks, with five samples per problem."
+          ],
+          "evidenceGap": "The final models add 3,248 designs from other datasets, and fine-tuned models are reported at their best temperature while baselines are averaged over 0.2 to 1.0."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The claim to be the first framework that repairs failing specifications with formal equivalence is the authors' own and is not tested.",
+    "Equivalence for sequential designs is bounded to 20 cycles plus random simulation, so verified equivalent is weaker than a full proof there.",
+    "Refiner and builder are both LLMs and the refined specification is grounded in the code, so accepted pairs are consistent with the code, not independently validated against designer intent.",
+    "The refiner, the grader and the source of the Level 3 refined text are one model (gpt-6-luna); the cross-family check covers grading only.",
+    "Accepted designs skew small, since designs failing Level 3 are larger (median 47 vs 16 cells)."
+  ]
+}

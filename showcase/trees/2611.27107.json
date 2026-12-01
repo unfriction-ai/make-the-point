@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.27107, Omo: Giving Continuing AI-Agent Work a Place to Return To"},
+  "scqa": {
+    "situation": "AI coding agents keep working while the people who started them are away.",
+    "complication": "Session lists and multiplexers show which agent is where, but not what it was asked, what it changed, or what to say next.",
+    "question": "How can people reconstruct the goal, the change, and the next action when they return to agent work?",
+    "answer": "Giving each piece of agent work a persistent place to return to, as Omo does, may help people recover context, but this is a hypothesis the authors have not yet tested beyond their own use."
+  },
+  "governingThought": "Giving each piece of agent work a persistent place to return to, as Omo does, may help people recover context, but this is a hypothesis the authors have not yet tested beyond their own use.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Returning to agent work is three separate problems, and context recovery is the one current tools leave open.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Existing tools cover execution continuity and workspace recognition.", "role": "evidence",
+         "support": ["Terminal multiplexers such as tmux keep a process alive.", "Session lists and dashboards show which agent is running and summarize its state."]},
+        {"id": "K1.2", "claim": "No existing tool helps a person rebuild the intent behind work they last saw an hour ago.", "role": "evidence",
+         "evidenceGap": "The paper asserts this and tests none of the named tools for it."}
+      ]
+    },
+    {
+      "id": "K2", "claim": "A stable place may bring back what you meant to do there.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "People recall material better in the environment where they learned it.", "role": "evidence",
+         "support": ["The paper cites a land-and-underwater memory study."],
+         "evidenceGap": "The cited study is not about agent work or virtual places, and the paper itself notes that walking through a doorway can cause forgetting and that returning to the original room did not restore memory in one experiment."},
+        {"id": "K2.2", "claim": "The authors' own use found places made tracking agent work easier.", "role": "example",
+         "support": ["Since October 2026 the two authors have run their content pipeline in Omo Space, one room per stage.", "About 30 community members report building their own worlds with it."],
+         "evidenceGap": "The authors state this is their experience, not evidence that places help anyone else."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "The same idea works in two implementations that share a backend and separate the place from the process.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Omo Space puts the idea at full scale in an open-source Minecraft mod.", "role": "evidence",
+         "support": ["Computer blocks hold workspaces, monitors show terminals or web pages, and a status lamp shows working, idle, or interrupted.", "Work keeps running when the player quits, and interrupted commands are never re-run automatically."]},
+        {"id": "K3.2", "claim": "Omo Theia puts the idea in an IDE and shortens the path from the place to the evidence.", "role": "evidence",
+         "support": ["It is built on Eclipse Theia and released for macOS in November 2026.", "Rooms remember layout and camera position, and from a desk the builder can open the Git patch or the changed file."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Building the idea twice taught four lessons for IDE builders that hold whether or not the spatial hypothesis is true.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Let sessions outlive views.", "role": "evidence",
+         "support": ["Once the host owned the terminals, closing a window or the game stopped being a risk and both front ends could share one backend."]},
+        {"id": "K4.2", "claim": "Treat status as a prompt, not a verdict.", "role": "example",
+         "support": ["The \"working\" label in the authors' own system outlived the agent's completion."]},
+        {"id": "K4.3", "claim": "Link every place to evidence.", "role": "example",
+         "support": ["In the worksheet example, the diff reveals the missing export fix, not the room."]},
+        {"id": "K4.4", "claim": "Never act on a guessed state.", "role": "evidence",
+         "support": ["Omo pastes a drafted instruction without submitting it and never re-runs interrupted commands, because the terminal might show a shell, a login, or an approval prompt."]}
+      ]
+    },
+    {
+      "id": "K5", "claim": "Whether places help is an empirical question, and the authors propose a study to answer it.", "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "The study compares three interfaces with the same access to the work.", "role": "evidence",
+         "support": ["The conditions are a list of well-named sessions, a stable 2D layout, and an Omo room.", "The 2D condition is included because earlier work found 3D preferred but not faster."]},
+        {"id": "K5.2", "claim": "A return counts as correct only if the person can state the goal, explain the change, and give an appropriate next instruction.", "role": "evidence",
+         "support": ["Unsafe instructions are recorded separately, so fast but wrong does not count."]},
+        {"id": "K5.3", "claim": "Places carry real costs and risks that the study must weigh.", "role": "rebuttal",
+         "support": ["A place must be built, kept stable, and navigated.", "A familiar desk may make someone feel they understand work they have not checked.", "Moving work between desks or sharing a project may weaken the associations."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper is a design and position paper: it reports no user data, so the governing thought rests on a hypothesis and a planned study.",
+    "The K4 lessons come from the authors' two builds and are not tested elsewhere."
+  ]
+}

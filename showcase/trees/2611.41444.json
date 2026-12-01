@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.41444, Beyond Static GUI Agent: Evolving LLM-based GUI Testing via Dynamic Memory (MemoDroid)"},
+  "scqa": {
+    "situation": "LLM-based agents are widely used to test mobile app GUIs by reading screenshots and generating actions.",
+    "complication": "Current approaches test each app in isolation, with no way to accumulate and reuse experience, so they miss deeper exploration and bug-prone functions.",
+    "question": "How can LLM-based GUI testing learn from past testing and improve over time?",
+    "answer": "A three-layer dynamic memory plugin, MemoDroid, lets LLM-based GUI testing accumulate and reuse experience, raising coverage and bug detection."
+  },
+  "governingThought": "A three-layer dynamic memory plugin, MemoDroid, lets LLM-based GUI testing accumulate and reuse experience, raising coverage and bug detection.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing LLM-based GUI testing starts from scratch each session, which limits exploration and bug finding.",
+      "role": "reason",
+      "support": ["Current approaches are designed for single-session testing and run each testing task without memory of prior executions."],
+      "evidenceGap": "The paper asserts that isolation causes missed deep exploration and bugs, and does not measure how often the baselines repeat ineffective actions."
+    },
+    {
+      "id": "K2",
+      "claim": "Three memory layers each add a distinct kind of guidance.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Episodic memory lets the agent avoid redundant exploration and replicate effective actions.",
+          "role": "evidence",
+          "support": ["It stores function-level traces as annotated screenshots, action logs and interaction graphs.", "Removing it cuts activity coverage by 23% to 26% and code coverage by 22% to 29%, reported as ranges across baselines."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Reflective memory contributes the most by flagging issue actions and failure patterns.",
+          "role": "evidence",
+          "support": ["It records unresponsive, redundant and bug-triggering actions.", "Removing it lowers bugs found by 19% to 39% and coverage by 25% to 38%, the largest drop of the three layers."]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Strategic memory gives high-level plans for unfamiliar apps.",
+          "role": "evidence",
+          "support": ["It aggregates reflections into app-level and category-level strategies.", "Removing it reduces activity coverage by 15% to 22% and code coverage by 16% to 22%."]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Memory is retrieved on demand and injected into prompts, so existing testing tools can adopt it without changes.",
+      "role": "reason",
+      "support": ["Retrieval fires at cold start, on stagnation and at functional transitions.", "The plugin was integrated with five baselines without modifying their core architecture."]
+    },
+    {
+      "id": "K4",
+      "claim": "Experiments show MemoDroid improves testing across baselines and in real apps.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "MemoDroid raises coverage and bug detection for all five baselines.",
+          "role": "evidence",
+          "support": ["On 30 test apps, activity coverage rose 79% to 96%, code coverage 81% to 97% and bugs found 57% to 198%.", "Each tool ran three times per app with 60 minutes per run."]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Gains grow as the memory pool expands.",
+          "role": "evidence",
+          "support": ["All three metrics trend upward across 12 rounds of added apps.", "VisionDroid activity coverage rose from 0.41 to 0.71 and bugs from 1.23 to 1.90."]
+        },
+        {
+          "id": "K4.3",
+          "claim": "MemoDroid finds new bugs in popular apps that developers accept.",
+          "role": "evidence",
+          "support": ["On 200 Google Play apps it found 49 previously unknown crash bugs, 35 fixed and 14 confirmed, none rejected.", "Only 7 of these were found by the best baseline without MemoDroid."]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The memory transfers across app versions and platforms.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Memory from earlier versions improves testing of later versions of one app.",
+          "role": "evidence",
+          "support": ["On five versions of one finance app, Guardian with MemoDroid went from 0.30 to 0.64 activity coverage and from 3 to 5 bugs."],
+          "evidenceGap": "The result comes from a single app and one run per version, so it cannot support a general claim about version-aware testing."
+        },
+        {
+          "id": "K5.2",
+          "claim": "Memory built from Android apps helps web GUI testing.",
+          "role": "evidence",
+          "support": ["On ten web apps, SeeAct went from 3 to 7 bugs and GBST from 1 to 4."],
+          "evidenceGap": "Bug counts are tiny, from ten apps and two tools, with no variance reported."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The memory pool is built from the baselines' own runs, and the test apps are held out, but no significance tests or confidence intervals accompany the averages over three runs.",
+    "The paper reports the same 49 bugs as 35 fixed and 14 acknowledged in the abstract and 35 fixed and 14 confirmed in the body, and the memory-pool arithmetic is inconsistent (12 groups of 5 apps, yet one app added at a time and results after 20 apps).",
+    "Detection counts only crashes in the field study, and the training-data overlap threat is mitigated only for the field-study apps."
+  ]
+}

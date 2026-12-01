@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.37680", "excerpt": "Full paper: controlled experiment on human selection of LLM-generated security patches and the effect of attributed provenance."},
+  "scqa": {
+    "situation": "Automated vulnerability repair research has focused on producing more effective patches, while LLMs now power AVR tools whose patches human reviewers must select and accept.",
+    "complication": "Little is known about what drives reviewers' choices among AI patches or whether they hold a prejudice against AI authorship.",
+    "question": "What drives human reviewers' choice of LLM-generated security patches, and does attributed provenance bias them?",
+    "answer": "Reviewers choose security patches mainly on perceived correctness, clarity and ease of application, but telling them a patch came from an LLM rather than a human makes them switch away from it about three times as often, mostly among students."
+  },
+  "governingThought": "Reviewers choose security patches mainly on perceived correctness, clarity and ease of application, but telling them a patch came from an LLM rather than a human makes them switch away from it about three times as often, mostly among students.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Reviewers select patches on perceived correctness, understanding and applicability, not on size or dispersion.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Judgments of functionality preservation, fix understanding, vulnerability removal and direct applicability predict which patch is selected.",
+          "role": "evidence",
+          "support": [
+            "Odds ratios for selecting the higher-scored patch were about 2.6 (preservation), 2.5 (fix understanding), 2.1 (removal) and 1.9 (applicability).",
+            "The pooled model over 372 observations reached McFadden R2 of 0.303."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Participants name security correctness first and code comprehension second as their reasons.",
+          "role": "evidence",
+          "support": [
+            "Security was cited in 45% of 372 free-text answers and Code Comprehension in 36%.",
+            "Fix the Vulnerability Adequately was the single most common code, at 21% of answers."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Readability and comments matter more than patch size or dispersion of changes.",
+          "role": "evidence",
+          "support": [
+            "Mean influence ratings were 4.18 for readability and 4.04 for comments, against 3.05 for lines changed and 3.34 for dispersion.",
+            "The code Less Code appeared in only five answers."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "An LLM label on the selected patch makes reviewers abandon it far more often, an effect driven by students.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Participants switched patches about three times as often when their selection was labeled LLM-made.",
+          "role": "evidence",
+          "support": [
+            "Switches were 32 of 186 (17.20%) for LLM-labeled selections and 12 of 186 (6.45%) for human-labeled ones.",
+            "The pooled test gave adjusted p = 0.004 and OR = 3.01."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The effect comes from academics, while professionals showed no difference.",
+          "role": "evidence",
+          "support": [
+            "Academics switched on 18.99% of LLM-labeled and 6.33% of human-labeled selections (OR 3.47, adjusted p = 0.002).",
+            "Professionals switched on 7.14% of selections under both labels."
+          ],
+          "evidenceGap": "Only 14 professionals (56 observations) took part, so the absence of an effect cannot be separated from low power."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Some participants openly admit favoring humans and distrusting LLMs.",
+          "role": "evidence",
+          "support": [
+            "Explicit Trust Toward Human appeared in 21 of the 101 answers that acknowledged provenance and Explicit Distrust Against LLM in 6."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "The switching reflects the provenance label rather than a second look at the patches.",
+          "role": "evidence",
+          "support": [
+            "The patches were identical before and after disclosure, so only the label changed.",
+            "No participant who said provenance had no effect changed their selection."
+          ],
+          "evidenceGap": "There is no control group that was invited to reselect without a label, and 25 non-acknowledging answers also switched; the authors say re-inspection cannot be ruled out."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Most reviewers ignore provenance, yet those who mention it are more likely to switch.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Most free-text answers after disclosure did not acknowledge provenance at all.",
+          "role": "evidence",
+          "support": [
+            "271 of 372 answers (72.85%) made no acknowledgment; professionals ignored it in 78.57% of answers and academics in 71.84%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Answers that acknowledged provenance were followed by switching about twice as often.",
+          "role": "evidence",
+          "support": [
+            "Acknowledging answers switched 19 of 101 times (18.81%) against 25 of 271 (9.22%) for non-acknowledging ones.",
+            "The pooled test gave adjusted p = 0.033 and OR = 2.28."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "AVR tools should be designed around what reviewers value.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Tools should add non-redundant comments that explain how the patch prevents the vulnerability.",
+          "role": "reason",
+          "support": [
+            "Participants rated comments as highly influential (mean 4.04) and More or Better Comments appeared in 7.8% of answers."
+          ],
+          "evidenceGap": "The experiment never varied comment quality or tested explanation-style comments, so the benefit is inferred from self-reported influence."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Tools should apply patches to the codebase automatically instead of requiring manual copying.",
+          "role": "reason",
+          "support": [
+            "Belief that a patch can be applied directly without changes was a significant predictor of selection (OR 1.85)."
+          ],
+          "evidenceGap": "Nothing in the study tested automatic application or measured errors from manual copy-and-paste."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The abstract and introduction report 111 students and 125 participants, but analyses use only 93 valid responses (79 academics and 14 professionals) after exclusions.",
+    "About 85% of the sample were Master's students, and professionals were few and skewed toward maximum experience.",
+    "Both patches in every round were plausible, the study used four Java vulnerabilities, and participants could not run tests or browse code, so results describe preference among good candidates.",
+    "A single author coded the free text, with a model proposing codes for about two-thirds of answers and a co-author checking 100 answers.",
+    "The paper's own evidence supports a label effect on switching, not a measured effect on patch quality or real adoption."
+  ]
+}

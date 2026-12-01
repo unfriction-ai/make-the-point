@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.28667, When to Test, Repair, or Regenerate: Decision-Guided Efficient RTL Generation."
+  },
+  "scqa": {
+    "situation": "LLMs generate RTL from natural-language specifications, and agents use simulation feedback from generated testbenches to improve correctness.",
+    "complication": "Generating a testbench for every initial implementation costs an extra model call even when the RTL already passes, and a failure raises the question of how to split remaining attempts between repair and regeneration.",
+    "question": "How can an RTL agent decide when to test, repair, or regenerate so that it keeps or improves correctness while spending less inference?",
+    "answer": "Use a specialized decision model to score each initial RTL candidate, so the harness accepts high scorers without a testbench, splits repair and regeneration by score after a test failure, and selects the final candidate by test result and score."
+  },
+  "governingThought": "Use a specialized decision model to score each initial RTL candidate, so the harness accepts high scorers without a testbench, splits repair and regeneration by score after a test failure, and selects the final candidate by test result and score.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Score-gated early stopping skips testbench generation for most candidates while keeping wrong acceptances rare.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "At the 0.80 threshold, the early-stop criterion accepted over half of initial implementations and almost all of them were correct.",
+          "role": "evidence",
+          "support": [
+            "On 312 VerilogEval tasks, the criterion accepted 56.4% of initial implementations without testbench generation.",
+            "96.0% of those accepted passed the official tests."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Decision models suit this gate better than a general LLM judge because raising the threshold gives distinct operating points.",
+          "role": "evidence",
+          "support": [
+            "The DeepSeek judge accepts a large fraction of candidates and its coverage changes little across several thresholds.",
+            "At 0.80, both decision models reach higher precision than the LLM judge at a lower estimated cost per scoring call."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Jev is the best of the three evaluators for end-to-end correctness.",
+          "role": "evidence",
+          "support": [
+            "On VerilogEval v2, Pass@1 is 82.3% with Jev, 80.8% with the OpenAI decision model and 77.6% with the DeepSeek judge."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "After a test failure, score-dependent routing and defect guidance recover more failures than fixed policies.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Intermediate initial scores favor repair, while low scores favor regeneration.",
+          "role": "evidence",
+          "support": [
+            "At intermediate scores, repair recovered 8 of 32 failures and regeneration recovered 4.",
+            "At low scores, repair recovered 6 of 24 and regeneration recovered 7."
+          ],
+          "evidenceGap": "The counts come from an exploratory analysis of 56 failures, and the low-score gap is one failure, so the data do not establish a different best action for the low branch."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Adaptive routing beats every fixed post-failure policy tested.",
+          "role": "evidence",
+          "support": [
+            "On VerilogEval v2, adaptive routing reaches 82.3% Pass@1 against 79.2% for regeneration only and 80.6% for repair only.",
+            "Against the two fixed mixtures, 81.0% and 80.3%, it gains 1.3 and 2.0 points."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Passing the two highest-ranked defect categories to the repair model improves repair.",
+          "role": "evidence",
+          "support": [
+            "Removing the Top-2 diagnosis lowers mean Pass@1 from 82.3% to 81.0%, while cost falls by $0.00004 per task."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Overall, the harness raises Pass@1 over single-shot generation and costs less than a testbench-guided repair baseline.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Mean Pass@1 rises on all three benchmarks and with both generators.",
+          "role": "evidence",
+          "support": [
+            "With DeepSeek, mean Pass@1 improves by 5.4 points on v1-Human and 7.1 points on v2.",
+            "On RTLLM, Pass@1 goes from 74.0% to 80.7% with DeepSeek and from 81.3% to 86.7% with GPT-5.6 Sol."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Estimated inference cost falls against the testbench-guided baseline under the same cap of three extra candidates.",
+          "role": "evidence",
+          "support": [
+            "Aggregate estimated cost is 11.0% lower under off-peak pricing and 14.3% lower under peak pricing.",
+            "Pass@1 is 4.3% higher on v1-Human and 0.9 points higher on v2, and 0.3 points lower on RTLLM."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The early-stop gate transfers to an existing RTL agent framework.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Adding the gate to MAGE cuts DeepSeek calls per task at a small cost in correctness.",
+          "role": "evidence",
+          "support": [
+            "On VerilogEval v2, mean DeepSeek calls per task fall from 3.327 to 2.833, a 14.8% reduction.",
+            "Pass@1 drops by 1.1 percentage points."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The harness does not match the best published systems: on VerilogEval v2, MAGE and COEVO report 95.7% and 97.5% against 93.1% for the harness with GPT-5.6 Sol, and on RTLLM COEVO reports 94.5% against 86.7%. The paper explains the gap by their access to golden references, and the results are not measured under one protocol.",
+    "The routing, defect-guidance and evaluator ablations, and the budget scaling, are all run on VerilogEval v2 with DeepSeek, so they may not hold on the other benchmarks.",
+    "The cost figures are estimates from model prices on one date, and the cost comparison uses DeepSeek only.",
+    "The 4.3% gain on v1-Human is stated as a percentage while the other gains are stated in points, so the two are not directly comparable."
+  ]
+}

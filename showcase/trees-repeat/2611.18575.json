@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Survey of image-to-code generation for software engineering (arXiv 2611.18575): scope, six-stage pipeline, five eras, datasets, metrics, open challenges."
+  },
+  "scqa": {
+    "situation": "Much software intent is expressed visually, as screenshots, mockups, diagrams and bug pictures, before it is implemented by hand.",
+    "complication": "Systems that turn such images into code have multiplied across many input types, eras and evaluation protocols, with no shared map or leaderboard.",
+    "question": "How should the image-to-code literature for software engineering be organized, and what does it show about where the field stands?",
+    "answer": "Image-to-code for software engineering is best organized around one six-stage pipeline and a five-era history, which show that explicit structure and execution feedback drive progress while functional correctness and evaluation remain the unsolved problems."
+  },
+  "governingThought": "Image-to-code for software engineering is best organized around one six-stage pipeline and a five-era history, which show that explicit structure and execution feedback drive progress while functional correctness and evaluation remain the unsolved problems.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The field can be defined by its scope and unified by one processing pipeline.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A purpose-based boundary separates software-engineering code from adjacent code-generation domains.",
+          "role": "reason",
+          "support": [
+            "Inclusion requires a visual input and output source that an engineer writes and maintains and that is judged by compiling, rendering or executing.",
+            "UI markup, code recovered from UML and flowcharts, database queries, test scripts and defect patches are in scope; chart, vector-graphics, hardware-description and robot-policy code are excluded."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Six stages, from visual understanding to verification, describe how strong systems turn an image into code and locate their failures.",
+          "role": "reason",
+          "support": [
+            "The stages are visual understanding, component recognition, layout reasoning, code planning, code generation and verification.",
+            "A page that looks right but behaves wrong points at verification, while right widgets in the wrong places point at layout reasoning."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The surveyed corpus is broad, spanning UI code, diagrams, repair, testing and general models.",
+          "role": "evidence",
+          "support": [
+            "The corpus is 150 systems across eleven task families, collected by keyword search over arXiv, ACM, IEEE Xplore and Google Scholar plus citation chasing, with a mid-2026 cutoff."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The field matured through five overlapping eras in which representation, reasoning, generation and evaluation advanced together.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Each era changed both how the image is represented and how it becomes code.",
+          "role": "reason",
+          "support": [
+            "Rule-based systems such as REMAUI used detection and hand-written grouping; pix2code replaced the grouping with a learned network.",
+            "Detection quality set a hard ceiling in the detection era, because an undetected widget became an absent element.",
+            "Design2Code framed the foundation-model benchmark with 484 real webpages, and WebCode2M supplied 2.56 million real pairs.",
+            "The agentic era adds a render-and-revise feedback loop that no earlier era had."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Four axes matured together: representation, reasoning, generation and evaluation.",
+          "role": "reason",
+          "support": [
+            "Representation moved from convolutional encoders through vision transformers to multimodal-LLM vision towers.",
+            "Reasoning moved from detecting isolated elements through recovering explicit structure to planning across agents.",
+            "Generation moved from filling templates through transformer decoders to agentic planner, coder and reviewer pipelines."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Reading systems against one another shows what drives progress: explicit structure, decomposition and execution feedback.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Inserting an explicit structural stage beats emitting code straight from pixels.",
+          "role": "reason",
+          "support": [
+            "The authors call the lesson consistent across ScreenCoder, UICopilot, VSA, DOne, LayoutCoder, DesignCoder, Prototype2Code and LaTCoder.",
+            "In diagram work, recovering a dependency graph or control flow before synthesis recurs across systems."
+          ],
+          "evidenceGap": "The survey cites no controlled comparison and no figures for this regularity, and it says results are self-reported on self-constructed benchmarks with no shared leaderboard."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Decomposition helps at every stage because one forward pass can only attend to so much of a page.",
+          "role": "reason",
+          "support": [
+            "The survey says decomposition is rediscovered independently in architecture, prompting, inference and human-agreement measurement.",
+            "A controlled comparison finds plain prompting suboptimal against a two-stage structure-then-reason procedure organized as a graph."
+          ],
+          "evidenceGap": "The attention-limit explanation is the authors' suggestion, and only one controlled comparison is named."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Closing a render, inspect and refine loop is the defining agentic move, but it makes reward hacking the central obstacle.",
+          "role": "reason",
+          "support": [
+            "Render-grounded rewards and a renderability gate lift the valid-render rate from about 40% to 80%.",
+            "ReLook accepts a revision only if it strictly improves, with a zero-reward gate for invalid renders."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Progress is uneven, and functional correctness, evaluation and several open challenges remain unsolved.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Visual fidelity does not imply maintainable or functionally correct code.",
+          "role": "reason",
+          "support": [
+            "The highest-fidelity model emitted the least maintainable markup, at a 37.7% arbitrary-token rate.",
+            "Pages matching at 0.71 to 0.79 CLIP succeed on only 0.20 to 0.52 of their interactions.",
+            "On visual repair benchmarks the best agent resolves in the low tens of percent, and 12% on SWE-Bench-Mobile."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Evaluation is fragmented, so reported numbers rarely transfer across papers.",
+          "role": "reason",
+          "support": [
+            "Fidelity, correctness, structural and judge-based metrics each have a blind spot and incompatible protocols.",
+            "Results are overwhelmingly self-reported on self-constructed benchmarks with no shared leaderboard."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Six open challenges remain: design-system generalization, long-horizon and interactive generation, cross-framework deployment, accessibility, hallucinated components and fragmented evaluation.",
+          "role": "reason",
+          "support": [
+            "A model trained on one design system transfers poorly to another.",
+            "Most systems target one framework, and native toolkits are under-benchmarked.",
+            "Generated interfaces routinely violate ARIA and WCAG.",
+            "Models invent or omit elements, with omission dominant on dense pages."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The authors say their quantitative figures are single-study illustrations, not cross-system statistics, so the magnitudes in K4.1 are indicative only.",
+    "The claim that no prior survey takes this mapping as its object is the authors' own and is not independently checked.",
+    "The authors flag constrained decoding during generation as an unvalidated design hypothesis, so it is left out of the tree.",
+    "Commercial tools such as v0 and Locofy are noted but not compared with research systems, so the practical baseline is unknown.",
+    "The key line is an organizing frame (scope, history, regularities, gaps), not a reasoned chain, so the survey's own taxonomy and datasets sections appear only as supporting detail."
+  ]
+}

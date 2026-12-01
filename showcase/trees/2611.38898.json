@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.38898", "excerpt": "Everything but the Software: case study plus 315-run, five-arm experiment on consolidation in agent-built software"},
+  "scqa": {
+    "situation": "Coding agents deliver features in sequence, and practitioners expect earlier work to decay and cleanup to help.",
+    "complication": "In the author's case, 47 issues were completed and checks passed, yet sign-in was unusable.",
+    "question": "Does scheduled consolidation after each feature preserve behaviour and ease later change, and at what cost?",
+    "answer": "Agents largely preserved earlier behaviour, and consolidation cleaned structure at 1.84–2.25 times the delivery credits without a demonstrated gain in coverage or adaptability, so adopt it only as a triggered hybrid with review and repair, not unconditionally."
+  },
+  "governingThought": "Agents largely preserved earlier behaviour, and consolidation cleaned structure at 1.84–2.25 times the delivery credits without a demonstrated gain in coverage or adaptability, so adopt it only as a triggered hybrid with review and repair, not unconditionally.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Previously acquired behaviour was largely preserved, so the expected decay did not appear.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Open regressions were nearly absent at the final checkpoint.", "role": "evidence",
+         "support": ["One of 315 runs ended with an open regression, in Gemini arm E.", "None of the 126 feature-only or longer-session runs had one."]},
+        {"id": "K1.2", "claim": "Workflow replay found no lost workflows.", "role": "evidence",
+         "support": ["No witnessed losses in 626 evaluable packets."]},
+        {"id": "K1.3", "claim": "Rollback and immutable accepted tests plausibly explain the stability.", "role": "rebuttal",
+         "support": ["Every arm rolled back failed increments and protected accepted tests."],
+         "evidenceGap": "No arm ran without these protections, so their effect is a hypothesis, not an estimate."}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Consolidation improved code structure but not coverage beyond what the task could show.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Consolidation removed complexity hotspots.", "role": "evidence",
+         "support": ["No functions above complexity 10 at any of the 63 arm B endpoints.", "Lint density fell about 92% on Sonnet and to zero on GPT."]},
+        {"id": "K2.2", "claim": "The coverage gain was small and below the ten-point target.", "role": "evidence",
+         "support": ["B over D was 1.19 points, 95% interval [0.10, 2.22].", "Nearly all of it came from GPT acquiring priority ranking; Sonnet and Gemini intervals spanned zero."]},
+        {"id": "K2.3", "claim": "The task's ceiling meant the target could not have been demonstrated.", "role": "evidence",
+         "support": ["Mean D coverage was 96.96%, so the gain could not exceed 3.04 points."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "The main failures were missing features and permission boundaries, which cleanup did not address.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Missing priority ranking drove GPT's coverage shortfall.", "role": "evidence",
+         "support": ["An earlier immutable test rejected view methods outside a fixed list, blocking the ranking method.", "Complete delivery: 5/21 baseline, 6/21 longer-session, 8/21 review-only, 12/21 consolidation or repair."],
+         "evidenceGap": "The study did not trace whether B and E avoided the test or used the repair exception, so no repair mechanism is demonstrated."},
+        {"id": "K3.2", "claim": "Consolidated Gemini repositories failed the extension's permission checks more often than reviewed ones.", "role": "evidence",
+         "support": ["CR1 success on Gemini: review 16/21, repair 11/21, consolidation 8/21.", "Failing views blocked known write methods but forwarded new CR1 methods."],
+         "evidenceGap": "The Holm-adjusted p is 0.22 across eight contrasts and the review actions responsible were not traced."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Consolidation cost substantially more without a consistent adaptation payoff.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Consolidation used 1.84–2.25 times feature-only delivery credits.", "role": "evidence",
+         "support": ["Measured in fully billed subsets of trajectories."]},
+        {"id": "K4.2", "claim": "The extra spend brought no consistent CR1 cost saving.", "role": "evidence",
+         "support": ["Mean CR1 credits for B were similar to or above A in all three models."]}
+      ]
+    },
+    {
+      "id": "K5", "claim": "The case's usability failure came from interfaces local checks did not exercise, a gap the experiment only partly mirrors.", "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "Passing local checks did not show a staff member could sign in.", "role": "evidence",
+         "support": ["Health, restart and unauthenticated-rejection checks passed.", "A user could pass role validation yet get 'no staff record with this oid'."],
+         "evidenceGap": "A participant-observer account without a release-linked trace; migration, scope and configuration changes are confounded."},
+        {"id": "K5.2", "claim": "The five candidate mechanisms explain the gap.", "role": "rebuttal",
+         "evidenceGap": "The authors call them candidates developed after the events; neither the case nor the experiment tests them individually."}
+      ]
+    }
+  ],
+  "notes": [
+    "The experiment is one synthetic Python task with ten features and one change request, and has unregistered amendments and uncertain run independence.",
+    "Billing holds leave cost incomplete, and two GPT CR1 outcomes are unknown.",
+    "Only the ten-point threshold was pre-specified, so the verdicts are post hoc and exploratory.",
+    "The triggered-hybrid recommendation is untested; the source says its efficacy has not been measured."
+  ]
+}

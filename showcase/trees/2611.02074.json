@@ -1,0 +1,35 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"arXiv 2611.02074","excerpt":"SWE-Trail paper: history-guided trajectory collection for coding agent training"},
+"scqa":{
+"situation":"Coding-agent training trajectories are usually collected by sampling several independent rollouts per issue, then selecting or curating them.",
+"complication":"Later independent rollouts grow redundant, and showing history to the agent as advice creates a train-test mismatch.",
+"question":"How can earlier trajectories guide collection without being exposed to the coding agent?",
+"answer":"Use earlier trajectories only to decide where collection effort goes, while the coding agent generates its own actions, because this yields better training data than independent sampling."},
+"governingThought":"Use earlier trajectories only to decide where collection effort goes, while the coding agent generates its own actions, because this yields better training data than independent sampling.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Independent sampling grows redundant, and earlier attempts show where extra effort could help.","role":"reason","children":[
+ {"id":"K1.1","claim":"Each added independent attempt adds less issue coverage.","role":"evidence","support":["Expected solved issues are 58.4, 71.5, 79.5, 84.6 and 88.0 for k=1 to 5, adding 13.1, 8.0, 5.1 and 3.4."]},
+ {"id":"K1.2","claim":"Later attempts keep revisiting the same repair targets, even when all fail.","role":"evidence","support":["One attempt covers 90.0%, 73.2% and 80.1% of patch-target files on stable-solved, mixed and never-solved issues.","Never-solved issues have mean pairwise Jaccard overlap of 0.841, and 93 of 198 score 1.0."]},
+ {"id":"K1.3","claim":"Mixed histories reveal decision points where more than one next action is reasonable.","role":"evidence","support":["Two auditors find 31 (GLM-5.1) and 26 (GPT-5.6-Sol) supported decision points among 43 primary mixed issues, 20 shared."],"evidenceGap":"Auditor agreement on individual cases is weak (kappa 0.129, raw agreement 60.5%), and both auditors are LLMs."}
+]},
+{"id":"K2","claim":"Keeping history out of the agent's context avoids the train-test mismatch that advice creates.","role":"reason","children":[
+ {"id":"K2.1","claim":"Training on agent-visible experience hurts the student.","role":"evidence","support":["SWE-Exp falls 1.33 points below SeedBank on Multilingual and 2.78 on SWE-Pro."]},
+ {"id":"K2.2","claim":"Removing the advice after collection does not reliably fix this.","role":"evidence","support":["Advice-removed export beats advice-retained on SWE-Pro (42.23 vs 41.63) but loses on Multilingual (63.00 vs 64.56)."],"evidenceGap":"The mismatch mechanism is offered as an explanation (may reflect) and is not isolated by a direct test."}
+]},
+{"id":"K3","claim":"SWE-Trail compiles history into rules, has the agent propose actions, and picks a route by executed evidence.","role":"reason","children":[
+ {"id":"K3.1","claim":"Offline, the compiler turns history and read-only checks into a frozen detector, objective and temperature schedule.","role":"evidence","support":["H5 compiles 687 candidate rules; 397 pass admission."]},
+ {"id":"K3.2","claim":"Online, the agent proposes candidates from its ordinary context, and two are briefly executed from one checkpoint.","role":"evidence","support":["Eight candidates are sampled, at most one alternative is shortlisted, and each trajectory runs at most one comparison."]},
+ {"id":"K3.3","claim":"An identity-blind selector keeps the route with better executed evidence, and only that route is exported.","role":"evidence","support":["In the schemars-304 case, candidate 6 ran passing tests while candidate 0 kept reading, so B was retained."]}
+]},
+{"id":"K4","claim":"Training on SWE-Trail trajectories improves student models over independent sampling.","role":"reason","children":[
+ {"id":"K4.1","claim":"The 124B student improves on both benchmarks.","role":"evidence","support":["H5 gains 2.33 points on Multilingual (65.67 vs 63.33) and 1.60 on SWE-Pro (42.82 vs 41.22).","Every H5 run exceeds every SeedBank run; the exact permutation test gives p = 0.05."],"evidenceGap":"Only three runs per condition, and the gain over the history-free H0 has task-bootstrap intervals that include zero ([-0.2, 4.6] and [-0.8, 2.5])."},
+ {"id":"K4.2","claim":"The gain extends to a second student.","role":"evidence","support":["Qwen3-14B-Base gains 3.11 points on Multilingual and 2.42 on SWE-Pro over SeedBank, and 1.67 and 1.60 over H0."]},
+ {"id":"K4.3","claim":"History, not collection success, explains the gain, and both decisions matter.","role":"evidence","support":["H0 resolves 37 more trajectories than SeedBank but gains only 0.11 on Multilingual.","Random detection lowers H5 by 1.44 and 1.28 points; random retention lowers it by 0.89 and 1.19."],"evidenceGap":"Gains are small versus run ranges, which overlap H5's in the random-control comparisons."},
+ {"id":"K4.4","claim":"Post-hoc selection from more independent rollouts does not match SWE-Trail, but it combines well with it.","role":"evidence","support":["Top-5-of-10 trails H5 by 1.56 and 0.96 points; Top-5-hybrid exceeds H5 by 0.56 and 0.32."]},
+ {"id":"K4.5","claim":"Five prior attempts are enough, since ten add little at higher cost.","role":"evidence","support":["H10 adds 0.22 and 0.14 points over H5 for 66.0% more acquisition tokens and 12.9% more total tokens."]}
+]}
+],
+"notes":["All results use one collection model (GLM-5.1) and one scaffold (OpenHands), as the authors acknowledge.","The main H5 versus H0 gap is not statistically distinguishable from zero at the task level, so the case that history itself helps rests on point estimates and the Qwen replication.","Most collection gains (13 of 16 extra resolved trajectories) come from mixed histories, which are only 51 of 300 issues."]
+}

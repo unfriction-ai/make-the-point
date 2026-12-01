@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Launder-Bench (arXiv 2611.01966): main paper body, abstract through conclusion; references and appendices not read."
+  },
+  "scqa": {
+    "situation": "Coding agents can rewrite repository-scale codebases while preserving tested behavior, which matters for plagiarism detection, license auditing, and software provenance.",
+    "complication": "Existing clone and repository-transformation benchmarks do not test provenance at repository scale, and ranking the most similar source does not show derivation when independent implementations can be similarly close.",
+    "question": "Can repository-level agentic code laundering still be traced to its source?",
+    "answer": "Existing static detectors can often rank the true source as relatively similar but rarely produce source-specific evidence that it was the source, so identifying the closest repository is not the same as establishing provenance."
+  },
+  "governingThought": "Existing static detectors can often rank the true source as relatively similar but rarely produce source-specific evidence that it was the source, so identifying the closest repository is not the same as establishing provenance.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Agentic rewriting creates a provenance problem that existing benchmarks do not measure.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Clone benchmarks test fragments and bounded edits, not repositories.",
+          "role": "evidence",
+          "support": [
+            "Existing clone benchmarks primarily test fragments and bounded edits.",
+            "Adversarial perturbation work tests model robustness within existing programs."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Repository-transformation benchmarks check functional correctness, not provenance.",
+          "role": "evidence",
+          "support": [
+            "RepoTransBench and RepoMod-Bench ask whether an agent can produce a functionally valid transformed repository, not whether it can be traced to its source."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Launder-Bench measures provenance using behavior-verified rewrites and independent-code controls.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Rewrites are retained only after execution-based verification.",
+          "role": "evidence",
+          "support": [
+            "A source-hidden reconstruction protocol decomposes source behavior, reconstructs modules and structure, and repairs under execution feedback until behavioral checks pass.",
+            "The benchmark is built from 282 real-world repositories."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Measured same-domain independent repositories supply hard negatives and per-source reference bands.",
+          "role": "evidence",
+          "support": [
+            "The source-specific band is the maximum detector score between the source and its same-domain independent neighbors.",
+            "Rewrite-independent pairs preserve purpose but remove the provenance path."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Two complementary tasks test the same provenance records.",
+          "role": "evidence",
+          "support": [
+            "Launder-Bench-Pair has 1,128 pairwise instances asking whether two repositories share provenance.",
+            "Launder-Bench-Attr has 229 attribution queries over fixed 20-candidate sets, with abstention allowed."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Detectors fall far short of source-specific provenance evidence on both tasks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Pairwise discrimination is weak.",
+          "role": "evidence",
+          "support": [
+            "The strongest full-coverage static method reaches AUROC 0.661 and best F1 0.394.",
+            "No lexical method exceeds AUROC 0.493.",
+            "Encoder calibrated TPR is only 2.3-10.4%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Ranking the true source first rarely becomes a calibrated attribution.",
+          "role": "evidence",
+          "support": [
+            "UniXcoder ranks the true source first for 22% of queries, but only 1% receive calibrated credit.",
+            "GraphCodeBERT reaches 9% Rank@1 and 2% calibrated attribution."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Detectors falsely attribute a source when it has been removed.",
+          "role": "evidence",
+          "support": [
+            "With the true source removed, CodeBERT makes five false attributions and UniXcoder makes two."
+          ],
+          "evidenceGap": "The diagnostic covers only 20 queries (15 Java queries in the case study), too few to show how common false attribution is."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The gap is not explained by translation, scale, simple edits, or one generator, and surviving similarity is partly shared functional vocabulary.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Same-language Java remains hard, so translation is not the cause.",
+          "role": "evidence",
+          "support": [
+            "71% of Java-to-Java Pair instances fall below every construction-channel band.",
+            "UniXcoder reaches AUROC 0.834 on this axis but only 9.0% calibrated TPR.",
+            "Detectors with higher TPR on this axis also incur FPR as high as 24.3%."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Shared contract vocabulary explains part of the surviving lexical overlap.",
+          "role": "evidence",
+          "support": [
+            "Tokens found in the behavioral contract account for a median 0.530 share of token-frequency cosine.",
+            "The share is negatively associated with the UniXcoder margin (rho = -0.227)."
+          ],
+          "evidenceGap": "A modest correlation on four axes is described by the authors as only consistent with this reading, and the diagnostic omits IDF weighting and does not decompose the primary TF-IDF score."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Simple surface edits either break behavior or barely change lexical evidence.",
+          "role": "evidence",
+          "support": [
+            "Across 20 artifacts, the tested identifier and string-literal edits all break behavioral checks.",
+            "Comment laundering preserves behavior in 16 of 20 but changes TF-IDF and k-gram margins by at most 0.009."
+          ]
+        },
+        {
+          "id": "K4.4",
+          "claim": "The pattern is not confined to one generator.",
+          "role": "evidence",
+          "support": [
+            "GPT-5.6-Sol and two alternative backbones produce valid rewrites that frequently fall below the seven evaluated static channels, on 40 Python sources."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The benchmark guarantees only tested behavior, and the same-domain references are screened rather than legally certified as independent, so every result depends on those controls being truly independent.",
+    "Native clone detectors (SourcererCC, MSCCD, StoneDetector, TACC, Oreo) cover only part of the benchmark and have no validated reference bands, so the claim is about the full-coverage detectors and does not rank clone tools against encoders.",
+    "The authors state that the static suite's failures do not show that no detector can recover provenance, and that calibrated attribution is source-conditional credit rather than a deployable abstention rate.",
+    "The generator study covers 40 Python sources and the seven static channels, so K4.4 bounds generality rather than establishing it, as the authors say."
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Short paper proposing a five-agent framework for NL GUI test execution with verified navigation and context replacement, evaluated on 11 local LLMs."
+  },
+  "scqa": {
+    "situation": "Natural language test cases executed by LLM agents on GUIs can cut the cost of writing and maintaining test scripts.",
+    "complication": "Existing approaches use general-purpose agents with one LLM, which ignores differences between LLMs across testing capabilities, and silent navigation errors corrupt measurements of downstream capabilities.",
+    "question": "How can GUI test execution agents be specialized so each capability gets the best-suited LLM, based on reliable measurements?",
+    "answer": "Splitting GUI test execution into five specialized agents, measured per capability with verified navigation and context replacement, lets each capability be assigned the LLM that performs best on it."
+  },
+  "governingThought": "Splitting GUI test execution into five specialized agents, measured per capability with verified navigation and context replacement, lets each capability be assigned the LLM that performs best on it.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A five-agent architecture lets LLM performance be measured and assigned separately for each capability.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Click and fill actions differ in execution and readiness requirements, so navigation and readiness each split by action type.",
+          "role": "reason",
+          "support": [
+            "Navigation agents handle click and fill separately, and readiness agents handle click and fill separately, alongside one assertion agent."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A single-model configuration is potentially suboptimal because LLMs differ across these tasks.",
+          "role": "reason",
+          "support": [
+            "The earlier three-agent framework uses the same LLM across all agents."
+          ],
+          "evidenceGap": "The introduction states this as a possibility with no direct evidence; the experiments compare models per capability but never compare a single-model configuration against a mixed one."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Verified navigation with context replacement makes capability measurements reliable.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Silent navigation failures corrupt the GUI context and falsify downstream readiness and assertion measurements.",
+          "role": "reason",
+          "support": [
+            "Measurements without verification deviate from verified ones by up to 44%, for navigation with Qwen2.5 3B."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Checking each step against a trusted reference agent and replacing a corrupted state isolates downstream capabilities from upstream failures.",
+          "role": "reason",
+          "support": [
+            "The evaluated agent and a trusted LLM-as-a-judge execute the same action from the same state, and the states are compared with an equivalence predicate.",
+            "If the states differ, the evaluated agent's context is replaced by the trusted agent's state, so the test continues under a valid context."
+          ],
+          "evidenceGap": "The trusted agent is itself an LLM (Llama3.3 70B) that can err, and the paper does not report how often its states are wrong or how well the equivalence predicate works."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Measured profiles of 11 LLMs show large capability differences that justify capability-specific assignment.",
+      "role": "evidence",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Performance varies substantially across models and capabilities, including between click and fill for the same model.",
+          "role": "evidence",
+          "support": [
+            "Figure 2 shows substantial differences across the 11 locally deployable LLMs, which range from 3B to 27B parameters."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Small, fast models can be assigned to the capabilities they handle well, with stronger models used elsewhere.",
+          "role": "example",
+          "support": [
+            "Mistral-nemo 12B achieves a 100% success rate on readiness and fill navigation but is less effective on the other capabilities."
+          ],
+          "evidenceGap": "One model's profile is offered as the example. No end-to-end run of a mixed assignment is reported, and the paper leaves evaluating coalitions of agents to future work."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The excerpt is a short extended abstract. Experimental details such as the number of repetitions, the test cases, and the equivalence predicate are not given, and results are deferred to a figure and an appendix.",
+    "The paper's claim that assignment improves testing is inferred from per-capability profiles, not from an end-to-end comparison."
+  ]
+}

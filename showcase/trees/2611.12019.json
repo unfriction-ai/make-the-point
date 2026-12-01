@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.12019, within-subjects study (N=20 students) of AI assistance, tDRT cognitive load and Java code comprehension."},
+  "scqa": {
+    "situation": "Developers spend much of their time reading code, and generative AI assistants are increasingly used to explain it.",
+    "complication": "Using an assistant adds a second task, and self-report measures may not reveal the hidden effort it costs.",
+    "question": "Does AI assistance reduce developers' cognitive workload and improve code comprehension?",
+    "answer": "AI assistance raised students' objective cognitive workload during code comprehension without improving comprehension scores or being noticed in self-reports."
+  },
+  "governingThought": "AI assistance raised students' objective cognitive workload during code comprehension without improving comprehension scores or being noticed in self-reports.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "AI assistance measurably increased objective cognitive workload.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Reaction times on the tactile detection-response task were 11.2% higher with AI.", "role": "evidence",
+         "support": ["Likelihood ratio test: chi-square 17.37, p < .001, over 8,048 responses from 20 participants.", "Hit rates averaged 93% with AI against 97% without."]},
+        {"id": "K1.2", "claim": "The increase persisted into the quiz phase after the AI was no longer available.", "role": "evidence",
+         "support": ["Reaction times were 6.9% higher in the quiz phase for the AI condition (p = 0.007), against 12.7% during reading."]},
+        {"id": "K1.3", "claim": "The increase held across code sizes and Java experience levels.", "role": "evidence",
+         "support": ["Increases were 8.9% for small, 15.2% for medium and 9.5% for large snippets, all p < .001.", "The AI by Java experience interaction was not significant (p = 0.828)."],
+         "evidenceGap": "A non-significant interaction in 20 participants does not show that experience has no effect, and the study had no professionals."}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Participants did not perceive the added workload.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Self-reported workload and task difficulty did not differ between conditions.", "role": "evidence",
+         "support": ["NASA-TLX p = 0.180 and SEQ p = 0.161."],
+         "evidenceGap": "A non-significant difference in 20 participants is not proof of equal perceived workload, and no equivalence test was run."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "The extra load bought no demonstrated gain in comprehension.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Quiz accuracy was virtually identical with and without AI.", "role": "evidence",
+         "support": ["Mean 3.22 of 4 with AI against 3.23 without.", "Mixed model p = .982; ordinal sensitivity analysis p = .692."]},
+        {"id": "K3.2", "claim": "A ceiling effect means the study cannot rule out a benefit on harder tasks.", "role": "evidence",
+         "support": ["Perfect scores on 50.0% of AI tasks and 58.3% of unassisted tasks, with scores clustered near the maximum."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "The added load comes from managing the AI rather than from the code itself.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Verifying AI output against one's own reading creates a dual-task overhead.", "role": "reason",
+         "support": ["Participants in the Resistance and Scaffolding themes described checking AI output against the code."],
+         "evidenceGap": "Verification was self-reported in open-text answers and was not measured against reaction times, so it is not shown to cause the load."},
+        {"id": "K4.2", "claim": "The carryover into the quiz reflects a weaker mental model built while using AI.", "role": "reason",
+         "evidenceGap": "The authors present this as a hypothesis and no measurement of mental-model quality supports it."},
+        {"id": "K4.3", "claim": "A subset of participants let AI explanations displace reading the code.", "role": "example",
+         "support": ["Roughly a quarter fell in the Displacement theme, e.g. \"I then almost exclusively read the LLM output instead of the code.\""],
+         "evidenceGap": "The quarter figure comes from coded open-text answers from 20 students, and it is not linked to the workload results."}
+      ]
+    }
+  ],
+  "notes": [
+    "The sample is 20 novice students working on short Java snippets with one web chatbot, so the findings may not carry over to professionals or IDE-integrated tools.",
+    "Higher workload is not necessarily harmful, since it may reflect engagement, and the study cannot say whether it helps or hurts."
+  ]
+}

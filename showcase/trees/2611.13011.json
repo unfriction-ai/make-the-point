@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "Closed-track report for the Lean Refactor Arena: Vexorium-Agent, 86.31 on 60 final problems under a US$3 per-problem cap."},
+  "scqa": {
+    "situation": "The Lean Refactor Arena rewards shorter, cheaper-to-elaborate proofs of theorems that already have one, and its closed track caps spend at US$3 per problem at list prices.",
+    "complication": "Under the cap every model turn costs money, the heartbeat meter is noisy, and knowledge given to models as prompt text was rarely acted on.",
+    "question": "How can an entry get the most score per dollar under the cap?",
+    "answer": "Under a US$3 cap, giving each paid step the model that measured best per dollar, shipping learned knowledge as compiler-checked model-free rewrite rules, and recording and reviewing every call took the 60 final proofs from 33.33 to 86.31 at a mean US$2.772 per problem."
+  },
+  "governingThought": "Under a US$3 cap, giving each paid step the model that measured best per dollar, shipping learned knowledge as compiler-checked model-free rewrite rules, and recording and reviewing every call took the 60 final proofs from 33.33 to 86.31 at a mean US$2.772 per problem.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Each paid stage should run the model that measured best per dollar for it.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Buying the plan early with Sol pays most: the first stage makes nearly all of the gain for under half the spend.",
+          "role": "evidence",
+          "support": ["The auto-brief plus Sol to US$1.25 makes 90.8–92.2 % of the gain over the reference for 39 % of run 3's spend."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Terra is the better model for the later steps because it costs 70 % of Sol's cost per turn without a measured loss.",
+          "role": "evidence",
+          "support": ["Terra vs Sol throughout on later steps from the same 15 states, at equal spend (US$22.62 vs US$22.61): ∆ = +0.238 [−0.113, +0.654]."],
+          "evidenceGap": "The interval spans zero, so the choice rests on cost per turn and the absence of a measured loss, not on a demonstrated gain."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Argon belongs in review and repair, not as the main model.",
+          "role": "evidence",
+          "support": ["As main model Argon scored 84.29 at about US$3.80 against Sol's 84.24 at US$2.57 (5 hard problems).", "The review stage adds 0.15–0.18 points per run."],
+          "evidenceGap": "The main-model comparison covers only 5 hard problems with one draw per arm, and repair plus stack gained +0.049 [+0.00, +0.13] with 86 % of it on one problem."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "What development and research runs learned should ship as compiler-checked model-free rewrite rules rather than prompt text.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Prompt text was rarely acted on.",
+          "role": "evidence",
+          "support": ["Warm-up sessions tried only 172 of the 8,359 library lemmas their prompts suggested (2.1 %).", "One card's literal edit failed to compile in 229 of 240 forms tried at the state it targeted."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Rules fixed before the release add measurable score at no model cost.",
+          "role": "evidence",
+          "support": ["The $0 stages frozen before the release add 0.88–0.96 points per run (+0.93 in the abstract)."]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Passes built or switched on after the release add further score.",
+          "role": "evidence",
+          "support": ["End passes add +0.26 (run 3) and the post-step +0.30."],
+          "evidenceGap": "Both were built and chosen on the final problems, so the gains are in sample, and no unseen problems were measured."
+        },
+        {
+          "id": "K2.4",
+          "claim": "The rules also transfer to the open entry.",
+          "role": "evidence",
+          "support": ["The 22 ops named after closed-model research sessions add +0.76 to the open upload's mean."],
+          "evidenceGap": "These are gain shares, not removal tests, and they are in sample."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Recording every call and reviewing it before each change keeps spend under the cap and results trustworthy.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A cap gate that prices each call at its worst case keeps every problem under US$3.",
+          "role": "evidence",
+          "support": ["All 24,210 calls cost US$166.33 at list prices; per problem the mean was US$2.772 and the maximum US$2.874."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The local meter predicts board scores closely.",
+          "role": "evidence",
+          "support": ["Over 9 scored uploads, the board score minus our prediction ranged from −0.063 to +0.015 points (+0.001 for the final upload)."]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Reviewing the records exposes defects that tests missed.",
+          "role": "evidence",
+          "support": ["The records showed a first session that did not see the auto-brief's start, fixed in the frozen code."],
+          "evidenceGap": "Only one defect is named in the body; the rest are left to an appendix."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The entry placed 8th at the deadline (top: 92.57), so the approach is strong but not the best on the board.",
+    "The final upload was selected by the meter on the final problems among 9 scored uploads, and the uploaded code ran once.",
+    "Run-to-run spread is 0.300 on the meter (SD 0.282 on warm-up), larger than many of the reported effects, and most development comparisons are single draws on 15 problems.",
+    "A heartbeat-rewrite module built from the warm-up problems it scored did not generalize to a held-out set and was deleted, which the author says applies to the post-release passes too.",
+    "The 3.76-point gap to the open entry is not attributed to model class alone, and the claim that the practices help enterprise agents was not measured."
+  ]
+}

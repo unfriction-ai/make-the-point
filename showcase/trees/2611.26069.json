@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.26069, SheetAlign: grounded interaction and stage-isolated learning for spreadsheet agents."
+  },
+  "scqa": {
+    "situation": "Spreadsheet automation with LLM agents is wanted, and sensitive data and cost push toward compact, locally deployed open-weight models.",
+    "complication": "Compact models struggle to ground edits in the right cells, get only whole-task feedback in training, and produce unstable generations.",
+    "question": "How can a compact open-weight model be made accurate on complex spreadsheet tasks?",
+    "answer": "Combining a grounded task interface, stage-isolated policy learning with edit-progress rewards, and execution consistency lifts Qwen3-4B to 32.8% on SpreadsheetBench and 30.1% on Domain-Spreadsheet, beating comparable baselines."
+  },
+  "governingThought": "Combining a grounded task interface, stage-isolated policy learning with edit-progress rewards, and execution consistency lifts Qwen3-4B to 32.8% on SpreadsheetBench and 30.1% on Domain-Spreadsheet, beating comparable baselines.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The grounded task interface gives the largest accuracy gain, without any training.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Grounding raises Qwen3-4B accuracy more than any later stage.",
+          "role": "evidence",
+          "support": [
+            "On SpreadsheetBench, average accuracy rises from 13.5% to 29.2% with the interface alone.",
+            "On Domain-Spreadsheet, the training-free interface reaches 24.9% against 17.2% for Spreadsheet-RL."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Task-guided inspection and API grounding each contribute to accuracy.",
+          "role": "evidence",
+          "support": [
+            "On Domain-Spreadsheet, removing task-guided inspection costs 1.6 points and removing API grounding costs 0.9 points.",
+            "Table 3 on SpreadsheetBench shows 29.2% for the full interface, 21.4% without inspection and 25.2% without API grounding."
+          ],
+          "evidenceGap": "The text reports SpreadsheetBench drops of 6.7 and 3.2 points, but Table 3 implies 7.8 and 4.0. The Domain-Spreadsheet effects are small."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Diagnostic repair improves both correctness and execution reliability.",
+          "role": "evidence",
+          "support": [
+            "Removing it cuts SpreadsheetBench accuracy by 4.8 points and execution success by 6.6 points.",
+            "On Domain-Spreadsheet it cuts accuracy by 4.4 points and execution success by 9.8 points."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Stage-isolated learning adds further gains on top of the interface.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A multi-signal reward beats an outcome-based reward.",
+          "role": "evidence",
+          "support": [
+            "Average accuracy moves from 29.1% to 29.3% on SpreadsheetBench and from 22.3% to 24.0% on Domain-Spreadsheet."
+          ],
+          "evidenceGap": "The SpreadsheetBench gain of 0.2 points is below the reported 0.4-point seed standard deviation, and the text states 29.7% where the table shows 29.3%."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Training generation and review as separate policies improves accuracy.",
+          "role": "evidence",
+          "support": [
+            "Generation training lifts SpreadsheetBench accuracy from 29.3% to 30.0% and Domain-Spreadsheet from 24.0% to 25.3%.",
+            "Adding the review policy reaches 30.4% and 26.2%."
+          ],
+          "evidenceGap": "No ablation trains one joint policy for both roles, so the gains are not shown to come from isolating the stages. The gains are under 1.5 points."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Edit-level F1 progress rewards recognize partial completion and so give better training signal than whole-task rewards.",
+          "role": "reason",
+          "support": [
+            "Figure 1 illustrates a program with one of two required edits done receiving zero reward under whole-task scoring."
+          ],
+          "evidenceGap": "No experiment isolates the edit-progress reward from the other training changes. The Table 4 comparison is between reward mixes and policy roles, not F1 against correctness-only."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Execution consistency makes inference more reliable by selecting among candidates through workbook agreement.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Workbook agreement selects better programs than first-valid or learned selection.",
+          "role": "evidence",
+          "support": [
+            "On SpreadsheetBench, consistency reaches 32.8% average accuracy against 30.7% for first-valid and 31.4% for learned selection.",
+            "On Domain-Spreadsheet, it reaches 30.1% against 24.8% and 25.3%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Mixing candidates from the common and generation policies beats single-policy pools.",
+          "role": "evidence",
+          "support": [
+            "SpreadsheetBench hard accuracy is 27.1% for the mixed pool against 26.6% and 26.8% for the single-policy pools.",
+            "Domain-Spreadsheet accuracy is 30.1% against 28.4% and 29.0%."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Candidate selection still has headroom.",
+          "role": "evidence",
+          "support": [
+            "Oracle selection reaches 39.7% on SpreadsheetBench, 6.9 points above consistency selection.",
+            "Oracle selection reaches 40.7% on Domain-Spreadsheet, 10.6 points above."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The full system outperforms comparable baselines.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "On the same Qwen3-4B-Thinking backbone, SheetAlign beats Spreadsheet-RL by a wide margin.",
+          "role": "evidence",
+          "support": [
+            "SpreadsheetBench average accuracy is 32.8% against 23.4% for outcome-based RL.",
+            "Domain-Spreadsheet accuracy is 30.1% against 17.2%."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "It also beats open-source agents that use a larger backbone.",
+          "role": "evidence",
+          "support": [
+            "TabClaw with DeepSeek-V3.2 scores 28.8% on SpreadsheetBench, and Qwen3-32B scores 17.6%.",
+            "SheetAlign scores 32.8%."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The 'comparable baselines' scope excludes the closed-source systems, which score higher: Copilot Agent Mode 57.7% and Gemini in Google Sheets 70.5%.",
+    "The abstract gives the training-free gain as 13.5% to 29.2%, while the main-results text says 29.5%. Table 1 shows 29.2%.",
+    "The best result uses K = 4 sampled candidates plus a review pass, so it costs more inference than the single-sample baselines it is compared with. The paper names this trade-off in its limitations.",
+    "Baseline figures come from published evaluations or leaderboards, so evaluation conditions may differ from the authors' own runs.",
+    "The code is not yet released, so the results cannot be reproduced from the source."
+  ]
+}

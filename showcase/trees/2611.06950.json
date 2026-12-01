@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "KG-AST for Cheaper CI/CD: Budgeted Test Selection and AI Bug Review (arXiv 2611.06950)"
+  },
+  "scqa": {
+    "situation": "CI and AI-assisted review spend the same budget on every commit, although only 4% to 35% of commits per project introduce a bug.",
+    "complication": "A budget spread evenly is largely spent on safe changes, and the usual shortcut of testing the biggest change first leaves many bug-introducing commits uncovered.",
+    "question": "Given a fixed budget of heavy tests or AI reviews, which commits should receive it?",
+    "answer": "Spend heavy tests and AI review on the commits that a git-only, cross-language risk score ranks riskiest, and use the code graph only after selection, to slice review context and pick a small test set."
+  },
+  "governingThought": "Spend heavy tests and AI review on the commits that a git-only, cross-language risk score ranks riskiest, and use the code graph only after selection, to slice review context and pick a small test set.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A git-only risk score covers far more bug-introducing commits than the biggest-change heuristic.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "In 20 Java projects the riskiest 20% of commits covers 64.6% of bug-introducing commits, 15.1 points above the biggest-change baseline.",
+          "role": "evidence",
+          "support": [
+            "64.6% against 49.5% for biggest change first and 19.6% at random, at a 20% budget.",
+            "95% interval +11.6 to +18.4; the model wins in 19 of 20 projects.",
+            "The gain stays above zero at 5%, 10%, 20%, 30% and 50% budgets."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The advantage holds in every one of 11 languages, with coverage of 49% to 64% at a 20% budget.",
+          "role": "evidence",
+          "support": [
+            "155 projects in 11 languages; gains over biggest change range from +3.8 to +13.2 points.",
+            "Coverage runs from 63.7% in Java to 49.2% in TypeScript."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "One cross-language model is enough, and about twelve training projects saturate the result.",
+          "role": "evidence",
+          "support": [
+            "A model that never saw a language performs as well as one trained on it.",
+            "Coverage at 20% rises from 56.2% with 2 training projects to 61.2% with 12 and 62.1% with all 29."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "The result is stable: richer features, tuning and cleaner labels did not improve it.",
+          "role": "evidence",
+          "support": [
+            "Against a 62.7% baseline in 30 Java projects, extra features, six model settings and stricter labels gave 61.1% to 62.9%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The code graph is valuable after selection, not inside the risk score.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Graph context improves AI review of a selected commit, mainly when the fix stays among methods the commit touched.",
+          "role": "evidence",
+          "support": [
+            "A blind AI reviewer found the bug exactly in 26% of 98 cases from the diff alone and 32% with graph context.",
+            "The gain is +0.143 when the fix stays in touched methods and none when it lies in methods the commit never touched."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A static call-graph selector runs a small share of the suite yet usually includes a test written for the fix.",
+          "role": "evidence",
+          "support": [
+            "Depth 2 plus naming convention runs a median 2.3% of the suite (mean 8.0%) and includes the fix's own test in 85.1% of 67 fix commits.",
+            "Random selection of the same size includes it in 23.2%."
+          ],
+          "evidenceGap": "The author calls this an upper-bound style result: the ground truth, tests the fix commit added or changed, is not independent of the code the fix touched, and it covers only unit tests in well-tested code."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The Poincaré embedding adds nothing measurable to selection, review or severity ranking.",
+          "role": "evidence",
+          "support": [
+            "Commit-risk AUC: baseline 0.856; Poincaré and Euclid controls both 0.849.",
+            "Poincaré minus graph on local review cases is −0.119 [−0.238, −0.024].",
+            "A graph-based severity score has AUC 0.55 against 0.65 for change size."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Many AI review findings that did not match a later fix are probably real defects.",
+          "role": "evidence",
+          "support": [
+            "Two AI judges, agreeing on 34 of 36 cases, rated 58% of high-confidence and 50% of mid-confidence sampled findings as real defects."
+          ],
+          "evidenceGap": "The sample is 36 findings, the judges are AI models of the same family as the reviewer, no human checked them, and the author puts the uncertainty at 15 to 20 points."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The evidence supports coverage of bug-introducing commits, not cost savings or detection.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "No cost in minutes or money was measured.",
+          "role": "evidence",
+          "support": [
+            "The budget is a share of commits, and the paper says it has no customer CI data and no log or developer-time measurement."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Coverage assumes a heavy test or review catches the bug, and AI review misses most defects.",
+          "role": "evidence",
+          "support": [
+            "The metric is an upper bound on detection.",
+            "About 65% of later-fixed bugs were missed by all four review context slices."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The labels are noisy and unverified by humans.",
+          "role": "evidence",
+          "support": [
+            "SZZ labels are biased toward large commits and blind to unfound bugs; stricter labels did not change the result, but none is human-verified."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Size alone is strong: about two thirds of the model's coverage over random comes from commit size, and the remaining 15 points come from content, message cues and history.",
+    "Rust's gain over biggest change has a lower bound of +0.1, close to zero, and Java's 15.1-point headline is the largest of the language results.",
+    "Some projects share an organisation, so leave-one-project-out results may be slightly inflated, and the AI models may have seen the open-source histories.",
+    "The source code is not public, so none of the results can be independently reproduced."
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.25088",
+    "excerpt": "BuggyMLE paper (Wu et al., 2026): main text, appendices A-F, tables and figure captions, truncated at Table 22."
+  },
+  "scqa": {
+    "situation": "Autonomous ML engineering agents need benchmarks and training data that involve multi-file repositories, but existing MLE suites are single-file, saturating and costly to curate by hand.",
+    "complication": "Synthetic task generators exist, but none measure what makes a task hard or control its difficulty, so generated benchmarks may stay flat or saturate.",
+    "question": "How can repository-level MLE task difficulty be measured and controlled, and does controlling it yield useful benchmarks and training signal?",
+    "answer": "Structural code complexity, not model identity, drives difficulty, so injecting more bugs into fixed ML repositories gives a controllable difficulty ladder that works both as a benchmark and as a curriculum that lets a 9B model rival frontier models."
+  },
+  "governingThought": "Structural code complexity, not model identity, drives difficulty, so injecting more bugs into fixed ML repositories gives a controllable difficulty ladder that works both as a benchmark and as a curriculum that lets a 9B model rival frontier models.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Code structure rather than model identity predicts how hard a coding benchmark is.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The Code Complexity Index (CCI) explains most of the variance in solve rates across eight public benchmarks.",
+          "role": "evidence",
+          "support": [
+            "R^2 = 0.951 for average solve rate on CCI across eight public coding benchmarks.",
+            "Leave-one-benchmark-out refits give a mean absolute error of 0.048 on held-out benchmark pass rates."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Patch size and complexity is the dominant predictor.",
+          "role": "evidence",
+          "support": [
+            "Bug/patch complexity alone gives R^2 = 0.756, against 0.047 for repo scale and 0.045 for dependency complexity.",
+            "Its coefficient (-0.99) is the largest in magnitude and stays dominant in every leave-one-out refit (-0.91 to -1.18)."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Model capability does not explain cross-benchmark difficulty.",
+          "role": "evidence",
+          "support": [
+            "A Model Intelligence Index explains R^2 = 0.001 of pooled pass-rate variance across benchmarks.",
+            "Adding per-model fixed effects raises held-out error from 0.115 to 0.239."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Injecting bugs into fixed ML repositories gives controllable, verified difficulty.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Raising the bug budget lowers solve rates predictably.",
+          "role": "evidence",
+          "support": [
+            "On BuggyMLEBench-Lite the top solve rate falls from 95% on the 1 Bug tier to 9% on the 50 Bugs tier, monotonically for 13 of 14 models.",
+            "In a 200-task sweep, raising the hunk budget from 1 to 10 to 30 lowers the fitted solve rate of every one of six solvers."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Injected bugs are verified as causal and impactful.",
+          "role": "evidence",
+          "support": [
+            "Reverting all injected bugs restores the clean grading score to within 0.007% on all 22 competitions.",
+            "1,042 of 1,068 bugs (97.6%) in the 50 Bugs tier independently degrade the test metric or crash the run."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Injected bugs look like real ML mistakes.",
+          "role": "evidence",
+          "support": [
+            "One ML practitioner judged 27 of 30 sampled bugs plausible in production repositories.",
+            "An LLM judge scored 93% of the 222 evaluated bugs at 2 or above on a 1-5 realism scale."
+          ],
+          "evidenceGap": "The human check is one rater on 30 bugs, and the paper's own examples include score-1 bugs it calls overt sabotage with invented justifications."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A BuggyMLE curriculum lets a 9B model rival frontier models on multi-bug repair.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The trained 9B agent matches or beats frontier models at mid difficulty.",
+          "role": "evidence",
+          "support": [
+            "On the 10 Bugs tier the All Difficulties agent outperforms Claude Opus 5.5 in end-to-end solves and trails only Claude Sonnet 5.5.",
+            "On the 1 Bug tier it solves 72.7% of tasks, against 13.6% for the untuned Qwen3.5-9B."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The full easy-to-hard curriculum is what produces the gain.",
+          "role": "evidence",
+          "support": [
+            "All Difficulties reaches 72.7% on 1 Bug, against 50.0% for SFT Only and Easy Only and 22.7% for Hard Only.",
+            "Easy Only solves 0% of tasks on the 5 and 10 Bugs tiers, and All Difficulties roughly doubles Hard Only on 10 Bugs."
+          ],
+          "evidenceGap": "The ablations differ in more than difficulty: Stage 1 of All Difficulties used a different reward (mlperf_converge) from the single-band runs, and each tier has only 22 tasks with one trajectory per task."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Training on BuggyMLE transfers beyond ML repair to general coding.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "SWE-bench Lite resolve rate rises significantly.",
+          "role": "evidence",
+          "support": [
+            "Resolve rate goes from 24.3% for the base model to 33.0% (+8.7 points, bootstrap interval excludes zero).",
+            "The Easy Only and Hard Only curricula fall below the base model, at 17.0% and 22.0%."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "LiveCodeBench v6 pass@1 recovers and slightly exceeds the base model.",
+          "role": "evidence",
+          "support": [
+            "Pass@1 goes from 69.3% for the base model to 71.3% (+2.0 points, interval excludes zero).",
+            "SFT Only dropped to 61.3% before RL recovered it."
+          ]
+        }
+      ]
+    }
+  ],
+  "prose": "Structural code complexity, not model identity, drives difficulty, so injecting more bugs into fixed ML repositories gives a controllable difficulty ladder that works both as a benchmark and as a curriculum that lets a 9B model rival frontier models. CCI predicts benchmark solve rates from code structure alone (R^2 = 0.951), with patch size dominant and model capability explaining none of the cross-benchmark variance. Bug injection turns that into a dial: more bugs mean lower solve rates, and the bugs are oracle-verified and mostly realistic. A curriculum built on it trains a 9B agent that beats Claude Opus 5.5 on the 10 Bugs tier, and the gains transfer to SWE-bench Lite and LiveCodeBench v6.",
+  "notes": [
+    "CCI is fit on only eight benchmark-level points with four parameters, and the paper states that it has not been validated on independent synthetic sets and is less predictive on standalone-program benchmarks.",
+    "The claim that the 9B model rivals frontier models holds at 1 to 10 bugs. On the 50 Bugs tier only Claude Opus 5.5 and Gemini 3.8 Flash complete any task in full, and every 50 Bugs episode of the 9B agent ends at the turn or context limit.",
+    "Transfer is partial: from-scratch ML solution generation gave mixed results, and the paper says so.",
+    "Full-repair grading depends on LLM judges (Claude Haiku 5.5 on the benchmark, Claude Opus 4.8 on the sweep), and the same model family is both baseline and judge.",
+    "The source was truncated at Table 22, so appendix F.2 and later results were not read."
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.31590", "excerpt": "GoldiBench paper: 500 editing tasks in five applications, three information levels, 25 models evaluated."},
+  "scqa": {
+    "situation": "Computer-use agents can operate professional editing software, but real requests describe a look and leave the tools and amounts to the editor.",
+    "complication": "Existing benchmarks either state the tools and values or leave the amount open and score it with VLM judges, so whether agents can judge an effect's amount is unknown.",
+    "question": "Can agents judge how much of each tool a described look takes, and where do they fail?",
+    "answer": "Agents operate editing software well but miss the amount of the effect, because they neither read the difference between start and target nor check their result; GoldiBench measures this with a known target."
+  },
+  "governingThought": "Agents operate editing software well but miss the amount of the effect, because they neither read the difference between start and target nor check their result; GoldiBench measures this with a known target.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Existing benchmarks test operation but cannot verify effect judgement.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Real editing requests name no tool, so serving them needs tool and amount choices.", "role": "evidence",
+         "support": ["Of 960 public posts, 99% and 100% of edit requests in the two request communities name no tool.", "None names both a tool and its values."]},
+        {"id": "K1.2", "claim": "Tasks that state the tools and values mainly measure operation.", "role": "evidence",
+         "support": ["57% of PSBench easy tasks are explicit.", "On OSWorld GIMP tasks, agents succeed on 85% of UI-operation tasks but 39% of edits naming no tool."],
+         "evidenceGap": "Task classes also differ in other ways, so the success gap does not isolate operation from judgement; the paper itself concedes this."},
+        {"id": "K1.3", "claim": "VLM judges cannot tell the amount of an effect.", "role": "evidence",
+         "support": ["The PSBench judge passes 55% of half-strength and 58% of triple-strength results, against 84% of correct ones.", "On darktable it passes 76% of half-strength renders."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "GoldiBench measures effect judgement because every task has a known target and a programmatic metric.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Each task fixes the amount with a hidden program and is posed at three information levels.", "role": "evidence",
+         "support": ["TARGET is rendered from a hidden program of real tool settings.", "L1 gives tools and values, L2 tools only, L3 the goal only, so a drop is caused by the withheld information alone.", "500 tasks across five applications, solvable by program or GUI."]},
+        {"id": "K2.2", "claim": "The metric checks the amount: right amounts pass and wrong ones fail.", "role": "evidence",
+         "support": ["The hidden program passes at x0.9 and x1.1 and never at x0.5, x1.5 or beyond.", "The reversed program passes 0 of 500 tasks and a searched look-alike 1 of 500."]},
+        {"id": "K2.3", "claim": "The metric's verdicts are perceptually relevant to humans.", "role": "evidence",
+         "support": ["It agrees with humans on 72.5% of 913 pairs, comparable to GPT-6.1 and Opus 5.5.", "On agent outputs it agrees on 90%."],
+         "evidenceGap": "One non-professional rater so far, and every scorer is near chance at the x0.75 and x1.25 boundary, so agreement is established only on average."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Agents operate well but fall off a cliff when they must judge the amount.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Pass rates collapse from L1 to L2 and L3, on programs and in the GUI.", "role": "evidence",
+         "support": ["Program models from 4B up pass 99-100% at L1; the best passes 19% at L2 and 13% at L3.", "On the GUI the best passes 33% at L2 and 18% at L3; Opus 5.5 goes from 99% at L1 to 14% at L2."]},
+        {"id": "K3.2", "claim": "Model scale does not close the gap.", "role": "evidence",
+         "support": ["Qwen3.5 L2 rises only from 1.4% to 10.5% over a 500-fold range of sizes, while L1 saturates from 4B.", "In the GUI, L2 stays at most 1% for OpenCUA, UI-TARS and Qwen3.5."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "The bottleneck is reading and checking the difference, not knowing the tools.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Knowledge about the tools helps little.", "role": "evidence",
+         "support": ["The application manual changes no model's pass rate.", "Reference cards and measured effects help only GPT-6.1, from 17% to 24-25%."]},
+        {"id": "K4.2", "claim": "A measured TARGET-START difference more than doubles pass rates, but the same difference as an image does not for open models.", "role": "evidence",
+         "support": ["GPT-6.1 goes from 17% to 47% and Opus 5.5 from 13% to 34%.", "Open models go from 5.7% to 14.9% with statistics but only to 6.9% (not significant) with an image."]},
+        {"id": "K4.3", "claim": "Agents do not check their result, and forced comparison helps strong models.", "role": "evidence",
+         "support": ["Opus 5.5 and GPT-6.1 stop after the first render in 99.8% and 100% of L2 episodes.", "Forced four rounds take GPT-6.1 from 19% to 50% and Opus 5.5 from 13% to 30%; open models gain only 5.6% to 8.2%."]}
+      ]
+    }
+  ],
+  "notes": [
+    "Only two closed models were evaluated, so claims about strong models rest on two systems.",
+    "Tasks are generated global edits on single images; local edits, masks and non-visual software are not covered.",
+    "K4 infers the cause from interventions on the same tasks; the paper does not rule out other explanations for why open models fail to read an image of the difference."
+  ]
+}

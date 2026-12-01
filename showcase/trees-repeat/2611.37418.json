@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "AMoRE paper: agentic framework for end-to-end metamorphic testing of web applications (arXiv 2611.37418)."
+  },
+  "scqa": {
+    "situation": "End-to-end web tests are costly to write and maintain because expected outcomes are hard to define on dynamic pages, and metamorphic testing sidesteps this by checking relations between executions.",
+    "complication": "Metamorphic relations are usually written by hand for each page, which limits their use on arbitrary websites.",
+    "question": "Can an LLM agent discover executable metamorphic relations on an unseen web interface, and do they stay useful once compiled and replayed?",
+    "answer": "AMoRE shows that an LLM agent can discover executable metamorphic relations on unseen web interfaces and compile them into Playwright tests that replay without further model calls, with human review kept as the promotion gate."
+  },
+  "governingThought": "AMoRE shows that an LLM agent can discover executable metamorphic relations on unseen web interfaces and compile them into Playwright tests that replay without further model calls, with human review kept as the promotion gate.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The LLM only proposes, and deterministic code compiles, runs and judges, so verdicts do not depend on the model.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The model cannot emit free selectors or code, because its output is limited to structured slots that must resolve against a runtime inventory.",
+          "role": "reason",
+          "support": [
+            "The model fills structured slots whose element references must resolve against a Set-of-Mark inventory captured at runtime.",
+            "The compiler turns the slots into code, the Playwright worker alone runs it, and the relation engine alone produces the verdict."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Replay and evaluation never call the model, so repeated runs measure the stability of the test and the application.",
+          "role": "evidence",
+          "support": [
+            "Nothing in the paired-execution stage calls the model.",
+            "In the replay of 35 relations, no verdict changed while the observations stayed identical."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The agent turns a bare URL into executable relations at modest cost and without site-specific setup.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A majority of exploration attempts compiled into tests, and most of those ran.",
+          "role": "evidence",
+          "support": [
+            "Across five commercial sites, 63 of 100 attempts compiled and 48 completed a first paired execution.",
+            "Compilation rates ranged from 80% for MediaMarkt to 15% for Booking, and from 80% for idempotence to 36% for permutation."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Each compiled relation is cheap in model spend and runs quickly once compiled.",
+          "role": "evidence",
+          "support": [
+            "The 63 compiled relations cost $3.17 in model usage, about five cents each.",
+            "A compiled relation took a median of 10.5 minutes of exploration, and a paired execution took a median of 24.3 seconds."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The tool cuts the effort of writing end-to-end tests, shifting the tester's job from authoring to reviewing.",
+          "role": "reason",
+          "support": [
+            "Compiled relations needed no page object, adapter or expected output, and exploration ran unattended."
+          ],
+          "evidenceGap": "The paper has no baseline of manually written tests and no measurement of reviewer effort. The cited cost of a Selenium suite comes from a different industrial case."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Compilation does not guarantee a valid relation, so human review must stay at the promotion gate.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Many compiled relations fail strict evaluation because the relation or its observables are flawed, not because the site has a defect.",
+          "role": "evidence",
+          "support": [
+            "Of 48 executed relations, 22 passed and 26 failed at least one comparison, and none of the 26 was a confirmed defect in the target website.",
+            "Manual review found 6 correctly rejected non-equivalent pairs, 9 invalid relations or wrongly directed comparisons, 10 brittle observables and 1 unstable replay."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Replay stability depends on how dynamic the page is.",
+          "role": "evidence",
+          "support": [
+            "Of 35 relations replayed twice more, 23 completed all runs and 16 reproduced identical observations and verdicts every time.",
+            "MediaMarkt catalogue totals and Airbnb recommendation grids drifted between runs, and two verdicts changed because the observations did."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "A reviewer would have caught the misaligned relations and weak observables before they ran.",
+          "role": "reason",
+          "support": [
+            "The authors saw GitHub drafts comparing the full query parameter with equality and parsing the label \"7M\" as the integer 7, which a reviewer could spot in the observation table."
+          ],
+          "evidenceGap": "The evaluation ran in auto mode, so no reviewer took part. The paper lists reviewer catch rates as future research."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "No prior work combines runtime discovery of relations on web interfaces, compilation to replayable browser tests, and an LLM-independent verdict.",
+      "role": "reason",
+      "support": [
+        "The authors' systematic mapping of 30 studies found none with all three properties.",
+        "The closest prior work covers only parts of the problem, such as REST-API compilation, mobile GUI exploration without metamorphic relations, or hand-written relation catalogues."
+      ],
+      "evidenceGap": "The claim rests on the authors' own mapping, with LLM-assisted abstract screening of 276 records. A negative claim about a corpus of 30 studies can miss unindexed or later work."
+    }
+  ],
+  "notes": [
+    "The evaluation is preliminary: five commercial sites, one model, one three-day window and no authenticated flows.",
+    "The paper has no seeded faults, so the strict verdict is shown as a consistency check and not as a fault detector.",
+    "The 63-of-100 and 48-of-63 rates count attempts and say nothing about how many compiled relations were useful. Only the strongest ones are reported as informative."
+  ]
+}

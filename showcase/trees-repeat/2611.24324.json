@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.24324, Reducing Inference Cost of Coding Agents with Timeout Cascades"},
+  "scqa": {
+    "situation": "Coding agents solve software issues but each task needs many model calls, and the usual way to maximize accuracy is to run the largest model on every task.",
+    "complication": "That is expensive, while recent small open-weight models have become competitive on easier tasks.",
+    "question": "How can a coding agent system cut inference cost without losing accuracy?",
+    "answer": "Run a small model first under a timeout and escalate to a large model only when needed, rather than build a learned difficulty router, especially for asynchronous coding agents."
+  },
+  "governingThought": "Run a small model first under a timeout and escalate to a large model only when needed, rather than build a learned difficulty router, especially for asynchronous coding agents.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Recent small models are capable enough to serve as first-stage agents, but not as replacements for large models.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Sub-40B models have risen from near-zero to a substantial resolve rate on SWE-bench Verified.",
+          "role": "evidence",
+          "support": ["The strongest recent sub-40B model, Qwen3.5-35B-A3B, reaches 61.2% under the same agent scaffold."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The remaining small-versus-large gap is concentrated in hard tasks.",
+          "role": "evidence",
+          "support": [
+            "On easy tasks GLM-4.7-Flash resolves 62% against 77% for GLM-4.7.",
+            "On medium tasks it resolves 36% against 68%.",
+            "On hard tasks it resolves 2% against 36%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A timeout cascade cuts GPU-hour cost without lowering the resolve rate.",
+      "role": "reason",
+      "support": [
+        "Across all tasks, cost drops from 2585 to 2160 GPU-hours, a 16.4% reduction.",
+        "On easy tasks, cost drops from 821 to 546 GPU-hours, a 33.5% reduction.",
+        "The cascade resolves 73.4% against 71.2% for the large-model-only baseline."
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A simple timeout cascade captures nearly all the benefit of an oracle-style difficulty router.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The router's extra cost reduction over the cascade is small.",
+          "role": "evidence",
+          "support": [
+            "The best cascade point reduces GPU-hour cost by 16.4% and the oracle-style router by 17.9%, an additional 1.5%.",
+            "Both reach a 73.4% resolve rate."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Execution time works as an implicit difficulty signal at near-zero cost.",
+          "role": "reason",
+          "support": ["The authors state that tasks the small model can solve tend to finish within a bounded window, while tasks it cannot solve often consume the budget."],
+          "evidenceGap": "The paper gives no data on how solve times are distributed for tasks the small model resolves versus fails, so the mechanism is asserted rather than measured."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The cascade's cost is added latency, so it fits asynchronous workflows.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The cascade is slower than the large-model-only baseline.",
+          "role": "evidence",
+          "support": [
+            "The large-model-only baseline averages 41.6 minutes per task.",
+            "The cascade averages 65.5 minutes with a 30-minute timeout and 84.5 minutes with a 120-minute timeout."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Delegated, review-later agent workflows can tolerate that added latency.",
+          "role": "reason",
+          "evidenceGap": "The paper names asynchronous agents but measures no user tolerance for the added wait."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All results come from trace-driven simulation of one model pair, GLM-4.7-Flash and GLM-4.7, on one benchmark, with each model-task pair run once.",
+    "The simulations use 466 of the 500 tasks, those with complete trajectories for both models.",
+    "GPU-hour cost charges each task its own wall-clock time without amortizing shared GPUs, so reported hours can exceed the hardware actually used.",
+    "The cascade's resolve rate slightly exceeding the baseline may reflect run-to-run variance, as the authors note.",
+    "The router is an oracle using ground-truth difficulty labels, so it is an upper bound and a real classifier would likely do worse.",
+    "The paper's sweep shows the largest saving at the 120-minute timeout, the upper end of the range tested."
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Pawlak, Sulejmani and Cabot, Metadata-Driven AI: An Architectural Pattern for Sustainable Data Analysis with LLMs (arXiv 2611.24661), read through Section 7.1."
+  },
+  "scqa": {
+    "situation": "LLMs let users analyse data in natural language, either by reading the data or by generating code that processes it.",
+    "complication": "Both routes expose data to the model, pay for inference on every run, behave non-deterministically, and leave only disposable code.",
+    "question": "How can LLM reasoning be used for data analysis while keeping the data away from the model and paying for inference once per analysis?",
+    "answer": "Adopt Metadata-Driven AI: give the LLM only metadata, run the program it returns next to the data, and keep that program for reuse."
+  },
+  "governingThought": "Adopt Metadata-Driven AI: give the LLM only metadata, run the program it returns next to the data, and keep that program for reuse.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Only metadata crosses the inference boundary, so the exposure of the data is bounded.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Metadata is far smaller than the data it describes.",
+          "role": "evidence",
+          "support": [
+            "On four public datasets the metadata is 21 to 302 times smaller than the raw CSV.",
+            "The birdstrikes table is 1,213,329 bytes and its metadata is 4,018 bytes, about 1,000 tokens."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The Orchestrator enforces the boundary by construction and can log what crosses it.",
+          "role": "reason",
+          "support": [
+            "The Orchestrator is the only participant that talks to the Generator, and it controls what feedback is returned."
+          ],
+          "evidenceGap": "This is a design description. The paper reports no test or audit showing that nothing beyond metadata leaks, and its own implementation does not yet provide redaction."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A stored formula means inference is paid once per analysis rather than once per run.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The pattern's inference cost depends on neither the number of items nor the number of runs, while a code-interpreter agent's cost grows with runs.",
+          "role": "reason",
+          "support": [
+            "In the cost model the ratio of agent cost to pattern cost is approximately R, the number of runs.",
+            "For birdstrikes with K = 1, the whole inference cost is one request of the context tokens plus some 1,100 tokens."
+          ],
+          "evidenceGap": "The comparison is an analytic model. The paper measures no token counts, energy or dollar costs for a baseline agent, and does not convert tokens to energy."
+        },
+        {
+          "id": "K2.2",
+          "claim": "In the case studies, a formula designed once is reused on new data with no further inference.",
+          "role": "example",
+          "support": [
+            "Bank statements: adding a bank costs one design-time session, and a new month's statements cost no inference.",
+            "Photovoltaic prospection: one validated audit formula is applied to hundreds of companies without any LLM call."
+          ],
+          "evidenceGap": "The paper states that a quantitative evaluation of the case studies is left for future work."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The kept formula is an auditable, repeatable program, not disposable code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The formula is short, readable code that a user can check.",
+          "role": "example",
+          "support": [
+            "The birdstrikes formula is a few lines, and the user can see that empty costs count as zero."
+          ],
+          "evidenceGap": "One small example is offered for a general claim. The paper shows no user study of whether non-programmers can audit formulas."
+        },
+        {
+          "id": "K3.2",
+          "claim": "A formula declares its dependencies, so a mismatch with new data fails before any wrong result is produced.",
+          "role": "evidence",
+          "support": [
+            "The client checks that the columns a formula depends on are present, and a renamed column fails the check."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The Generator can be a small local model, so deployments can be fully sovereign.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "An 8-billion-parameter model on a laptop generated working formulas on the benchmark.",
+          "role": "evidence",
+          "support": [
+            "qwen3:8b scored 100% on the aggregation, regression and refinement tasks, with a median latency of 22.6 s."
+          ],
+          "evidenceGap": "The authors call the result indicative only: three tasks, three runs, one dataset."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Documents with complex layouts may need a larger Generator.",
+          "role": "rebuttal",
+          "support": [
+            "A smaller model of the same family as Gemini 3 Pro repeatedly selected rows by label keywords instead of by structure."
+          ],
+          "evidenceGap": "This rests on one observation in one case study, with no reported counts."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The pattern is general enough to cover different kinds of data and different implementations.",
+      "role": "reason",
+      "support": [
+        "Three case studies use live geospatial APIs, PDF and spreadsheet statements, and a smart-city dashboard assistant, each on its own implementation.",
+        "The photovoltaic prospection case is deployed commercially as a Salesforce plugin."
+      ],
+      "evidenceGap": "The authors say this is not a formal evaluation. Case-study results are descriptive, and the deployment is not accompanied by usage or outcome data."
+    }
+  ],
+  "notes": [
+    "Metadata is not free of information: ranges and category lists are real values, and for documents the whole sample crosses the boundary. The paper discusses this in a later section.",
+    "The pattern applies only to tasks expressible as a program over the data. Tasks that need a model to read the data, such as summarising free text, fall outside it.",
+    "Stored formulas can drift silently from data whose meaning changes, such as costs reported in thousands, and the structure check does not catch this.",
+    "The paper's own authors propose the pattern, and the benchmarks and case studies are theirs. The source was read through Section 7.1, so later limitations and the conclusion were not ingested."
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.04320, Planning-Coding Separation in LLM-Based Code Generation: An Empirical Study"
+  },
+  "scqa": {
+    "situation": "Explicit planning improves LLM code generation, but planning and coding are usually done by the same model or tightly coupled models.",
+    "complication": "How planning capability and coding capability interact when they come from different LLMs is largely unexplored.",
+    "question": "Can planning and coding be separated across different LLMs without losing effectiveness?",
+    "answer": "Planning and coding can be separated to a considerable extent in LLM-based code generation, so systems can combine different planner and coder models."
+  },
+  "governingThought": "Planning and coding can be separated to a considerable extent in LLM-based code generation, so systems can combine different planner and coder models.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Plans transfer across LLMs: cross-model planner-coder pairs are generally competitive with same-model pairs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Using the same LLM for planning and coding gives no systematic advantage.",
+          "role": "evidence",
+          "support": [
+            "27 of 44 cross-model pairs (61.4%) perform no worse than the same-model pair for the same coder: 14 of 22 on LiveCodeBench and 13 of 22 on Code2Bench.",
+            "The best configuration is cross-model in seven of ten model-group settings."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The relative effectiveness of planners is largely consistent across coders.",
+          "role": "evidence",
+          "support": [
+            "In 9 of 10 model-group settings the same planner is best for every coder in the group.",
+            "The one exception, 27B-32B on Code2Bench, is marginal for the Qwen3-32B coder (30.88 vs 30.57)."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Stronger planners paired with stronger coders usually give the best configuration.",
+          "role": "evidence",
+          "support": [
+            "In 7 of 10 model-group comparisons the best pair combines the consistently best planner with a coder that is best or tied-best under most planners.",
+            "Five of those seven best pairs are cross-model and two are same-model."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Planning and coding need different model scales, so a large planner can be paired with a much smaller coder.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "With a strong planner, a 27B coder matches or exceeds a large model doing both stages on LiveCodeBench.",
+          "role": "evidence",
+          "support": [
+            "With GPT-5.6-Sol as planner, Qwen3.5-27B and Qwen3.8-27B coders reach 68.00 and 71.05 Pass@1 against 66.86 for GPT-5.6-Sol as both planner and coder.",
+            "On Code2Bench the 27B coders reach 38.10 and 38.40 against 40.25-41.17 for the advanced coders."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Even much smaller coders keep substantial gains from planning.",
+          "role": "evidence",
+          "support": [
+            "Qwen3.5-27B as planner with Qwen3-4B as coder reaches 37.71 on LiveCodeBench and 30.57 on Code2Bench.",
+            "Direct generation with the eight-times-larger Qwen3-32B scores 27.43 and 29.49."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Planner scale keeps paying off while coder scale gives diminishing returns under a strong planner.",
+          "role": "evidence",
+          "support": [
+            "Increasing planner scale generally improves plan-assisted performance, for example Gemma-3 planners from 4B to 27B with a Qwen3-4B coder go from 23.43 to 29.71 on LiveCodeBench.",
+            "With Qwen3-32B as coder, GPT-5.6-Sol lifts Pass@1 from 27.43 to 53.52 on LiveCodeBench and from 29.49 to 37.94 on Code2Bench, while smaller planners stay near direct performance."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Coder-side training improvements carry over across planners without planner-specific adaptation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Standard instruction tuning improves plan-assisted results wherever it improves direct generation.",
+          "role": "evidence",
+          "support": [
+            "SFT improves direct generation in five of six coder-benchmark settings, and in those settings 19 of 20 plan-assisted settings improve, with one unchanged.",
+            "All 12 plan-assisted settings on Code2Bench benefit from SFT."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The direction of the training effect depends on the coder and benchmark, not on the planner.",
+          "role": "evidence",
+          "support": [
+            "Among 24 plan-assisted Base-SFT comparisons, 22 move in the same direction as direct generation, one is unchanged, and one moves the opposite way.",
+            "Gemma-3-4B-it drops from 18.86 to 13.71 under SFT on LiveCodeBench but rises from 21.20 to 25.81 on Code2Bench."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The abstract says almost all planner-coder combinations are as competitive as same-model ones, but the body reports 61.4% of cross-model pairs as equal or better, so 'almost all' is looser than the data.",
+    "The evidence comes from two Python benchmarks of 175 and 217 tasks and reports no significance tests or variance beyond averaging three plans, so small differences between pairs may be noise.",
+    "The training evidence covers only three small coders and one SFT recipe; the authors say transfer may differ for larger coders or other training approaches.",
+    "The Large-Planner-Small-Coder claim holds only in some settings: on Code2Bench the 27B coders sit 2-3 points below the advanced coders, and the authors say 'sometimes' competitive.",
+    "The evaluation disables thinking mode and uses one plan format passed once, so results may not extend to workflows with plan revision, feedback, or other languages."
+  ]
+}

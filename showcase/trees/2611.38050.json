@@ -1,0 +1,33 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","excerpt":"NL2Repo-Pro paper (arXiv 2611.38050): benchmark of 150 production-scale library-building tasks scored by Feature Acceptance Rate."},
+"scqa":{
+"situation":"Coding agents now build whole repositories from natural-language requirements, and the libraries are growing to production size.",
+"complication":"A whole-task verdict credits almost no run, and a test pass rate overstates how much works because features with many tests dominate it.",
+"question":"How should production-scale library building be benchmarked, and how well do frontier agents do?",
+"answer":"Scoring library construction feature by feature with the Feature Acceptance Rate shows that even the strongest agent builds most of a production library but rarely a complete one."},
+"governingThought":"Scoring library construction feature by feature with the Feature Acceptance Rate shows that even the strongest agent builds most of a production library but rarely a complete one.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"The usual scores miss how much of a library works, so a feature-level score is needed.","role":"reason","children":[
+ {"id":"K1.1","claim":"The whole-task verdict scores almost every run as a failure.","role":"evidence","support":["Only 7 of the 600 runs pass every test, all by Claude Opus 5.5.","The all-features band is empty for three of the four systems."]},
+ {"id":"K1.2","claim":"The test pass rate overstates how much of a library works.","role":"evidence","support":["Claude Opus 5.5 passes 87.2% of tests but has a FAR of 61.7%.","For every system the pass rate exceeds FAR by 25.5 to 35.8 points.","The most heavily tested feature carries a median of 39.3% of a task's graded tests."]},
+ {"id":"K1.3","claim":"FAR separates systems that the test pass rate blurs.","role":"evidence","support":["On 32 tasks where both Claude Opus 5.5 and GPT-6.1 Sol pass at least 95% of tests, pass rates differ by 1.7 points and FAR by 16.2.","FAR gives the larger effect size in every pair of systems."]}
+]},
+{"id":"K2","claim":"Frontier systems build most of a production library but rarely a complete one.","role":"reason","children":[
+ {"id":"K2.1","claim":"Claude Opus 5.5 leads at 61.7% FAR, ahead of the other three systems.","role":"evidence","support":["GPT-6.1 Sol 47.1%, DeepSeek V4.1 Flash 37.7%, Grok 4.7 22.5%.","The ranking holds in all five languages and on core features.","The lead over GPT-6.1 Sol is 14.6 points, with a 95% interval of +10.9 to +18.4."]},
+ {"id":"K2.2","claim":"Features fail more often in later dependency layers.","role":"evidence","support":["The fitted share accepted falls from first to last layer by 13.2 to 23.6 points, smaller for stronger systems."]},
+ {"id":"K2.3","claim":"A single run is a noisy measure of which features work.","role":"evidence","support":["Across five GPT-6.1 Sol runs, mean FAR stays within 47.0% to 49.1%, yet 36.9% of features are accepted in some runs and rejected in others.","Best of five reaches 57.5% against 47.7% for a single run."]}
+]},
+{"id":"K3","claim":"The systems use the layered specification as a guide to dependencies, not a fixed schedule.","role":"reason","children":[
+ {"id":"K3.1","claim":"Systems differ widely in how they organize work and spend resources.","role":"evidence","support":["Claude Opus 5.5 spawns a median of 25 subagents and 2.8M output tokens; GPT-6.1 Sol spawns 3 and 308K.","Resource use within GPT-6.1 Sol does not predict score once a few failed runs are removed."]},
+ {"id":"K3.2","claim":"Systems overlap layers yet build in dependency order.","role":"evidence","support":["In 81% to 85% of adjacent layer pairs, the later layer starts before the earlier one is fully implemented.","61% to 70% of dependencies are built in order, against 47% to 49% for a shuffled order."],"evidenceGap":"Spec files are numbered by layer, so following the numbers could produce the order, and the share built in order does not correlate with FAR."},
+ {"id":"K3.3","claim":"With tests hidden, systems check their work against the specification.","role":"evidence","support":["86% to 100% of runs compare code with the acceptance criteria.","Grok 4.7 mostly stops at import or compile checks and runs no test command in 53% of runs."]}
+]},
+{"id":"K4","claim":"The ranking does not rest on memorized original code, though the top system's lead shrinks on newer repositories.","role":"reason","children":[
+ {"id":"K4.1","claim":"Signs of recall fade as repositories get newer.","role":"evidence","support":["On 59 repositories from 2020 or earlier, Claude Opus 5.5 writes at least 1% of hidden test names on 20 tasks, and its line overlap reaches 50.4%.","On the 44 repositories created in 2026, no system writes even 1% of hidden test names."]},
+ {"id":"K4.2","claim":"The order of systems holds on the newest repositories, with a smaller lead.","role":"evidence","support":["The Claude Opus 5.5 lead over GPT-6.1 Sol is 22.2 points on the oldest repositories and 7.3 on those created in 2026.","The change is -14.9 points with a 95% interval of -23.5 to -5.8."],"evidenceGap":"The authors say the shrinkage is not recall alone, since age groups differ in tasks and recalled code was not accepted more often within a task."}
+]}
+],
+"notes":["Each system is run once per task, except five runs of GPT-6.1 Sol; model-harness pairings are confounded, as Claude Code runs three models and Codex CLI one.","Test-to-feature attribution rests on call analysis, and a test counts for 2.32 features on average, which affects FAR and the layer trend.","Recall signs are proxies (names, line overlap, reasoning statements); reasoning is encrypted for GPT-6.1 Sol and summarized for Claude Opus 5.5."]
+}

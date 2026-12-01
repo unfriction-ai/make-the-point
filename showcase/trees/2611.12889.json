@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Survey of 43 Master's students on LLM use in the requirements engineering phase of a Software Engineering course project."},
+  "scqa": {
+    "situation": "LLMs are reshaping how students handle text-heavy requirements engineering work, and the course studied here allowed their use without restriction.",
+    "complication": "Students used LLMs almost universally while judging the output worse than their own work.",
+    "question": "What should requirements engineering education do about LLM use?",
+    "answer": "Requirements engineering courses should stop debating whether to permit LLMs and teach students to prompt them and critically evaluate their output."
+  },
+  "governingThought": "Requirements engineering courses should stop debating whether to permit LLMs and teach students to prompt them and critically evaluate their output.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Students adopt LLMs almost universally, mainly for text-heavy work.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Every respondent used at least one LLM tool.", "support": ["All 43 respondents reported using at least one tool.", "Gemini was used by 33 (77%), ChatGPT by 19 (44%), Claude by 13 (30%)."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Use was highest in the text-heavy Use Cases task.", "support": ["36 of 43 (84%) used LLMs in Task 3, against 32 (74%) in Task 2, 25 (58%) in Task 1 and 18 (42%) in Task 4."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Students distrust the output, which needs correction.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "Most students judged AI output worse than their own work.", "support": ["34 of 43 (79%) said the output was worse than their own; 4 (9%) said the opposite."]},
+        {"id": "K2.2", "role": "evidence", "claim": "Students reported recurring failure modes that forced manual correction.", "support": ["Among 27 valid responses: incorrect or incomplete content (9), style and format mismatch (7), over-engineering (4), diagram generation limits (4)."]},
+        {"id": "K2.3", "role": "reason", "claim": "The failures come from a gap between general-purpose LLMs and course-specific, context-dependent artifacts.", "support": ["The authors argue this in the conclusion."], "evidenceGap": "The study collected no prompts or outputs, so the cause is the authors' inference from self-reports."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Students use LLMs as reviewers and brainstorming aids more than as generators.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Checking and critiquing their own work was the most selected activity.", "support": ["32 respondents (74%) selected checking or critiquing own work; consistency and completeness checking was the top motivation in Task 3 (11 respondents)."]},
+        {"id": "K3.2", "role": "reason", "claim": "This reviewer pattern preserves cognitive engagement and fits educational goals.", "evidenceGap": "The authors assert this and measure no learning outcome or engagement; the survey is self-reported."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "The bottleneck is students' skill at evaluating and steering LLM output, which the curriculum should teach.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "Students judge model output mainly with their own course knowledge.", "support": ["11 of 20 substantive answers named personal judgment as the selection strategy; 22 of 43 (51%) compared two or more models."]},
+        {"id": "K4.2", "role": "evidence", "claim": "Students ask for LLM integration and for training in prompting and critical evaluation.", "support": ["33 of 43 (77%) believed LLMs could be usefully integrated; 6 disagreed and 4 were unsure.", "Teaching prompt engineering and critical evaluation was the most frequent theme (7 respondents)."], "evidenceGap": "The top theme came from only 7 respondents, with one coder per response and no formal inter-rater check."}
+      ]
+    },
+    {
+      "id": "K5", "role": "reason",
+      "claim": "Free premium subscriptions, not quality, drive tool choice, which raises an equity concern.",
+      "children": [
+        {"id": "K5.1", "role": "evidence", "claim": "Free student Pro plans were a decisive factor in tool preference.", "support": ["7 of 22 multi-tool respondents named the free Pro plan as decisive, and several said they would have preferred Claude with equal access.", "Only 10 of 22 cited quality of reasoning or output."]},
+        {"id": "K5.2", "role": "evidence", "claim": "Students with paid subscriptions had better-quality AI assistance.", "evidenceGap": "The lessons-learned section states this and the survey reports no data comparing paid and free access."}
+      ]
+    }
+  ],
+  "notes": [
+    "The brainstorming figure is given as 29 mentions (47%), but 29 of 43 is about 67%, so one of the two numbers is wrong.",
+    "Task 3 is described as the task with the highest LLM use at 22/40 (55%), but the 40 does not match the 43 respondents and the denominator is unexplained.",
+    "The sample is 43 self-selected respondents from one course at one institution, and the authors call the findings exploratory.",
+    "The title's framing of low trust rests on a single yes/no perception question rather than a trust measure."
+  ]
+}

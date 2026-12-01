@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "excerpt": "arXiv paper VADE: A Verifiable Agent Data Engine from Professional Sources (abstract, main text and appendices; text cut off in Appendix H)"
+  },
+  "scqa": {
+    "situation": "Coding agents train and evaluate at scale because public code and executable tests make outcomes cheap to verify.",
+    "complication": "Professional domains such as law and finance involve open-ended analysis with no executable check, so high-quality tasks are still expert-written, costly, and hard to use for training; existing automated methods restrict the task to make it verifiable.",
+    "question": "How can open-ended professional analysis tasks be built at scale with verified reference answers, without experts and without narrowing the task?",
+    "answer": "Verify each reference analysis by independent reproduction from the same evidence before writing the question, and open-ended professional tasks become verifiable at scale, hard enough to expose model errors, and reliable enough to train on."
+  },
+  "governingThought": "Verify each reference analysis by independent reproduction from the same evidence before writing the question, and open-ended professional tasks become verifiable at scale, hard enough to expose model errors, and reliable enough to train on.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Independent reproduction before question writing is what makes each reference analysis trustworthy.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Professional analyses are hard to solve but much easier to verify once the evidence is fixed.",
+          "role": "reason",
+          "support": [
+            "A solver must first find and interpret the evidence; a reproducer given fixed evidence fragments only derives the conclusions from it.",
+            "The reproducer receives only the analytical objective, the evidence fragments, and a neutral description of each output, never the reference analysis."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The reproduction step exposes real defects in reference analyses.",
+          "role": "evidence",
+          "support": [
+            "A comparison worker found a task-side defect in 5.9% of finance candidates and 16.2% of law candidates.",
+            "In the PS-MARGIN example the first reproduction omitted the bounded attribution atom, which was recorded as a load-bearing difference and fixed."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "A simple inspector who reads the reference analysis cannot replace independent reproduction.",
+          "role": "evidence",
+          "support": [
+            "On 133 defects that reproduction had found, the inspector found 57%, partly found 11%, and missed 32%.",
+            "Misses concentrate where the analysis is internally consistent but the evidence also supports another reasonable answer (16 of 28 missed)."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "Writing the question last, after verification, yields fewer flawed requirements.",
+          "role": "evidence",
+          "support": [
+            "Of 20 question-first attempts, 5 needed the comparison basis, a threshold, or the conclusion bounds corrected, against 1 of 20 when the question is written last."
+          ],
+          "evidenceGap": "Only 20 attempts per arm, with no significance test, and the paper does not say how the attempts were chosen."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The resulting tasks pass expert review and are more reliable than directly generated ones.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Finance experts judged 93.5% of 186 finance tasks to need no substantive revision.",
+          "role": "evidence",
+          "support": [
+            "Two finance reviewers flagged 15 tasks; re-examination confirmed substantive problems in 12, 9 of them about scoring fairness.",
+            "Reviewers checked realism, citation location, core conclusion, and unaccepted reasonable alternatives."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Direct generation without the engine produces far more defective reference answers.",
+          "role": "evidence",
+          "support": [
+            "Defective reference answers appeared in 16 of 50 directly generated tasks and 4 of 50 VADE tasks (Fisher exact test, p = 0.005)."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Quality in law is also high.",
+          "role": "evidence",
+          "support": [
+            "One legal expert found a substantive problem in 1 of 50 law tasks."
+          ],
+          "evidenceGap": "A single reviewer and 50 tasks; energy and medicine rest only on model review of 50 tasks each, with just 2 energy problems confirmed by the authors."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The tasks are hard enough to expose where current models fail.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Even the strongest models leave large headroom on finance tasks.",
+          "role": "evidence",
+          "support": [
+            "Six models reach overall finance pass rates of 19.4% to 66.4%; Grok 4.6 leads and Claude Opus 5 reaches 37.9%.",
+            "In the SouthState task all six models reach the right conclusion but none passes, since each adds an error."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The failures concentrate in unsupported facts and inferences.",
+          "role": "evidence",
+          "support": [
+            "Unsupported facts and inferences appear in 85.9% of failed answers, internal inconsistency in 64.8%, and unmet requirements in 57.2%."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Model-judge grading is consistent enough with humans to trust these pass rates.",
+          "role": "evidence",
+          "support": [
+            "On 60 human-graded answers the judge agrees on 96.7% of 632 item rulings (kappa 0.77), but only 81.7% of whole-answer verdicts (kappa 0.63)."
+          ],
+          "evidenceGap": "Whole-answer agreement is lower, and pass is all-or-nothing, so the headline pass rates carry more grading noise than the item-level figure suggests."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The tasks are reliable enough to train on, and the gains transfer.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Fine-tuning on verified solver trajectories raises held-out and external performance.",
+          "role": "evidence",
+          "support": [
+            "Qwen3.5-27B improves from 6.7% to 21.3% on 75 held-out finance tasks and from 29.6% to 51.9% on Finance Agent Benchmark v2.",
+            "Qwen3.5-9B improves from 30.0% to 54.0% on FAB v1 and in law, energy, and medicine its held-out pass rates rise from 1.6%, 0.0%, and 0.0% to 12.7%, 8.0%, and 13.0%."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The external gains show the tasks teach a transferable procedure rather than answers.",
+          "role": "reason",
+          "support": [
+            "Training used only VADE tasks, and external questions pass through a leakage filter."
+          ],
+          "evidenceGap": "This is the authors' interpretation; no ablation isolates procedure from format or domain-familiarity effects, and external sets are small public subsets."
+        }
+      ]
+    }
+  ],
+  "prose": "Verify each reference analysis by independent reproduction from the same evidence before writing the question, and open-ended professional tasks become verifiable at scale, hard enough to expose model errors, and reliable enough to train on. Reproduction works because verifying fixed evidence is easier than solving, it exposes defects an inspector misses, and writing the question last avoids flawed requirements. The resulting tasks pass expert review, with 93.5% of 186 finance tasks needing no substantive revision, and beat direct generation (16 of 50 defective against 4 of 50). Models still fail them, with pass rates of 19.4% to 66.4%, mostly through unsupported inferences. Fine-tuning on verified trajectories raises held-out and external benchmark scores, such as 29.6% to 51.9% on FAB v2.",
+  "notes": [
+    "The authors build, run, and review the engine, and the models used as workers and judges (GPT-5.6 Sol, Claude Opus 5) also appear among the evaluated models, so self-preference bias is possible; the paper itself acknowledges model and judge bias.",
+    "Scale and cost are claimed in the paper (1000 finance tasks, median 24.4M tokens per task, at least 76.7% of tasks needing repair) but are not a key-line support here; the cost limits how cheaply the engine scales.",
+    "The paper does not run reinforcement learning, so the claim that contracts are reliable enough to train on rests on supervised fine-tuning only.",
+    "The source text is cut off in Appendix H on human review details; the tree uses the main text, which reports its headline results."
+  ]
+}

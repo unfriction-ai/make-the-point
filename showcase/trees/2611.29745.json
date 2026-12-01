@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.29745: CGRizz, an agentic framework that finds, validates and localizes root causes of unsoundness in static call graphs (WALA, OPAL, Soot)."},
+  "scqa": {
+    "situation": "Static call graph tools cannot soundly model every dynamic language feature, and other tools and LLM agents rely on their output.",
+    "complication": "The tools rarely reveal when, where or why they are unsound, so users cannot judge completeness and developers cannot tell bugs from intended tradeoffs.",
+    "question": "How can unsoundness in static call graph construction be explained, localized and surfaced for both users and tool developers?",
+    "answer": "CGRizz uses LLM agents to propose root causes for missed call edges, accepts them only when three independent pieces of evidence agree, and turns them into reports for developers and warnings for users."
+  },
+  "governingThought": "CGRizz uses LLM agents to propose root causes for missed call edges, accepts them only when three independent pieces of evidence agree, and turns them into reports for developers and warnings for users.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The validated root causes are trustworthy and the training phase scales.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Every directly reasoned root cause was correct under manual audit.", "role": "evidence",
+         "support": ["Of 1459 boundary edges, agents reasoned about and validated 151 (10.3%), and the manual audit found the root cause correct in 100% of them."]},
+        {"id": "K1.2", "claim": "Grouping extends the validated root causes to most remaining boundary edges.", "role": "evidence",
+         "support": ["Grouping resolved a further 1227 edges (84.1%).", "In a stratified sample of 100 grouped edges re-analyzed from scratch, 86 shared their representative's root cause, and the 14 mismatches fell in other existing groups."]},
+        {"id": "K1.3", "claim": "The training phase is affordable.", "role": "evidence",
+         "support": ["The whole evaluation ran under a $200 per month Claude Code Max subscription, at about 30 minutes per analyzed boundary edge."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The reports, test cases and locations help tool developers act on unsoundness.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Maintainers confirmed several reported limitations as genuine, and some have been fixed.", "role": "evidence",
+         "support": ["Soot maintainers confirmed four of five reports and fixed three.", "WALA maintainers confirmed two, and OPAL maintainers confirmed one that was already fixed."]},
+        {"id": "K2.2", "claim": "The artifacts are enough to tell a bug from an intentional tradeoff.", "role": "evidence",
+         "support": ["WALA maintainers classified implicit exceptions as a deliberate tradeoff to be documented.", "The authors diagnosed an OPAL null-receiver limitation as a bug without maintainer input."],
+         "evidenceGap": "Rests on one tradeoff case and one self-diagnosed bug, and several maintainers did not respond."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The learned warnings generalize and give users a soundness signal on new programs.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Warnings cover most unsoundness in held-out programs under cross-validation.", "role": "evidence",
+         "support": ["Five-fold cross-validation covered 74.0% (WALA), 82.2% (Soot) and 92.3% (OPAL) of held-out boundary edges.", "WALA's result had a standard deviation of 30.0."],
+         "evidenceGap": "Coverage is computed through the grouping proxy, not by running the instrumented tools, and the authors say grouping is imperfect and could bias it either way."},
+        {"id": "K3.2", "claim": "Running the warning-instrumented tools on new programs flags most of their root causes.", "role": "evidence",
+         "support": ["On eight unseen NJR programs the warnings covered 5 of 6 (WALA), 9 of 12 (Soot) and 9 of 11 (OPAL) root causes."]},
+        {"id": "K3.3", "claim": "Diverse real-world programs are needed to build useful warnings.", "role": "evidence",
+         "support": ["Warnings built only from the Cats microbenchmarks matched just 2.9% of real-world boundaries."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Users can act on the reports to make programs more amenable to static analysis.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "A coding agent removed most targeted root-cause patterns while preserving functionality.", "role": "evidence",
+         "support": ["It resolved 30 of 47 boundaries (64%), judged by agent-generated tests passing and the boundary edge disappearing.", "Three case studies recovered 39 missed edges."],
+         "evidenceGap": "Functionality preservation is checked only by tests written by another agent, and the 17 failures need tool modeling or hybrid analysis."}
+      ]
+    }
+  ],
+  "notes": [
+    "Ground truth is the dynamic call graph, a lower bound on real behavior, so the paper reports no warning precision and cannot certify soundness where no boundary edge was seen.",
+    "Evidence comes from three tools, three benchmarks and one agent setup, and the developer evidence is qualitative and limited to maintainers who responded.",
+    "The paper claims to be the first framework of its kind, and the support for that is its related-work discussion."
+  ]
+}

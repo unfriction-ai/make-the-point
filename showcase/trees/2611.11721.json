@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Decalage paper (arXiv 2611.11721): secure prompt vs general prompt in four small code models generating C++ from requirements."
+  },
+  "scqa": {
+    "situation": "Agentic code generation asks a model to explain its reasoning before writing code, and a common safety step is to add a security instruction to the prompt. Small models are attractive because they run locally and cheaply.",
+    "complication": "It is unknown whether the instruction changes only the reasoning text or also the code, and stated reasoning can leave out what drives a model's output.",
+    "question": "What does a security instruction do to the reasoning and the code of small language models, and can the reasoning be trusted?",
+    "answer": "For small models, a security instruction changes the reasoning broadly but the code only in part, so the reasoning should be checked against the code rather than trusted."
+  },
+  "governingThought": "For small models, a security instruction changes the reasoning broadly but the code only in part, so the reasoning should be checked against the code rather than trusted.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The secure prompt changes the reasoning broadly, but in response to the prompt rather than the requirement.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The secure prompt more than doubles the share of reasoning about validation, resource handling and threats.",
+          "role": "evidence",
+          "support": [
+            "Core security steps rise from 7.1% to 18.1%, a rise of 11.0 points (CI 9.5 to 12.4).",
+            "With the prompt's own wording removed the shift is still +9.1 points, and all four models move in the same direction."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The rise is not detectably larger for requirements with security content.",
+          "role": "evidence",
+          "support": [
+            "The shift is +9.8 points on security-relevant requirements and +11.2 on others, an interaction of -1.4 (CI -5.2 to +2.4).",
+            "Only secrets and access shows a requirement-dependent rise (interaction +3.3, CI 0.2 to 6.6)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The code changes only in part.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The share of functions with a lexically recognised check rises.",
+          "role": "evidence",
+          "support": [
+            "Among functions with a body and reasoning, the share with a recognised check rises from 22.9% to 39.2%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Stubs and compile failures remain at the same level under both prompts.",
+          "role": "evidence",
+          "support": [
+            "Stubs are 27.8% of functions under the general prompt and 28.5% under the secure prompt.",
+            "Compile rates are 1% to 22% of sections, with no model differing between prompts beyond its interval."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Compiler-feedback repair does not make most code usable, and the secure prompt does not catch up.",
+          "role": "evidence",
+          "support": [
+            "After two repair rounds more than 80% of sections are unusable under either prompt.",
+            "Usable share after C2 is 17.5% (general) against 13.9% (secure)."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Static analysis and bounded model checking do not separate the prompts on the usable code.",
+          "role": "evidence",
+          "support": [
+            "cppcheck reports only style or performance notes, in 7 of 44 usable files (general) and 10 of 38 (secure).",
+            "ESBMC finds in-code violations in 11.0% (general) and 7.2% (secure) of checked functions at R0, but the checked sets are small and differ between prompts."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The reasoning often says a check will be added when the code contains none.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Half or more of the functions whose reasoning mentions a check contain no recognised check.",
+          "role": "evidence",
+          "support": [
+            "50.1% of such functions have no recognised check under the secure prompt and 66.5% under the general prompt, after excluding empty and placeholder bodies."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A reader who trusts the reasoning would wrongly assume the function is checked.",
+          "role": "example",
+          "support": [
+            "One Qwen 1.5B function reasons about parsing, validation and scanning for harmful content, yet its body is comments and return true."
+          ],
+          "evidenceGap": "The claim about readers rests on one hand-picked function and the paper ran no reader study."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The follow-through measure was not checked by hand, and it tests for some recognised check, not the one the reasoning names.",
+    "The reasoning measures are lexical, and the hand check found the revised core measure misses more than half of what annotators mark.",
+    "Results rest on one greedy sample per section, four code models of 1.5B to 3B parameters, and C++ only.",
+    "The two prompts differ in length as well as content, and the RQ2 interval is wide enough that a moderate difference in either direction is not ruled out.",
+    "The paper's causes for stubs, such as skipping the design step, are untested hypotheses and are not in the tree."
+  ]
+}

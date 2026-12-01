@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "CodeReviewBench paper (arXiv 2611.26942): benchmark of AI code-review tools from developer responses on GitHub."
+  },
+  "scqa": {
+    "situation": "AI agents ship more code with little human oversight, so code review is the quality-control checkpoint, but it has no objective verifier.",
+    "complication": "Existing benchmarks use third-party annotators and small static gold sets that go stale as tools update.",
+    "question": "How can AI code-review tools be evaluated reliably and continuously?",
+    "answer": "Score code-review tools by revealed developer behavior mined daily from GitHub, paired with an offline gold set, because this signal is more aligned, robust and externally validated than curated gold sets alone."
+  },
+  "governingThought": "Score code-review tools by revealed developer behavior mined daily from GitHub, paired with an offline gold set, because this signal is more aligned, robust and externally validated than curated gold sets alone.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Curated gold sets are structurally unfit as the main signal for review quality.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Gold-set annotators are third-party reviewers, not the PR authors who decide what to fix.",
+          "role": "reason",
+          "support": ["Annotators are like the bots they evaluate, not the authors who act on suggestions."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Gold sets are incomplete and too small to refresh at the pace of tool updates.",
+          "role": "evidence",
+          "support": [
+            "Six golden issues were caught by zero of 20 tracked tools.",
+            "41 clusters of concerns flagged by at least 3 tools are absent from the gold set.",
+            "Sets of 50 to 137 issues lack statistical power."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Vendor-published benchmarks are biased toward the vendor.",
+          "role": "evidence",
+          "support": ["The paper states that every vendor that publishes a benchmark wins its own."],
+          "evidenceGap": "A single cited source backs a sweeping claim; the paper gives no count of benchmarks reviewed."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Developer responses on the public GitHub stream give a scalable, continuously refreshed signal.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The pipeline mines and scores suggestion–action pairs daily at large scale.",
+          "role": "evidence",
+          "support": [
+            "4.1M+ merged PRs discovered, about 500K+ judged, 160K+ scorable, across 18 tools.",
+            "An LLM judge matches each suggestion to later developer actions."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The signal resists gaming because manipulating it requires changing real developer behavior at scale.",
+          "role": "reason",
+          "support": ["Concentration cap and engagement filter limit single-repo inflation."],
+          "evidenceGap": "The paper itself says resistance is a design goal, not a guarantee, and lists five plausible gaming vectors."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The behavioral signal is robust, replicable and not driven by deployment context.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Rankings are invariant to the judge model and filter configuration.",
+          "role": "evidence",
+          "support": [
+            "Three judge families agree (Fleiss's kappa = 0.86).",
+            "Rankings hold across six filter configurations."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Rankings are stable across time splits and resampling.",
+          "role": "evidence",
+          "support": [
+            "Chronological split-halves agree closely.",
+            "A day-block bootstrap puts the typical score CI within about 1 pp."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Non-random tool deployment does not drive the rankings.",
+          "role": "evidence",
+          "support": ["Double Machine Learning with nine confounders attenuates raw differences but preserves rankings (rho = 0.86)."],
+          "evidenceGap": "The paper concedes unobserved confounders likely remain, so the control is only partial."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The signal tracks real review quality, shown by independent external checks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Expert annotators agree with the judge and with developer-based precision.",
+          "role": "evidence",
+          "support": [
+            "Experts agreed with the judge on 85.6% of matching decisions (kappa = 0.71, n = 125).",
+            "Human-assessed accuracy correlates with automated precision at Spearman rho = 0.688 across 11 tools."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Online and offline benchmarks agree on precision rankings.",
+          "role": "evidence",
+          "support": [
+            "Across 11 shared tools, precision rank agreement is rho = 0.69 (p = 0.019).",
+            "Bootstrap 95% CI is +0.12 to +0.94; excluding Qodo raises rho to +0.78."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Both benchmarks independently detect the same vendor product updates.",
+          "role": "evidence",
+          "support": [
+            "PELT finds eight significant level shifts across six tools; five align with vendor changelogs.",
+            "All five changepoints with paired offline runs agree on direction (p = 0.031)."
+          ]
+        },
+        {
+          "id": "K4.4",
+          "claim": "Where the benchmarks disagree (recall, F1), the divergence is explained by design, not error.",
+          "role": "reason",
+          "support": [
+            "F1 agreement is rho = -0.05, while online P/R is 1.53 and offline P/R is 0.78.",
+            "Agreement rises monotonically as beta weights precision more."
+          ],
+          "evidenceGap": "The explanations are the authors' predictions fitted to the divergence; the paper offers no test that would distinguish them from judge or sampling error."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The benchmark yields findings and uses beyond ranking tools.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Review quality depends strongly on harness design more than on the base model.",
+          "role": "reason",
+          "support": [
+            "Changepoints are staggered across tools rather than clustered.",
+            "A minimal review agent found 48 golden issues under all three model stacks."
+          ],
+          "evidenceGap": "The authors call the minimal-agent result a hypothesis specific to that architecture; a single-pass agent showed large model sensitivity."
+        },
+        {
+          "id": "K5.2",
+          "claim": "PR size is the strongest predictor of review quality.",
+          "role": "evidence",
+          "support": ["F1 drops nearly 28 pp from small to extra-large PRs, driven by recall collapse."]
+        },
+        {
+          "id": "K5.3",
+          "claim": "The accept/ignore labels carry learnable signal for training open-source review models.",
+          "role": "evidence",
+          "support": [
+            "LoRA DPO fine-tuning with real labels beats inverted labels by 6 to 9 pp F1.",
+            "PR-level filtered beats the base model by 3.3 pp."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Most authors work at Martian, which maintains the benchmark; two co-authors work at vendors whose tools are ranked.",
+    "The signal is an imperfect proxy: a valued suggestion the developer does not act on is scored as wrong.",
+    "Results cover public open-source repositories only and may not generalize to enterprise settings.",
+    "The proposed behavioral scoring is validated mostly against the authors' own offline benchmark and annotations."
+  ]
+}

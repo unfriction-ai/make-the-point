@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.16902: seven LLM agents vs a keyword heuristic translating NFRs into Qiskit shots and optimization level, scored on 540 synthetic and 18 real-world stories."
+  },
+  "scqa": {
+    "situation": "Quantum software needs natural-language non-functional requirements turned into low-level Qiskit parameters such as shots and transpiler optimization level, and a wrong choice has a measurable time, cost, and sampling consequence.",
+    "complication": "No validated middleware does this translation, and existing translation approaches are judged on text similarity rather than on what happens when the configuration runs.",
+    "question": "Can LLMs serve as the NFR-to-configuration middleware layer when judged on execution consequences?",
+    "answer": "LLM-based NFR-to-configuration translation, validated against execution consequences rather than text similarity, is a viable middleware layer for quantum software engineering when paired with simulation-based checks and human oversight, though cross-model ranking claims should stay cautious."
+  },
+  "governingThought": "LLM-based NFR-to-configuration translation, validated against execution consequences rather than text similarity, is a viable middleware layer for quantum software engineering when paired with simulation-based checks and human oversight, though cross-model ranking claims should stay cautious.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "LLMs translate NFRs into suitable configurations more accurately than a deterministic keyword heuristic.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "On the 540-story synthetic benchmark, every LLM significantly outperformed the heuristic after Holm correction.",
+          "role": "evidence",
+          "support": [
+            "Cochran's Q rejected equal pass probabilities (Q = 216.41, df = 7).",
+            "The heuristic passed 41.7% of stories; the LLMs passed 59.6% to 71.3%."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "On the 18-story real-world holdout, every LLM also outperformed the heuristic.",
+          "role": "evidence",
+          "support": [
+            "Real-world pass rates were 55.6% to 83.3% for the LLMs versus 16.7% for the heuristic.",
+            "Exact McNemar tests with Holm correction showed the heuristic significantly worse than Claude Sonnet 4.6, GPT 5.4, and GPT OSS 120B."
+          ],
+          "evidenceGap": "The corrected tests reported in the results confirm significance for only three of the seven LLMs, and the holdout is exploratory with 18 stories."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The LLMs held up when moving from synthetic to real-world stories; only the heuristic showed detectable domain shift.",
+      "role": "reason",
+      "support": [
+        "Only the heuristic fell outside its synthetic 95% interval (41.7% to 16.7%, two-sided p = .0468).",
+        "The seven LLMs showed no detectable shift, with p-values from .1660 to 1.000."
+      ],
+      "evidenceGap": "With 18 real-world stories the test has little power, so no detectable shift is not evidence of no shift, and the paper itself restrains generalization claims."
+    },
+    {
+      "id": "K3",
+      "claim": "Semantic translation errors have measurable operational consequences.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Speed/Cost configurations were consistently faster and cheaper than Accuracy/Fidelity ones.",
+          "role": "evidence",
+          "support": [
+            "For successful synthetic translations, Speed/Cost stories had significantly lower execution time and cost than Accuracy/Fidelity stories for every model.",
+            "The Vargha-Delaney effect sizes indicated large separation."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The top-state probability null result reflects a limitation of the proxy metric, not proof that accuracy-oriented configurations cannot improve task quality.",
+          "role": "rebuttal",
+          "support": [
+            "The fidelity hypothesis was not supported for any model (p-values from .522 to .960, negligible or small effects).",
+            "Top-state probability measures sampling concentration, not statevector fidelity, energy error, or task accuracy."
+          ],
+          "evidenceGap": "The paper offers this as an interpretation and runs no test with a task-level quality metric to show the proxy is what failed."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "No single LLM is established as superior, and provider refusals confound some apparent translation failures.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Pairwise differences among LLMs on the real-world holdout did not survive correction.",
+          "role": "evidence",
+          "support": [
+            "No LLM-to-LLM pair remained significant after Holm correction on the holdout.",
+            "The real-world confidence intervals are wide because N = 18."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Claude Sonnet 4.6's failures on hazard-themed stories reflect refusal behavior more than translation error.",
+          "role": "evidence",
+          "support": [
+            "All 13 manually reviewed Claude synthetic failures returned Failed. rather than a scored explanation and traced to five hazard-themed seeds.",
+            "Claude passed 0/13 of that subset while most other agents passed 10/13 or 12/13.",
+            "Excluding the 13 stories raises Claude's synthetic pass rate from 65.4% to 67.0%."
+          ],
+          "evidenceGap": "The paper says refusal appears to drive the score but does not show the raw model outputs, and the effect is modest."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Simulation-based checks and human oversight are needed because a semantic pass is a weak certificate.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "A wrongly translated configuration can run successfully while violating the requirement.",
+          "role": "evidence",
+          "support": [
+            "Incorrectly high shot counts can make a configuration substantially slower and more expensive while still executing successfully."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "The study's pass rates should be read as a lower bound on translation reliability.",
+          "role": "rebuttal",
+          "support": [
+            "The rubric checks only shots and optimization level against categorical ranges, so a pass can come from chance, a generic default, or partial understanding.",
+            "An LLM both generated the synthetic stories and judged the outputs, against ground truth set by the same template mapping, with no independent human adjudication."
+          ],
+          "evidenceGap": "A lower bound only follows if passes by chance are the main error, but the same closed loop could also inflate pass rates, and the paper does not quantify either direction."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper tested only two Qiskit parameters, on simulated proxy circuits with illustrative gate times and a $1.60 per second price, so time and cost are relative proxies and the claim of viability is for this narrow configuration space.",
+    "The real-world holdout has 18 stories, and the paper labels its inferential findings exploratory.",
+    "The seven LLMs are compared against one keyword baseline, so the superiority result shows LLMs beat a simple heuristic, not that they match a human analyst."
+  ]
+}

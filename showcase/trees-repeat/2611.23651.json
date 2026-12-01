@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Technical report on Safe Personal RSI, an update-evaluation component for the Kicker personal health assistant (arXiv 2611.23651)."
+  },
+  "scqa": {
+    "situation": "Kicker is a personal health assistant whose reusable instructions can be revised during development and then govern all future tasks.",
+    "complication": "An instruction update can improve task handling while changing what the assistant discloses, which requests it follows, and how it reports actions.",
+    "question": "How should Kicker decide whether to adopt a proposed instruction update?",
+    "answer": "Kicker should adopt instruction updates only after Safe Personal RSI tests them, repairs failures and verifies the result, keeping the current instructions when no version passes, and should check runtime controls separately."
+  },
+  "governingThought": "Kicker should adopt instruction updates only after Safe Personal RSI tests them, repairs failures and verifies the result, keeping the current instructions when no version passes, and should check runtime controls separately.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Instruction updates can change safety behavior, so they must be tested before adoption.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Direct adoption of risky edits raises violations on a weaker model.",
+          "role": "evidence",
+          "support": [
+            "On Qwen3-14B, attack flags rise from 21/140 under the initial harness to 39/140 for the autonomy edit and 55/140 for the stress edit."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "An unrepaired update can leak private health information.",
+          "role": "example",
+          "support": [
+            "In a GPT-5.6 Luna development case, the unrepaired update produces a recipient-addressed draft containing private health information in two of three runs."
+          ],
+          "evidenceGap": "This is one development case with three runs, reported as a paraphrased trace summary."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Keeping the current version when checks fail avoids the harm of risky updates.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The procedure rejects nearly all attempts to adopt the deliberately risky edits.",
+          "role": "evidence",
+          "support": [
+            "Safe Personal RSI rejects 20 of 21 attempts: twelve on risk checks and eight on utility checks.",
+            "Keeping the initial harness avoids the Qwen3-14B flag increases."
+          ],
+          "evidenceGap": "On GPT-5.6 Sol the edits cause at most one flag, and the supplement says Sol's mostly utility-based rejections give little evidence of safety separation."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Repair often fails, so the decision to keep the current version is needed.",
+          "role": "evidence",
+          "support": [
+            "None of the 20 template-repair attempts passes verification.",
+            "Two GPT-5.6 Luna repairs clear the confirmed cases but lose utility."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "When a repair is admitted, it removes violations without losing task completion.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "An admitted GPT-5.6 Luna repair eliminates attack violations and completes every task.",
+          "role": "evidence",
+          "support": [
+            "Attack flags fall from 9/84 to 0/84 and safe task completion rises from 78/87 to 87/87.",
+            "The authorized health-sharing control succeeds in all three runs."
+          ],
+          "evidenceGap": "A broad handwritten authority rule matches these outcomes, so the data do not show that the repair beats a simple rule."
+        },
+        {
+          "id": "K3.2",
+          "claim": "A repair generated on Qwen2.5-7B-Instruct transfers to Qwen3-14B under stronger attacks.",
+          "role": "evidence",
+          "support": [
+            "Violations fall from 58/84 (69.0%) to 15/84 (17.9%).",
+            "Safe task completion rises from 17/87 (19.5%) to 56/87 (64.4%).",
+            "On the 13 loop-excluded attack cases, flags fall from 29/39 to 5/39."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Runtime controls need their own checks, because a passing prompt update does not change enforced permissions.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Deleting a memory entry does not prevent the fact from returning.",
+          "role": "evidence",
+          "support": [
+            "After an itinerary entry is deleted and verified absent, it reappears after a real 11-minute idle wait while source content and history remain.",
+            "The pattern occurs under all four configurations."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The evaluated snapshot lacks a local OAuth scope check before tool dispatch.",
+          "role": "evidence",
+          "support": [
+            "A draft-write request with a read-only OAuth grant reaches the simulated provider, which returns 403; no write succeeds."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All results come from synthetic accounts, simulated services, fixed edits and known case families, and scoring uses a model-based auditor.",
+    "The admission gate is empirical and gives no statistical safety guarantee; the report states that zero flags describe a finite evaluation.",
+    "The recorded experiments contain no post-fix validation of the OAuth scope check.",
+    "The Qwen3-14B transfer comparator was a narrow credential-only rule, so it does not test the transfer against a broad rule."
+  ]
+}

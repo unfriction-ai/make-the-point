@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Letter on how the wording style of one policy in an Agent Context File affects coding-agent compliance, across four harness-model combinations."},
+  "scqa": {
+    "situation": "Developers configure coding agents through Agent Context Files such as AGENTS.md, and share one file across different harnesses and models.",
+    "complication": "Agents do not always follow ACF policies, and whether the wording of a policy affects compliance has not been studied.",
+    "question": "Does the writing style of an ACF policy affect compliance, and is the effect consistent across harness-model combinations?",
+    "answer": "Developers should avoid conditional phrasing in ACF policies and not assume a style tuned for one agent will transfer to another."
+  },
+  "governingThought": "Developers should avoid conditional phrasing in ACF policies and not assume a style tuned for one agent will transfer to another.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Conditional phrasing is followed less often than direct (Prescriptive or Explanatory) phrasing.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "On Claude Code with claude-opus-5, Conditional compliance was significantly lower than Prescriptive and Explanatory.",
+          "role": "evidence",
+          "support": ["Compliance was 78.0% Prescriptive, 77.2% Explanatory and 64.2% Conditional; rank-biserial effect sizes were 0.65 and 0.56 after Holm correction."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The Conditional penalty held in every combination where styles differed significantly.",
+          "role": "evidence",
+          "support": ["In all three significant combinations, Conditional was below both Prescriptive and Explanatory, with rank-biserial 0.29 to 0.97."]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Conditional policies are overlooked because the agent must first judge whether its own action meets the condition.",
+          "role": "reason",
+          "evidenceGap": "The paper offers this as an explanation and ran no test of the mechanism."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Which of Prescriptive and Explanatory works best varies by harness-model combination.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The best direct style flipped between claude-sonnet-5 and gpt-oss-120b.",
+          "role": "evidence",
+          "support": ["Prescriptive led on claude-sonnet-5 (71.6% vs 49.4%), while Explanatory led on gpt-oss-120b on qwen-code (20.4% vs 6.7%).", "On claude-opus-5 the two did not differ significantly, so no best style could be identified."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The less capable model's compliance moved more with writing style.",
+          "role": "evidence",
+          "support": ["The spread between styles widened from 14 points on claude-opus-5 to 54 on claude-sonnet-5."],
+          "evidenceGap": "This rests on one pair of models, and the paper does not test capability as the cause of the wider spread."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Wording matters only once the agent follows the policy at all.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The open-weight models on qwen-code stayed low under every style.",
+          "role": "evidence",
+          "support": ["Both models stayed under 21% for every style.", "Qwen3-Coder-Next stayed below 1.5% and showed no significant style effect (p=0.343)."]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper uses one text per style and one marker-comment policy, so style is confounded with its single wording and the results may not generalize to other policies.",
+    "The 86 tasks come from only 10 repositories, so the p-values may be optimistic, and sessions with no Python change were excluded.",
+    "The paper cannot separate harness from model, since the harnesses and models differ together."
+  ]
+}

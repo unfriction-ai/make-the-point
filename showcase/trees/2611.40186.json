@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "DUPLEX: A Dual-Plane Architecture for Monitored and Staged Repo-Level Code Repair (arXiv 2611.40186)"
+  },
+  "scqa": {
+    "situation": "LLM agents automate repo-level software repair, and affordable open-source models are widely used.",
+    "complication": "Mainstream open-source models struggle with repo-level repair because of limited controllability and weak long-horizon progress management.",
+    "question": "How can agent architecture improve repo-level repair for open-source models?",
+    "answer": "DUPLEX's two-plane architecture, a Monitor Plane plus a staged Worker Plane, improves repo-level repair accuracy on SWE-bench Verified across open-source models, by 10.0 percentage points over the strongest baseline with Qwen3-Coder."
+  },
+  "governingThought": "DUPLEX's two-plane architecture, a Monitor Plane plus a staged Worker Plane, improves repo-level repair accuracy on SWE-bench Verified across open-source models, by 10.0 percentage points over the strongest baseline with Qwen3-Coder.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing agents fail in three recurring ways that motivate the design.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Agents get trapped in long local loops.",
+          "role": "evidence",
+          "support": [
+            "Among 223 unresolved instances of mini-swe-agent with Qwen3-Coder, 211 (94.6%) show clear repeated local behavior.",
+            "205 (91.9%) show persistent repetition across multiple steps."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Prompt compliance degrades as context grows.",
+          "role": "evidence",
+          "support": [
+            "113 failed instances (50.7% of unresolved) have their first explicit rule violation near the beginning.",
+            "61 produce multiple bash blocks, 19 omit the bash block, 1 omits THOUGHT, and 32 modify test files despite instructions."
+          ],
+          "evidenceGap": "A first violation near the beginning of a run does not show gradual control loss as context grows; the paper offers that reading only as a suggestion."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Final patches are often not review-ready.",
+          "role": "evidence",
+          "support": [
+            "Of 223 unresolved cases, 202 (90.6%) have a patch, and 162 of those (80.2%) contain non-essential artifacts such as debugging scripts and generated files."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Each component of DUPLEX targets one of these failures.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The Monitor Plane detects stagnation and rolls back both context and code.",
+          "role": "reason",
+          "support": [
+            "Every m = 5 Worker steps it evaluates the last n = 15 steps with a dedicated LLM call.",
+            "Backoff truncates history and resets the repository through a per-step git commit mapping."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Independent stage contexts with artifact handoff preserve stage-specific focus.",
+          "role": "reason",
+          "support": [
+            "Reproduction, Implementation, and Quality Assurance each reset context and pass condensed scripts and reports forward."
+          ],
+          "evidenceGap": "The paper argues from design rationale; it never measures focus or context pollution directly."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Controlled communication keeps the staged pipeline flexible.",
+          "role": "reason",
+          "support": [
+            "Later stages can query earlier ones, and a lightweight sub-agent handles low-level edits, both under finite-state rules."
+          ],
+          "evidenceGap": "The claim that this limits context pollution rests on design reasoning, not on a measurement of context size or noise."
+        },
+        {
+          "id": "K2.4",
+          "claim": "A dedicated Quality Assurance stage cleans and refactors the patch.",
+          "role": "reason",
+          "support": [
+            "The stage removes temporary scripts, unused code, and binaries."
+          ],
+          "evidenceGap": "The paper states that its results do not establish review readiness or isolate the causal effect of the QA stage."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "DUPLEX has the highest resolve rate under all three open-source models.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "With Qwen3-Coder it beats the strongest baseline by 10.0 percentage points.",
+          "role": "evidence",
+          "support": [
+            "DUPLEX 65.4% against mini-swe-agent 55.4%, OpenHands 52.4%, SWE-agent 44.2%, and AutoCodeRover 44.2%.",
+            "It ranks first or tied first on 11 of 12 repos."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The advantage holds on the two lighter models, with smaller margins.",
+          "role": "evidence",
+          "support": [
+            "gpt-oss-120b: DUPLEX 38.0% against mini-swe-agent 26.0%.",
+            "GLM-4.7-Flash: DUPLEX 51.6% against SWE-agent 47.8%, a 3.8-point margin.",
+            "Across the three models the gain over the strongest baseline is 3.8 to 12.0 points."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The gain comes from the combined effect of the components.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Removing any single component lowers performance.",
+          "role": "evidence",
+          "support": [
+            "Full 327 solved (65.4%); no stages 317 (63.4%); no Monitor Plane 315 (63.0%); no communication 313 (62.6%)."
+          ],
+          "evidenceGap": "The ablation uses one model and one run, with no variance reported, so drops of 10 to 14 instances out of 500 may be within noise."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Removing stages and communication together nearly erases the gain.",
+          "role": "evidence",
+          "support": [
+            "Without stages and communication, 284 solved (56.8%), close to original mini-swe-agent at 276 (55.2%)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Successful DUPLEX patches are generally compact.",
+      "role": "reason",
+      "support": [
+        "Median and P90 patch sizes are generally lower than those of mini-swe-agent and SWE-agent across the three backbones.",
+        "AutoCodeRover is more compact on most reported statistics."
+      ],
+      "evidenceGap": "Sizes are computed on different sets of solved instances, so task mix confounds them; the paper calls the comparison descriptive."
+    }
+  ],
+  "notes": [
+    "The abstract's 10.0% is 10.0 percentage points on Qwen3-Coder only; the other two models show smaller margins.",
+    "The trajectory analysis covers one agent and one model, and its patch-artifact finding counts only unresolved instances, so it may not generalize to other agents.",
+    "The paper says the Monitor Plane and staged Worker Plane add LLM calls, cost, and latency, but reports no cost comparison against baselines; it gives only DUPLEX's mean cost of $1.014 per task.",
+    "The paper limits its scope to Python repositories on SWE-bench Verified and says patches that pass tests may still be wrong or insecure."
+  ]
+}

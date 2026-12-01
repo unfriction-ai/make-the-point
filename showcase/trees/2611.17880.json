@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.17880",
+    "excerpt": "Full paper text of Soteria (abstract, method, evaluation, appendices)."
+  },
+  "scqa": {
+    "situation": "LLM agents run multi-step tool calls that must both finish the user's task (utility) and obey domain policies (safety).",
+    "complication": "Blocking an unsafe action prevents a violation but can strand the agent, so existing guardrails give up one objective for the other.",
+    "question": "How can an agent be both safe and useful?",
+    "answer": "Soteria verifies a hierarchical plan against formal specifications before any tool call and enforces those specifications at runtime, achieving zero violations and higher task success, so safety and utility need not be traded off."
+  },
+  "governingThought": "Soteria verifies a hierarchical plan against formal specifications before any tool call and enforces those specifications at runtime, achieving zero violations and higher task success, so safety and utility need not be traded off.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing guardrails sacrifice one objective for the other.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "LLM-based guardrails are probabilistic and offer no formal safety guarantee.",
+          "role": "evidence",
+          "support": [
+            "No Guardrail and NeMo (LLM judge) reach only 58-90% conformance on the airline benchmark and never reach 100% on any benchmark."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Specification-based monitors block violations but give no verified recovery path, which can degrade utility.",
+          "role": "evidence",
+          "support": [
+            "On the retail benchmark with Gemini 3 Flash, all baselines exceed 90% conformance but have raw utility below 50% and success below 40%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Verifying a structured plan before execution catches specification violations before any tool is invoked.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Plans written as guarded transition systems can be machine-checked for tool contracts, progress and policy compliance.",
+          "role": "evidence",
+          "support": [
+            "Plans are encoded as verification conditions and discharged with Dafny.",
+            "The example cancellation plan that skips the flown-status check is rejected statically."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Reusable pre-verified sub-plans make plans simpler and far more likely to verify.",
+          "role": "evidence",
+          "support": [
+            "Median plan size falls from 11 states to 8.",
+            "65 of 68 planning turns verify with sub-plans versus 38 of 60 without; first-attempt verification is 48.5% versus 23.3%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A runtime SpecMonitor guarantees conformance and the verified plan guides recovery when a call is blocked.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The SpecMonitor blocks any call that would violate a specification, whether or not the plan was fully verified.",
+          "role": "evidence",
+          "support": [
+            "It checks each proposed call against the trace prefix before execution using concrete evaluation with no SMT calls at runtime.",
+            "Adding it moves both ablation models from 80% and 58% conformance to 100% with zero violations."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The verified plan, shown as a worklist, steers the executor to an alternative action after a block.",
+          "role": "evidence",
+          "support": [
+            "A baseline Opus agent on retail transferred to a human in 23 tasks instead of committing the write action; the paper says Soteria's plan removes this."
+          ],
+          "evidenceGap": "No experiment isolates recovery guidance from the plan's forward guidance; the support is one illustrative trace and the paper's own explanation."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Across benchmarks and models Soteria has no violations and higher task success than every baseline.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Soteria achieves 100% conformance with zero violations on every model and benchmark.",
+          "role": "evidence",
+          "support": [
+            "207 tasks, three benchmarks, four LLMs; the best baseline conformance is 93%, and baseline violation counts reach 42."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Soteria improves task success by 4.7 to 43.9 percentage points over the best baseline, 1.7 times on average.",
+          "role": "evidence",
+          "support": [
+            "Claude Opus 4.6 reaches 88.0% on airline and 90.4% on retail versus 56.0% and 46.5% for the best baselines.",
+            "Claude Haiku 4.5 reaches 70.0% on airline versus 30.0% for its best baseline."
+          ],
+          "evidenceGap": "Main results are single-run pass@1; the five-run check covers one model on one benchmark with a reduced retry budget and its interval overlaps AgentSpec's."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Each Soteria component contributes to the result.",
+          "role": "evidence",
+          "support": [
+            "The SpecMonitor closes the conformance gap entirely, and sub-plans narrow the utility-to-success gap on GPT-5.4-mini (54 to 50 versus 56 to 46)."
+          ],
+          "evidenceGap": "Verification alone moves success only from 44% to 46% on GPT-5.4-mini and not at all on Gemini 3 Flash (32%), and the ablation covers only two models on one benchmark."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The price is higher planning cost and manual specification effort.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Per-task cost is higher than all baselines on the conversational benchmarks because a new plan is generated each turn.",
+          "role": "evidence",
+          "support": [
+            "On airline with GPT-5.4-mini the cost is 0.125 dollars versus 0.031 to 0.036 for baselines."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Specifications need LLM auto-formalization followed by manual validation.",
+          "role": "evidence",
+          "support": [
+            "This took a few hours per benchmark and produced 24, 33 and 41 formulas; the authors corrected mis-encoded specifications and added missing ones."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The same author-written specifications define conformance for Soteria and for the baselines, so zero violations means zero violations of those specifications, not of the full natural-language policy.",
+    "The verification guarantee assumes tool contracts faithfully model tool behavior; the paper lists this as a limitation.",
+    "Toolathlon success is low in absolute terms (9.3 to 18.6%), and only 43 of 108 tasks in selected domains were used.",
+    "The key line mixes problem, mechanism and results, so the siblings are grouped reasons rather than strictly parallel."
+  ]
+}

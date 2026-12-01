@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "excerpt": "Full paper text of Retrain, Alert, or Rollback? (arXiv 2611.02251), inlined in the prompt."
+  },
+  "scqa": {
+    "situation": "Deployed ML models degrade under concept drift, and drift-adaptation research assumes the only response is to retrain.",
+    "complication": "Practitioners also alert and roll back, but no framework costs and tests all three responses together against the policies in current use.",
+    "question": "Does a three-response Retrain-Alert-Rollback policy beat binary and single-arm drift-response policies, and where?",
+    "answer": "A three-response policy does not dominate: RAR pays only inside bounded retraining-cost windows on some streams, so operators should consult an operating map rather than adopt a single winner."
+  },
+  "governingThought": "A three-response policy does not dominate: RAR pays only inside bounded retraining-cost windows on some streams, so operators should consult an operating map rather than adopt a single winner.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The specified hypothesis of uniform dominance is not supported.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "At the ratified cheap retraining costs, retrain-heavy baselines lead.",
+          "role": "evidence",
+          "support": [
+            "At rho = 1, Always-Retrain or Binary has the highest mean utility on every stream, and Full RAR beats all four non-trivial baselines on 0 of 13 streams.",
+            "Full RAR's mean rank is 3.65, within one critical difference of Binary, Rollback-Only and No-Response."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "At high cost the policy ranking becomes a property of the stream.",
+          "role": "evidence",
+          "support": [
+            "The Friedman omnibus test barely rejects at rho = 100 (p = 0.045) and no longer rejects at rho = 200 (p = 0.077).",
+            "Against the cost-aware baseline, Full RAR is ahead on five streams at rho = 100 and loses resolved on seven at rho = 1000."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "RAR beats the main alternatives only within bounded cost windows, and the pattern fits the latency-feasibility condition.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "On four streams RAR simultaneously beats Binary, Always-Retrain and No-Response inside a bounded window of rho.",
+          "role": "evidence",
+          "support": [
+            "The windows are rollback-then-drift (41 to 1,013), Covertype (146 to 1,706), semi-gradual (162 to 1,984) and semi-abrupt (237 to 961).",
+            "No window exists on Airlines, INSECTS-gradual, NOAA or Poker, and five streams are disputed across seeds.",
+            "The lower bounds sit one to two orders of magnitude above the ratified grid."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "RAR's advantage over Binary is associated with whether the adaptation cycle fits between drifts.",
+          "role": "evidence",
+          "support": [
+            "Of three FEASIBLE streams, RAR beats Binary at rho = 1 on two and crosses it at rho > 64 on the third.",
+            "Of four INFEASIBLE streams, RAR is behind Binary on three and indistinguishable on the fourth."
+          ],
+          "evidenceGap": "Only seven streams are evaluable, and the rollback-then-drift FEASIBLE result reverses under a second learner, so this is association rather than a tested prediction."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "RAR adds operational properties that mean net utility does not capture.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "RAR retrains before true drift onsets far less often than detector-triggered retraining.",
+          "role": "evidence",
+          "support": [
+            "On semi-abrupt, Full RAR retrains before the onset 60 times across 30 seeds against Binary's 510.",
+            "Full RAR makes fewer pre-onset retrains than Binary on all five ground-truth streams."
+          ],
+          "evidenceGap": "Pre-onset retrains are only an upper bound on false retrains, the reduction is not attributable to the alert arm alone, and RAR has lower net utility than Binary on four of those five streams."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Cause-specific hold release resumes adaptation after corruption where a single cooldown stays locked.",
+          "role": "evidence",
+          "support": [
+            "On the follow-up stream, a single-tier cooldown spans the drift on 30 of 30 seeds while the two-tier hold is released before it on 30 of 30.",
+            "Two-tier gains 0.045 accuracy and 2,027 utility there."
+          ],
+          "evidenceGap": "The stream was built after the H6 null to activate the mechanism, so the authors call it an existence proof, not an effect-size estimate."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The safety-arm hypotheses are not supported on their specified instruments.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Rollback does not prevent the loss from retraining on corrupted data (H2).",
+          "role": "evidence",
+          "support": [
+            "On the subtle corruption stream, rollbacks fire on 22 of 30 seeds, yet Full RAR trails Binary by 25,819 and Always-Retrain by 23,361 at rho = 1, on all 30 seeds."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The canary lowers net utility at rho = 1 rather than adding value (H5).",
+          "role": "evidence",
+          "support": [
+            "Adding the canary to Binary lowers utility on 11 of 13 streams.",
+            "Removing the canary from Full RAR raises utility on 11 of 13 streams."
+          ],
+          "evidenceGap": "These are policy-level comparisons; the matched per-deployment test of H5 was stopped, so H5 as specified remains untested."
+        },
+        {
+          "id": "K4.3",
+          "claim": "The alert arm's value (H3) and the post-rollback recovery hypothesis (H6) are not confirmed as specified.",
+          "role": "evidence",
+          "support": [
+            "H3 holds only in its false-retrain component, since net utility matches or beats Binary only on rollback-then-drift.",
+            "On the specified H6 stream neither variant was hold-locked at the drift on any of 30 seeds, so the primary metric is null."
+          ],
+          "evidenceGap": "The alert arm was never isolated, because the alert-arm removal experiment was not run."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Parameter effects and policy rankings are stream properties, so adopters must re-run the evaluation on their own streams.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Many ablation effects change sign between stream groups.",
+          "role": "evidence",
+          "support": [
+            "10 of 21 one-factor cells flip sign between the cheap-stream group and INSECTS, and 4 are resolved in both phases with opposite signs.",
+            "Routing 10% of traffic to the challenger is worth +12,384 on the corruption stream and -2,945 on rollback-then-drift."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Results depend on the base learner and on the instrument.",
+          "role": "evidence",
+          "support": [
+            "On blatant-corruption Airlines, the learner choice moves utility by 21,573, more than any policy effect in the matrix.",
+            "The ratified cost grid was mis-centered, because the cost term moves utility by well under one percent across it."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The 30 seeds vary only canary routing and 12 of the 13 streams come from five base datasets, so the effective sample is smaller than the counts suggest.",
+    "The canary is a seeded-sampling simulation rather than live traffic splitting, and all streams are tabular classification streams.",
+    "Only the follow-ups E1 to E3 have a commit record showing specification preceded the runs, so the original hypotheses' priority rests on the authors' records.",
+    "The paper's methodological claim, that specifying hypotheses in advance and auditing defects lets a benchmark say where a policy helps, is treated here as context and is not a branch of the tree."
+  ]
+}

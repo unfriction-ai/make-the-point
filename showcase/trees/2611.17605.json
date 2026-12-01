@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.17605, Choosing Quantized Code LLMs by File Size and Energy per Solved Task: 24 Qwen2.5-Coder GGUF files measured on a MacBook Air M2."
+  },
+  "scqa": {
+    "situation": "A developer running a code assistant on a laptop downloads one model file, which fixes a size and a quantization recipe and moves the energy of every request onto that machine.",
+    "complication": "A common rule says a larger model at lower precision beats a smaller one at higher precision, but it has not been priced in energy per solved task on code tasks.",
+    "question": "Which quantized code model file should a developer download at a given file-size budget, and where does the larger-model rule fail to pay?",
+    "answer": "Take 1.5B-q4_K_M at 1 GB and 3B-q4_K_M at 2 GB, and do not spend the next gigabyte on 7B-q2_K, which solves no significantly more tasks at about twice the energy per solved task."
+  },
+  "governingThought": "Take 1.5B-q4_K_M at 1 GB and 3B-q4_K_M at 2 GB, and do not spend the next gigabyte on 7B-q2_K, which solves no significantly more tasks at about twice the energy per solved task.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A tag does not tell a developer which file to download, so read the listed size and the measured result.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The digits in a tag do not give the bits a file stores.",
+          "role": "evidence",
+          "support": [
+            "The 0.5B-q3_K_M file stores 5.66 effective bits per weight and holds no three-bit tensors.",
+            "The 7B-q2_K file stores 3.16 effective bits per weight."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The digits in a tag do not give correctness either.",
+          "role": "evidence",
+          "support": [
+            "The 3B-q3_K_M file fits the 2 GB budget at 1.60 GB but solves 7 of 542 tasks.",
+            "It ranks 24th per solved task, at 68 times the energy per solve of its q4_K_M sibling."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The q4_K_M files of 1.5B and 3B are the right picks at 1 GB and 2 GB.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Both picks stay on the correctness and energy frontier under every accounting.",
+          "role": "evidence",
+          "support": [
+            "They stay on the point-estimate frontier on rail power, on system power under three idle choices, and under gap weighting.",
+            "The 1.5B pick has a rails frontier margin of 76.4% and the 3B pick one of 45.8%."
+          ],
+          "evidenceGap": "Energy comes from single main-grid sessions with no external power meter, and under system power 1.5B-q4_K_M keeps its place by one solved task over 1.5B-q6_K."
+        },
+        {
+          "id": "K2.2",
+          "claim": "At 2 GB the step up from the 1 GB pick buys a real gain in solves.",
+          "role": "evidence",
+          "support": [
+            "3B-q4_K_M solves 366 tasks against 316 for 1.5B-q4_K_M, which is 9.2 points more.",
+            "The lead holds after Holm correction over all 276 file pairs (p below 0.001).",
+            "It costs 1.76 times the energy per solve."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "At 1 GB the 1.5B pick leads its in-budget runner-up.",
+          "role": "evidence",
+          "support": [
+            "1.5B-q4_K_M solves 316 tasks against 303 for 1.5B-q3_K_M, at 39.3 J against 53.4 J per solve."
+          ],
+          "evidenceGap": "The paper labels the solve lead unresolved (raw p 0.203), so the pick rests on energy from single sessions."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "At 3 GB the larger-model rule does not pay: 7B-q2_K costs about twice the energy for no significant gain.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "7B-q2_K brings no significant gain in solves over 3B-q4_K_M.",
+          "role": "evidence",
+          "support": [
+            "3B-q4_K_M solves 366 tasks against 363 for 7B-q2_K (exact McNemar p 0.836).",
+            "The 90% CI limits any 3B-q4_K_M deficit to 2.4 points.",
+            "3B-q4_K_M is non-inferior at the post hoc 3-point margin."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "7B-q2_K needs about twice the energy per solved task.",
+          "role": "evidence",
+          "support": [
+            "The ratio is 2.03 on CPU, GPU and memory rails (95% CI 1.91 to 2.17) and 1.66 to 1.81 on whole-system power."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The energy price holds across alternating repeated sessions.",
+          "role": "evidence",
+          "support": [
+            "Five alternating HumanEval+ pairs give a ratio of 1.925 (95% CI 1.718 to 2.157) against 1.956 in the main grid.",
+            "7B-q2_K cost more per solved task in all five pairs."
+          ],
+          "evidenceGap": "The repeat covers one benchmark in one night, and thermal pressure stayed at Heavy for 90 to 97% of every block, so all five pairs were flagged."
+        },
+        {
+          "id": "K3.4",
+          "claim": "The larger file costs more because it runs longer at a similar rail power.",
+          "role": "evidence",
+          "support": [
+            "3B-q4_K_M decoded 2.03 times as fast as 7B-q2_K, and 7B-q2_K took 1.98 times the wall time.",
+            "The cheaper file was also the faster one."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "From 1.5B up, q4_K_M is the recipe to start with.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "q4_K_M trails the highest precision measured at its size by less than 3 points.",
+          "role": "evidence",
+          "support": [
+            "It is equivalent to fp16 at 1.5B and to q8_0 at 7B, and non-inferior to fp16 at 3B, on unadjusted 90% intervals."
+          ],
+          "evidenceGap": "The 3-point margin was chosen after seeing the data, and under Holm the non-inferiority tests give adjusted p of 0.051 at 1.5B and 7B, so simultaneous evidence depends on the method."
+        },
+        {
+          "id": "K4.2",
+          "claim": "q4_K_M costs less energy per solve than the highest precision.",
+          "role": "evidence",
+          "support": [
+            "It costs 39.3 against 69.1 J per solve at 1.5B, 69.4 against 116.1 J at 3B and 145.7 against 187.1 J at 7B."
+          ],
+          "evidenceGap": "These are single-session figures, and the 7B gap falls below the paper's own 40% threshold for a headline energy difference."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "At larger budgets, move up only if the extra points are worth the energy.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "At 8 GB, 7B-q6_K buys a significant gain over the 2 GB pick at a higher energy price.",
+          "role": "evidence",
+          "support": [
+            "The gain stays significant under Holm over all file pairs (p 0.010), for 6.8 more points at 2.64 times the energy per solve."
+          ],
+          "evidenceGap": "The energy ratio comes from single sessions and is not replicated."
+        },
+        {
+          "id": "K5.2",
+          "claim": "Past the anchor step, each extra solved task costs far more energy.",
+          "role": "evidence",
+          "support": [
+            "Each extra solved task costs about 259 J from 1.5B-q4_K_M to 3B-q4_K_M and about 1,077 J from 3B-q4_K_M to 7B-q4_K_M, about four times as much."
+          ],
+          "evidenceGap": "The figures come from single sessions along the frontier and are not replicated."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The study covers one code family, one runtime, one fanless machine, Python tasks, one zero-shot prompt and greedy decoding, so picks may move elsewhere.",
+    "The grid covers 24 of the 60 instruct recipes the registry lists and leaves out 14B files, so each pick is the best of the measured files only.",
+    "Energy comes from Apple IOReport estimates with no external meter, and the rails cover 28 to 53% of system power, so files are compared as ratios on one machine.",
+    "The 3-point margin and the 40% headline rule were both set after seeing the data."
+  ]
+}

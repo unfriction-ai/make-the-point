@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.03662, MCPGuard: conformance gaps in MCP SDKs via dual-track analysis and dynamic adjudication"},
+  "scqa": {
+    "situation": "Many MCP clients and servers rely on the official Python and TypeScript SDKs, which sit between the specification and downstream deployments.",
+    "complication": "The specification keeps changing, and existing conformance tools test running endpoints, so they cannot show whether SDK models enforce the specification's constraints.",
+    "question": "How can specification-to-SDK conformance gaps be found reliably and shown to matter downstream?",
+    "answer": "MCPGuard finds specification-to-SDK conformance gaps that black-box suites miss, by comparing schema constraints with SDK models, auditing prose rules with an LLM, and confirming every candidate with a PoC."
+  },
+  "governingThought": "MCPGuard finds specification-to-SDK conformance gaps that black-box suites miss, by comparing schema constraints with SDK models, auditing prose rules with an LLM, and confirming every candidate with a PoC.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "SDK-level conformance matters, and current tools cannot test it.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "The official SDKs are a shared layer, so an omitted constraint is inherited by downstream clients and servers.",
+         "support": ["The Python and TypeScript SDKs record over 97 million downloads per month."]},
+        {"id": "K1.2", "role": "reason", "claim": "Black-box tools and hand-written tests cannot see whether SDK models enforce field-level constraints.",
+         "support": ["Black-box tools send requests to a running server and cannot tell an SDK gap from the server's own code.", "Their own client SDK may block the invalid input they need to send."]},
+        {"id": "K1.3", "role": "reason", "claim": "A missing validation can create security-relevant behavior.",
+         "evidenceGap": "The paper gives only a hypothetical URI field and shows no exploit or security impact from a confirmed gap."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "A dual-track design with dynamic adjudication fits the two forms of the specification.",
+      "children": [
+        {"id": "K2.1", "role": "reason", "claim": "The structural track compares JSON Schema constraints with normalized SDK models deterministically.",
+         "support": ["It reflects over Pydantic models in Python and compiled Zod schemas in TypeScript.", "It covers 89.4% of Python fields and 96.5% of TypeScript fields, and 90.0% and 95.8% of types."]},
+        {"id": "K2.2", "role": "reason", "claim": "The behavioral track uses function-level slicing and a voting LLM audit to find candidate omissions of prose rules.",
+         "support": ["Slices touch only 19.0% of Python functions and 8.6% of TypeScript functions.", "Each rule is queried three times, and a candidate needs a majority vote with agreement of at least 0.6."],
+         "evidenceGap": "Slicing is shown to shrink context but not to keep the functions that matter. Only 72.0% and 69.9% of rules get a slice, and recall of the LLM audit is not measured."},
+        {"id": "K2.3", "role": "reason", "claim": "A dynamic adjudicator keeps only candidates that source review and executable PoCs confirm.",
+         "support": ["It confirms 27 of 44 structural candidates and 5 of 39 behavioral candidates.", "It rejected a pre-initialization candidate that an outer session layer already blocked with error -32602."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "On the official SDKs MCPGuard finds real gaps that baselines miss and that reach downstream servers.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "MCPGuard confirms 13 gaps in Python SDK 1.26.0 and 19 in TypeScript SDK 1.29.0.",
+         "support": ["All 27 structural findings are reproduced by generated PoCs.", "The SDK developers reproduced and confirmed the findings after private disclosure."]},
+        {"id": "K3.2", "role": "evidence", "claim": "Neither black-box baseline exposes any of the findings.",
+         "support": ["The official suite passes all 42 applicable checks, and the Yaw suite passes all required checks.", "The paper says the baselines mainly send protocol-conforming inputs."],
+         "evidenceGap": "The paper does not rerun the baselines with malformed inputs, so it asserts but does not test that endpoint oracles rather than input choice explain the miss."},
+        {"id": "K3.3", "role": "evidence", "claim": "The shared URI-format gaps propagate systematically to open MCP servers.",
+         "support": ["All 32 servers that complete the handshake accept both malformed metadata fields.", "On the resource-read path 15 of 21 relevant servers reject the malformed identifier, five return not-found, and one accepts it."],
+         "evidenceGap": "Only two URI gaps were probed, on 32 servers assumed to be TypeScript-based, so the result does not show that the other gaps propagate."}
+      ]
+    }
+  ],
+  "notes": [
+    "Findings are counted as records. The totals 13 and 19 sum to 32 only because five structural and two behavioral findings recur in both SDKs.",
+    "No ground truth exists for the number of real gaps, so recall cannot be judged.",
+    "Behavioral precision is low, with 5 of 39 candidates confirmed, and the audit uses a single hosted LLM.",
+    "The claim that MCPGuard is crucial for MCP reliability rests on adoption figures, not on a measured effect.",
+    "Table I and Fig. 4 give different candidate counts, and the paper does not reconcile them."
+  ]
+}

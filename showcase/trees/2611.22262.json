@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "OfficePrism (arXiv 2611.22262): a 420-task single-domain enterprise agent benchmark and its results across 124 configurations."},
+  "scqa": {
+    "situation": "Office-agent benchmarks score agents on broad workplace tasks spanning applications and business functions.",
+    "complication": "A single broad score mixes competence within one business function with the cost of coordinating across functions, so failures are hard to localize.",
+    "question": "How well do agents handle operations closed within one business function, and what drives the variation?",
+    "answer": "OfficePrism's 420 function-closed tasks show that agent success within one business function varies widely by configuration and falls as task structure grows, so function-level competence should be measured before cross-function orchestration."
+  },
+  "governingThought": "OfficePrism's 420 function-closed tasks show that agent success within one business function varies widely by configuration and falls as task structure grows, so function-level competence should be measured before cross-function orchestration.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Broad workplace scores blur within-function competence with cross-function coordination cost.",
+      "support": ["Scores spanning functions can mix within-function competence with coordination cost."],
+      "evidenceGap": "The paper asserts this and shows no comparison of broad scores against function-level scores."
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "A benchmark confined to one business function per task, with shared L1–L3 levels, can isolate within-function performance.",
+      "children": [
+        {
+          "id": "K2.1", "role": "evidence",
+          "claim": "Tasks are built from grounded records, rules, and tools, then replayed, filtered, and curated.",
+          "support": ["A ticket, reference witness, and expected response are generated together from one grounding packet.", "Witness replay, quality filtering, redundancy control, and human curation cut 852 candidates to a curated pool of 574, from which the 420 tasks are selected."],
+          "evidenceGap": "Replay shows only that one call sequence executes, and the paper reports no measure of how well curators agree or of task validity."
+        },
+        {
+          "id": "K2.2", "role": "evidence",
+          "claim": "Scoring combines a natural-language outcome check with a database state check.",
+          "support": ["A task passes only if an LLM judge accepts the interaction and the final database state matches reference replay.", "For 104 tasks with Chinese free-text writes, a qwen3-max judgment also scores the written text."],
+          "evidenceGap": "The paper does not validate the LLM judges against human labels."
+        }
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Within-function success varies widely across configurations and drops as task structure grows.",
+      "children": [
+        {
+          "id": "K3.1", "role": "evidence",
+          "claim": "Pass rates spread widely across the 124 configurations.",
+          "support": ["NL–DB Pass ranges from 22.6% to 76.4%, with a median of 67.9%.", "Within a model–package group, the five harness scores have a median range of 8.6 points."]
+        },
+        {
+          "id": "K3.2", "role": "evidence",
+          "claim": "Pass rates fall from L1 to L2 to L3.",
+          "support": ["L1 is highest in all 124 configurations, and L2 exceeds L3 in 122.", "Median pass rates are 83.8% for L1, 71.8% for L2, and 56.6% for L3."]
+        }
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "The full-schema versus search-and-dispatch interface makes a small and inconsistent difference to success.",
+      "support": ["Across 50 matched pairs, search scores higher in 30, ties in one, and lower in 19, with a median gain of 1.1 points.", "Differences range from −9.6 to +11.2 points, and ReAct's median is −1.4 points.", "Search records more steps in all 50 pairs."]
+    }
+  ],
+  "notes": [
+    "Each configuration was run once, so the results carry no repeated-run uncertainty.",
+    "The authors state that L1–L3 are benchmark-defined levels, not a validated difficulty scale, and that the full/search comparison is descriptive, not causal.",
+    "The benchmark uses one synthetic organization and Chinese-language requests, which limits how far the results generalize.",
+    "The 120 added tasks were selected using pilot performance, with a tie preference for search-friendly cases, which may affect the package comparison."
+  ]
+}

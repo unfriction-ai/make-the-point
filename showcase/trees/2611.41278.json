@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "SWE-GPU-Bench paper (arXiv 2611.41278): abstract, body, appendices, checklist."},
+  "scqa": {
+    "situation": "GPU code benchmarks test isolated kernels, but real GPU software is built and changed inside multi-language repositories.",
+    "complication": "No existing benchmark measures repository-level GPU maintenance with GPU-executed tests across bug fixes, features and performance work.",
+    "question": "Can language models solve real-world GPU software engineering tasks, and how should we measure it?",
+    "answer": "SWE-GPU-Bench, 417 execution-verified tasks from merged pull requests in 30 GPU repositories, shows that even the best coding agents resolve only about 58% of tasks, with functional correctness rather than compilation as the bottleneck."
+  },
+  "governingThought": "SWE-GPU-Bench, 417 execution-verified tasks from merged pull requests in 30 GPU repositories, shows that even the best coding agents resolve only about 58% of tasks, with functional correctness rather than compilation as the bottleneck.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing benchmarks do not capture repository-level GPU software engineering.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Kernel benchmarks test isolated kernels or operators, not integration into a repository.",
+          "role": "evidence",
+          "support": ["KernelBench and TritonBench test generation of a kernel or operator from a specification.", "Real changes span CUDA kernels, C++ host code, Python bindings, build files and tests."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Repository-level benchmarks either skip GPUs or are narrow in scope.",
+          "role": "evidence",
+          "support": ["SWE-bench targets Python projects, and GSO tasks execute on CPUs.", "ParEval-Repo covers small-scale code translation and ISO-Bench covers inference-engine tuning."]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "SWE-GPU-Bench is a realistic benchmark whose tasks are verified by execution.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Tasks come from real merged pull requests across the GPU software stack and need multi-file, cross-language edits.",
+          "role": "evidence",
+          "support": ["417 tasks from 30 repositories including CCCL, DeepSpeed, TensorFlow and FlashInfer.", "Over a quarter of tasks edit more than four files, and over half edit two or more languages."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Every task is checked by clean fail-to-pass replay in a GPU container and audited by humans.",
+          "role": "evidence",
+          "support": ["Tests must fail on the base commit with the test patch and pass once the gold patch is applied.", "Reviewers audit every replay-passing candidate for solution leakage and test relevance."],
+          "evidenceGap": "The paper does not report how many candidates the audit rejected or how often leakage was found."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The Perf-Replay subset adds correctness-gated speedup measurement.",
+          "role": "evidence",
+          "support": ["39 tasks with benchmark commands that run only on patches passing the tests.", "Agents resolve 1 to 3 of 39 tasks, so the gains are called preliminary."],
+          "evidenceGap": "The subset is small and each model's gain covers a different handful of tasks, so it cannot show how well the speedup measure works across models."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Frontier models still solve only about 58% of tasks, and functional correctness is the bottleneck.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The best agent configurations resolve 58.3% and 58.0% of tasks.",
+          "role": "evidence",
+          "support": ["GPT-6-Astra and GPT-6.1-Sol in Codex CLI reach 58.3% and 58.0%.", "The best oracle result is 49.2%."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Iterative execution feedback lifts resolution well above single-pass generation.",
+          "role": "evidence",
+          "support": ["GPT-5.6-Sol rises from 38.5% to 56.7%, and DeepSeek-V4.1-Flash from 24.3% to 55.3%.", "Agents use about 64 times more tokens per task than the oracle setting."],
+          "evidenceGap": "Agent and oracle runs differ in harness and in being agentic at all, and older models were scored on different task subsets, so feedback is not isolated as the cause."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Compilation is nearly solved for recent models, so passing tests is the main bottleneck.",
+          "role": "evidence",
+          "support": ["GPT-6-Astra, GPT-6.1-Sol and DeepSeek-V4.1-Flash compile 100.0% of patches but resolve at most 58.3%.", "Earlier models such as GPT-5.2 compile 48.3% in the oracle setting."]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Resolution falls on harder task shapes: features, performance work, many files and many languages.",
+          "role": "evidence",
+          "support": ["Kimi K2.5 resolves 34.0% of agent bug fixes but 25.6% of features.", "GPT-5.1-Codex falls from 37.5% on 1 to 2 files to 21.4% on 5 or more files in the agent setting."],
+          "evidenceGap": "The breakdowns cover four older models on their prior-run subsets, not the recent frontier models."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Results are single pass@1 runs with no error bars, so small gaps between models, such as 58.3% against 58.0%, are not significant.",
+    "Models were scored on different task subsets, so the table is not an exact like-for-like comparison.",
+    "The authors themselves list as limitations that environment setup is pre-configured and that tasks were validated on A100 and H100 GPUs only.",
+    "Pretraining contamination from public pull requests is acknowledged and not quantified."
+  ]
+}

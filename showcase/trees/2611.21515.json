@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.21515, Srinivasan and Menzies, selecting software engineering agents under budget constraints using HAL traces."},
+  "scqa": {
+    "situation": "Teams adopting LLM agents for issue resolution must choose which agent to pay for and how much to spend finding out, and they usually lean on leaderboard ranks.",
+    "complication": "Accuracy gaps between ranked agents may be statistically unresolved, reported costs are inconsistent, and evaluating candidates is itself expensive.",
+    "question": "How should a team select a competitive, affordable agent when evaluation is constrained by a dollar budget?",
+    "answer": "Agent selection should be treated as a budget-constrained decision that accounts for accuracy uncertainty, validates costs, and starts from simple adaptive allocation such as successive halving, not from leaderboard ranks."
+  },
+  "governingThought": "Agent selection should be treated as a budget-constrained decision that accounts for accuracy uncertainty, validates costs, and starts from simple adaptive allocation such as successive halving, not from leaderboard ranks.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Leaderboard ranks give weak evidence because most accuracy gains among costlier agents are statistically unresolved.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Most accuracy–cost frontier steps cannot be statistically resolved.", "role": "evidence",
+         "support": ["Across seven benchmarks, 27 of 35 frontier steps are unresolved.", "On SWE-bench Verified Mini, 3 of 4 frontier steps and 225 of 561 pairwise comparisons (40.1%) are unresolved after BH correction.", "A $34.16 run trails the $170.78 leader by 14.6 points, yet the paired difference is unresolved."]},
+        {"id": "K1.2", "claim": "Small benchmark size makes the resolution limit a mathematical consequence.", "role": "reason",
+         "support": ["An exact McNemar test needs at least six one-directional disagreements, so the best-case resolvable gap is 6/n.", "For SWE-bench (n = 48) that floor is 12.5 points, and simulation puts the gap for 80% power at 20.7 points.", "AssistantBench's 18.2-point floor exceeds its 15.2-point observed range."]},
+        {"id": "K1.3", "claim": "Unresolved comparisons still permit practically meaningful differences.", "role": "evidence",
+         "support": ["On SWE-bench, only 4.8% of run pairs have 90% bootstrap intervals entirely within ±10 points.", "Without multiple-testing correction, 21.0% to 100% of pairs remain unresolved."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Cost figures must be validated because reported and sampled costs can mislead.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Leaderboard costs can be wrong by up to 11.7× because of cache accounting.", "role": "evidence",
+         "support": ["Across 333 runs, the published-to-reconstructed ratio has a median of 1.00, a 95th percentile of 5.00 and a maximum of 11.7×.", "In two Anthropic runs, logged token totals are consistent with cached tokens counted twice (11.7× and 9.9×)."],
+         "evidenceGap": "Only two runs show the cache pattern, and the double-counting cause is inferred from consistency of token totals, not confirmed."},
+        {"id": "K2.2", "claim": "Outdated price sheets distort published costs.", "role": "evidence",
+         "support": ["For 16 o3 runs, recorded costs use an earlier $10/$40 price sheet against the $2/$8 rates used in reconstruction, a 5.0× difference."]},
+        {"id": "K2.3", "claim": "Samplers that skip hard issues underestimate deployment cost by up to 20%.", "role": "evidence",
+         "support": ["Oracle mid-range filtering gives median estimated-to-true cost ratios of 0.796 on SWE-bench and 0.834 on CORE-Bench, against 0.985 and 0.933 for random tasks.", "The 20 hardest SWE-bench tasks cost $4.38 per cell against $2.59 for the 27 mid-range tasks.", "A dedicated uniform cost probe gives 1.006 on SWE-bench."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Simple adaptive allocation, with successive halving as the baseline, selects affordable agents cheaply, and complex heuristics rarely beat it.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Under advance cost checks, successive halving reaches the selection target at a small share of exhaustive spend.", "role": "evidence",
+         "support": ["On SWE-bench it reaches Q = 0.80 after $353.62 of $5,399.89 (6.55%).", "It has the lowest interpolated spend on six of seven benchmarks and ties on the seventh.", "At a 25% budget its selections are truly affordable in 91.2% to 100% of cap decisions, with mean regret of 0.0 to 3.2 points."]},
+        {"id": "K3.2", "claim": "More complex acquisition heuristics give inconsistent improvements over simple rules.", "role": "evidence",
+         "support": ["Expected-improvement EZR lowers SWE-bench Q by 0.132 at a 25% budget.", "Cost-normalized weights and mixed-outcome prioritization lower D2H Q on SWE-bench (0.925 vs 0.968), USACO and CORE-Bench."]},
+        {"id": "K3.3", "claim": "The advantage narrows when task costs are unknown in advance or exact-best selection is required.", "role": "rebuttal",
+         "support": ["Without advance cost checks, SH has the lowest spend on four of seven benchmarks.", "At a 10% SWE-bench budget every SH replicate overruns its allocation, by $3.04 on average.", "On SWE-bench, only 60.5% of SH selections pick the exact highest-scoring affordable run."]}
+      ]
+    }
+  ],
+  "notes": [
+    "Every result is a replay of historical HAL outcomes, so the paper itself says prospective validation on live backlogs is still needed.",
+    "The SWE-bench conclusions rest on 48 tasks and 34 runs, and the authors say their software maintenance conclusions rest on SWE-bench alone.",
+    "The headline 6.6% figure assumes advance knowledge of each task's cost, which the authors call idealized.",
+    "Q credits statistically unresolved selections, which may favor policies on low-resolution benchmarks, and all strategies were explored on the same corpus."
+  ]
+}

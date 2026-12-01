@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "ViBench 2.0 paper (Replit): long-horizon software-building benchmark, nine models, 17 products."},
+  "scqa": {
+    "situation": "Users build whole products through successive feature requests to coding agents, and agents sustain long-horizon work, but existing benchmarks saturate quickly.",
+    "complication": "Existing benchmarks give single tasks or stop at the first failure, so none asks whether a product built from nothing still works as a whole after the last request.",
+    "question": "What do models still lack when they build software over a long horizon, and can that be measured reliably?",
+    "answer": "ViBench 2.0 shows that the headroom in long-horizon software building lies in reliability, not capability: the strongest models pass nearly every test plan but deliver a fully working product in at most 65% of builds, and a strictly graded all-or-nothing score can measure this."
+  },
+  "governingThought": "ViBench 2.0 shows that the headroom in long-horizon software building lies in reliability, not capability: the strongest models pass nearly every test plan but deliver a fully working product in at most 65% of builds, and a strictly graded all-or-nothing score can measure this.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "A new benchmark is needed because existing ones saturate and do not test a finished product as a whole.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Existing coding benchmarks are near saturation.",
+         "support": ["On ViBench Vibe-on-Vibe tasks, Sol, Astra and Opus reach 82 to 89% pass@1, against 51% for the best model at release.", "On Vibe Code Bench the best score rose from 61.8% in March 2026 to over 90% for six models by late October."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Multi-request benchmarks do not ask whether the finished product works as a whole.",
+         "support": ["Vibe Code Bench 1-100 grows an app over up to ten requests and tops out at 34.0%, but starts from a finished reference app and runs only until the first failure."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "The strongest models show a reliability gap: high plan pass rates but few fully working builds.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "The three strongest models pass most plans yet rarely deliver a fully working product.",
+         "support": ["Plan pass rates are 96.9% for Sol, 98.0% for Astra and 93.7% for Opus.", "pass@1 is 64.7%, 60.3% and 48.5% respectively."]},
+        {"id": "K2.2", "role": "evidence", "claim": "Failed builds of the top models miss only narrowly.",
+         "support": ["Of 84 failed builds that were seeded, 42 fail exactly one plan and 62 fail at most two."]},
+        {"id": "K2.3", "role": "evidence", "claim": "No open-weight model delivers a fully working product.",
+         "support": ["None of the three open-weight models passes any of their 204 builds, though DeepSeek V4.1 Flash reaches a 77.4% plan pass rate."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "The reliability gap is closing fast across model releases.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Pass@1 rises sharply while cost per build falls across releases of one model family.",
+         "support": ["Across three Sol releases pass@1 on the public products rises from 3% to 53%.", "Cost per build falls from $26.5 to $11.8."]},
+        {"id": "K3.2", "role": "evidence", "claim": "The plan pass rate moves before pass@1, so it is the earlier signal.",
+         "support": ["Plan pass rate for GPT Sol releases rises from 41.5% to 94.9% while pass@1 stays near zero through GPT-5.6."],
+         "evidenceGap": "The pattern comes from one model family from one provider, which does not establish it as a general leading indicator."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "The grading protocol keeps a strict all-or-nothing score reliable.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "Wrong fails are rare and are corrected by re-grading.",
+         "support": ["A single grade fails a working plan 0.2% of the time, and failed plans are re-graded until three of up to five grades agree."]},
+        {"id": "K4.2", "role": "evidence", "claim": "Wrong passes are rare.",
+         "support": ["A second grader re-graded 477 passed plans and only 4 (0.8%) were false after hand adjudication."]},
+        {"id": "K4.3", "role": "evidence", "claim": "The grader detects subtle defects.",
+         "support": ["It caught all 34 planted bugs, 24 of them subtle, such as a total off by a cent."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The grader, Opus 5.5, is also an evaluated builder; the authors report no sign of self-favoring, but that check sits in an appendix not covered here.",
+    "Grader validation used the authors' own reference runs, and pass@1 intervals of about ±10 points cannot separate Sol from Astra.",
+    "The authors work for the platform that uses the benchmark to choose models, and the benchmark covers only functional correctness of PostgreSQL-backed web products."
+  ]
+}

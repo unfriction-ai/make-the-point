@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.38064, SCOPE-DT: dependency-aware authority containment and recovery for agentic digital twins."},
+  "scqa": {
+    "situation": "Agentic digital twins act on operations, and their execution authority depends on supporting state, evidence, and services.",
+    "complication": "Global suspension halts independent work, while fixed local isolation can miss shared or transitive dependencies.",
+    "question": "How should execution authority be contained and restored after a dependency failure?",
+    "answer": "SCOPE-DT's dependency-aware containment, epoch-bound permits, and obligation-gated recovery limit unsafe execution and premature restoration while preserving most unaffected work, though residual failures remain."
+  },
+  "governingThought": "SCOPE-DT's dependency-aware containment, epoch-bound permits, and obligation-gated recovery limit unsafe execution and premature restoration while preserving most unaffected work, though residual failures remain.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Dependency-aware containment blocks unsafe actions while keeping independent operations running.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "AND, OR, and quorum predicates identify which actions actually lose support after an incident.",
+          "role": "evidence",
+          "support": ["A failure removes support only when the action predicate evaluates to zero, so valid alternatives or a sufficient quorum preserve it."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "SCOPE-DT has far lower unsafe execution than fixed local isolation and directed reachability.",
+          "role": "evidence",
+          "support": ["SCOPE-DT recorded 0.66–0.94% unsafe execution, against 10.84–12.39% for fixed local isolation and 2.72–3.25% for directed reachability."],
+          "evidenceGap": "The runs use a seeded generator with generated safety labels and configured graph-error rates, not real deployments."
+        },
+        {
+          "id": "K1.3",
+          "claim": "SCOPE-DT preserves most unaffected work, unlike global suspension.",
+          "role": "evidence",
+          "support": ["SCOPE-DT completed 96.35–96.69% of unaffected safe proposals, while global suspension completed none."]
+        },
+        {
+          "id": "K1.4",
+          "claim": "Full policy reevaluation matches SCOPE-DT on safety and keeps slightly more unaffected work.",
+          "role": "rebuttal",
+          "support": ["Full policy reevaluation recorded 0.67–0.97% unsafe execution and 97.17–97.48% unaffected completion.", "In signer compromise and compound failure, SCOPE-DT's extra fail-closed rule cut completion to 93.24% and 91.97%."]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Epoch-bound permits invalidate only the permits that rely on changed dependencies.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Permits bound to their own dependency epochs avoid the over-revocation of a global-epoch baseline.",
+          "role": "evidence",
+          "support": ["For unrelated epoch changes SCOPE-DT rejected 0.34% of valid permits, while the global-epoch baseline rejected 100%.", "With alternative support the baseline accepted all invalid permits, and SCOPE-DT accepted 0.51%."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Permit enforcement still fails in a small share of cases and depends on accurate dependency records.",
+          "role": "rebuttal",
+          "support": ["Stale acceptance was 0.45%, 0.34%, and 0.58% for relevant epoch, policy-version, and state-version changes, against zero for the baseline."],
+          "evidenceGap": "The residual errors are modeled as a decision flip with probability 0.055e, so they reflect the configured error rate and are not measured."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Incident-specific recovery obligations make restoration more correct than the other methods.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "SCOPE-DT restores normal authority prematurely far less often than the other methods that restore authority.",
+          "role": "evidence",
+          "support": ["The mean premature-restoration rate was 0.93% for SCOPE-DT, against 5.22% for full policy reevaluation, 9.78% for directed reachability, and 10.64% for fixed local isolation."],
+          "evidenceGap": "Restoration times come from generated recovery models, so the gap partly reflects the model parameters."
+        },
+        {
+          "id": "K3.2",
+          "claim": "SCOPE-DT restores with less delay than the other methods.",
+          "role": "evidence",
+          "support": ["Mean delay was 4.20 s for SCOPE-DT, against 7.22–9.05 s for the other selective methods and 28.98 s for global suspension."]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Each SCOPE-DT mechanism contributes to safety, and the cost of reassessment stays low as graphs grow.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Removing epoch binding, unknown-dependency handling, or OR/quorum handling would raise unsafe escape or overcontainment.",
+          "role": "evidence",
+          "support": ["Unsafe-escape risk was 1.77% for the full configuration, against 2.84% without epoch binding and 3.01% when unknown dependencies count as healthy.", "Overcontainment was 27.19%, against 34.01% without OR/quorum handling."],
+          "evidenceGap": "The paper says these figures are generated from parameterized distributions, and no mechanism was disabled and rerun."
+        },
+        {
+          "id": "K4.2",
+          "claim": "SCOPE-DT reassesses far fewer nodes and costs less than full policy reevaluation on large graphs.",
+          "role": "evidence",
+          "support": ["At 100,000 nodes SCOPE-DT's estimated cost was 0.79–3.17 ms, against 154.01–173.69 ms for full policy reevaluation.", "SCOPE-DT reevaluated an estimated 1,310–5,991 nodes, while full reevaluation examined all 100,000."],
+          "evidenceGap": "Costs come from a configured per-node cost function and not from measured implementation overhead."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All results come from generated data in three domains and eight scenarios, with no real deployment or measured latency.",
+    "The comparison with directed reachability on cost reflects the configured coefficients, as the paper itself says.",
+    "The method relies on accurate dependency records, reliable evidence sources, and a non-bypassable enforcement point, and the paper treats these as assumptions.",
+    "The author's earlier AgentSOC and DMAS work is cited as related work, and the paper offers no independent replication."
+  ]
+}

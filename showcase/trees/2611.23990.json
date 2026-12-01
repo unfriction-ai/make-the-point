@@ -1,0 +1,38 @@
+{
+ "version":1,"mode":"analyze",
+ "source":{"kind":"text","ref":"paper.txt","excerpt":"SCAFFOLD position paper on Warranted Reuse Claims and Warrant-Preserving Evidence Transport for LLM-agent skills"},
+ "scqa":{
+  "situation":"Reusable skills let agents externalize successful behavior and invoke it later, so evidence is gathered in a past context while authorization is demanded in a new one.",
+  "complication":"A skill that passed yesterday may not be justified for reuse today, because tests cover only checked clauses, oracles may be absent, evaluations may share one erroneous specification, and permissions or dependencies may change.",
+  "question":"What should be the unit of trust for reusing a skill, and how should old evidence be carried into a changed context?",
+  "answer":"Trust in reusable agent skills should attach to a defeasible, claim-specific Warranted Reuse Claim, with historical evidence carried into a changed context only through explicit, checkable preservation obligations, and this position should be tested against strong baselines before it is adopted."
+ },
+ "governingThought":"Trust in reusable agent skills should attach to a defeasible, claim-specific Warranted Reuse Claim, with historical evidence carried into a changed context only through explicit, checkable preservation obligations, and this position should be tested against strong baselines before it is adopted.",
+ "horizontalLogic":"inductive",
+ "keyLine":[
+  {"id":"K1","claim":"A past pass does not justify reuse today, so the unit of trust must be a claim-specific authorization rather than a permanent quality label.","role":"reason","children":[
+   {"id":"K1.1","claim":"A passing monitored check supports only the checked predicates, not the real goal.","role":"reason","support":["The paper states that a clause-satisfying trace does not imply independent goal achievement, because the contract may omit goal-relevant constraints or the goal may depend on unobserved state."]},
+   {"id":"K1.2","claim":"Context change and shared provenance can break the link between old evidence and a new invocation.","role":"reason","support":["A refund workflow can receive an API success response while violating a newly applicable approval rule.","One model that writes a skill, infers its specification and judges the examples can pass its own false goal interpretation to every favorable assessment."]}
+  ]},
+  {"id":"K2","claim":"WPET decides which historical evidence stays admissible by requiring each evidence-to-claim inference to keep its context premises.","role":"reason","children":[
+   {"id":"K2.1","claim":"Admission requires every premise in a claim-specific premise set to be confirmed as preserved, and unknowns do not count as support.","role":"reason","support":["Evidence is admitted only if every premise in R(e,φ) is checked true, and an unknown result forces an unresolved judgment rather than optimistic preservation."]},
+   {"id":"K2.2","claim":"Transport is directional and sensitive to the claim, so some old evidence can be kept while other evidence is retired.","role":"reason","support":["A read-only evaluation does not license write privileges.","In the constructed tax-engine case, nine of twelve results would be kept and three rerun."]},
+   {"id":"K2.3","claim":"The authorization rule lets hard prohibitions override positive tests and sends unresolved cases to test or review.","role":"reason","support":["The three-way policy denies if a hard prohibition is triggered, allows if requirements are met with nothing unresolved, and otherwise calls for test or review."]}
+  ]},
+  {"id":"K3","claim":"The formal guarantees are narrow and conditional, so WPET is not a safety certificate.","role":"reason","children":[
+   {"id":"K3.1","claim":"The preservation proposition guarantees admissibility only if the premise set is complete.","role":"reason","support":["The paper says assumption (ii), premise completeness, carries most of the burden and that the proposition does not show the claim is true.","Counterexample A shows a backup test returning a wrong positive verdict because restore capability was left out of the premise set."]},
+   {"id":"K3.2","claim":"Scope and defeater guarantees come from external enforcement and fresh authoritative data, not from the evidence ledger.","role":"reason","support":["Proposition 2 holds only under complete mediation by an enforced capability boundary.","Proposition 3 fails under a stale source or a time-of-check/time-of-use race."]}
+  ]},
+  {"id":"K4","claim":"The value of WPET over strong existing baselines is unproven and must be tested with a falsifiable longitudinal evaluation.","role":"reason","children":[
+   {"id":"K4.1","claim":"Its ingredients and the selective-revalidation idea already have substantial precedent, so novelty is limited.","role":"reason","support":["Assurance 2.0, incremental assurance, safe regression-test selection, SkillOps and related skill-contract work are cited as prior art.","The paper says a strong dependency-aware baseline can make the same retain-nine, rerun-three decision."]},
+   {"id":"K4.2","claim":"A matched-baseline study with pre-registered endpoints and ablations can confirm or disconfirm its benefits.","role":"reason","support":["The design has baselines B0 to B5 plus a regression-test-selection comparator, matched budgets, four hypotheses with disconfirming results, and a harm-minimizing objective under utility and cost constraints."]},
+   {"id":"K4.3","claim":"Selective revalidation pays off only if the cost of dependency mapping stays below the avoided retests.","role":"reason","support":["With each check costing k, selective retesting costs 3k plus h against 12k for full retesting, so it saves money only if h is below 9k."]},
+   {"id":"K4.4","claim":"No experiment has been run, so the paper offers a position and research agenda rather than a validated method.","role":"evidence","support":["The paper states that no experiments were conducted and that it contributes a problem statement, design obligations and a reporting protocol, not an implemented verifier."]}
+  ]}
+ ],
+ "notes":[
+  "The paper contains no empirical evidence, so every claim about benefit is conditional or illustrative; support lines come from the paper's own argument and constructed cases.",
+  "The key line mixes a proposal (K1, K2), a limits account (K3) and an evaluation plan (K4) because the paper is a position paper; the groups are not strictly parallel reasons.",
+  "Figures and some table cells were garbled in the extracted text, so the refund-case table details were not used as support."
+ ]
+}

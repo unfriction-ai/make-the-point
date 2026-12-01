@@ -1,0 +1,32 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"arXiv:2611.18030","excerpt":"PerfArena: Ranking LLMs by Code Performance (full paper text, abstract through appendices)"},
+"scqa":{
+"situation":"LLMs now write a large and growing share of production code, so the efficiency of shipped software depends on the efficiency of LLM-generated code.",
+"complication":"Code-generation benchmarks mostly judge functional correctness, and efficiency benchmarks cover few languages and rarely measure energy.",
+"question":"How should LLMs be ranked by the performance of the code they generate, and which LLM is best?",
+"answer":"Rank LLMs with PerfArena by the latency, peak memory and energy of their correct code, because correctness hides large efficiency gaps and gpt-6-astra is the only LLM that no other LLM beats significantly."},
+"governingThought":"Rank LLMs with PerfArena by the latency, peak memory and energy of their correct code, because correctness hides large efficiency gaps and gpt-6-astra is the only LLM that no other LLM beats significantly.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Correctness-only evaluation leaves efficiency unmeasured, so a shared multi-metric arena is needed.","role":"reason","children":[
+ {"id":"K1.1","claim":"LLMs generate a substantial and growing share of code.","role":"evidence","support":["Microsoft reported that AI generated 20–30% of its code in 2025.","Google reported more than 25% of new code in late 2024, reaching 75% in 2026."]},
+ {"id":"K1.2","claim":"Existing efficiency benchmarks and studies cover few languages, rarely energy, or lack a shared protocol.","role":"evidence","support":["EffiBench-X covers 6 languages but only latency and peak memory.","EnergyBench focuses on correctness-energy trade-offs rather than a comparative ranking.","Several energy studies each use their own task set, hardware and protocol."]}]},
+{"id":"K2","claim":"PerfArena's fixed protocol yields comparable, reproducible measurements.","role":"reason","children":[
+ {"id":"K2.1","claim":"Only correct solutions are measured, and solutions are compared only within one problem in one language.","role":"evidence","support":["A correctness oracle must accept a program before the performance oracle measures it.","Each duel holds the task, workload, toolchain and environment constant."]},
+ {"id":"K2.2","claim":"Measurement noise is small relative to the gaps between solutions.","role":"evidence","support":["Seven runs on one bare-metal host give median coefficients of variation of 1.3% on LeetCodeComp and 2.8% on CLBGComp.","In the median cell the slowest correct solution takes 2.1× as long as the fastest on LeetCodeComp and 4.3× on CLBGComp."]},
+ {"id":"K2.3","claim":"The reduced LeetCodeComp workload rarely changes the order of solutions.","role":"evidence","support":["On 20 cells measured on all profiled test cases, 85% of latency duels keep their outcome and only 1.5% reverse from a win to a loss."]}]},
+{"id":"K3","claim":"Correct code is not necessarily efficient code, and gpt-6-astra leads.","role":"reason","children":[
+ {"id":"K3.1","claim":"gpt-6-astra is the only LLM that no other LLM beats significantly in any metric on both competitions.","role":"evidence","support":["It is on Pareto Level 1 in both competitions and dominates 11 LLMs on LeetCodeComp and 10 on CLBGComp.","It solves 99.7% of LeetCodeComp and 100% of CLBGComp."]},
+ {"id":"K3.2","claim":"High pass rates hide large latency gaps between LLMs.","role":"evidence","support":["12 LLMs pass more than 90% of LeetCodeComp, yet the slowest LLM's correct code takes 1.6× as long as gpt-6-astra's.","On CLBGComp that gap grows to 3.6×."]},
+ {"id":"K3.3","claim":"The fastest LLM depends on the language.","role":"evidence","support":["On LeetCodeComp claude-opus-5-5 leads in Python and PHP, and gpt-6-astra leads in the other five languages.","Language rankings agree less than chance (τ = 0.50 against 0.72, p < 0.001)."]}]},
+{"id":"K4","claim":"Paying more per token does not buy faster code.","role":"reason","children":[
+ {"id":"K4.1","claim":"The most expensive LLMs cost far more per correct solution than gpt-6-astra without generating faster code.","role":"evidence","support":["Per correct solution, claude-fable-5-1 costs 2.6× and gpt-5.5 costs 2.5× as much as gpt-6-astra on LeetCodeComp.","Their code runs 1.19–1.61× as long on LeetCodeComp."]},
+ {"id":"K4.2","claim":"Cost relates to speed only on CLBGComp, and only because the four cheapest LLMs are slowest.","role":"rebuttal","support":["Cost and latency win probability correlate at ρ = +0.81 on CLBGComp, but ρ = +0.53 (p = 0.14) without the four cheapest LLMs.","No significant relation appears on LeetCodeComp."]}]}
+],
+"notes":[
+"The strong claims about gpt-6-astra rest on one sample per cell, and 11 of 13 LLMs sample at a nonzero temperature, so sampling variation is unmeasured.",
+"CLBGComp has only 10 problems, so 'tied leaders' there include LLMs the tests cannot separate from gpt-6-astra, not necessarily equally efficient ones.",
+"All measurements come from one hardware and toolchain profile, and the public LeetCode and CLBG problems are likely in the LLMs' training data, so results may not generalize.",
+"The reference set contains only LLM-generated solutions, so a ratio of 1.00 marks the best evaluated LLM solution, not the best known one."]
+}

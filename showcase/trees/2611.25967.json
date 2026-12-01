@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Exploratory case study of GenAI integration barriers at TV 2, a Nordic media organization in a large-scale agile transformation: 17 interviews, a 260-response internal survey, and one team example."
+  },
+  "scqa": {
+    "situation": "Organizations in large-scale agile transformations are introducing GenAI into everyday work through local, bottom-up experimentation.",
+    "complication": "Research has focused on tools and individual productivity, so little is known about what happens when GenAI meets large-scale agile tensions over autonomy, alignment, learning and coordination.",
+    "question": "What barriers hinder the integration of generative AI in organizations undergoing large-scale agile transformation?",
+    "answer": "GenAI integration is hindered by team-level and organizational-level barriers that are organizational rather than technological, because GenAI becomes intertwined with, and may intensify, existing large-scale agile tensions instead of creating new ones."
+  },
+  "governingThought": "GenAI integration is hindered by team-level and organizational-level barriers that are organizational rather than technological, because GenAI becomes intertwined with, and may intensify, existing large-scale agile tensions instead of creating new ones.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Team-level barriers keep teams from turning individual AI use into shared experimentation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Diverging beliefs about AI undermine team learning and experimentation.",
+          "role": "reason",
+          "support": [
+            "Interviewees ranged from positive (\"saved seven hours\") to dystopian about AI's future.",
+            "In one backend team, an enthusiast and a skeptic split after a production issue was linked to AI-generated code, reviewers grew reluctant, psychological safety fell, and no proof-of-concept was implemented."
+          ],
+          "evidenceGap": "The mechanism is shown in detail for a single team that the organization picked as informative, and the paper gives no count of how many teams show it."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Lack of shared AI practices inhibits collective experimentation.",
+          "role": "reason",
+          "support": [
+            "One interviewee said it is part of the TV 2 culture that \"anything goes\".",
+            "An HR leader said the colleague leading AI agent initiatives \"is a bit alone in this\".",
+            "Interviewees described learning as individual, with successful practices rarely scaled beyond a team."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Limited capacity constrains continuous improvement.",
+          "role": "reason",
+          "support": [
+            "One interviewee took a course on Perplexity and then did not use it for months.",
+            "Another said the team could benefit from more time together to explore AI use."
+          ],
+          "evidenceGap": "The paper says \"many participants\" raised time constraints but backs this with two quotes and no count."
+        },
+        {
+          "id": "K1.4",
+          "claim": "Concerns about trust, quality and professional identity hold back AI use.",
+          "role": "reason",
+          "support": [
+            "A journalist said \"You can never compromise credibility and facts.\"",
+            "An editorial employee said it is \"my name, my signature, and my identity\" attached to text written by a robot.",
+            "One participant had called out colleagues for uncritically relying on AI answers."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Organizational-level barriers keep units from adopting AI in a coordinated way.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Fragmented governance leaves no shared direction for AI adoption.",
+          "role": "reason",
+          "support": [
+            "General guidelines existed, but employees interpreted them differently.",
+            "A head of content development described an AI-generated location image in a show pitch that left people feeling deceived."
+          ],
+          "evidenceGap": "The paper says participants \"repeatedly\" described uncertainty and offers one anecdote about acceptable use between units."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Uneven AI maturity across units creates coordination and knowledge-sharing problems.",
+          "role": "evidence",
+          "support": [
+            "In the survey, 46.9% of Product/Technology respondents used AI daily and 70.8% of users found it highly valuable.",
+            "Editorial A had 91.7% AI use and Editorial B 58.8%, with high value among users at 63.6% and 20.0%.",
+            "Interviewees described teams and units progressing at different speeds."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Organizational learning mechanisms are underdeveloped.",
+          "role": "reason",
+          "support": [
+            "Interviewees asked for more chances to share experiences, discuss failures and learn from implementations.",
+            "One interviewee said \"We do not need more best practices. We need worst-case examples.\"",
+            "A creative-department leader called for AI champions beyond the technology department."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Team autonomy and organizational alignment pull against each other.",
+          "role": "reason",
+          "support": [
+            "Participants described teams selecting different tools, developing different practices and reading guidance differently.",
+            "One interviewee said \"We cannot force people to use these tools, but we can try to facilitate their use.\""
+          ],
+          "evidenceGap": "A single quote illustrates the tension, and the paper reports no further data on how autonomy produced misalignment."
+        },
+        {
+          "id": "K2.5",
+          "claim": "Cross-unit coordination is too weak to align AI adoption.",
+          "role": "reason",
+          "support": [
+            "Editorial units stressed credibility, technology teams productivity, and operational units reliability.",
+            "One interviewee described a cultural divide between the two locations and relationships that mostly consist of short Teams meetings."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "These barriers are existing large-scale agile tensions that GenAI exposes rather than new challenges.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "AI adoption ran through the same mechanisms and tensions already central to the transformation.",
+          "role": "evidence",
+          "support": [
+            "Earlier research at TV 2, before widespread GenAI, had found tensions over work practices, role ambiguity and cross-unit prioritization.",
+            "Participants said AI initiatives attracted attention and resources alongside the ongoing transformation."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "GenAI may intensify these tensions by speeding up experimentation, decision-making and local innovation.",
+          "role": "reason",
+          "evidenceGap": "The paper states this in its discussion and cites prior literature. It reports no before-and-after or comparative data showing intensification at TV 2."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper is a single-case study of a media organization, and the authors say credibility and identity concerns may be especially salient there.",
+    "The survey was not designed for this study, and the authors use it only descriptively to complement the interviews and make no causal claims.",
+    "The paper attributes the Editorial A and B difference to content type and work culture without testing either explanation.",
+    "The stated implication, that organizations need mechanisms for learning, coordination and shared practice, rests on the barriers found and is not tested as an intervention."
+  ]
+}

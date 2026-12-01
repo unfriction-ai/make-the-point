@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Trace2ST paper (arXiv 2611.24979): LLM recovery of PLC Structured Text from I/O traces."},
+  "scqa": {
+    "situation": "PLCs often run programs whose source is lost, yet every input and output is logged by the plant historian.",
+    "complication": "A recovered program may look plausible and match the recording only by coincidence, so generation is easy but verification is hard.",
+    "question": "Can an LLM recover an executable ST program from I/O traces alone, and how can it be verified?",
+    "answer": "An LLM can recover PLC Structured Text from I/O traces alone, provided a validated replay judge checks the candidates and the trace exercises enough of the program's branches."
+  },
+  "governingThought": "An LLM can recover PLC Structured Text from I/O traces alone, provided a validated replay judge checks the candidates and the trace exercises enough of the program's branches.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The replay judge is trustworthy because it was validated against independent runtimes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The interpreter passes an independent conformance suite.",
+          "role": "evidence",
+          "support": ["It passes all 11 applicable truST conformance cases, after five semantic defects were fixed."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The interpreter agrees with MATIEC once a time-unit difference is explained.",
+          "role": "evidence",
+          "support": ["The two agree on 135 of 144 program-trace pairs; the other nine differ only in TIME unit handling and agree after the unit is switched."]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The LLM recovers most programs, and its failures come from missing trace evidence rather than weak reasoning.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Recovered programs reproduce recordings and generalise to unseen inputs.",
+          "role": "evidence",
+          "support": ["43 of 47 third-party candidates match the recorded trace exactly; mean held-out agreement is 0.941."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Adding one probe trace targeting unexercised branches repairs most errors.",
+          "role": "evidence",
+          "support": ["On 31 programs, mean agreement on an unseen probe trace rises from 0.803 to 0.984."]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Specification invariants, which do not depend on traces, confirm the same pattern.",
+          "role": "evidence",
+          "support": ["Round-1 candidates satisfy 250 of 275 invariants and round-2 candidates satisfy 271; reference programs satisfy 273."]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The LLM is necessary because non-LLM learners fit the recording but do not recover structure.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Automata learning matches training data but fails on unseen traces.",
+          "role": "evidence",
+          "support": ["Automata learning scores 0.97 on the training trace and 0.397 on held-out traces, against 0.941 for the LLM; a second training trace lifts it only from 0.34 to 0.44, while the LLM reaches 0.98."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Automata cannot represent timers compactly.",
+          "role": "evidence",
+          "support": ["A 3 s timer becomes 30 states at a 100 ms scan, and one program produced 5 512 states."],
+          "evidenceGap": "The authors state that the learner is textbook EDSM without timer support, so this shows a limit of that learner, not of automata learning in general."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The results are robust to repeatability, runtime and memorisation threats.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Repeated runs agree.",
+          "role": "evidence",
+          "support": ["In 30 reruns of ten programs, 29 matched the recorded trace at the first check and the last at the second."]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Candidates are not tied to the authors' interpreter.",
+          "role": "evidence",
+          "support": ["74 of 86 best candidates compile under MATIEC, and all 12 failures are syntax strictness issues."]
+        },
+        {
+          "id": "K4.3",
+          "claim": "The LLM infers programs rather than recalling them from public benchmarks.",
+          "role": "evidence",
+          "support": ["On ten mutant programs, held-out agreement is 0.981 against the mutant but 0.409 against the original; with neutral names, held-out agreement is 0.966 against 1.000 with names."]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The method transfers to real plant data and can support intrusion detection.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "A blind run on the HAI testbed recovers the control laws accurately on unseen data.",
+          "role": "evidence",
+          "support": ["R2 is 0.997 for the valve and 0.995 for the pump on the test set, against 0.984 and 0.992 for hand-derived laws."]
+        },
+        {
+          "id": "K5.2",
+          "claim": "The recovered program exposes the dataset's actuator attack.",
+          "role": "evidence",
+          "support": ["The attack's residual is the eighth largest among 3 839 one-minute windows; a residual rule detects it with 12 false alarms in 64 hours against 489 for a fixed range."],
+          "evidenceGap": "The evidence is a single attack in one dataset, and the detection threshold was set with that test set in view."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All agents and the pipeline-development session use one LLM family, and most results are single runs.",
+    "The 30 composite programs share an interlock skeleton, so they represent roughly 5 to 8 distinct families.",
+    "The HAI controller's true inputs were not exported and were reconstructed."
+  ]
+}

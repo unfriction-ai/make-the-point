@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.31839, Spec-Test Coverage Gap: detecting overspecified tests in SWE-bench Verified and Pro"},
+  "scqa": {
+    "situation": "Coding agents are ranked on SWE-bench-style benchmarks by running tests taken from the original fixing change.",
+    "complication": "Those tests can enforce details the task never states, so correct alternative fixes fail, and such tests have mostly been found by costly expert review.",
+    "question": "Can overspecified tests be detected cheaply from the task alone, and do they matter?",
+    "answer": "Overspecified tests in SWE-bench-style benchmarks can be detected from the specification and tests alone with a measured error rate, they are common, and they distort agent results."
+  },
+  "governingThought": "Overspecified tests in SWE-bench-style benchmarks can be detected from the specification and tests alone with a measured error rate, they are common, and they distort agent results.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "A two-judge LLM panel detects overspecified tests accurately.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "The panel catches most tasks that human audits label overspecified.",
+         "support": ["On the 206-task test split the panel flags 89% (100/112) of openai_excluded and 78% (35/45) of pro_narrow_original tasks.", "Recall targets of at least 70% were fixed in advance and met on both splits."]},
+        {"id": "K1.2", "role": "evidence", "claim": "The panel rarely flags tasks known to be fine.",
+         "support": ["It flags 4% (4/94) of known-fine Verified tasks on the test split, against a target of at most 15%.", "Either judge alone is weaker: GPT alone flags 18% of fine tasks."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Overspecified tests are common in both benchmarks.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "About a quarter of SWE-bench Verified tasks are flagged, despite human screening.",
+         "support": ["The panel flags 23% (117/500) of Verified tasks, 78 at score 3 and 39 at score 4."]},
+        {"id": "K2.2", "role": "evidence", "claim": "About a third of public SWE-bench Pro tasks are flagged.",
+         "support": ["The panel flags 35% (258/731) of public Pro tasks; excluding the 75 validation tasks the rate is 31% (201/656)."],
+         "evidenceGap": "There are no known-fine Pro tasks, so the false-flag rate on Pro is unknown and the figure assumes it matches Verified."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Flagged tasks are much harder for agents.",
+      "support": ["The top 30 Verified submissions resolve 31% of flagged tasks on average, against 88% of unflagged tasks.", "At every difficulty level flagged tasks have a mean resolve rate more than 50 percentage points below unflagged tasks."]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Overspecified tests change the leaderboard.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "Relaxing flagged tests lets most failed patches pass.",
+         "support": ["61% of the 2,186 candidate patches on flagged tasks pass the relaxed tests (95% CI 52-69%).", "On 86 of the 93 relaxed tasks at least one patch flips."]},
+        {"id": "K4.2", "role": "evidence", "claim": "The effect is not just a result of loosening any test.",
+         "support": ["On control tasks neither judge flags, forced loosening flips only 29% of candidates, and 8% on 74 of 79 tasks once five outliers are removed.", "Under one no-findings prompt the relaxer declines all 79 control tasks, while 49% of candidates flip on flagged tasks."],
+         "evidenceGap": "The relaxer is the same model as one judge, so its separation of flagged from control tasks partly repeats that judge's verdict."},
+        {"id": "K4.3", "role": "evidence", "claim": "Counting flips as resolved would raise every top-30 submission's score and reorder ranks.",
+         "support": ["Each top-30 submission would gain 33 to 60 tasks (median 45), up to 12 percentage points.", "28 of 30 submissions would change rank, by up to 10 places."],
+         "evidenceGap": "Flips were inspected only on a sample, and a patch passing a relaxed test may be wrong in the part removed, so these gains are upper bounds."}
+      ]
+    }
+  ],
+  "notes": [
+    "Validation sets contain clear cases only, so accuracy on borderline tasks is not measured.",
+    "Executable confirmation covers Verified only, and no other auditor such as SPICE is compared on the same tasks.",
+    "Relaxation checks bound a relaxed test from one side only, so a relaxed test can be looser than the specification warrants."
+  ]
+}

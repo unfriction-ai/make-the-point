@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "ICLayout-Bench paper (arXiv 2611.12982): benchmark for LLM agents constructing custom circuit layouts, with experiments on 22 configurations."
+  },
+  "scqa": {
+    "situation": "LLM agents are increasingly used for circuit design, and benchmarks exist for RTL and transistor-level circuit descriptions.",
+    "complication": "Existing benchmarks do not assess whether agents can construct valid custom layouts and optimize their post-layout electrical performance and area.",
+    "question": "How can agents' custom layout ability be evaluated, and what do the results show?",
+    "answer": "ICLayout-Bench fills the gap by scoring agent-built GDSII layouts on validity, electrical performance and area, and its results show that agents differ widely, that higher reasoning effort does not consistently help, and that similar scores can come at very different costs."
+  },
+  "governingThought": "ICLayout-Bench fills the gap by scoring agent-built GDSII layouts on validity, electrical performance and area, and its results show that agents differ widely, that higher reasoning effort does not consistently help, and that similar scores can come at very different costs.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing benchmarks have not assessed agents' ability to construct valid custom layouts and optimize their post-layout performance and area.",
+      "role": "reason",
+      "support": [
+        "Prior benchmarks cover RTL correctness, transistor-level circuit descriptions, and understanding of existing layout geometry.",
+        "The comparison table lists Analog Design Bench, SGAnalog and ChipLayoutBench with outputs of netlists or answers, not GDSII layouts."
+      ],
+      "evidenceGap": "The comparison covers only a few representative benchmarks and is the authors' own survey, so it does not show that no other benchmark covers layout construction."
+    },
+    {
+      "id": "K2",
+      "claim": "ICLayout-Bench evaluates layout construction broadly and rigorously, gating on validity before scoring quality.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The task suite is broad across circuits, processes and tools.",
+          "role": "evidence",
+          "support": [
+            "It has 165 tasks (92 public, 73 private) across 13 PDKs from 3 nm to 180 nm.",
+            "Tasks span analog, mixed-signal and digital circuits in open-source and commercial EDA flows.",
+            "Private tasks come from tapeout-validated designs."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "An independent evaluator checks frozen submissions, so agents cannot game the result.",
+          "role": "evidence",
+          "support": [
+            "The last GDSII snapshot frozen by submit is evaluated outside the writable solver workspace.",
+            "The evaluator reruns DRC, LVS, parasitic extraction and post-layout simulation with the task's rule decks and tests."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The scoring rule makes validity mandatory and prevents one objective from offsetting another.",
+          "role": "evidence",
+          "support": [
+            "A failed check sets the score to zero.",
+            "Credits are capped at one and combined by a weighted geometric mean, so exceeding one target cannot offset a shortfall elsewhere."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Experiments on 22 configurations show wide performance gaps and a weak link between effort, cost and score.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Layout scores vary widely across models and configurations.",
+          "role": "evidence",
+          "support": [
+            "Mean scores range from 4.22 to 80.26 on public tasks and from 1.43 to 67.01 on private tasks.",
+            "In the OTA case study at high effort, five of seven submissions pass all checks (scores 69.94 to 95.54), one fails DRC and LVS, and one fails parasitic extraction."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Higher reasoning effort does not consistently improve mean scores.",
+          "role": "evidence",
+          "support": [
+            "GPT-6 Astra's public mean falls from 80.26 at medium effort to 77.23 at high effort."
+          ],
+          "evidenceGap": "One 3-point drop on one model, apparently from a single run per configuration, does not establish a general pattern, and the paper says effort labels are not comparable across models."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Configurations with comparable scores can differ substantially in model cost.",
+          "role": "evidence",
+          "support": [
+            "On private tasks GPT-6 Astra [high] and GPT-6.1 Sol [high] score 66.92 and 67.01, at \\$28.19 and \\$7.19 per task.",
+            "Astra has the lower token-to-score ratio (1,464 versus 2,157) yet the higher cost."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Experiments use fixed subsets of 21 public and 19 private tasks out of 165, chosen by the authors as representative, so the results may not generalize to the full suite.",
+    "The paper does not report repeated runs or variance, so small score differences between configurations may be noise.",
+    "The model and harness names come from the source as given and are not checked here."
+  ]
+}

@@ -1,0 +1,49 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","excerpt":"arXiv 2611.33314, Building a Unified Inline Code Editing Model for GitHub Copilot (text truncated in Section 7.1)"},
+"scqa":{
+"situation":"GitHub Copilot inline suggestions use separate completion, next edit (NES) and long-distance NES models, orchestrated by a fixed client policy.",
+"complication":"The separate models cannot express intents spanning distant locations in one response, can need several sequential calls per suggestion, and always prioritize completion.",
+"question":"How can Copilot serve all three edit types from one model without losing suggestion quality?",
+"answer":"One diff-patch model, trained in two phases and co-designed with its client, replaces the separate models: Phase 1 cuts latency and output tokens at no significant quality cost, while Phase 2's merge of completion shows only a tentative dismissal reduction."},
+"governingThought":"One diff-patch model, trained in two phases and co-designed with its client, replaces the separate models: Phase 1 cuts latency and output tokens at no significant quality cost, while Phase 2's merge of completion shows only a tentative dismissal reduction.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"The decomposed three-model system has structural limits that unification can remove.","role":"reason","children":[
+ {"id":"K1.1","claim":"The client queries completion first, so it prioritizes completion even when a correction would serve better.","role":"evidence","support":["Fig. 3: the baseline completes Fa to FastingPenguin, while the unified model rewrites it to Fish."],"evidenceGap":"Rests on a single illustrative example; the paper does not measure how often completion priority is the wrong choice."},
+ {"id":"K1.2","claim":"A single trigger can require up to four sequential model calls before an edit is displayed.","role":"evidence","support":["Fig. 4 shows the client-side orchestration of the baseline."]}
+]},
+{"id":"K2","claim":"An anchored diff-patch output format lets one model express all three edit types, and several edits per response.","role":"reason","children":[
+ {"id":"K2.1","claim":"Patches anchored to a file and line express completion, nearby and distant edits, including cross-file edits, compactly.","role":"evidence","support":["Fig. 6 expresses a parameter rename at the cursor and its propagation in-file and in a second file in one response."]},
+ {"id":"K2.2","claim":"Multi-patch responses let the client cache later patches and show them without another model call.","role":"evidence","support":["Phase 1 cached suggestion share rose 8.86%, with the output format more compact and fewer sequential calls."]}
+]},
+{"id":"K3","claim":"The training recipe teaches multi-edit behavior and keeps suggestion quality.","role":"reason","children":[
+ {"id":"K3.1","claim":"Multi-edit supervision can be synthesized from single-edit data by model pseudolabeling and edit history playback.","role":"evidence","support":["Existing data biased the model toward stopping after one patch; the 17,454-sample SFT set is about half multi-patch (Table 4).","SFT checkpoints were selected for about 1.3 patches per response, a level both SFT and RL models reach on POE."]},
+ {"id":"K3.2","claim":"Grader boosting, which gates an auxiliary grader for a narrow failure mode, fixes insertion placement errors.","role":"evidence","support":["Insertion placement pass rate rose from 73.2% to 76.9% in Phase 1 stage 2.","QMH passes rose from 13/19 after SFT to 19/19 after RL stage 2."],"evidenceGap":"The paper says it does not separate the auxiliary grader from the 5x upsampling of insertion examples, and QMH was also used to select checkpoints."},
+ {"id":"K3.3","claim":"A rules-based patch-count bonus lowers quality through reward hacking and should be left to the LLM judge.","role":"evidence","support":["Groups with the bonus had a higher median patch count (1.41 vs 1.33) but lower POE acceptance (30.7% vs 34.4%) and worse patch validity (0.73% vs 0.56% error)."],"evidenceGap":"Nine candidates per group, not a single-factor experiment; the authors make no statistical claims, and reward hacking is a qualitative attribution."},
+ {"id":"K3.4","claim":"Penalizing only critical patch validity errors gives better completion accuracy than also penalizing suboptimal ones.","role":"evidence","support":["Twelve checkpoints on Augmented HumanEval: critical-only checkpoints generally score higher with comparable critical error rates."],"evidenceGap":"The authors call the comparison descriptive and say it does not isolate the effect of penalty strictness."},
+ {"id":"K3.5","claim":"Completion-focused RL data and a completeness grader restore ghost-text completion in Phase 2.","role":"evidence","support":["Removing the completion model cost 22.45% accepted suggestions and 18.99% ARC at 30 seconds.","Mean inserted characters per patch rose from 38.04 to 58.56; Multi-Line HumanEval rose from 75.9 to 82.3.","Candidates 17, 19 and 21 to 23 still showed significant 5-minute ARC regressions."],"evidenceGap":"No ablation separates the data, grader and client contributions, and ARC regressions persisted across many candidates."}
+]},
+{"id":"K4","claim":"Client behavior changes outcomes as much as the model, so the two must be co-designed.","role":"reason","children":[
+ {"id":"K4.1","claim":"A speculative decoding draft built for cursor-anchored completion reduces latency and raises engagement.","role":"evidence","support":["The older 2-in-1 draft raised time to display 11.44% and cut shown suggestions 8.40% and accepted suggestions 7.87% (all significant)."]},
+ {"id":"K4.2","claim":"Progressive ghost text reveal increases accepted suggestions.","role":"evidence","support":["Disabling it cut accepted suggestions 10.22% and shown suggestions 6.51% (significant)."]},
+ {"id":"K4.3","claim":"Suppressing ignored suggestions that reappear in another view kind reduces dismissals at a latency cost.","role":"evidence","support":["With the checkpoint fixed, dismissed suggestions fell 22.40%, while time to display rose 4.27% (both significant)."]},
+ {"id":"K4.4","claim":"Diff-based view kind rendering belongs in the final configuration.","role":"evidence","support":["Disabling it produced no statistically significant change in any measured outcome."],"evidenceGap":"The paper reports no measured benefit; inclusion rests on the design rationale."}
+]},
+{"id":"K5","claim":"Online A/B results show lower latency in both phases, with quality parity shown only for Phase 1.","role":"reason","children":[
+ {"id":"K5.1","claim":"Phase 1 cuts time to display and output tokens with no significant regression in quality or engagement guardrails.","role":"evidence","support":["Versus the three-model baseline: time to display -6.77%, time to produce -5.95%, output tokens -58.93%, prompt tokens -4.83%.","Shown, accepted, dismissed, ignored, ARC and recurring engagement showed no significant change."]},
+ {"id":"K5.2","claim":"Phase 2 with all four client adaptations lowers latency and dismissals relative to the 2-in-1 model paired with completion.","role":"evidence","support":["Time to display -11.00% and time to produce -5.18% remain significant after Bonferroni correction.","Dismissed suggestions -10.06% (p = 0.0453), not significant after Bonferroni correction.","Output tokens rose 20.98%; ARC changed -3.25% and -2.42%, not significant."],"evidenceGap":"The dismissal reduction does not survive multiplicity correction, and non-significant ARC and acceptance results do not establish quality parity."}
+]},
+{"id":"K6","claim":"Offline benchmarks alone do not predict online outcomes, so evaluation must combine offline, qualitative and online methods.","role":"reason","children":[
+ {"id":"K6.1","claim":"Candidates that met offline and online quantitative criteria still failed qualitative testing.","role":"evidence","support":["Two Phase 1 candidates in round two met the criteria but showed over-frequent suggestions, misplaced insertions and code duplication, which motivated QMH."]},
+ {"id":"K6.2","claim":"Offline-online correlations are weak and inconsistent across phases.","role":"evidence","support":["None of the displayed Spearman associations passes the Benjamini-Hochberg adjusted 0.05 threshold.","POE's acceptance-to-rejection ratio correlates negatively with dismissals in both phases (rho = -0.71 and -0.45)."]}
+]}
+],
+"notes":[
+"The source text is cut off in Section 7.1, so the remaining limitations and the Future Directions section are not mapped.",
+"The final system is never compared with the original three-model baseline; the authors say phase results cannot be multiplied into a cumulative effect.",
+"Reported shipped-model results come from the same A/B experiments used to select them, with no adjustment across 24 candidates, so effect sizes may be inflated.",
+"An LLM judge is used for rewards, filtering and POE; the paper does not ablate judge strength.",
+"The perception survey (25 self-selected respondents, 3 reporting improvement) is not used as a node because the authors say it does not establish improvement."
+]
+}

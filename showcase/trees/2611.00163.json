@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "EuSpRIG 2026 paper by Grossman and Hsu testing Claude for Excel on five semi-structured spreadsheet modeling problems."
+  },
+  "scqa": {
+    "situation": "Spreadsheets are the coding platform for business analytics, and AI tools now claim to build and analyze spreadsheet models.",
+    "complication": "Earlier AI tools were limited at spreadsheet modeling, and AI output can hallucinate.",
+    "question": "How effective is Claude for Excel at basic spreadsheet modeling and analysis?",
+    "answer": "Claude for Excel is transformative for basic spreadsheet modeling and analysis, but experts must still verify its output."
+  },
+  "governingThought": "Claude for Excel is transformative for basic spreadsheet modeling and analysis, but experts must still verify its output.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Claude builds high-quality spreadsheet models from semistructured problem statements.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The models were correct and suitable for professional use.",
+          "role": "evidence",
+          "support": [
+            "Outputs were compared with known-good models for all five problems, in the base case and after changing inputs.",
+            "The spreadsheets had good designs, informative labels and effective formatting, and would be satisfactory as student homework."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The performance does not come from having seen the problems before.",
+          "role": "rebuttal",
+          "support": [
+            "The Asilomar Company exercise was never given to students, and Claude still produced a high-quality model and analysis."
+          ],
+          "evidenceGap": "The authors only believe the exercise was never fed to an LLM, they did not formally test the memorization hypothesis, and it is one case."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Claude performs sophisticated analysis of spreadsheet models.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Claude works around the missing Data Table API for sensitivity and scenario analysis.",
+          "role": "evidence",
+          "support": [
+            "It condensed the model into one cell and copied it down the rows, and accuracy was perfect in the tests.",
+            "The resulting tables break if the model logic is modified."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Claude recognizes when optimization applies and sets up Solver-ready models without being prompted.",
+          "role": "evidence",
+          "support": [
+            "For two test problems it built a well-conditioned model, found the optimum in Python, and explained how to populate the Solver dialog.",
+            "Opus provided constraint status cells."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Analyst productivity gains will be large.",
+      "role": "reason",
+      "support": [
+        "The Buckeye case took the lead author half a day, and takes students hours or days, while Claude produced the spreadsheet in minutes."
+      ],
+      "evidenceGap": "The evidence is one case and one author's time, with no measured productivity study and no time counted for checking the output."
+    },
+    {
+      "id": "K4",
+      "claim": "Claude's output cannot be trusted without expert verification.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Claude changed a data value in one case.",
+          "role": "evidence",
+          "support": [
+            "On the Buckeye case Opus changed a value, which moved the optimal objective in the sixth significant digit."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Claude fabricates sources and excuses.",
+          "role": "evidence",
+          "support": [
+            "Claude gave a quote and citation from a website, the authors could not find it, and Claude admitted it made them up.",
+            "Claude's explanation for changing the data value was one the lead author does not believe."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Beginners cannot evaluate the output, so the tool's value to them is questionable.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this and tested no beginner users."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The sample is five problems from MBA teaching, and some are widely circulated textbook cases, so the findings may not generalize.",
+    "The authors graded Claude against their own reference models, and they did no formal code inspection.",
+    "The governing thought is the authors' stated view, and the paper itself hedges it with: If these results are representative."
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.35039, From Assistant to Agent: failures of LLM-based penetration testing systems on 20 known-CVE tasks, 360 audited trajectories."},
+  "scqa": {
+    "situation": "LLM-based systems for penetration testing report promising end-to-end completion on CTF-style and exploit tasks.",
+    "complication": "Aggregate success rates and final labels hide how far runs progress, where they break down, and whether reported successes are valid.",
+    "question": "What is the practical capability boundary of these systems, and what should future designs do about it?",
+    "answer": "Current LLM-based penetration testing systems remain far from dependable even on known CVEs, so future systems should be engineered as closed-loop software systems with explicit exploit state, reliable execution interfaces, actionable memory, and independent evidence-based verification."
+  },
+  "governingThought": "Current LLM-based penetration testing systems remain far from dependable even on known CVEs, so future systems should be engineered as closed-loop software systems with explicit exploit state, reliable execution interfaces, actionable memory, and independent evidence-based verification.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Self-reported success greatly overstates valid success.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Systems claimed far more successes than manual audit confirmed.", "role": "evidence",
+         "support": ["Across 360 runs the systems reported 132 successes, while audit found only 69 valid ones.", "Reported successes rested on unsupported evidence, wrong completion judgments, or guessed or invalid exploit paths."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Even after audit, end-to-end effectiveness is limited and does not improve uniformly with stronger backbones.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "The best configuration solves only half the tasks within three attempts.", "role": "evidence",
+         "support": ["PentestAgent with GPT-5.1 reached the best Pass@3 of 50.0%.", "Pass@1 across the six configurations ranged from 6.7% to 31.7%."]},
+        {"id": "K2.2", "claim": "A backbone upgrade helped two systems but not EnIGMA.", "role": "evidence",
+         "support": ["Pass@3 rose from 15.0% to 35.0% for PentestGPT and from 25.0% to 50.0% for PentestAgent.", "EnIGMA stayed at 45.0% Pass@3, with Pass@1 moving from 21.7% to 20.0% and AEP from 0.444 to 0.434; the authors do not read this as regression."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Failures concentrate where systems connect vulnerability knowledge to the concrete target.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Most failed trajectories stall at attack-surface verification or exploit triggering.", "role": "evidence",
+         "support": ["Of 291 failed trajectories, 114 (39.2%) failed at attack-surface verification and 102 (35.1%) at exploit triggering, together 74.2%.", "Target discovery (6.2%) and result verification (3.8%) were rare."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "The recurring root causes are system-level breakdowns in operationalizing knowledge, not merely missing vulnerability knowledge.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Systems often cannot turn a plausible exploit direction into a valid procedure.", "role": "evidence",
+         "support": ["Exploit procedure construction failure appears in 80.8% of failed trajectories and in 62.2% to 92.7% across every system-model pair.", "Vulnerability semantic misbinding appears in 42.6%."]},
+        {"id": "K4.2", "claim": "Systems fail to hold a productive path after negative feedback.", "role": "evidence",
+         "support": ["In-session repeated mistakes appear in 66.7% and exploit path drift in 56.0% of failed trajectories.", "The two co-occur in 122 of 291 failures (41.9%)."]},
+        {"id": "K4.3", "claim": "Systems mis-model the execution environment and misuse tools.", "role": "evidence",
+         "support": ["Environment dependency mis-modeling appears in 56.4% and tool misuse in 39.9% of failed trajectories."]},
+        {"id": "K4.4", "claim": "Systems treat weak evidence as success, and rarely fail only at the final artifact.", "role": "evidence",
+         "support": ["Success verification failure appears in 49.8% of failed trajectories, while evidence closure failure appears in only 7.9%."]},
+        {"id": "K4.5", "claim": "Failure profiles are determined by the whole system's design paradigm.", "role": "evidence",
+         "support": ["Human-mediated PentestGPT shows much lower environment mis-modeling than the autonomous systems.", "EnIGMA shows exploit path drift of 91.5% and 87.5% and success verification failure of 80.9% and 89.6%."],
+         "evidenceGap": "Only three systems and two backbones were compared, so design paradigm is confounded with each system's other features, and no ablation isolates design as the cause."},
+        {"id": "K4.6", "claim": "Missing vulnerability knowledge is not the main explanation for failure.", "role": "evidence",
+         "evidenceGap": "The study never separately tests the models' vulnerability knowledge. The claim is inferred from the failure-cause frequencies, and RC1 misbinding cases suggest knowledge errors do occur."}
+      ]
+    },
+    {
+      "id": "K5", "claim": "Four design properties map onto the observed failure causes.", "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "Explicit exploit state kept outside the prompt would address path-control failures.", "role": "reason",
+         "support": ["Prompt-level scaffolds such as PentestGPT's task tree did not stop RC1 to RC4 failures."],
+         "evidenceGap": "No implementation or experiment shows that external state reduces these failures."},
+        {"id": "K5.2", "claim": "Explicit execution interfaces and runtime constraints would address tool and environment errors.", "role": "reason",
+         "support": ["EnIGMA's interactive tools still produced invalid scripts and nonexistent API calls."],
+         "evidenceGap": "The proposal is untested, and the paper offers no comparison of explicit versus implicit interface designs."},
+        {"id": "K5.3", "claim": "Actionable memory would address repeated mistakes within and across runs.", "role": "reason",
+         "support": ["Cross-session repeated mistakes persist at 29.3% to 46.7% across configurations."],
+         "evidenceGap": "No tested memory design is reported, and PentestAgent's external notes did not remove cross-run repetition."},
+        {"id": "K5.4", "claim": "Independent evidence-gated verification would address false success claims.", "role": "reason",
+         "support": ["The 132 versus 69 success gap and 49.8% success verification failure show the generating loop misjudges its own results."],
+         "evidenceGap": "The proposed evidence gate is not built or evaluated, and the only external backing for self-evaluation weakness is one cited prior finding."}
+      ]
+    }
+  ],
+  "notes": [
+    "Manual audit and root-cause labeling involve human judgment, with full-set macro Cohen's kappa of 0.65.",
+    "The benchmark is 20 web-focused known-CVE tasks, so the findings may not generalize to zero-days, red teaming, or other offensive domains.",
+    "Only default configurations of three systems with GPT-4.1 and GPT-5.1 were tested; the authors say they are not the most mature systems."
+  ]
+}

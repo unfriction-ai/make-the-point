@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.23281", "excerpt": "Survey of 90 studies on agent log analysis across logging, structuring and mining."},
+  "scqa": {
+    "situation": "LLM-based agents run long-horizon tasks, and their execution logs are the basis for monitoring, audit and analysis.",
+    "complication": "Existing surveys organize work around conventional software logs or single analytical goals, so dependencies across how agent records are generated, structured and analyzed go unexamined.",
+    "question": "How should agent log analysis be understood and where do current approaches fall short?",
+    "answer": "Agent log analysis should be treated as a lifecycle of logging, structuring and mining, because evidence gaps and semantic mismatches introduced at each stage limit the reliability of the stages after it."
+  },
+  "governingThought": "Agent log analysis should be treated as a lifecycle of logging, structuring and mining, because evidence gaps and semantic mismatches introduced at each stage limit the reliability of the stages after it.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Prior surveys do not cover the lifecycle of agent-generated execution records.", "role": "reason",
+      "support": ["Earlier reviews cover conventional software logs, agent operations and observability, evaluation, provenance, and trajectory analysis.", "These reviews are organized around log type or analytical objective rather than how records are generated, transformed and analyzed."]
+    },
+    {
+      "id": "K2", "claim": "Logging: detailed logs do not necessarily provide sufficient evidence.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Cross-agent and cross-component interactions are less consistently captured than local activity.", "role": "evidence", "support": ["Finding 1: approaches widely record model, tool and method activity, but delegation, lineage and distributed interaction traces are not consistently retained.", "Table 2 shows communication-level logging in only some of the 16 compared approaches."]},
+        {"id": "K2.2", "claim": "Reasoning and permission semantics are recorded less often than operational information.", "role": "evidence", "support": ["Finding 2: inputs, outputs, runtime metadata and context are common, while reasoning and permission information appear in a smaller set of approaches."]},
+        {"id": "K2.3", "claim": "Evidence omitted at logging time cannot be faithfully recovered by later structuring or mining.", "role": "reason", "support": ["Structuring can only construct or infer semantic artifacts when the original logs lack them."], "evidenceGap": "This is argued from the survey's own findings; the survey cites no experiment that removes record types and measures the effect on analysis."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Structuring: structural uniformity does not guarantee semantic equivalence.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Normalization depends on source-specific mappings, so shared types may hide different meanings.", "role": "evidence", "support": ["Finding 5: ADP and VCC unify structure, but new sources with different action semantics or trace conventions require extended adaptation rules."]},
+        {"id": "K3.2", "claim": "Semantic and relational artifacts are constructed rather than observed, and are not shown to be stable.", "role": "evidence", "support": ["Finding 6: model-based decomposition, human annotation and reconstructed reasoning introduce choices not determined by the trace alone.", "Finding 7: relation graphs leave local context at a different granularity."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Mining: analytical claims require alignment with evidence, reference criteria and validation procedures.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Judgments depend on the reference used, so scores are not context-independent.", "role": "evidence", "support": ["Finding 11: progress, process quality, policy compliance and threat-based assessments use different references, so one execution may pass one set and fail another."]},
+        {"id": "K4.2", "claim": "Failure localization does not yet explain how errors propagate, and interventional validation is limited.", "role": "evidence", "support": ["Findings 12 and 13: responsible agent and decisive step may differ; DoVer and controlled replay test interventions, but most attribution methods rely on observation.", "Interventions need modifiable, replayable environments and can be limited by irreversible actions or cost."]},
+        {"id": "K4.3", "claim": "Aggressive evidence or candidate reduction can discard information the analysis needs.", "role": "evidence", "support": ["Finding 8: long-trajectory methods filter or narrow hypotheses before judgment, and a decisive segment removed early cannot be recovered."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The 90-study corpus is selected by the authors from a keyword and venue search, so the findings reflect that sample.",
+    "The survey ends with research directions, not a recommended action, so the governing thought is a view on how to frame the field.",
+    "K2 to K4 are presented as stage-specific limits; the claim that gaps at one stage limit later stages rests mainly on K2.3 and the cross-references between findings."
+  ]
+}

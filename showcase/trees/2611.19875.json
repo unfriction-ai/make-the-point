@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.19875, Let Execution Do the Teaching: execution-graded SFT and GRPO post-training of GLM-4.7-Flash on C++ tasks."
+  },
+  "scqa": {
+    "situation": "Improving a coding model is a sequence of decisions: find the limiting behavior, create practice, and decide which attempts to reinforce.",
+    "complication": "Those decisions are hard to make repeatable, and generated C++ can fail at compilation or at behavior checks.",
+    "question": "How far can a coding model be pushed when execution, not humans, does the grading?",
+    "answer": "Grounding post-training feedback in execution (repair curricula, verifier-based rewards, GRPO) raised GLM-4.7-Flash from 1.9% to 45.2% first-round success on a 26-task C++ development suite, though the evaluation setup limits what that shows."
+  },
+  "governingThought": "Grounding post-training feedback in execution (repair curricula, verifier-based rewards, GRPO) raised GLM-4.7-Flash from 1.9% to 45.2% first-round success on a 26-task C++ development suite, though the evaluation setup limits what that shows.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Execution can supply the training signal: failures define the practice and program behavior defines the reward.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Compiler errors and failing tests are turned into targeted repair tasks.",
+          "role": "evidence",
+          "support": [
+            "A name collision between a private member number and a method number() became one repair prompt.",
+            "The phone-number exercise yields eight prompts: one full-solution task and seven repair contexts."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Exercises and answers are both checked by execution.",
+          "role": "evidence",
+          "support": [
+            "The builder requires the reference implementation to pass and each faulty candidate to fail at its expected stage before packaging.",
+            "The phone-number verifier runs twelve Boolean checks, and reward is the mean of (2b-1) over them, from -1 to +1."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The reward path guards against infrastructure errors being counted as passes.",
+          "role": "evidence",
+          "support": [
+            "A passing result without the expected 12-bit record and fresh-token completion marker is flagged as an infrastructure error.",
+            "Infrastructure-invalid samples receive the group mean training score, and the raw reward and flags are kept."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Post-trained configurations beat the base model on first-round and two-round completion.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "First-round success rises from 0.5 of 26 tasks for the base model to 11.75 for the best Generalized C++ configuration.",
+          "role": "evidence",
+          "support": [
+            "Table 4 reports 1.9% for base, 23.1% for SFT v5, 36.5% for Synth v1, 43.3% for Phone Number and 45.2% for Generalized C++.",
+            "Two-round completion rises from 17.3% to 61.5%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Solving first time and repairing after feedback improve separately.",
+          "role": "evidence",
+          "support": [
+            "Synth v1 solves more first-round tasks than SFT v5 but has lower conditional recovery, 15.2% against 21.2%.",
+            "Recovery is 27.1% at Phone Number and 29.8% at Generalized C++."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Gains are uneven at task level.",
+          "role": "evidence",
+          "support": [
+            "Phone-number first-round success goes from 1/4 to 4/4 and Parallel Letter Frequency from 0/4 to 3/4, while Gigasecond falls from 3/4 to 0/4 and Sublist from 3/4 to 1/4."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The reported gains are only weakly attributable to the training method because the evaluation is a development suite with confounds.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Prompt contracts differ between configurations, so model updates are not isolated from changes in the evaluation setup.",
+          "role": "evidence",
+          "support": [
+            "Base and Luna use original prompts, SFT v5 uses fixed26contract, and Synth, Phone Number and Generalized C++ use fixed26-contract-v2, which adds test-derived API and build information."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The headline result uses a selected best-four trial cohort and overlaps with training tasks.",
+          "role": "evidence",
+          "support": [
+            "Generalized C++ uses a selected best-four cohort and has six training task IDs in common with the 26 evaluation tasks."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The 26-task suite is small and uncertainty is wide.",
+          "role": "evidence",
+          "support": [
+            "Phone Number first-round 11.25/26 has a 95% bootstrap interval of 7.5-15, and Generalized C++ has 8-15.5."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The workflow shifts repeated operations to the system while people keep the research decisions.",
+      "role": "reason",
+      "evidenceGap": "The paper describes this division of labor in a table but gives no measurement of effort saved or of how repeatable the decisions became, which the abstract's repeatability goal implies."
+    }
+  ],
+  "notes": [
+    "The title and abstract frame the work as execution rather than humans doing the grading, but the paper does not compare against human-graded or non-execution feedback, so the contribution of execution grounding itself is not isolated.",
+    "Luna, a separately hosted reference, outperforms every trained configuration at 16.75 two-round solves under its own setup.",
+    "The authors state the limits of their results themselves in the abstract, Section 5.2 and the conclusion."
+  ]
+}

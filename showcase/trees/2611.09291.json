@@ -1,0 +1,25 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"AutoRefine paper (arXiv 2611.09291): calibrating LLM code judges from workflow outcomes with an abstaining teacher."},
+"scqa":{
+"situation":"LLM judges gate code changes that have no test oracle, and their prompts must be calibrated and recalibrated as the agent they judge evolves.",
+"complication":"Hand labels are costly and go stale, while free workflow outcome labels (tests pass or fail, diffs land or are abandoned) are noisy.",
+"question":"How can a code judge be calibrated automatically from noisy workflow outcomes?",
+"answer":"Calibrate the judge prompt against workflow outcome labels in a loop with an informed teacher that explains the labels it keeps and abstains on those the judge's input cannot explain."},
+"governingThought":"Calibrate the judge prompt against workflow outcome labels in a loop with an informed teacher that explains the labels it keeps and abstains on those the judge's input cannot explain.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"With trustworthy labels, calibration improves a judge beyond what threshold tuning achieves.","role":"reason","children":[
+ {"id":"K1.1","claim":"Calibration raised the rubric judge's chance-corrected agreement on held-out oracle tests.","role":"evidence","support":["Scott's π rose from 0.36 to 0.60 on 85 test tasks with 13 failures, with means over three replays."]},
+ {"id":"K1.2","claim":"The gain is not explained by the decision threshold.","role":"evidence","support":["At the train-chosen threshold the uncalibrated prompt reaches π 0.33, and the best threshold picked on the test set gives only 0.42.","The paired gain is +0.27 to +0.30 in π, with the 95% bootstrap interval above zero and McNemar p ≤ 0.013 in every replay."]}]},
+{"id":"K2","claim":"The teacher's abstention removes noisy labels and flags changes whose outcome the judge's input cannot explain.","role":"reason","children":[
+ {"id":"K2.1","claim":"With injected noise on merge/abandon labels, the teacher set aside flipped labels more often than genuine ones.","role":"evidence","support":["It set aside 13 of 24 landed diffs relabeled abandoned but only 16 of 73 genuinely abandoned ones (Fisher p = 0.004).","Label noise fell from 24.9% to 20.4%, whereas random dropping leaves 24.9%."]},
+ {"id":"K2.2","claim":"Abstention flags failures that live outside the judge's view.","role":"evidence","support":["Without the reference patch, the teacher abstained on 12 of 13 failures and on none of 72 passes, each time because the patch reads as correct and the failure is in hidden tests.","Blind engineer reviewers missed nearly all such failures, with 23 and 22 of 25 abstained failures not called incorrect."]},
+ {"id":"K2.3","claim":"On a deployed agent's labels, the teacher abstains most where abandonment is not in the code.","role":"evidence","support":["It abstained on 60% of diffs abandoned after review, 32% of drafts and 5.5% of landed diffs.","Reviewer comments cite a problem visible in the diff for 13 of 19 kept abandoned diffs but only 14 of 38 abstained ones (Fisher p = 0.048)."]},
+ {"id":"K2.4","claim":"In the oracle setting, the teacher's noise reduction is no better than a rule that drops every FAIL label.","role":"rebuttal","support":["Noise fell from 25.2% to 14.0%, but the teacher set aside genuine failures nearly as often as flipped ones (20 of 27 vs. 19 of 21)."]}]},
+{"id":"K3","claim":"Recalibrating from outcomes keeps a deployed judge current as its agent evolves.","role":"reason","children":[
+ {"id":"K3.1","claim":"The recalibrated judge agrees better with outcomes on diffs from the current workflow.","role":"evidence","support":["On 43 current diffs, π rose by a paired +0.31 (95% CI [0.03, 0.61]) and landed recall from 12/20 to 18/20.","On the 17 independent test diffs, π rose from 0.16 to 0.51 (CI [0.00, 0.74]) and landed recall from 6/8 to 8/8."],"evidenceGap":"The independent test has only 17 diffs and its confidence interval reaches zero."},
+ {"id":"K3.2","claim":"The previous judge stays ahead on older workflows, which shows recalibration is needed as the agent evolves.","role":"evidence","support":["On 16 legacy test diffs, π fell from 0.50 to -0.02, and 12 of the 16 came from three workflows that account for only 3 of the 17 current diffs."],"evidenceGap":"The 16-diff slice is small, and distribution shift is the authors' reading rather than a tested cause."}]}
+],
+"notes":["The authors report that all studies come from one source, the merge/abandon study from one agent, and each calibration loop ran once per setting.","Judge and teacher share a model family, which risks self-preference, and abstention can also drop genuine failures that look clean.","The oracle-setting calibration result for the pass/fail judge is smaller (π 0.46 to 0.54) and rests on one replay."]
+}

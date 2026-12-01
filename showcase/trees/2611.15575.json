@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Pilot study (arXiv 2611.15575) of atoms of confusion in C++ and their effect on ChatGPT and Copilot across three tasks."
+  },
+  "scqa": {
+    "situation": "Atoms of confusion are known to impair human code comprehension, and LLMs are increasingly used for comprehension-dependent maintenance work.",
+    "complication": "No study has systematically tested whether these patterns also affect LLMs.",
+    "question": "To what extent do atoms of confusion affect an LLM's ability to understand code?",
+    "answer": "Atoms of confusion affect LLMs only for some tasks and some atoms, so LLMs can be trusted to remove confusing patterns from C++ code, but changes that depend on surrounding code still need developer review."
+  },
+  "governingThought": "Atoms of confusion affect LLMs only for some tasks and some atoms, so LLMs can be trusted to remove confusing patterns from C++ code, but changes that depend on surrounding code still need developer review.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The impact of atoms on LLMs is strongly task-dependent.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Output prediction degrades for some atoms.",
+          "role": "evidence",
+          "support": [
+            "ChangeOfLiteralEncoding: ChatGPT fell from 5 to 2 correct and Copilot from 5 to 4.",
+            "OmittedCurlyBraces: both ChatGPT and Copilot fell from 5 to 4.",
+            "SFINAEvsConcepts: ChatGPT fell from 4 to 2.",
+            "CommaOperator, InfixOperatorPrecedence and Pre-/Postfix Increment/Decrement showed no degradation for any model."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Code explanation is almost unaffected by atoms.",
+          "role": "evidence",
+          "support": [
+            "Explanation accuracy stayed at 100% across nearly all atoms and models.",
+            "The only exception was ChangeOfLiteralEncoding, at 90%, where octal literals were misread as decimal; the same atom had the largest output-prediction drop."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Explanation is robust because it resembles what LLMs are heavily trained on, so it relies on retrieval rather than execution reasoning.",
+          "role": "reason",
+          "evidenceGap": "The authors offer this as a possible explanation and run no experiment that separates retrieval from execution reasoning."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Atoms that require reasoning about surrounding code are the most resistant to transformation, while localized syntactic atoms are handled reliably.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The atoms hardest to inject share a need for context beyond local rewriting.",
+          "role": "evidence",
+          "support": [
+            "SFINAEvsConcepts needs understanding of template constraints.",
+            "RepurposedVariables needs understanding of how a variable's role changes across a function.",
+            "Pre-/Postfix Increment/Decrement needs reasoning about evaluation order."
+          ],
+          "evidenceGap": "The grouping of atoms as context-dependent or local is the authors' own classification, and it was not tested independently of the observed results."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Localized syntactic atoms are transformed reliably in both directions.",
+          "role": "evidence",
+          "support": [
+            "OmittedCurlyBraces, AssignmentAsValue and CommaOperator were handled reliably for both injection and removal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "LLMs remove atoms of confusion more reliably than they inject them.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Transformation success rate is generally higher for removal than for injection.",
+          "role": "evidence",
+          "support": [
+            "Models struggled to inject ChangeOfLiteralEncoding, InfixOperatorPrecedence, PrePostfixIncDec, RepurposedVariables and SFINAEvsConcepts.",
+            "Removal succeeded for most atoms; the main exceptions were ConditionalTernaryOperator, RepurposedVariables and SFINAEvsConcepts.",
+            "For RepurposedVariables injection, ChatGPT scored 100% accuracy but 0% transformation success because it returned the code unchanged."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Removal succeeds through pattern matching, while injection requires deeper comprehension.",
+          "role": "reason",
+          "evidenceGap": "The authors call this a plausible explanation and give no test that distinguishes pattern matching from comprehension."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "This is a pilot study with small samples: 5 samples per atom for output prediction and 20 per atom for transformation and explanation, so a one-point change is a single sample.",
+    "Only two free-tier models (ChatGPT and Copilot) were tested on all tasks, with Gemini added for output prediction only, and all code is C++ from three libraries; generalizing to other models or languages is not shown.",
+    "The practical advice that LLMs can clean up legacy code rests on removal results, and the study did not measure any effect on human maintainers or real refactoring workflows."
+  ]
+}

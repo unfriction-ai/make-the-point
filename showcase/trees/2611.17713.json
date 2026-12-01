@@ -1,0 +1,32 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.17713, DesignSpecs: a DESIGN.md dataset for AI agents"},
+"scqa":{
+"situation":"AI agents increasingly generate and modify UIs, and Google's open-sourced DESIGN.md format describes a visual identity through design tokens and Markdown prose.",
+"complication":"The DESIGN.md filename also denotes architectural plans and other design documents, and no large-scale research dataset of visual design specification files exists.",
+"question":"How can researchers study DESIGN.md visual specifications at scale?",
+"answer":"DesignSpecs offers 36,906 filtered, token-bearing DESIGN.md files from 15,794 GitHub repositories as a research dataset, enabling study of visual design knowledge and design-aware AI agents."},
+"governingThought":"DesignSpecs offers 36,906 filtered, token-bearing DESIGN.md files from 15,794 GitHub repositories as a research dataset, enabling study of visual design knowledge and design-aware AI agents.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"A dataset of visual DESIGN.md specifications is needed, and a filename search alone cannot build it.","role":"reason","children":[
+ {"id":"K1.1","claim":"No large-scale research dataset of such design specification files exists.","role":"evidence","support":["The authors state this as true to their knowledge.","Related work audited only 1,162 DESIGN.md files, of which 254 contained YAML tokens."],"evidenceGap":"The claim rests on the authors' own knowledge and no systematic search of existing datasets is described."},
+ {"id":"K1.2","claim":"The same file name is used for non-visual documents.","role":"evidence","support":["Kiro and OpenSpec use DESIGN.md for technical architecture and implementation plans.","SpecMine counts 32,123 Kiro and 79,459 OpenSpec DESIGN.md files."]}]},
+{"id":"K2","claim":"A four-stage pipeline with strict structural filtering yields verified token-bearing specifications.","role":"reason","children":[
+ {"id":"K2.1","claim":"Filtering keeps only files with YAML front matter, a design-system name, a recognized token, and zero linter errors.","role":"evidence","support":["Of 613,207 downloaded files, 126,345 passed header screening and 36,909 passed structural filtering.","Stage 3 excluded 2,690 candidates without an exact header, 12,972 with linter errors, and 73,774 lacking a name or tokens."]},
+ {"id":"K2.2","claim":"The packaged data were checked for integrity.","role":"evidence","support":["SHA-256 hashes, repository and commit bindings, and source URLs were verified.","Re-running the linter on all 17,240 unique contents reproduced the collection-time results in every case."]}]},
+{"id":"K3","claim":"The corpus is large, heavily duplicated, and rich in tokens.","role":"reason","children":[
+ {"id":"K3.1","claim":"Many files are byte-identical copies, so unique contents are the safer unit of analysis.","role":"evidence","support":["17,240 unique contents underlie 36,906 files, so 53.3% of files are copies.","One content appears byte-identically in 208 repositories."]},
+ {"id":"K3.2","claim":"Most specifications cover most token groups, but components are often missing.","role":"evidence","support":["Colors appear in 99.5% of unique contents and typography in 97.9%, while components appear in 45.3%.","39.4% define all five groups and the median token count is 65."]},
+ {"id":"K3.3","claim":"Many files pass the linter yet carry quality warnings.","role":"evidence","support":["49.1% of unique contents have warnings.","Among contents with component tokens, 43.2% have a contrast pair below 4.5:1."]}]},
+{"id":"K4","claim":"The dataset opens five research directions on design knowledge and design-aware agents.","role":"reason","children":[
+ {"id":"K4.1","claim":"It can show what design knowledge developers make explicit for agents, and where specifications come from and spread.","role":"example","support":["47.5% of contents have a Components heading but no component tokens.","Byte-identical copies account for 53.3% of files."]},
+ {"id":"K4.2","claim":"It can test whether agent-era visual design is converging.","role":"example","support":["Inter appears in 35.2% of contents and 46.5% reuse Material Design 3 color roles."],"evidenceGap":"Shared fonts and color names are consistent with convergence but also with shared templates, and no over-time or value-level comparison is shown."},
+ {"id":"K4.3","claim":"It can show how specifications fit the agent context ecosystem.","role":"example","support":[".agents/ and .claude/ are among the most common top-level directories, and 20.6% of files sit under a skills directory."]},
+ {"id":"K4.4","claim":"Specifications help AI agents build conforming UI, and the dataset can test this.","role":"example","evidenceGap":"The paper only proposes this question and presents no result showing that a DESIGN.md improves agent output."}]},
+{"id":"K5","claim":"The dataset's reach is bounded by its coverage and its structural filter.","role":"rebuttal","children":[
+ {"id":"K5.1","claim":"Collection is incomplete and snapshot-based.","role":"evidence","support":["GitHub code search indexes only default branches and files below a size limit, and returns incomplete results for some queries.","The snapshot has one commit per repository from October 2026."]},
+ {"id":"K5.2","claim":"Passing the filter does not certify design quality or authorship.","role":"evidence","support":["The filter is tied to linter version 0.4.0 and excludes prose-only files.","Some files are catalog entries or templates rather than specifications of a deployed product."]}]}
+],
+"notes":["The paper is a dataset description, so its argument is about the dataset's value rather than a tested hypothesis.","K4.1 merges two of the paper's research questions, which may blur the MECE split of the five directions.","The paper never states what share of files are real project specifications rather than catalog copies."]
+}

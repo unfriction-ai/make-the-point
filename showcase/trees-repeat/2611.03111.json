@@ -1,0 +1,39 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"COVE paper (arXiv 2611.03111): six deterministic code-based innovations around one LLM call, evaluated on 11 text and 4 image datasets."},
+"scqa":{
+"situation":"Enterprises embed LLMs in workflows where a hallucinated or malformed output is a defect that breaks parsers or needs human rework.",
+"complication":"Dominant verification is reactive: it checks after generation, often with extra LLM calls that double or triple token spend, and the bad output must still be regenerated.",
+"question":"How can LLM output be verified cheaply enough to run on every request while improving correctness?",
+"answer":"Wrapping a single LLM call in six deterministic, pure-Python checks that prevent errors before generation and validate afterwards lifts accuracy and cuts cost without extra LLM calls."},
+"governingThought":"Wrapping a single LLM call in six deterministic, pure-Python checks that prevent errors before generation and validate afterwards lifts accuracy and cuts cost without extra LLM calls.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Preventing errors before generation is the main driver of the gains.","role":"reason","children":[
+ {"id":"K1.1","claim":"Predictive Output Correction (POC) fixes prompts before the LLM is called and makes unparseable outputs parseable.","role":"evidence","support":["Parse success rose from 0% to 100% on prompts that previously produced unparseable output.","Removing POC causes the largest ablation drop, 82.1% to 66.8% (-15.3%)."]},
+ {"id":"K1.2","claim":"Error Pattern Memory (EPM) reuses past fixes pre-emptively without retraining the model.","role":"evidence","support":["Removing EPM drops accuracy from 82.1% to 70.0% (-12.1%)."]}
+]},
+{"id":"K2","claim":"Three post-generation checks add complementary verification value.","role":"reason","children":[
+ {"id":"K2.1","claim":"Semantic Output Fingerprinting (SOF) separates valid from invalid outputs.","role":"evidence","support":["SOF achieved 100% discrimination between valid and invalid outputs.","Removing SOF drops accuracy by 8.7%."],"evidenceGap":"The paper does not describe the test set used for the 100% discrimination figure."},
+ {"id":"K2.2","claim":"Output Structure Prediction (OSP) validates structure without a hand-written schema.","role":"evidence","support":["OSP achieved 100% structure-prediction accuracy.","Removing OSP drops accuracy by 5.4%."],"evidenceGap":"The paper does not describe the test set used for the 100% structure-prediction figure."},
+ {"id":"K2.3","claim":"Cross-Metric Anomaly Detection (CMAD) turns metric disagreement into a usable confidence score.","role":"evidence","support":["CMAD reached 93% classification accuracy, up from a 3.2% prior signal.","Removing CMAD drops accuracy by 11.2%.","Confidence estimates track actual accuracy reasonably well (Figure 6)."]}
+]},
+{"id":"K3","claim":"Accuracy improves substantially over an unverified baseline.","role":"reason","children":[
+ {"id":"K3.1","claim":"Text accuracy rises sharply with no dataset regressing.","role":"evidence","support":["Text accuracy rose from 45.2% to 82.1%, an 81.7% relative improvement.","Gains are largest on extractive and Boolean tasks and smallest on DROP."]},
+ {"id":"K3.2","claim":"Image accuracy also improves.","role":"evidence","support":["Image accuracy rose from 38.7% to 65.6%, a 69.5% improvement.","Gains are strongest on chart understanding and weakest on DocVQA, which stays near 20%."]}
+]},
+{"id":"K4","claim":"Verification lowers total cost rather than adding to it.","role":"reason","children":[
+ {"id":"K4.1","claim":"The checks add negligible latency and no tokens.","role":"evidence","support":["Measured verification overhead is 0.26 ms mean and 0.58 ms p99, excluding the LLM call."]},
+ {"id":"K4.2","claim":"Avoided regenerations outweigh the tokens spent on predictive correction.","role":"evidence","support":["Token savings of 48 to 96% (average about 72%) under a simulated error/retry cost model."],"evidenceGap":"The savings come from a simulated cost model, not measured production traffic."}
+]},
+{"id":"K5","claim":"Code-based checks are practical to deploy in enterprise pipelines.","role":"reason","children":[
+ {"id":"K5.1","claim":"COVE runs in-process as a thin wrapper with no extra service.","role":"evidence","support":["The innovations are pure Python with only an optional scikit-learn dependency for CMAD.","EPM and OSP databases are small files that can be versioned with the application."]},
+ {"id":"K5.2","claim":"Inspectable code is easier to trust and debug than LLM-as-judge.","role":"evidence","evidenceGap":"The paper asserts this from deployment experience and presents no comparison or measurement."}
+]}
+],
+"notes":[
+"All results come from one run per dataset on GPT-4o-mini, with no variance or significance tests.",
+"No same-data comparison against chain-of-verification, self-consistency, or LLM-as-judge is reported.",
+"Five of the 11 text datasets are proprietary internal sets, and POC, EPM, and OSP source is not published.",
+"The paper concedes COVE offers little on open-ended generative tasks and adds overhead on the first requests of a new task type."
+]}

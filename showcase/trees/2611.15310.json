@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "arXiv 2611.15310, mixed-methods study (137 survey respondents, 20 interviews) of technical debt risks in AI-assisted development in Bangladesh"},
+  "scqa": {
+    "situation": "Developers increasingly rely on AI coding assistants for generation, debugging, testing and refactoring.",
+    "complication": "These tools can produce large changes quickly, raising concerns about review, integration and maintenance cost, and prior work looks mostly at code artifacts rather than developer circumstances.",
+    "question": "What technical debt risks do practitioners see in AI-assisted development, where do they come from, and how should they be managed?",
+    "answer": "Technical debt risk in AI-assisted development extends beyond generated code quality to people, management and architecture, so teams must clarify requirements, preserve project context and rationale, control generated changes, and retain understanding as well as verifying code."
+  },
+  "governingThought": "Technical debt risk in AI-assisted development extends beyond generated code quality to people, management and architecture, so teams must clarify requirements, preserve project context and rationale, control generated changes, and retain understanding as well as verifying code.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Practitioners perceive technical debt risk across all ten dimensions, and most strongly outside code itself.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "People, Management and Architecture Debt draw the highest agreement.",
+         "support": ["People Debt 73.0%, Management Debt 70.1%, Architecture Debt 68.6% agreement.", "Documentation, Test and Requirements Debt drew the most disagreement (31.4%, 20.4%, 16.1%)."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Open-ended accounts show problems beyond code defects.",
+         "support": ["In Q34, Architectural Inconsistency was reported by 22 of 109 respondents and Overengineering by 21.", "16 respondents described AI Overreliance and 11 Review Overhead."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Problematic implementations arise from unclear requirements, missing project context, unrequested changes and delivery pressure.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "Ambiguous requirements and thin context lead AI to assume rather than ask.",
+         "support": ["Ambiguous requirements (59.1%) and complex business logic (53.3%) were the top situations where AI fails requirements.", "11 of 20 interviewees said AI sometimes proceeds on assumptions.", "23 of 109 Q34 respondents (21.1%) described Context Misalignment."]},
+        {"id": "K2.2", "role": "evidence", "claim": "AI routinely changes more than it was asked to.",
+         "support": ["All 20 interviewees reported changes beyond their requests.", "P10 asked for a simple function and received an entire class with unnecessary file operations."]},
+        {"id": "K2.3", "role": "example", "claim": "Deadline pressure and generation volume can outrun review capacity.",
+         "support": ["Unrealistic productivity expectations (48.9%) and reduced code review quality (47.4%) were reported as management issues.", "P11 generated about 65,000 lines in five days and had spent two weeks reviewing without covering every file."],
+         "evidenceGap": "The vivid case is a single interviewee, and the survey percentages show perceived issues, not that pressure caused the problems."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "These implementations cost practitioners rework, hard-to-maintain code and lost knowledge of why code was written.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Rework is the most frequent consequence.",
+         "support": ["33 Q34 respondents reported Rework and 26 reported Maintainability issues.", "16 of 20 interviewees reported corrective work, from architectural restructuring to removing unrequested changes."]},
+        {"id": "K3.2", "role": "evidence", "claim": "Generated code is often over-complex and duplicated.",
+         "support": ["Overly complex implementations 68.6%, hard-to-maintain code 46.0%, duplicated code 43.1%.", "S3 described a six-stage approval system where one value change means editing 6 places."]},
+        {"id": "K3.3", "role": "evidence", "claim": "Developers struggle to recover the rationale behind AI-generated code.",
+         "support": ["16 of 20 interviewees (80.0%) reported difficulty recovering the rationale, and 7 of them cited missing comments or documentation.", "S118 said that after AI added unrequested functions, \"we lost the implementation knowledge.\""]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Verification is widespread but leans on manual review, and its effect on debt is unmeasured.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "Nearly all respondents verify, mostly by hand.",
+         "support": ["89.8% always or often verify AI-generated code.", "Manual review 78.1% versus automated tests 46.0%, additional tests 35.0%, peer review 32.8%."]},
+        {"id": "K4.2", "role": "evidence", "claim": "Interviewees control AI changes before and after generation.",
+         "support": ["15 of 20 gave detailed requirements or documentation, 11 reviewed AI-generated plans, 9 restricted the files or scope AI could modify.", "12 of 20 reverted, removed or corrected unnecessary changes."]}
+      ]
+    },
+    {
+      "id": "K5", "role": "reason",
+      "claim": "AI use brings learning benefits alongside dependence and reduced understanding.",
+      "children": [
+        {"id": "K5.1", "role": "evidence", "claim": "Respondents report real learning gains and mostly learn before delegating.",
+         "support": ["64.2% reported significant learning benefits and 32.1% some.", "19 of 20 interviewees developed their understanding before delegating unfamiliar work."]},
+        {"id": "K5.2", "role": "evidence", "claim": "Respondents fear over-dependence and skill and understanding loss.",
+         "support": ["Over-dependence 73.7%, reduced understanding of generated code 64.2%, skill degradation 64.2%.", "11 of 20 interviewees named blind trust, overreliance or reduced understanding as the biggest overlooked risk.", "P13 said their level of human thinking had dropped a lot."],
+         "evidenceGap": "All of this is self-reported perception; the authors state the responses do not establish measurable changes in developer ability."}
+      ]
+    }
+  ],
+  "notes": [
+    "The authors call the consequences potential, not necessarily persistent, technical debt, so the tree shows perceived risk and experienced problems, not proven debt.",
+    "Recruitment was voluntary and non-probability, drawn from social media in Bangladesh, so the percentages describe this sample and may not generalise.",
+    "The guidance in the governing thought comes from the authors' discussion; the study does not test whether these practices reduce debt."
+  ]
+}

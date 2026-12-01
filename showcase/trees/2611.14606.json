@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Paper on RAMD, an LLM workflow with compliance-checking loop that maps AADL model components to reference architectures."
+  },
+  "scqa": {
+    "situation": "Organizations hold many architectural models, and reference architectures (RAs) are meant to keep them consistent and preserve quality attributes.",
+    "complication": "Whether a model complies with its RA is unknown, and existing lexical, embedding and graph matchers cannot discover the mapping or enforce RA constraints.",
+    "question": "How can the mapping between an architectural model and its reference architecture be discovered accurately and consistently with the RA?",
+    "answer": "RAMD, an LLM workflow that couples structured prompting and retrieval with an iterative RA compliance checker, discovers model-to-RA mappings far more accurately than general-purpose matching baselines."
+  },
+  "governingThought": "RAMD, an LLM workflow that couples structured prompting and retrieval with an iterative RA compliance checker, discovers model-to-RA mappings far more accurately than general-purpose matching baselines.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "General-purpose matching techniques are inaccurate and brittle when applied to reference architectures.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The lexical, embedding and graph baselines reach low accuracy.",
+          "role": "evidence",
+          "support": [
+            "No baseline exceeds 40.9% on self-driving car and smart parking.",
+            "TF-IDF and graph similarity average 27.5% and 24.2% overall.",
+            "Sentence embedding is the best baseline on IoT and smart parking but collapses to 14.4% on self-driving."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "None of the baselines can enforce the structural constraints of an RA.",
+          "role": "reason",
+          "support": [
+            "The authors state that RAMD is the only evaluated approach that guarantees conformance with the RA."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Coupling the LLM with an external compliance checker, retrieval and prompting aids is what makes RAMD effective.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "LLMs bridge vocabulary and granularity gaps for single components but cannot easily enforce global RA constraints.",
+          "role": "reason",
+          "support": [
+            "The authors present this as their key insight and motivation for the closed loop."
+          ],
+          "evidenceGap": "The paper states this as an insight and does not test it directly; the closest evidence is the 3.7 pp loss when the conformance loop is removed."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Every RAMD component contributes to accuracy.",
+          "role": "evidence",
+          "support": [
+            "Removing few-shot examples costs 6.4 pp, mapping reconstruction 5.7 pp, the RA specification 4.1 pp, and the conformance loop 3.7 pp.",
+            "Full RAMD reaches 74.0% and is the most accurate ablation configuration in every domain."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Domain knowledge from known mappings improves accuracy at negligible cost.",
+          "role": "evidence",
+          "support": [
+            "Accuracy rises from 74.0% to 82.6%, an average gain of 8.6 pp, with Cliff's delta of +0.91.",
+            "Token overhead averages 1.04 times, and overall runtime drops from 1529s to 848s."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "RAMD achieves high mapping accuracy that clearly beats every baseline.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "RAMD outperforms the baselines in every domain, with and without domain knowledge.",
+          "role": "evidence",
+          "support": [
+            "RAMD alone reaches 74.0% overall, and RAMD with known mappings gains 15.4 to 50.6 pp over the strongest baseline per domain.",
+            "Cliff's delta is +1.00 in every pairwise comparison."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "With GPT-4o and domain knowledge, RAMD reaches 85.8% accuracy, 44.6 pp above the strongest baseline.",
+          "role": "evidence",
+          "support": [
+            "GPT-4o adds 3.2 pp over GPT-4o-mini, with the peak at 86.8% on self-driving.",
+            "GPT-4o also cuts tokens to 0.65 times and runtime from 848s to 380s."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "RAMD ensures structural consistency with the RA.",
+      "role": "reason",
+      "support": [
+        "The compliance loop stops when the RA validator reports no violations.",
+        "In a small test, three IoT and Smart Home models paired with the Smart Parking RA ended with unresolved violations on mandatory components or connectors."
+      ],
+      "evidenceGap": "The loop can end at the iteration cap with violations left, so consistency is not guaranteed for every run. The paper reports no rate of final compliance on the 64 models."
+    },
+    {
+      "id": "K5",
+      "claim": "The extra runtime of RAMD is an acceptable price for the accuracy gain.",
+      "role": "reason",
+      "support": [
+        "RAMD with known mappings needs 848s on average, against at most 19s for the baselines, for a gain of 41.4 pp.",
+        "The authors say this suits offline settings without strict timing requirements."
+      ],
+      "evidenceGap": "Acceptability is the authors' judgment. No user study or practitioner timing requirement backs it."
+    }
+  ],
+  "notes": [
+    "The abstract's headline result uses GPT-4o, while every other research question uses GPT-4o-mini.",
+    "The evaluation covers 64 AADL models from three RAs, all compliant with their RA, so the results may not carry to other notations or to incompatible models.",
+    "The authors say the output still needs manual validation by an architect, especially for large models, where accuracy is lower."
+  ]
+}

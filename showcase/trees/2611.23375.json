@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.23375", "excerpt": "Where the Tokens Go: Heat, Entropy and Error in Agentic Coding (Aspuru-Guzik and Bernales); text cut off in section 4.12."},
+  "scqa": {
+    "situation": "Coding agents are billed by the token, yet software engineering has no theory of what a token buys.",
+    "complication": "Agents spend many tokens on turns that leave the requested change unchanged, and the test suite that judges changes is itself noisy and fallible.",
+    "question": "Where do the tokens of an agentic coding run go, and what limits the quality of what lands?",
+    "answer": "Software thermodynamics shows that most tokens of a successful run are heat, that the least a change must cost is a small fraction of its cost, and that errors in the test-suite gate matter as much as the model."
+  },
+  "governingThought": "Software thermodynamics shows that most tokens of a successful run are heat, that the least a change must cost is a small fraction of its cost, and that errors in the test-suite gate matter as much as the model.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "A coding and uncoding round trip loses every token, and coding costs more than uncoding.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Coding cost 1.1 to 1.5 times as much as uncoding, spread over the landed runs.",
+         "support": ["The asymmetry was positive in all six cycle conditions.", "A permutation test found coding costlier in 11 of 12 conditions, with and without correction.", "The cost ratio was similar at the 10th percentile, the median and the 90th percentile."]},
+        {"id": "K1.2", "role": "evidence", "claim": "The software temperature of the cycle rose with the sampling temperature of the model.",
+         "support": ["It was 62 to 147 tokens per nat on Task A and 48 to 80 on Task B, higher at higher Hinton temperatures."],
+         "evidenceGap": "The authors say a run-length null also predicts this rise, so the trend cannot distinguish a temperature reading from simple variation in run length."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "About 80 per cent of the tokens of a landed run are heat, and the free energy of a change is 14 to 22 per cent of its cost.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "Most tokens are generated in turns that leave the change where it was.",
+         "support": ["Over 1,110 landed runs, 80 per cent of tokens were heat, between 73 and 85 per cent in every condition.", "Task A at a Hinton temperature of 0.5 cost about 2,300 tokens, with about 1,900 heat and 400 work."]},
+        {"id": "K2.2", "role": "evidence", "claim": "The free energy of a change is about 340 to 370 tokens on Task A and 270 to 340 on Task B.",
+         "support": ["Five estimators agreed within 6 per cent on Task A and 17 per cent on Task B.", "The crossing of the two work distributions lay within about 20 tokens of the estimate on Task A."],
+         "evidenceGap": "Jarzynski's equality is used by analogy, the temperature is fitted from the same runs, all five tests reuse those runs, and the free energy was not shown to be a state function."},
+        {"id": "K2.3", "role": "evidence", "claim": "Cold agents lose their tokens to loops rather than to a dearer landing.",
+         "support": ["A landed coding run cost about the same warm or cold.", "Below a Hinton temperature of 0.5, unfinished runs took 74 to 93 per cent of Task A coding tokens.", "75 of 78 stopped runs repeated one or two search commands with no repository change."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "A noisy test suite is a weak gate.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "The whole suite caught no more planted defects than the tests of the changed file alone.",
+         "support": ["Each gate met eight planted defects and stopped three.", "Calibrating the threshold from twelve clean runs did not help: the whole suite stopped two of eight."]},
+        {"id": "K3.2", "role": "evidence", "claim": "The pass threshold sat inside the noise of failing tests on clean code.",
+         "support": ["On one machine the gate passed up to 33 failures, while planted defects caused 8 to 12.", "Failure counts on three machines changed from 17, 11 and 1 one morning to 2, 1 and 4 the next."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "A gate that errs wastes tokens and lets broken changes land, and it runs hotter than the model.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "Gate errors waste tokens and false landings follow the error rate.",
+         "support": ["With every attempt sound, the tokens per true landing rose from about 1,700 to about 2,400 at an error of 0.30.", "On the repository, the share of false landings rose with a slope of 1.03 against the error, with a 90 per cent interval of 0.70 to 1.36."]},
+        {"id": "K4.2", "role": "evidence", "claim": "From an error of 0.10 up, the gate was 3 to 16 times hotter than the model.",
+         "support": ["Gate temperatures were about 490, 510, 780 and 830 tokens per nat at errors of 0.10, 0.15, 0.20 and 0.30.", "The model measured 70 to 147 tokens per nat on Task A and 51 to 80 on Task B."],
+         "evidenceGap": "The error was injected by the authors, the gate temperature of an unperturbed suite was not measured, and the comparison is of two token scales with no entropy flow measured."}
+      ]
+    }
+  ],
+  "notes": [
+    "Results come from one model, one repository and two renaming tasks, so they may not reach other changes.",
+    "The thermodynamic framework is an analogy; the authors state that its theorems do not hold for agents and that the temperatures are operational.",
+    "The source text breaks off mid-sentence in section 4.12, so the end of the methods is not covered.",
+    "The claim that heat is mostly useful information gathering is a discussion point in the source and is not in the tree."
+  ]
+}

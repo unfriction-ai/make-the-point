@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Perspective paper 'Between Spark and Silicon' (arXiv 2611.10025) arguing for evidence-carrying agile hardware."
+  },
+  "scqa": {
+    "situation": "Generative agents make it easy to imagine hardware design as a conversation followed by compilation, and many feedback loops in hardware design have already become faster and more executable.",
+    "complication": "Faster RTL generation does not ensure a faster, defensible engineering decision, because validation, physical implementation, and fabrication run on slower clocks.",
+    "question": "What should be the unit of hardware agility, and how should progress toward it be organized and measured?",
+    "answer": "The operative unit of hardware agility is an accepted change supported by current, scoped, and independently governed evidence, so research should build evidence-carrying workflows and measure time-to-accepted-change rather than generation speed."
+  },
+  "governingThought": "The operative unit of hardware agility is an accepted change supported by current, scoped, and independently governed evidence, so research should build evidence-carrying workflows and measure time-to-accepted-change rather than generation speed.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Faster candidate generation does not by itself make hardware change faster to accept.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Speeding up one stage caps the total gain, because other stages keep their own clocks.",
+          "role": "evidence",
+          "support": [
+            "A 20x faster generator that takes 20% of baseline time yields only a 1.235x episode speedup, with a 1.25x ceiling.",
+            "The paper states this is an elementary decomposition and not an estimate that generation takes 20% of real hardware projects."
+          ],
+          "evidenceGap": "The arithmetic is exact but the 20% share is assumed, and no measured hardware project data shows how time is actually split."
+        },
+        {
+          "id": "K1.2",
+          "claim": "A fluent generator can pass its own tests while the requirement is misread.",
+          "role": "reason",
+          "support": [
+            "An assistant can implement one reading of 'preserve throughput' and generate tests that confirm the same reading.",
+            "Different agents may share training data, assumptions, or oracle feedback, so repeating a flawed check does not multiply confidence."
+          ],
+          "evidenceGap": "The support is a constructed scenario. The paper cites no measured case of a shared blind spot in hardware agents."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Evidence reuse cannot be judged from the size of a text diff.",
+          "role": "reason",
+          "support": [
+            "A one-line change to a fanout-heavy control signal may have a large placement or timing footprint.",
+            "A functional proof about a source model is not a timing result for a routed netlist."
+          ],
+          "evidenceGap": "The examples are illustrative. The paper reports no measured edits showing how far text diffs and evidence invalidation diverge."
+        },
+        {
+          "id": "K1.4",
+          "claim": "Cheap candidates can saturate expensive feedback and lower accepted-change throughput.",
+          "role": "reason",
+          "support": [
+            "A basic capacity condition, rho = lambda q E[C] / m < 1, shows overload when admissions outrun verification workers."
+          ],
+          "evidenceGap": "The paper calls this a simplified capacity condition, not a queueing model, and gives no observed case of saturation."
+        },
+        {
+          "id": "K1.5",
+          "claim": "Public evidence does not show that local AI speedups reduce end-to-end hardware delivery time.",
+          "role": "evidence",
+          "support": [
+            "Vendor figures such as up to 50x faster time to validated RTL and up to 10x productivity cover selected tasks with differing baselines and acceptance criteria.",
+            "A mapping study found a shortage of quantitative support for improvements attributed to agile SoC practices.",
+            "The 2024 Wilson study, vendor-sponsored and respondent-reported, found first-silicon success for 14% of IC and ASIC projects and schedule slippage for 75%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A workflow built around protected contracts, typed evidence, and conservative invalidation makes accepted change measurable.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "An acceptance contract fixed before optimization stops the agent from redefining success.",
+          "role": "reason",
+          "support": [
+            "The contract is a tuple of requirements, assumptions, constraints, evidence obligations, and approval rules.",
+            "Without protection an optimizer could solve timing by relaxing the clock or fix a failing property by strengthening the environment."
+          ],
+          "evidenceGap": "This is a design argument. The companion artifact uses synthetic records, so it does not show the protection holding against a real agent."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Evidence records must carry type, scope, and provenance so that results are not interchangeable.",
+          "role": "reason",
+          "support": [
+            "Valid, fresh, and authentic are separate predicates, so a record can be authentic and once valid yet stale.",
+            "SBY distinguishes bounded model checking, proof, and cover modes, and a timeout is not a success."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Evidence may be reused only outside a conservatively computed invalidation set.",
+          "role": "reason",
+          "support": [
+            "Proposition 1 says that if all validity-relevant dependencies are in the graph, a change with no path to a record does not invalidate it.",
+            "The paper notes the proposition follows from dependency completeness and is not a new verification theorem."
+          ],
+          "evidenceGap": "The premise of a complete dependency model is demanding, and the paper reports no dependency extractor that meets it for hardware."
+        },
+        {
+          "id": "K2.4",
+          "claim": "A gate that the proposing agent cannot write to should decide acceptance.",
+          "role": "reason",
+          "support": [
+            "Accept is defined as a protected contract, approvals, and a valid, fresh, authentic record for every mandatory obligation.",
+            "The search agent may suggest contract revisions but cannot approve them or write to authoritative checks."
+          ],
+          "evidenceGap": "The paper says secure wrappers and forgery resistance are implementation requirements not demonstrated by its artifact."
+        },
+        {
+          "id": "K2.5",
+          "claim": "Time-to-accepted-change is the right primary metric, reported with companion measures.",
+          "role": "reason",
+          "support": [
+            "TTAC is the time from a change request until Accept holds, and episodes that never accept are censored or failed, not dropped.",
+            "It is reported with acceptance rate, human effort, compute cost, residual defects, and PPA under unchanged constraints."
+          ],
+          "evidenceGap": "The paper offers the metric as a research proposal and reports no TTAC measurements from any workflow."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The position is testable, and its benefits are conditional rather than assumed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Evidence reuse pays off only when bookkeeping cost is below the verification work it avoids.",
+          "role": "evidence",
+          "support": [
+            "Reuse helps exactly when O < (1 - Lambda) V.",
+            "In the synthetic episode, reuse with Lambda = 0.25 gives 3.08x against 1.23x for a generator alone, while a global edit with a ledger gives 1.18x.",
+            "The paper says the 3.077x must not be advertised as an experimental speedup."
+          ],
+          "evidenceGap": "The reduction in Lambda is assumed, not achieved by an implemented system, so the cost model shows a condition and not a realized gain."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Four falsifiable hypotheses and a controlled protocol can confirm or refute the position.",
+          "role": "reason",
+          "support": [
+            "The hypotheses cover bottleneck migration, acceptance integrity, revalidation locality, and admission control, each with a disconfirming result.",
+            "The protocol calls for four baseline configurations, sequences of changes on versioned designs, protected holdouts, and an outcome vector."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Plausible multi-year gains are modest in elapsed time and depend on where acceptance ends.",
+          "role": "evidence",
+          "support": [
+            "Central scenarios give 1.83x for reusable IP, 1.69x for integrated FPGA, and 1.47x for ASIC to a qualified die.",
+            "Fab cycle time of roughly 12 to 20 weeks and the 3-5% fab throughput gains cited limit how far manufacturing can accelerate."
+          ],
+          "evidenceGap": "The stage weights and multipliers are chosen by the author and the paper says they are not fitted or industry medians."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper is a perspective with analytical illustrations. It reports no empirical study, EDA implementation, or silicon measurement, so most leaves rest on reasoning and synthetic calculation.",
+    "The three key-line reasons are not strictly exclusive, since K2 and K3 both draw on the cost model.",
+    "The paper concedes a mature CI pipeline might already deliver the proposed capabilities, which would weaken the claim of novelty."
+  ]
+}

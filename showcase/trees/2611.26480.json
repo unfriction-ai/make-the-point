@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.26480, Held While Waiting: what LLM agent sessions reserve on serverless and agent runtimes."
+  },
+  "scqa": {
+    "situation": "Serverless platforms charge only while code runs, and managed agent runtimes such as AgentCore stop billing CPU while an agent session waits on I/O.",
+    "complication": "Each session still holds a dedicated environment and a quota slot for its whole life, while the agent spends nearly all that time waiting on the model.",
+    "question": "What does a waiting agent session reserve, and what can be done about it?",
+    "answer": "Agent sessions reserve far more environments than the processing they use, so clients should close sessions when conversations end and platforms should let sessions share environments."
+  },
+  "governingThought": "Agent sessions reserve far more environments than the processing they use, so clients should close sessions when conversations end and platforms should let sessions share environments.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "An agent step is almost entirely waiting on the model.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A deployed step waits a median of 2.7 s for the model.",
+          "role": "evidence",
+          "support": [
+            "Median wait was 2.74 s for LangGraph and 2.59 s for Strands across 3,549 deployed steps.",
+            "90% of steps waited between 1.7 and 6.5 s."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The same step computes for an estimated 5 to 40 milliseconds, 0.2 to 1.5 per cent of its time.",
+          "role": "evidence",
+          "support": [
+            "Deployed overhead outside the model client was a median of 4.5 ms per step.",
+            "Adding client serialisation gave a high estimate of 13.2 to 20.3 ms, raised to 23.4 to 38.9 ms after a measured 2.2 times wait penalty."
+          ],
+          "evidenceGap": "Deployed CPU per step could not be measured directly, so the figure is a bracket built from wall-time overhead and a fitted model, and the 2.2 factor was measured on one desktop only."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Per-session runtimes hold an environment through that wait, so held environments far exceed the cores doing work.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "AgentCore stops billing CPU during the wait but still reserves the session's microVM, memory and quota slot.",
+          "role": "evidence",
+          "support": [
+            "Each session gets a dedicated microVM until closed, idle timeout or maximum lifetime.",
+            "Memory is billed until session termination, and every session counts against a quota of 5,000 active sessions (2,500 in most regions).",
+            "In all 256 AgentCore sessions every step ran in the same process, and none after the first started cold."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The platform holds roughly 70 to 600 environments for each core of work performed.",
+          "role": "evidence",
+          "support": [
+            "Calculated with the Little's law ratio (w+c)/c, 1,000 sessions keep 1.6 to 15 cores busy.",
+            "Direct measurement with up to 400 concurrent sessions, scaled to 1,000, gave 110 to 260 environments per busy core."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Closing each session when its conversation ends is the fix a client controls, and it cuts held environments 28 times.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "An unclosed session is held for the 15-minute idle timeout instead of the conversation's length.",
+          "role": "evidence",
+          "support": [
+            "A 33-second conversation holds its environment for 933 s if unclosed, so 1,000 sessions hold 28,432 environments against 1,008 when closed (933/33 = 28).",
+            "Against a 5,000 session quota, that is about 150 new conversations per second when closed and about 5 when unclosed."
+          ],
+          "evidenceGap": "The 28 times figure comes from a simulation and arithmetic on the paper's 33-second benchmark conversations, not from measuring a real AgentCore account, and it assumes no think time between turns."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Letting sessions share an environment is the fix the platform controls, and it would recover most of the reservation at a cost of milliseconds.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Sharing 64 sessions per environment holds 59 times fewer environments with at most 40 ms added at the 99th percentile.",
+          "role": "evidence",
+          "support": [
+            "The simulation held 17 environments at 64 sessions each against 1,008 under isolation.",
+            "Added delay at the 99th percentile was 13 ms at 20.3 ms of CPU per step and 40 ms at 38.9 ms, with vCPUs at most 35% busy."
+          ],
+          "evidenceGap": "The result is simulated from deployed inputs, with an assumed memory footprint and no real platform running shared sessions, and it does not test the confinement that agents running model-chosen code may need."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Of the agent runtimes surveyed, only one allows sharing, and only in part.",
+          "role": "evidence",
+          "support": [
+            "The agent runtimes of AWS and Microsoft dedicate an environment per session.",
+            "Vertex AI Agent Engine accepts nine concurrent requests per instance by default, but only for asynchronous agent code.",
+            "Every surveyed runtime that shares environments by default is a general-purpose one, such as Cloud Run and Cloudflare Workers."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The multiples count what a customer holds and pays for, not the provider's cost, which the author says cannot be observed from outside.",
+    "The author does not argue that per-session isolation is a mistake; it confines tools and code chosen by a model, and the paper prices it without showing that sharing is safe.",
+    "All deployed data comes from one workload (tau2-bench retail), one model family and two frameworks, with context only up to 10k tokens, and the platform survey reflects public documentation on 27 October 2026.",
+    "The author is employed by Amazon Web Services, which provides two of the platforms measured, and states the work was done independently."
+  ]
+}

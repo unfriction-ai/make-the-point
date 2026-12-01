@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.07194 SeVerus: gamified, context-aware benchmarking for Rust (Verus) verification agents"
+  },
+  "scqa": {
+    "situation": "Coding agents solve over 80% of tasks on existing Verus benchmarks, which hand them the auxiliary lemmas a proof needs.",
+    "complication": "In real projects those lemmas must be discovered and proved, so existing benchmarks may overstate what agents can do.",
+    "question": "How can we measure how well verification agents cope when proof context is withdrawn?",
+    "answer": "SeVerus turns verified Verus projects into quests of levels that progressively withdraw proof context, and it shows that even the strongest agents reliably solve only about a third of the levels."
+  },
+  "governingThought": "SeVerus turns verified Verus projects into quests of levels that progressively withdraw proof context, and it shows that even the strongest agents reliably solve only about a third of the levels.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing Verus benchmarks do not capture the challenge of discovering and proving auxiliary lemmas.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Each existing task is self-contained in one file, so agents never have to navigate a repository.",
+          "role": "evidence",
+          "support": [
+            "VeruSAGE-Bench tasks bundle the target lemma, the auxiliary lemmas it uses, and the spec functions and types it refers to in a single file."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Existing tasks assume the supporting lemmas already exist, so agents never build a network of lemmas.",
+          "role": "evidence",
+          "support": [
+            "The best configuration in the original study solved more than 80% of tasks, and Claude Opus 4.5 reportedly solved 93.9%."
+          ],
+          "evidenceGap": "High success rates on VeruSAGE-Bench are offered as a sign it is too easy. The paper never tests existing benchmarks with context removed."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "SeVerus can build graded, soundly checked tasks from real verified projects.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Each verification target becomes a quest whose levels withdraw proof context step by step.",
+          "role": "evidence",
+          "support": [
+            "A dependency graph of proof symbols is walked depth-first from each root, and lemmas move from hidden to admitted to proved.",
+            "Six open-source projects yield 819 quests and 10,095 levels."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "An independent checker keeps solutions sound.",
+          "role": "evidence",
+          "support": [
+            "The anti-cheat checker requires executable code to be byte-identical, requires and ensures clauses to be unchanged, and bans assume, admit and external_body in the target's dependency scope."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "A noisy binary search estimates the highest reliably solved level at a fraction of the cost.",
+          "role": "evidence",
+          "support": [
+            "On the longest quests the search used 76 attempts against 115 for the grid with Sol, and 80 against 124 with Luna, and its estimates fell within the grid's 95% intervals."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Levels form a generally increasing difficulty scale for agents.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Success falls as proof context is withdrawn.",
+          "role": "evidence",
+          "support": [
+            "Pooled stratified tests are significant for all three agents (p < .001), and Mann-Kendall is significant on most quests."
+          ],
+          "evidenceGap": "On Anvil the trend is not significant for Sonnet and Sol. The paper blames a sparse grid, but the data cannot confirm that."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Cost rises as proof context is withdrawn.",
+          "role": "evidence",
+          "support": [
+            "Cost rises with level for all three agents, and also on solved attempts alone (p < .001)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "SeVerus tasks stay challenging even for the strongest agent.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Sol reaches the root in most quests but reliably solves few levels.",
+          "role": "evidence",
+          "support": [
+            "Sol solves the root of 52 of 60 sampled quests, yet its Reliable Level Score is 0.35."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Failures concentrate in long quests.",
+          "role": "evidence",
+          "support": [
+            "All eight quests Sol leaves unsolved have at least 86 levels."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "The cheaper agent nearly matches the strongest at a fifth of the cost.",
+          "role": "evidence",
+          "support": [
+            "Luna solves 49 roots against Sol's 52 and has the same RLS of 0.35, at $207 against $988 over all attempts."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Agent proofs diverge from the original proofs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Agents rarely reproduce the withheld lemmas.",
+          "role": "evidence",
+          "support": [
+            "Across 200 tasks with hidden lemmas, re-stated recall is 0.11 and symmetric statement Jaccard is 0.08."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Deeper levels are therefore less exposed to data contamination.",
+          "role": "evidence",
+          "support": [
+            "Similarity to the reference declines with the number of omitted symbols."
+          ],
+          "evidenceGap": "Divergence from the original does not show the agents never saw the originals, and a preliminary campaign with network access did copy them."
+        },
+        {
+          "id": "K5.3",
+          "claim": "Agent proofs use more assertions and more duplicated code than human proofs.",
+          "role": "evidence",
+          "support": [
+            "Assert density is 0.30 for agents against 0.24 for references, and block-clone ratio is higher at most depths."
+          ],
+          "evidenceGap": "The TLA-RS exception is explained by a hypothesis about harness and model family, which the paper does not test."
+        }
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "Deeper levels make agents take more small steps rather than different ones.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K6.1",
+          "claim": "Effort grows with the number of lemmas to rebuild.",
+          "role": "evidence",
+          "support": [
+            "Sol's median attempt takes 20 decisions at 1 to 3 lemmas and 157 at 64 or more, and Luna's takes 33 and 337."
+          ]
+        },
+        {
+          "id": "K6.2",
+          "claim": "Sol is limited by budget and Luna by its own early stopping.",
+          "role": "evidence",
+          "support": [
+            "88 of Sol's 107 failures end at the $5 cap.",
+            "Luna voluntarily ends 101 of its 126 failures at a median cost of $0.4."
+          ]
+        },
+        {
+          "id": "K6.3",
+          "claim": "The anti-cheat checker keeps agents on the task.",
+          "role": "evidence",
+          "support": [
+            "Shortcuts appear in 13% of Sol attempts and 24% of Luna attempts, and 67 of 72 flagged Sol attempts and 101 of 138 flagged Luna attempts were then solved."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The evaluation covers six projects, two main agents, and one depth-first withdrawal order, which the authors acknowledge may shape difficulty.",
+    "RLS depends on the assumption that difficulty is monotonic. RQ1 supports it only generally, and TLA-RS shows a wide band of near-even success.",
+    "The $5 budget affects where success stops, so ranking agents depends on price per token as much as on capability.",
+    "The conclusion contains a garbled sentence about attempt counts, so the exact claim there is unclear."
+  ]
+}

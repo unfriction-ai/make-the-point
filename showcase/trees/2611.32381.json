@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.32381, exploratory simulation study of research-paper context for LLM-written Go2 navigation code."
+  },
+  "scqa": {
+    "situation": "Coding agents write competent robot navigation code, and research on navigation keeps growing faster than a model can recall it.",
+    "complication": "Retrieved context can go unused or hurt performance, and nobody has measured the net effect of research-paper context on robot controllers evaluated under physics.",
+    "question": "Would an LLM produce Go2 navigation code with a higher task-completion rate when given extra context from research literature?",
+    "answer": "Within the tasks, papers and model tested, research-paper context does not raise the task-completion rate of LLM-written Go2 navigation code, and in some cases lowers it."
+  },
+  "governingThought": "Within the tasks, papers and model tested, research-paper context does not raise the task-completion rate of LLM-written Go2 navigation code, and in some cases lowers it.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Card-based context (behavior-tree nodes and edited navigators) never beat the shared base navigator.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "None of the 10 behavior-tree nodes improved on the base navigator's goal-reaching rate.",
+          "role": "evidence",
+          "support": [
+            "The base navigator alone reaches the goal in 10 of 20 maze worlds in the kinematic simulator.",
+            "Five of the 10 admitted nodes are never active, and 5 are active on 87.6% to 100% of ticks, effectively overriding the base."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Restricting nodes to only extend the base did not help, and no node improved its own target metric without hurting the task.",
+          "role": "evidence",
+          "support": [
+            "Only one node, from an arm called D that the text never defines, raised the goal-reaching rate, from 0.50 to 0.60, at the cost of more collisions (0.40 to 1.70).",
+            "Two collision-reducing nodes did so by barely moving, and one never reached the goal.",
+            "Of 60 card predictions, 43 hold against the card's own baseline, but only 10 hold against the base navigator, and in each of those the controller reaches the goal less often."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Edited monolithic navigators scored below the base, and the arms were indistinguishable from each other.",
+          "role": "evidence",
+          "support": [
+            "The base reaches the goal in 45% of 20 maze worlds; arm P reaches 20%, and arms A and B both reach 16.7%.",
+            "None of the 9 edited controllers outperforms the base, and the standard error of about 0.11 puts the differences between arms within noise."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "In the end-to-end setting, the D* paper made controllers less likely to finish all four trips under physics.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "In the kinematic simulator, controllers written with and without the paper are indistinguishable.",
+          "role": "evidence",
+          "support": [
+            "5 of 8 controllers without the paper and 6 of 8 with it complete all four trips (Fisher p = 1.000)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Under Isaac Sim physics, controllers written with the paper complete all four trips less often.",
+          "role": "evidence",
+          "support": [
+            "7 of 8 controllers without the paper succeed against 2 of 8 with it (two-sided Fisher p = 0.041).",
+            "Mean trips completed are 3.75 without the paper and 2.38 with it.",
+            "The two simulators disagree on 6 of 16 controllers: two without the paper fail kinematically but succeed under physics, and four with it succeed kinematically but fail under physics."
+          ],
+          "evidenceGap": "This rests on one physics episode per controller, one paper (D*), one task and one model, and p = 0.041 is borderline. The paper's own limitations section cites high output variance between runs."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The likely cause is that the model overweights the paper's content and goals, which yields code that is less robust under physics.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The model is biased to adopt the paper's own goals, such as efficiency, at the expense of the main task.",
+          "role": "reason",
+          "support": [
+            "D*'s main contribution is efficiency, and the trial environment may be too simple for that benefit to show.",
+            "Cards predicted improvements in a named metric, but against the base navigator not a single card improved its metric without hurting the task."
+          ],
+          "evidenceGap": "The authors present this as a hypothesis and say further experiments are needed. They ran no ablation separating goal-adoption from added prompt length, and the paper itself notes arm B's prompt is 2.09 times as long as P's."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Code shaped by the paper is more fragile under simulated physics.",
+          "role": "reason",
+          "support": [
+            "Three of the 8 controllers written with the paper implement D* only incrementally with no fallback full replan, and all three fail under physics, although two other failing controllers do include a full replan."
+          ],
+          "evidenceGap": "The mechanisms offered, a stale search tree or backpointer-following against rollout-based velocity choice, are stated as possibilities only. The text reports no test of either, and a count of three controllers is a thin basis."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The study is explicitly exploratory: five papers, one frozen model, one robot, and a single physics episode per controller.",
+    "The headline p-value comes from only one of the five papers (D*), so the title question is answered mostly by null results elsewhere.",
+    "Settings one and two use goal-reaching over 20 kinematic worlds only, so the physics-specific finding does not extend to them.",
+    "The authors state that a null result in the edit-based setting may reflect anchoring on the base navigator rather than literature being unhelpful in general.",
+    "All papers predate the model's training cutoff, so the study cannot test whether context helps for novel findings. The authors list this as future work."
+  ]
+}

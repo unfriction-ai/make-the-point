@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.18569",
+    "excerpt": "Survey of 133 issue-resolution studies; text provided through Section 5.2.2 (RQ1 and RQ2 analyses; RQ3-RQ6 not included)."
+  },
+  "scqa": {
+    "situation": "LLM-based agents now resolve repository-level issues, and SWE-bench made the task a reproducible benchmark.",
+    "complication": "Existing surveys organize the field by benchmarks and agent architectures, so there is no unified view of what knowledge systems use, where it comes from, and what is missing.",
+    "question": "What knowledge do issue-resolution systems rely on, and where should the field go next?",
+    "answer": "Issue-resolution systems rest on code and tool knowledge and are adding history and experience, so future work should build reusable, traceable, evolvable software knowledge infrastructures that cover the neglected architecture and background layers."
+  },
+  "governingThought": "Issue-resolution systems rest on code and tool knowledge and are adding history and experience, so future work should build reusable, traceable, evolvable software knowledge infrastructures that cover the neglected architecture and background layers.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Current systems are built on a code-centric, tool-mediated foundation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Existing Code Knowledge is the most widely used knowledge type.",
+          "role": "evidence",
+          "support": ["It appears in 96.2% of the analyzed studies (128 of 133)."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Development Tool Knowledge is also highly adopted.",
+          "role": "evidence",
+          "support": ["It appears in 77.4% of the studies (103 of 133), reflecting a move from static code reading to interactive repository operation."]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "History-aware and experience-aware knowledge is increasingly adopted.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Experiential Knowledge is used by about half of the studies.",
+          "role": "evidence",
+          "support": ["It appears in 51.1% of the studies (68 of 133), through reused trajectories, failed attempts, and repair strategies."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Repository Evolution Knowledge is used by nearly a third of the studies.",
+          "role": "evidence",
+          "support": ["It appears in 31.6% of the studies (42 of 133), through historical issues, commits, pull requests, and patches."]
+        },
+        {
+          "id": "K2.3",
+          "claim": "These two types mark a shift from static snapshots toward temporal traceability and reusable experience.",
+          "role": "reason",
+          "support": ["The authors point to experience banks such as SWE-Exp and ReasoningBank, and to trajectory-trained models such as SWE-Gym and Devstral."],
+          "evidenceGap": "The word 'increasingly' implies a trend over time, but the supplied text gives only a single frequency snapshot. The temporal analysis belongs to RQ6, which is not in the provided text."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Design Architecture Knowledge and Background Knowledge remain comparatively underexplored.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Design Architecture Knowledge is used in few studies.",
+          "role": "evidence",
+          "support": ["It appears in 9.8% of the studies (13 of 133)."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "L1 Background Knowledge is almost absent.",
+          "role": "evidence",
+          "support": ["Technology Stack Knowledge appears in 3.0%, Programming Language Knowledge in 2.3%, and Domain-Specific Knowledge in 0.8% of the studies."]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The low usage reflects extraction difficulty, not low usefulness.",
+          "role": "rebuttal",
+          "support": ["The authors say architectural knowledge is implicit, distributed, and harder to extract than code snippets or test feedback.", "They say background knowledge is harder to collect, standardize, and evaluate."],
+          "evidenceGap": "The explanation is the authors' interpretation. The survey codes frequency only and does not test whether these knowledge types improve resolution."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Knowledge is grounded in five heterogeneous sources and acquired through a hybrid of three extraction methods.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The codebase is the dominant source, and the other four sources add behavioral, temporal, semantic, and methodological evidence.",
+          "role": "evidence",
+          "support": ["Fig. 10 lists Existing Code Knowledge for nearly every study under Codebase.", "Dynamic Execution Results, Repository History, Document, and Expert supply feedback, temporal evidence, explanations, and human-designed guidance."]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Rule-based, model-based, and manual extraction suit different kinds of knowledge and complement one another.",
+          "role": "evidence",
+          "support": ["Rule-based extraction fits explicit structures such as call graphs and test outputs.", "Model-based extraction fits semantically implicit or noisy knowledge such as embeddings and trajectory summaries.", "Manual extraction fits expert judgment and curation."]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Progress now depends on persistent, traceable, evolvable knowledge structures, not on retrieving more code or invoking more tools.",
+      "role": "reason",
+      "support": ["The authors argue that such structures connect implementation artifacts, historical decisions, architectural intent, external constraints, and process-level experience."],
+      "evidenceGap": "This is a forward-looking opinion. The survey presents no study showing that a unified knowledge infrastructure outperforms retrieval or tool improvements."
+    }
+  ],
+  "notes": [
+    "The supplied text ends in Section 5.2.2, so RQ3 to RQ6 (representation, usage methods, stages, trends) are not reflected in the tree.",
+    "The governing thought combines the survey's findings with its recommendation, so K1 to K4 are findings and K5 is advice.",
+    "The survey is coded by frequency in 133 studies, so it shows where research effort has gone, not which knowledge types help most."
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.15006, EvoX: Rethinking the Agent Harness as a Runtime Policy"
+  },
+  "scqa": {
+    "situation": "LLM agents act through harnesses that connect model decisions to tools, execution state and feedback.",
+    "complication": "Plausible model decisions often fail in execution through tool-call mismatches, interrupted workflows and unsupported completion claims, and harness comparisons are hard to make fair.",
+    "question": "What role should the harness play in turning model decisions into reliable execution, and does explicit operational control help?",
+    "answer": "Treating the harness as an Operational Policy, as EvoX does, makes it a competitive multi-model agent runtime, and harness-level control matters for realizing model capability."
+  },
+  "governingThought": "Treating the harness as an Operational Policy, as EvoX does, makes it a competitive multi-model agent runtime, and harness-level control matters for realizing model capability.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The harness should be designed as an Operational Policy that complements the model's Semantic Policy through three mechanisms.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Action Realization reduces interface-level failures by validating and normalizing tool calls.", "role": "reason", "evidenceGap": "The paper describes the mechanism but reports no ablation or measurement of its separate effect."},
+        {"id": "K1.2", "claim": "Execution Continuity keeps recoverable failures from ending tasks while limiting unproductive loops.", "role": "reason", "evidenceGap": "The paper describes recovery guidance and circuit breakers but reports no ablation of them."},
+        {"id": "K1.3", "claim": "Outcome Grounding aligns reported outcomes with observed tool results.", "role": "reason", "evidenceGap": "The paper says this works through model-facing instructions, not independent verification, and reports no ablation."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Contrast makes cross-harness comparison controlled and auditable.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "A fairness contract locks or shares external conditions while leaving harness-native behavior free.", "role": "evidence", "support": ["Conditions are classed as locked, shared or native, and native differences are recorded, not homogenized."]},
+        {"id": "K2.2", "claim": "Task qualification and request verification check that tasks and model calls are comparable.", "role": "evidence", "support": ["An Oracle and a No-op test verifier reliability, and provider-bound requests are inspected against the controlled parameters.", "The paper concedes request-level verification cannot guarantee identical provider-side execution."]},
+        {"id": "K2.3", "claim": "Evidence-based adjudication separates agent failures from evaluation faults and scores only a matched common set.", "role": "evidence", "support": ["Records are scored, excluded or quarantined, and results are compared over 691 task-model pairs with paired resampling."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "EvoX achieves the highest success rate among six harnesses without memory, evolution or extensions.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "EvoX leads overall at 56.2%, about 3.0 points above the mean of the other five harnesses.", "role": "evidence", "support": ["Pi scores 55.9%, Claude Code 55.3%, Hermes 54.4%, Prime Agent 50.4% and Codex 49.6%.", "The mean of the other five is 53.1%."], "evidenceGap": "The 0.3-point lead over Pi is small, and the paper reports no confidence intervals or significance test for it."},
+        {"id": "K3.2", "claim": "The lead holds across all five benchmark families.", "role": "evidence", "support": ["EvoX beats the mean of the others on every benchmark, by 0.8 to 5.4 points.", "EvoX is the top harness on only two benchmarks, Aider Polyglot and GAIA."]},
+        {"id": "K3.3", "claim": "Among normally completed runs EvoX passes more often, so its lead is not just a matter of finishing more runs.", "role": "evidence", "support": ["The normal-completion rate is 73.4% against a 73.3% average for the others.", "The pass rate given normal completion is 73.6% against 68.3%."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Harness effectiveness depends on the underlying model, so harness-level control matters and EvoX adapts across providers.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "EvoX's advantage is concentrated on GLM-5.3 and Kimi K3.", "role": "evidence", "support": ["EvoX leads the others' mean by 10.7 points on GLM-5.3 and 7.9 on Kimi K3.", "Elsewhere the gap is +0.4, +0.5, -1.3 and -0.6, and removing GLM-5.3 or Kimi K3 cuts the overall lead by 1.5 and 1.1 points."]},
+        {"id": "K4.2", "claim": "First-party harnesses lead on their own models, which shows model-harness affinity.", "role": "evidence", "support": ["Claude Code leads on Opus 5 at 74.8% and Codex leads on GPT-6 Astra at 80.2%."], "evidenceGap": "Two cases are offered as showing affinity, and the paper tests no mechanism for it."},
+        {"id": "K4.3", "claim": "EvoX's trajectories show execution-grounded verification consistent with its mechanisms.", "role": "example", "support": ["Eight of 15 selected cases where EvoX succeeded and at least four rivals failed show more extensive verification.", "Examples include a subprocess receiving real SIGINT signals and a GDB-located out-of-bounds error checked over about 230,000 encodings."], "evidenceGap": "The cases were selected from EvoX successes and read qualitatively, so they do not show the mechanisms caused the wins."}
+      ]
+    }
+  ],
+  "prose": "Treating the harness as an Operational Policy, as EvoX does, makes it a competitive multi-model agent runtime, and harness-level control matters for realizing model capability. EvoX applies three mechanisms, Action Realization, Execution Continuity and Outcome Grounding. Contrast gives a controlled, auditable comparison. On it EvoX scores highest overall without memory, evolution or extensions, and its advantage depends on the model, mainly GLM-5.3 and Kimi K3.",
+  "notes": [
+    "The authors build both EvoX and the Contrast benchmark framework, and the paper reports no independent replication.",
+    "The overall lead rests on a small margin over Pi and Claude Code, and the paper calls it the highest numerical rate.",
+    "The reported gains are measured against the mean of the other harnesses, which includes the weakest ones.",
+    "Each benchmark uses roughly the first 28 eligible tasks, so the sample is small and not randomly drawn.",
+    "The claim that harness-level control matters rests on comparing different harnesses, not on varying the three mechanisms within EvoX."
+  ]
+}

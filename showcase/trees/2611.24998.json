@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Preprint on LLM-based generation of AAS digital product passports with requirement-driven RAG, 4,560 runs."
+  },
+  "scqa": {
+    "situation": "The EU will require digital product passports, and manufacturers hold the needed data scattered across heterogeneous documents.",
+    "complication": "Manual collection is costly, and there are few quantitative results on how well LLMs can automate passport generation.",
+    "question": "How well can LLMs with requirement-driven RAG generate complete, accurate, structurally valid AAS-based passports?",
+    "answer": "Requirement-driven RAG with LLMs can generate AAS-based passports, but quality is still limited: fewer than half pass full validation and under a third of required fields are correct under strict scoring."
+  },
+  "governingThought": "Requirement-driven RAG with LLMs can generate AAS-based passports, but quality is still limited: fewer than half pass full validation and under a third of required fields are correct under strict scoring.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Generated passports are usually valid JSON but often fail AAS structural validation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Syntactic validity does not imply AAS compliance.",
+          "role": "evidence",
+          "support": [
+            "97.4% of 4,560 outputs are valid JSON, 48.4% pass the AAS 3.2 schema, and 44.9% pass the full validator."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Structural validity depends heavily on the chosen LLM.",
+          "role": "evidence",
+          "support": [
+            "Full validator pass rates range from 91.1% for GPT-5.6 Sol and 66.9% for Claude Fable 5 down to 12.8% for Mistral Large 4 and 0.4% for Llama 4 Scout."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Field-level quality is moderate under strict deterministic scoring.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Only about half of required fields are populated, and barely over half of those are correct.",
+          "role": "evidence",
+          "support": [
+            "Mean completeness is 49.6%, conditional accuracy 58.3%, and overall field correctness 30.8%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Quality varies by submodel and product category.",
+          "role": "evidence",
+          "support": [
+            "Conditional accuracy is 86.1% for Carbon Footprint but 50.8% for Technical Data.",
+            "Llama 4 Scout scores 97.4% on Battery Material Composition but 0.0% on Battery Digital Nameplate."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "More prompt guidance, especially providing the target template, improves results.",
+      "role": "reason",
+      "support": [
+        "Deterministic OFC rises from 13.4% with Low guidance to 30.2% with Baseline and about 40% with Medium and High."
+      ],
+      "evidenceGap": "The paper states that the improvement is not tested for statistical significance, and Fable 5 and Qwen 3.5 validity dips from Medium to High."
+    },
+    {
+      "id": "K4",
+      "claim": "Reported quality depends strongly on how it is scored.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "An LLM judge gives much higher scores than deterministic matching on the same outputs.",
+          "role": "evidence",
+          "support": [
+            "Completeness is 66.5% vs 49.6%, conditional accuracy 88.9% vs 58.3%, and OFC 60.4% vs 30.8%.",
+            "Judge OFC is higher in 3,807 paired runs, equal in 744, and lower in nine."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Outputs are stable across repeated runs, but stability does not show correctness.",
+      "role": "reason",
+      "support": [
+        "Mean field presence stability is 90.5% and mean value consistency is 93.1%.",
+        "Stability is inflated by fields that are consistently absent, and Llama 4 Scout has the highest value consistency despite low completeness."
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "Requirement-driven retrieval shortens prompts and so can lower token cost.",
+      "role": "reason",
+      "support": [
+        "Weighted mean prompt character reduction ranges from 26.2% for High to 61.4% for Low guidance.",
+        "Retrieval evidence recall is 98%."
+      ],
+      "evidenceGap": "Cost savings are inferred, not measured, and the study did not compare against other retrieval approaches."
+    }
+  ],
+  "notes": [
+    "The judge scores are not validated by humans, so the paper does not treat them as more accurate than deterministic scoring.",
+    "The dataset is unbalanced, covers 35 products, and relies on manually built ground truth.",
+    "The paper's own conclusion is cautious and offers no explicit deployment recommendation, so the governing thought is a synthesis of its results."
+  ]
+}

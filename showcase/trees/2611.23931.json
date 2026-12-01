@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Conference paper on measuring how intrusive RAG retrofit patterns are on legacy systems (LIS, LIS-X, static and live studies)."},
+  "scqa": {
+    "situation": "Enterprises add RAG to existing REST and monolithic systems, usually by writing an ad hoc HTTP call into a handler.",
+    "complication": "They have no way to quantify how intrusive that choice is, or whether a pattern billed as non-intrusive stays so under load and failure.",
+    "question": "How intrusive are the different RAG retrofit patterns, in code and at run time?",
+    "answer": "A sidecar is the least intrusive way to retrofit RAG onto a legacy system, while SDK-embed is cleaner than a naive inline call in code but no safer at run time."
+  },
+  "governingThought": "A sidecar is the least intrusive way to retrofit RAG onto a legacy system, while SDK-embed is cleaner than a naive inline call in code but no safer at run time.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The Legacy Intrusion Score ranks the sidecar below SDK-embed below naive-invasive in code.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "The ranking holds in all five systems, including two real open-source codebases.", "role": "evidence", "support": ["The sidecar's measured LIS is zero in all five systems, and it sits below SDK-embed, which sits below both naive variants, in 5/5 systems.", "In System A, SDK-embed scores 0.269 against 0.416 for the naive variants."]},
+        {"id": "K1.2", "claim": "The ranking holds under any weighting of the sub-metrics.", "role": "evidence", "support": ["It holds in 25/25 system and weight-vector combinations and for 2,000 random weight vectors.", "Each sidecar sub-metric is at most SDK-embed's, which is at most each naive variant's."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "At run time the sidecar protects the legacy endpoint, while SDK-embed and naive-invasive do not.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "The sidecar adds no detectable latency to the legacy endpoint.", "role": "evidence", "support": ["The difference from the control is 0.07 ms, 95% CI [-0.10, 0.24], p=0.31."]},
+        {"id": "K2.2", "claim": "SDK-embed and naive-invasive add hundreds of milliseconds and cannot be told apart.", "role": "evidence", "support": ["They add 569 ms and 475 ms, both p<10^-13, and differ from each other at p=0.62."]},
+        {"id": "K2.3", "claim": "SDK-embed and naive-invasive pass a dependency delay through to legacy requests.", "role": "evidence", "support": ["Under a 2 s delay their endpoints average 2.44 and 2.43 s with 100% SLO violations, while the sidecar's legacy endpoint stays at 3.8 ms."]},
+        {"id": "K2.4", "claim": "SDK-embed and naive-invasive lose the AI feature silently when the RAG layer fails fast.", "role": "evidence", "support": ["They still return HTTP success within the SLO, but the AI field is absent from 100% of responses and no error is raised."]},
+        {"id": "K2.5", "claim": "SDK-embed gives code-level containment but not run-time containment.", "role": "reason", "support": ["Its LIS-X operational terms nearly equal the naive call's (runtime 0.993 vs. 0.992, fault 0.50 and degradation 0.50 for both).", "The evaluated SDK has no circuit breaker, bulkhead or asynchronous execution, only a fixed 10 s timeout."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The sidecar's isolation is not free.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Sidecar data lags the legacy system by about half the polling interval.", "role": "evidence", "support": ["Mean staleness is 911 ms with a 2 s polling interval (95% CI [730, 1093])."]},
+        {"id": "K3.2", "claim": "Load on the RAG layer slows the legacy service even across separate processes on one host.", "role": "evidence", "support": ["The slowdown is 1.51x directly and 1.57x through the gateway, an absolute added delay of about 2-4 ms."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The pipeline is good enough for these measurements to describe a working system.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Dense retrieval is accurate.", "role": "evidence", "support": ["Hit@1 is 0.95 (38/40) against 0.875 for TF-IDF, and the gold article was retrieved in 48/48 answer cases."]},
+        {"id": "K4.2", "claim": "The LLM backend can be swapped by changing one request field.", "role": "evidence", "support": ["All 36/36 invocations succeeded across four backends, and three hosted models answered all 12 questions correctly against 9/12 for the local model."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The authors state that the code-level ranking follows from component-wise dominance, so it validates the metric rather than testing a hypothesis.",
+    "All dynamic results come from one host, one system, a single run without replicates, and a small synthetic knowledge base.",
+    "All variants were written by one researcher, and the naive and SDK implementations may not match real code; an asynchronous SDK would score differently.",
+    "The corpus is small and Python/Flask-only, so it supports only the claim that the ranking held in the systems tested."
+  ]
+}

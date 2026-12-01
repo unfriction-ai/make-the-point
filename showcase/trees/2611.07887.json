@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.07887: A Low Similarity Score Does Not Show Independence after Source-Conditioned Repository Rewriting (69 agent rewrites of six copyleft Python projects)."
+  },
+  "scqa": {
+    "situation": "Maintainers cite low token-similarity scores, such as JPlag's 1.29% in the chardet case, as evidence that an LLM-assisted rewrite of a copyleft project is independent of the original.",
+    "complication": "Coding agents can rewrite whole repositories with the original in their workspace, and no study has measured how similar such rewrites are, whether the score reproduces, or how it compares with independent implementations.",
+    "question": "What can a low similarity score support about the independence of an agent-made repository rewrite?",
+    "answer": "A low similarity score is weak evidence of independence after source-conditioned rewriting, so claims of independence should report repeated generations, validate signals against same-task independent implementations, and rest on records of how the code was produced."
+  },
+  "governingThought": "A low similarity score is weak evidence of independence after source-conditioned rewriting, so claims of independence should report repeated generations, validate signals against same-task independent implementations, and rest on records of how the code was produced.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Agent-only rewriting is cheap and often yields low scores.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Every controlled rewrite passes the behavioural harness after agent-only repair, quickly.",
+          "role": "evidence",
+          "support": [
+            "All 15 Deep-Live-Cam rewrites pass the harness at the end of the protocol.",
+            "The rewriting session takes a median of 18 minutes, and 14 of 15 sessions end within an hour."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Under the ground-up prompt, most rewrites fall below 25% JPlag similarity and many still pass the harness.",
+          "role": "evidence",
+          "support": [
+            "Of 54 ground-up rewrites, 42 score below 25% mean similarity, 34 of these also pass the harness, and six score below 5%.",
+            "Median similarity is 64% under the layout-preserving prompt and 22% under the ground-up prompt."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A single low score is an unreliable witness.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Run-to-run variation dominates project and agent effects.",
+          "role": "evidence",
+          "support": [
+            "Repeating an identical configuration accounts for 61% of the variance, against 14% for the project and 0.1% for the agent.",
+            "The nine rewrites of Heretic spread over 75 points, and the three Claude runs on Algo give 48.2%, 2.2% and 38.7%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The variation changes threshold verdicts.",
+          "role": "evidence",
+          "support": [
+            "In 7 of the 18 project-agent configurations, three identical runs fall on both sides of the 25% threshold.",
+            "The count is 12 of 18 at 15% and 5 of 18 at 30%."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "A publisher can pick the lowest of a few draws, and a reader cannot tell.",
+          "role": "evidence",
+          "support": [
+            "In all 18 configurations at least one of three runs scores below 25%, and the lowest score of a configuration never exceeds 17.2%.",
+            "In 16 of 18 configurations at least one run is below 25% and passes the harness."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Provenance signals that resemble origin do not separate rewrites from independent implementations of the same task.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Rewrites retain more of the original than unrelated projects do.",
+          "role": "evidence",
+          "support": [
+            "Rewrites retain 53.6% of the original's external imports and 47.7% of its fingerprint, which is 43.8 and 35.0 points more than the five unrelated originals retain."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Independent same-task controls retain as much of the original as rewrites do, and neither signal separates the two groups.",
+          "role": "evidence",
+          "support": [
+            "Controls retain 49.7% of the atomic fingerprint against 44.5% for rewrites, and 54% of imports, the same share as rewrites.",
+            "Only 19 of 54 rewrites retain more atomic fingerprint than their control, and mean ΔSTIC is positive in two of six projects.",
+            "AUC is 0.45 for imports and 0.40 for fingerprints, with intervals that include 0.5."
+          ],
+          "evidenceGap": "There is one control per project, written by one author who had read the originals and extended it after the first retention results. On Deep-Live-Cam the sign of ΔSTIC depends on that extension, and the AUC rests on six negatives."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Retention adds little where token similarity is low.",
+          "role": "evidence",
+          "support": [
+            "Fingerprint retention rises with token similarity in all six projects.",
+            "ΔSTIC is positive for 3 of 11 rewrites below 6% similarity, 4 of 18 between 6% and 15%, and 12 of 25 above 15%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Evidence about the process is worth more than evidence about the output.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Neither token similarity nor retention revealed that the agent had the original; only the session record does.",
+          "role": "evidence",
+          "support": [
+            "Rewrites of the same original score a median of 8.0% against each other, almost as low as the 3.0% between unrelated projects.",
+            "22 of 54 rewrites score no higher than 10.5% against their own original, the maximum seen between unrelated rewrites."
+          ],
+          "evidenceGap": "The study never tests session records as evidence. It knew access by design, so the claim that records settle the question is an inference from the failure of the output signals."
+        },
+        {
+          "id": "K4.2",
+          "claim": "A clean-room claim based on an agent needs a separation enforced on the workspace and recorded.",
+          "role": "reason",
+          "evidenceGap": "The paper argues this from clean-room practice and does not test any enforcement or recording scheme."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "RQ1 rests on one project and one run per configuration, so it supports no comparison between prompts or agents.",
+    "A harness pass means agreement on five or six cases that execute 20% to 58% of the original's lines, so feasibility is limited to what the harness exercises.",
+    "The six projects are a purposive sample, mostly applications built on machine-learning libraries, so results may differ for algorithm-heavy projects such as chardet.",
+    "The variance shares are descriptive, from three repetitions per configuration, and carry no significance test.",
+    "The paper says a high score is evidence of copying and a low score is evidence of neither copying nor independence. This asymmetry is part of its reading but not a separate node.",
+    "The paper does not address whether any rewrite is a derived work in the legal sense."
+  ]
+}

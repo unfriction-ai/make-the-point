@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.19140: agent population scaling and the Surgical Team Model (STM) for agentic Web development."
+  },
+  "scqa": {
+    "situation": "Multi-agent LLM systems are used for complex Web development tasks because they add parallelism, specialization and task coverage.",
+    "complication": "More agents do not necessarily mean better performance, because communication, synchronization and redundant work can offset the gains, as in the Mythical Man-Month.",
+    "question": "How should agent populations be organized to balance task performance and coordination cost?",
+    "answer": "Organizing agents through a central coordinator with specialized roles and bounded communication (STM), rather than simply adding agents, gives competitive task quality at token cost comparable to a strong coding-agent baseline, but with higher latency."
+  },
+  "governingThought": "Organizing agents through a central coordinator with specialized roles and bounded communication (STM), rather than simply adding agents, gives competitive task quality at token cost comparable to a strong coding-agent baseline, but with higher latency.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Simply adding agents gives non-linear returns, so population size alone cannot be the scaling strategy.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Per-agent token consumption falls, reaches a minimum near eight agents, then rises, while total tokens keep growing.",
+          "role": "evidence",
+          "support": [
+            "Eight Web application tasks were run with populations of 1 to 32 agents.",
+            "Empirical optima were n* = 8 for five tasks, 6 for movie-ticket booking, and about 7.9 and 8.2 for two others."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The rise in per-agent tokens past the optimum is caused by coordination overhead.",
+          "role": "reason",
+          "support": [
+            "The paper attributes the coordination-dominated regime to coordination-related costs."
+          ],
+          "evidenceGap": "The paper says coordination cost cannot be isolated from execution tokens, and per-agent tokens are only a proxy that excludes quality and latency."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A hub-and-spoke topology limits coordination relationships to linear growth, where unstructured communication can grow quadratically.",
+      "role": "reason",
+      "support": [
+        "Dense pairwise communication has an O(n^2) upper bound on relationships, while STM specialists talk mainly to the coordinator, giving O(n)."
+      ],
+      "evidenceGap": "This is an analytical bound on potential relationships, not measured communication events, and the paper says it should not be read as evidence about total cost."
+    },
+    {
+      "id": "K3",
+      "claim": "STM achieves task completion quality that beats MetaGPT and is competitive with Claude Code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "STM completes far more of each task than MetaGPT and produces more effective code.",
+          "role": "evidence",
+          "support": [
+            "Average completion rate was 84% for STM against 51% for MetaGPT.",
+            "Average effective code lines were 386 for STM against 143 for MetaGPT."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "STM matches Claude Code on completion rate.",
+          "role": "evidence",
+          "support": [
+            "Average completion rate was 85.7% for STM against 82.0% for Claude Code.",
+            "Effective code lines averaged 696.8 for STM against 764.8 for Claude Code."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "STM's token cost is comparable to Claude Code, but it pays for this in execution time.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Total tokens and agent calls are about the same as Claude Code's.",
+          "role": "evidence",
+          "support": [
+            "Average total tokens were 7437.0 for STM and 7280.4 for Claude Code.",
+            "Both averaged 7.6 agent calls."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "STM is slower than both baselines.",
+          "role": "rebuttal",
+          "support": [
+            "Average execution time was 214.5s for STM against 159.7s for Claude Code.",
+            "Average execution time was 136.0s for STM against 23.54s for MetaGPT, which also used about four times fewer tokens."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The benchmarks use five tasks, one model family and only two baselines, and the paper does not report variance or repeated runs.",
+    "No ablation separates the contribution of roles, the coordinator and bounded communication, so the quality gains are not attributed to any one design principle.",
+    "The scaling study and the STM benchmark use different models, and STM's average tokens differ between the two tables (7637 and 7437).",
+    "Against MetaGPT, STM uses about four times more tokens, which sits uneasily with the abstract's claim of comparable token consumption to representative baselines."
+  ]
+}

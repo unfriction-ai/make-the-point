@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.23273",
+    "excerpt": "Full paper: torchtest2, one-call sanity checks for PyTorch models, evaluated on real and unseen architectures."
+  },
+  "scqa": {
+    "situation": "Silent deep learning bugs let code run and loss decrease while the model is subtly broken, and existing folklore checks and libraries cover few of them.",
+    "complication": "Training monitors and TrainCheck need a training run or known-good traces, which are missing while a new architecture is being written, and the old unit-test libraries cover four checks and modify the model.",
+    "question": "Can a single-batch, one-call tester catch silent model bugs before training, and how far does that reach?",
+    "answer": "torchtest2 is a cheap, state-restoring one-call tester that catches far more injected silent model bugs than existing checks and generalises to unseen architectures, but it only reaches the minority of real silent bugs that live inside the model."
+  },
+  "governingThought": "torchtest2 is a cheap, state-restoring one-call tester that catches far more injected silent model bugs than existing checks and generalises to unseen architectures, but it only reaches the minority of real silent bugs that live inside the model.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "It detects far more injected silent bugs than existing practice.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "On 103 real models it detects 78% of mutants against 44% for original torchtest checks and 43% for a training monitor.",
+          "role": "evidence",
+          "support": [
+            "Report-level detection on 1411 applicable mutants, 95% CI 74-80, with every tool credited only for alarms the healthy model does not raise.",
+            "Overfitting one batch reaches 24% and a smoke test 3%.",
+            "The equivalent-mutant control is flagged 0/101 times under strict counting."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "On 600 random architectures it reports a FAIL for 81% of mutants against 52% for the torchtest checks.",
+          "role": "evidence",
+          "support": [
+            "8935 applicable mutants; 99% with warnings; no healthy random architecture received a FAIL."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "It flags all 20 hand-written realistic bugs, 18 with a FAIL, and none of their fixed versions.",
+          "role": "evidence",
+          "support": [
+            "The original torchtest checks flag 8, overfitting one batch 6 and a smoke test 1."
+          ],
+          "evidenceGap": "The 20 programs were selected and written by the tool's author, and the paper itself says the two independent real-bug sources only partly offset that bias."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The results generalise to unseen architectures and expose real defects in widely used models.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "On 191 held-out models from architecture families it never saw, the frozen tool detects 78% of mutants against 40% and 48% for the two baselines.",
+          "role": "evidence",
+          "support": [
+            "2561 mutants, 95% CI 75-80; no noop mutant detected (0/190).",
+            "The held-out zoo was selected with a fixed seed and committed before any run."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "False alarms on unseen healthy models are higher than on the tuned zoo.",
+          "role": "rebuttal",
+          "support": [
+            "11 of 191 unseen models (6%) received a FAIL with seed 0, against 3 of 103 on the tuned zoo.",
+            "Five of those 11 were false alarms, one was an artefact of the reduced configuration, and eight were correct findings."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Its batch-independence check found a real bug in timm's GCViT.",
+          "role": "example",
+          "support": [
+            "Logits differ by up to 1.0e-2 between a single image and a batch of four, against at most 1e-7 for a ViT.",
+            "The cause is repeat tiling the global queries across windows; repeat_interleave restores independence (difference 3e-7)."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "It found Hugging Face models whose outputs ignore the attention mask.",
+          "role": "example",
+          "support": [
+            "Held-out YOSO, MRA and CPM-Ant do not depend on the attention mask at all, so padding tokens change predictions; FNet has no attention by design."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "It is cheap to run and leaves the user's PyTorch state untouched.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A full check takes seconds.",
+          "role": "evidence",
+          "support": [
+            "Median 1.0 s and maximum 10 s on the zoo with 100 overfit steps.",
+            "On GPT-2 models up to 91.4M parameters it takes 6 s (2.5 s without overfitting), with peak GPU memory within 2.9x a training step."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "It restores the PyTorch state it touches and gives deterministic reports.",
+          "role": "evidence",
+          "support": [
+            "0 runs left a side effect visible to the benchmark's fingerprint; property tests on 400 random models found no counterexample; repeated runs gave identical reports in 100 of 101 cases.",
+            "The guarantee covers PyTorch state, not plain Python attributes the model's own code changes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Most real silent bugs lie outside a pre-training model tester's reach.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Only 3 of 28 reproduced Stack Overflow PyTorch bugs are within reach, and torchtest2 flags all 3.",
+          "role": "evidence",
+          "support": [
+            "13 raise an exception, 6 are questions, and 6 silent bugs lie outside a model tester's scope; 2 of the 3 get a FAIL."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Only 3 of 18 silent training errors in TrainCheck's public artefact are within reach, and torchtest2 flags both that could be ported.",
+          "role": "evidence",
+          "support": [
+            "15 are distributed-training, compiler, data-pipeline or training-loop bugs; the third in-scope bug needs a 2022 library version and was not ported."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The benchmark, baselines and mutation operators were written by the tool's author; the training monitor uses the author's own thresholds rather than the original tools.",
+    "The fixes prompted by the zoo were tuned on that zoo, so only V3 on the held-out zoo is a strictly unbiased measurement; later versions' held-out numbers are not held-out.",
+    "The intervals cover the sampling of models, not the choice of mutation operators, and all results come from one machine with mostly randomly initialised, reduced-size models.",
+    "The tree omits the paper's account of how the evaluation improved the tool and its design and plugin details, which support the claims above but are not reasons for the governing thought."
+  ]
+}

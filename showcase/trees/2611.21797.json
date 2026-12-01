@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.21797",
+    "excerpt": "Full paper text: Can Coding Agents Write and Transpile Unit Tests? (240 projects, Claude Code, Codex, Cursor)."
+  },
+  "scqa": {
+    "situation": "Coding agents are trusted to generate and port code, and that trust rests on passing tests that the agents often write themselves.",
+    "complication": "It is unclear whether agent-written tests, or tests the agents translate across languages, are reliable at full-codebase scale.",
+    "question": "Can coding agents write and transpile unit tests reliably?",
+    "answer": "Agents write suites that beat human ones on aggregate coverage and mutation metrics, but the gain is uneven and translated suites often regress, so agent-written tests should be treated as drafts that need careful review and measurement."
+  },
+  "governingThought": "Agents write suites that beat human ones on aggregate coverage and mutation metrics, but the gain is uneven and translated suites often regress, so agent-written tests should be treated as drafts that need careful review and measurement.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Agent-written suites beat human-written suites on traditional metrics.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Agents kill more mutants than human suites.",
+          "role": "evidence",
+          "support": [
+            "Mean mutation score is 0.818 for Claude, 0.776 for Cursor, 0.724 for Codex and 0.625 for the human baseline.",
+            "The paired agent-minus-human gap is 0.147 with a 95% CI of 0.120 to 0.174."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Agents cover more production lines than human suites.",
+          "role": "evidence",
+          "support": [
+            "Line coverage is 0.926 for Claude, 0.913 for Cursor, 0.873 for Codex and 0.762 for humans.",
+            "The paired gap is 0.142 with a 95% CI of 0.116 to 0.168."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The agent advantage is uneven.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Agent quality degrades with project size.",
+          "role": "evidence",
+          "support": [
+            "The mutation-score gap over humans is 0.176 on small projects and 0.083 on large ones.",
+            "On large projects Codex scores 0.546 against 0.566 for humans."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Agents do worse on C++ than on Python.",
+          "role": "evidence",
+          "support": [
+            "Mutation score for Claude falls from 0.891 in Python to 0.746 in C++, Cursor from 0.841 to 0.682, and Codex from 0.791 to 0.651."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Much of the agent advantage comes from writing more tests rather than stronger individual tests.",
+          "role": "evidence",
+          "support": [
+            "Mutants killed per test is 8.40 for humans against 0.33 for Claude, 0.48 for Cursor and 1.59 for Codex.",
+            "Per-test line coverage is 8.5 for humans, 11.6 for Codex, 3.7 for Cursor and 2.2 for Claude.",
+            "Claude uses 7.3 times the input tokens, 6.4 times the output tokens and 8.5 times the wall-clock time of Codex per mutant killed."
+          ],
+          "evidenceGap": "Per-test metrics are compared, but no experiment holds test count fixed to show that volume rather than test strength causes the gap, and Codex writes fewer tests than humans yet still beats them."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Agent test transpilation from C++ to Rust is inconsistent and unfaithful despite fair aggregate scores.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Aggregate scores make transpiled suites look decent.",
+          "role": "evidence",
+          "support": [
+            "Mutation score is 0.559 for C++ human suites against 0.514 for Claude, 0.489 for Codex and 0.513 for Cursor."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Project by project, transpiled suites frequently regress against their sources.",
+          "role": "evidence",
+          "support": [
+            "Transpiled suites underperform the source in edge case coverage 58% of the time, with drops reaching 45% in the absolute.",
+            "In 55% of projects the agent kills fewer mutants than the source suite.",
+            "In the worst case the mutant coverage of the source suite drops nearly 70% in relative terms across all agentic transpilations."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Translation is capped by what free-form generation achieves, and the failures are properties of the task rather than of one agent.",
+          "role": "evidence",
+          "support": [
+            "Free-form generation from the Rust source nearly always upper-bounds the translated suites.",
+            "The three agents' translated suites cluster tightly on a significant majority of projects."
+          ],
+          "evidenceGap": "The ceiling and clustering claims rest on figures described in prose, and the paper gives no count or statistic for how often each holds."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Agent test generation has identifiable weaknesses in how agents read code, form oracles and use feedback.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Agents read repositories incompletely.",
+          "role": "evidence",
+          "support": [
+            "In 103 of 675 Codex trajectories (15.3%) the agent did not read relevant source code or knowingly omitted a supported testing objective."
+          ],
+          "evidenceGap": "The paper does not establish a causal link between these omissions and the final suite quality, and the traces come from one model in one harness."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Agents anchor oracles to the implementation.",
+          "role": "evidence",
+          "support": [
+            "Seventy-five of 675 trajectories (11.1%) retained an oracle-formation failure, such as preserving behavior the agent recognized as erroneous or weakening assertions.",
+            "In one geometer run the agent recognized the circle-area formula as wrong yet kept a test requiring 8π for radius 2."
+          ],
+          "evidenceGap": "The paper does not establish a causal link between these failures and final suite quality, and the traces come from one model in one harness."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Agents rarely use coverage feedback.",
+          "role": "evidence",
+          "support": [
+            "In 376 of 675 trajectories (55.7%) no coverage-measurement attempt was recorded.",
+            "Coverage measurement was attempted in 211 trajectories (31.3%) and documented as successful in 99 (14.7%)."
+          ],
+          "evidenceGap": "The paper states it does not establish a causal effect of missing coverage measurement on test quality."
+        },
+        {
+          "id": "K4.4",
+          "claim": "A failure-aware prompt improves most metrics.",
+          "role": "evidence",
+          "support": [
+            "On 41 projects, line coverage rises from 92.21% to 96.43% and mutation score from 69.98% to 73.61%.",
+            "Redundancy rises from 18.01% to 20.80% and vacuous-test rate falls from 3.86% to 3.62%."
+          ],
+          "evidenceGap": "The treatment is a single run compared with a three-run mean on 41 projects, and no confidence intervals are given."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The text says Claude Code writes roughly seven times as many tests as the human baseline, but Table 3 shows 299 Claude tests against 263 human tests overall, and the Figure 3 caption says about five times Codex.",
+    "The per-test efficiency comparison mixes human suites that were often large with agent suites written from scratch, so the baseline is not a controlled one.",
+    "The failure-mode analysis covers only Codex with one model, so the causes in K4 may not carry over to Claude Code or Cursor.",
+    "Harness and model are not separated, so differences between agents cannot be assigned to either."
+  ]
+}

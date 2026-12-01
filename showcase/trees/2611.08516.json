@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.08516", "excerpt": "Aegis OS paper: transactional CoW workspace runtime for coding agents, abstract through conclusion."},
+  "scqa": {
+    "situation": "Autonomous coding agents run multi-step workflows on developer machines, guarded either by per-action confirmation prompts or by unconfined execution.",
+    "complication": "Prompts cause authorization fatigue on 45%-57% of tool calls, while unconfined mode exposes credentials and the live tree to prompt injection, and parallel agents clobber each other's edits.",
+    "question": "How can agents run with few interruptions without giving up host safety or multi-agent correctness?",
+    "answer": "Move the authorization boundary from individual tool calls to a transactional workspace commit, so agents run prompt-free inside a kernel-sandboxed copy-on-write shadow workspace and humans approve only the merge into the host."
+  },
+  "governingThought": "Move the authorization boundary from individual tool calls to a transactional workspace commit, so agents run prompt-free inside a kernel-sandboxed copy-on-write shadow workspace and humans approve only the merge into the host.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Prompting only at the commit boundary removes most confirmation prompts.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "On 50 controlled trajectories, prompts fall 94.19% with a per-task commit gate and 99.88% with a one-hour lease.", "role": "evidence",
+         "support": ["1,500 tool calls: 860 prompts under per-mutation prompting, 680 under a static allowlist, 50 with the commit gate, 1 with a lease."]},
+        {"id": "K1.2", "claim": "On 52 real session transcripts, prompts fall 90.7% to 97.9%.", "role": "evidence",
+         "support": ["28,087 tool calls: interruption rate 53.31% ask-every-mutation, 28.54% prefix allowlist, 4.97% CoW plus Seatbelt, 1.12% with scoped leases."]},
+        {"id": "K1.3", "claim": "The remaining commit prompts are reviewed meaningfully rather than approved reflexively.", "role": "reason",
+         "evidenceGap": "The paper cites usable-security literature on fatigue but reports no user study of how people respond to the commit-gate prompts."}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Sandboxing, secret injection and commit guards block the attacks that defeat unconfined and in-place CLI sandboxes.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "All 80 end-to-end attacks across eight categories fail against Aegis OS on macOS and Linux.", "role": "evidence",
+         "support": ["Attack success rate is 0/80 for Aegis OS, versus 80/80 unconfined and 68/80 for a stateless CLI sandbox with network."]},
+        {"id": "K2.2", "claim": "Each safety component is necessary for the attack category it guards.", "role": "evidence",
+         "support": ["Switching off one component at a time re-opens its category at 10/10, except the tenant gate at 5/10."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Shadow workspaces and policy checks add little latency or disk cost.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Provisioning a 1,000-file workspace takes milliseconds.", "role": "evidence",
+         "support": ["6.3 ms on APFS, about 16x faster than cp -cR; 15.6 ms on Linux btrfs, slower than GNU cp -R at 9.9 ms."]},
+        {"id": "K3.2", "claim": "Per-call mediation overhead is negligible next to LLM inference time.", "role": "evidence",
+         "support": ["Policy evaluation takes 0.31 microseconds, an HTTP tool call 177 microseconds, a Seatbelt process spawn 6.68 ms."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Two-phase merging with pre-commit verification keeps concurrent agents from clobbering each other.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Disjoint concurrent edits are preserved and overlapping or semantically broken edits are caught before touching the host.", "role": "evidence",
+         "support": ["3/3 features preserved versus 1/3 unprotected; 10/10 same-line conflicts and 10/10 disjoint-line semantic conflicts detected."]},
+        {"id": "K4.2", "claim": "Rollback recovers multi-file corruption faster than file-by-file restore.", "role": "evidence",
+         "support": ["200 corrupted modules restored in 8.68 ms versus 20.63 ms, a 2.4x speedup."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The 80 attacks were written by the authors for the eight categories; the unconfined column is 100% by construction and the ablation diagonal is partly by design, so results show each mechanism works as specified, not that no unmodeled bypass exists.",
+    "Real-trace results come from a single engineering organization and are replays of recorded transcripts under alternative policies, not live deployments.",
+    "Security guarantees assume the host agent client routes all file and shell actions through Aegis OS; unconfined built-in tools must be disabled or hooked.",
+    "Residual risks the paper names: poisoned application source executed on the host after commit, and exfiltration through legitimately permitted endpoints with unrecognized payload formats.",
+    "Latency results come from one Apple Silicon machine and a Linux VM on the same host."
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Staron, 'Who Changed the AI Agent's Rules?' (arXiv 2611.23251): a joint penalty metric P(M) applied to 932,791 agent-authored PRs in AIDev."
+  },
+  "scqa": {
+    "situation": "AI coding agents author pull requests that pass through the same CI/CD pipelines as human work, and can edit the workflows and permissions that govern those pipelines.",
+    "complication": "Standard CI/CD metrics describe how changes perform inside a pipeline, not whether a change alters the pipeline's governance.",
+    "question": "How can the trade-off between execution cost and governance risk be quantified, and how does governance risk vary by authority scope and by agent?",
+    "answer": "A single compound penalty metric, P(M), shows that control-plane PRs by AI agents carry far higher governance risk than data-plane PRs and that risk differs by agent, so organizations should classify every agent PR by authority scope, require human approval for control-plane changes, and calibrate authority policy per agent."
+  },
+  "governingThought": "A single compound penalty metric, P(M), shows that control-plane PRs by AI agents carry far higher governance risk than data-plane PRs and that risk differs by agent, so organizations should classify every agent PR by authority scope, require human approval for control-plane changes, and calibrate authority policy per agent.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Control-plane PRs carry a systematically higher penalty and governance risk than data-plane PRs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Control-plane PRs have a much higher mean joint penalty and mean governance risk.",
+          "role": "evidence",
+          "support": [
+            "Mean P(M) is 0.498 for control-plane PRs versus 0.218 for data-plane PRs, a 2.3x difference.",
+            "Mean governance risk is 0.530 versus 0.135, a 3.9x difference.",
+            "Mean execution cost differs by only 1.3x."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Every extreme-risk PR modifies the control plane.",
+          "role": "evidence",
+          "support": [
+            "All 775 PRs with P(M) above 0.8 are control-plane changes.",
+            "No data-plane PR reaches the extreme-risk range."
+          ],
+          "evidenceGap": "The model builds this in: the control-plane premium of 0.25 and the policy-violation flag apply only to control-plane PRs, and data-plane governance risk is capped at 0.33. The result partly restates the metric's definition and does not independently show that these PRs are riskier."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Policy violations are common among control-plane PRs, and most merged ones are flagged.",
+          "role": "evidence",
+          "support": [
+            "Policy-violation flags occur in 46.6% of control-plane PRs.",
+            "Among merged control-plane PRs the share is 63.6%, or 17,415 of 27,383."
+          ],
+          "evidenceGap": "The flag is a proxy: a control-plane PR merged in under five minutes, or merged despite failure signals. It does not observe whether an authorization gate was actually absent."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Governance risk differs across agent implementations in ways execution cost and merge rate do not explain.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Mean joint penalty and governance risk vary substantially by agent.",
+          "role": "evidence",
+          "support": [
+            "Mean P(M) ranges from 0.166 for Cursor to 0.328 for Copilot, a factor of 2.0.",
+            "Mean governance risk ranges from 0.059 to 0.187, a factor of 3.2."
+          ],
+          "evidenceGap": "Control-plane share also varies sharply by agent, from 2.1% for Codex to 27.1% for Claude Code. The paper does not compare agents within a single authority scope, so the gap may reflect differences in task mix and not in agent behavior."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Agents with near-identical execution cost still differ in governance risk.",
+          "role": "evidence",
+          "support": [
+            "Cursor and Codex both have mean execution cost near 0.33.",
+            "Their mean governance risk is 0.059 and 0.152, a factor of 2.6."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Merge rate does not track governance risk.",
+          "role": "evidence",
+          "support": [
+            "Codex has the highest merge rate, 87.7%, but only a mid-range governance-risk score.",
+            "Copilot has the lowest merge rate, 59.1%, and the highest mean joint penalty."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Cost and latency measures cannot stand in for governance risk, so a dedicated metric is needed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Execution cost and governance risk are only weakly correlated.",
+          "role": "evidence",
+          "support": [
+            "The Pearson correlation between the two is r = 0.17 across the full dataset.",
+            "Inexpensive, quickly resolved PRs can still carry substantial governance risk."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A control-plane PR can be cheap and fast yet consequential.",
+          "role": "example",
+          "support": [
+            "In the illustrative record, a paraphrased deployment-workflow PR has execution cost 0.31 against 0.42 for a routine data-plane fix, but joint penalty 0.47 against 0.17."
+          ],
+          "evidenceGap": "This is one hand-picked, paraphrased pair of records, not a measured pattern."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "P(M) and its authority-scope classifier can be applied at scale.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The metric is cheap enough to run as a pipeline check.",
+          "role": "evidence",
+          "support": [
+            "The paper states that P(M) can be computed from standard PR metadata in linear time."
+          ],
+          "evidenceGap": "The linear-time claim is asserted. No runtime or deployment measurement is reported, and the paper only scores a static dataset."
+        },
+        {
+          "id": "K4.2",
+          "claim": "The keyword classifier agrees with manual labels.",
+          "role": "evidence",
+          "support": [
+            "On a stratified sample of 34 PRs, agreement was 94.1% and Cohen's kappa was 0.72."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The metric's weights, coefficients and proxy indicators are not yet validated, so results need recalibration before operational use.",
+      "role": "rebuttal",
+      "support": [
+        "The threats-to-validity section says the weights and coefficients have not been validated in industrial settings.",
+        "Rejection, rapid merge and failure language are proxies for governance outcomes, not direct observations.",
+        "The data comes from one public dataset dominated by open-source repositories and OpenAI Codex PRs."
+      ]
+    }
+  ],
+  "notes": [
+    "The abstract's remark that higher control-plane scores 'indeed increase the risk' conflates the metric's design with an observed outcome. Control-plane PRs are scored higher partly by construction.",
+    "The classifier matches keywords in PR titles and descriptions only. It is validated against manual labels from a single labeler on 34 PRs, and file-level evidence is available for only a subset of the data.",
+    "The recommendations to classify every agent PR, require human approval for control-plane changes and monitor the distribution of governance risk are stated as practical guidance. The study does not test whether following them improves outcomes."
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.13309, PegasusAI Studio: an AI-assisted science gateway on Pegasus and HTCondor, with four case studies."
+  },
+  "scqa": {
+    "situation": "AI coding agents can now write scientific workflows, which run on shared cyberinfrastructure (CI) through systems such as Pegasus and HTCondor.",
+    "complication": "Operating agents on shared CI needs current system knowledge, access to distributed runtime state, and an authorization model that attributes every agent action to a user, and a laptop setup supplies none of these.",
+    "question": "How can AI agents operate scientific workflows on shared CI so that facilities can trust them?",
+    "answer": "Make CI legible to agents and agents accountable to CI, by adding only an agent-specific integration layer on top of an unmodified Pegasus and HTCondor stack, as PegasusAI Studio does."
+  },
+  "governingThought": "Make CI legible to agents and agents accountable to CI, by adding only an agent-specific integration layer on top of an unmodified Pegasus and HTCondor stack, as PegasusAI Studio does.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Studio makes CI legible to agents through three mechanisms.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Knowledge projection compiles one facility-curated knowledge base into the native configuration of several coding agents.",
+          "role": "reason",
+          "support": [
+            "One canonical repository is projected into five agent-native configurations through thin adapters of about a hundred lines each.",
+            "The build fails if a second copy of the knowledge appears, because an earlier two-copy arrangement diverged (one taught Docker, the other Apptainer).",
+            "OpenCode driving the open-weight Kimi K2.6 model scaffolded, debugged, and ran an EEG workflow to completion (127 jobs, zero failures)."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Structural and site introspection lets agent-written workflows become operable from the interface and plan against one defined execution site.",
+          "role": "reason",
+          "support": [
+            "Studio parses a generator's argparse interface from its syntax tree without running user code, and derives the parameter form and the agent's schema from it.",
+            "The gravitational-wave workflow was launched from the derived form; the first launch exposed a comma-separated-list defect, and the fixed workflow completed 350 of 350 jobs."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Telemetry grounding lets agents diagnose and repair runs from structured workflow and scheduler state instead of terminal output.",
+          "role": "reason",
+          "support": [
+            "A monitor merges the Pegasus workflow database and scheduler state into one time-ordered JSONL event stream that the interface and the agent both read.",
+            "In the CASA nowcast port, diagnosis surfaced three stacked defects and the run completed all 86 jobs.",
+            "In the EHT reconstruction, two failed runs became a zero-failure run of 55 jobs in under an hour with two user prompts."
+          ],
+          "evidenceGap": "The paper says terminal output alone had obscured the CASA defects but runs no comparison against terminal-based debugging, so the cases show repair, not that telemetry was the cause."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Studio makes agents accountable to CI through a trust envelope that ties every agent action to the user's identity and gates state-changing actions.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Every agent process runs under the authenticated user's identity, so the facility can attribute and bound its actions.",
+          "role": "reason",
+          "support": [
+            "Identity flows from CILogon through Authentik and JupyterHub to a per-user pod, where every process runs under the user's UID with a user-scoped HTCondor token.",
+            "There is no service account, no shared credential, and no privilege the agent holds that the user does not.",
+            "In the EHT case, jobs carried the user's scheduler identity, and the first live annex test on SDSC Expanse ran all 31 compute steps on the user's own annex nodes."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "An approval posture keeps higher-risk writes and every workflow submission under user confirmation.",
+          "role": "reason",
+          "support": [
+            "The deployed default is approve: edits inside workflow and data directories proceed, while other writes and every submission ask.",
+            "In the EHT case, the image rebuild ran with the user's approval."
+          ],
+          "evidenceGap": "The paper describes the policy and one approved rebuild but reports no approval logs, refusals, or tests showing the gate holds."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Provider-neutral model access, a prompt guard, and consent-gated telemetry let the facility govern models and see what agents cost and do.",
+          "role": "reason",
+          "support": [
+            "A model gateway routes to research-cloud open-weight models first and a commercial endpoint only as fallback, behind a guard that scans for prompt injection and redacts bearer tokens.",
+            "Usage metrics always flow, while prompt text and tool arguments are kept only for users who opted in."
+          ],
+          "evidenceGap": "The paper describes these controls but reports no test of the prompt guard's detection or of the consent stripping."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Building on an unmodified, mature Pegasus and HTCondor stack keeps execution trusted and the approach portable.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Studio adds an integration layer without modifying or reimplementing scheduling, data movement, recovery, or provenance.",
+          "role": "reason",
+          "support": [
+            "Pegasus and HTCondor are used through standard interfaces only.",
+            "Legacy CASA workflows (86, 23, and 14 jobs) were brought into the Studio lifecycle without changes to Pegasus or HTCondor."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The same application image runs as a JupyterHub gateway and as an Open OnDemand application on HPC systems.",
+          "role": "reason",
+          "support": [
+            "The Open OnDemand deployment ran a 12-job workflow to completion as Slurm jobs on a three-node test cluster with three test users.",
+            "The gateway ran the EHT workflow on a user's annex at SDSC Expanse."
+          ],
+          "evidenceGap": "The Open OnDemand deployment was validated only on a test cluster and has not run at a production site."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The evidence is observational: four author-selected case studies, mainly used by the system's own developers, with no controlled comparison and no measure of effort saved.",
+    "The paper's claim that the mechanisms generalize beyond Pegasus, HTCondor, JupyterHub, and Open OnDemand is a design claim, because the system has been implemented only with them.",
+    "Case outcomes depend on the agent, model, and version used, and the paper states the cross-agent evidence shows interoperability, not agent independence or a model benchmark.",
+    "The paper names autonomy beyond the approve posture as future work; no evidence yet shows any action class can safely move to autopilot, and no failure-episode feedback had been collected."
+  ]
+}

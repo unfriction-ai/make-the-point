@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "arXiv 2611.08162 RouteAlign paper: abstract, method, evaluation on ten datasets and 13 LLMs, appendices."},
+  "scqa": {
+    "situation": "Applications pick among many LLM services, and the choice depends on how well each service handles the current task.",
+    "complication": "Aggregate scores hide differences in capability and difficulty, and semantically similar past examples can test different skill combinations.",
+    "question": "How should a selector use past performance evidence to pick the right LLM service for an incoming request?",
+    "answer": "Select LLM services by aligning each request's capability and difficulty requirements with requirement-conditioned global profiles and local evidence, combined by a shared scorer, which reaches higher quality at comparable cost than existing routers."
+  },
+  "governingThought": "Select LLM services by aligning each request's capability and difficulty requirements with requirement-conditioned global profiles and local evidence, combined by a shared scorer, which reaches higher quality at comparable cost than existing routers.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Tying past outcomes to task requirements makes performance evidence relevant to the incoming request.",
+      "children": [
+        {"id": "K1.1", "role": "reason", "claim": "Global profiles record model performance per capability and difficulty level, and the incoming weights decide which cells count.",
+          "support": ["A compact 0.6B profiler predicts ten capability weights and one of four difficulty levels per request.", "Outcome profiles weight each historical score by the task's capability demand at its difficulty."]},
+        {"id": "K1.2", "role": "reason", "claim": "Local estimates weight retrieved neighbors by both the historical and the incoming capability demands, not by semantic closeness alone.",
+          "support": ["Capability-conditioned local quality normalizes within the neighborhood so no capability gains share merely by being common among neighbors."],
+          "evidenceGap": "The ablation shows no Sample-Avg effect from removing it (63.07 to 63.08) and only a 0.52-point Dataset-Avg effect, so the benefit over scalar neighborhood evidence is thin."},
+        {"id": "K1.3", "role": "reason", "claim": "One shared linear scorer fitted across candidates combines global, local and prior evidence into a common quality scale.",
+          "support": ["A ten-feature ridge regression with no intercept is fitted jointly across all candidates, and the cost preference is applied afterward without refitting."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "RouteAlign reaches higher task quality than the alternatives at comparable generation cost.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "It beats the strongest trained router.",
+          "support": ["63.07 Sample-Avg and 68.64 Dataset-Avg versus 61.69 and 66.42 for RouteLLM, at 1.05% higher cost."]},
+        {"id": "K2.2", "role": "evidence", "claim": "It beats always calling the strongest single model while spending less.",
+          "support": ["Gains of 4.70 Sample-Avg and 3.53 Dataset-Avg points over GPT-5, with cost cut from 124.82 to 110.42 dollars."]},
+        {"id": "K2.3", "role": "evidence", "claim": "It beats open Jev-style decision backends in all 27 tested configurations.",
+          "support": ["The best backend, Decider-4B at rho 0, reaches 62.20 Dataset-Avg and 57.85 Sample-Avg; RouteAlign gains 6.44 and 5.22 points at 9.7% lower cost."],
+          "evidenceGap": "The backends get no routing fine-tuning and are scored through the authors' own adapter, so the gap partly reflects the comparison setup rather than the methods."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Local performance evidence is the most important component of the fitted policy.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Removing all local quality evidence causes the largest ablation loss.",
+          "support": ["Dataset-Avg falls 3.12 points and Sample-Avg 1.66 points after refitting."]},
+        {"id": "K3.2", "role": "evidence", "claim": "Category means alone do not match the complete policy.",
+          "support": ["At similar cost, selection by category-by-difficulty mean trails by 2.22 Dataset-Avg and 1.62 Sample-Avg points."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "The fitted scorer can be reused when the service catalog changes, by refreshing candidate measurements only.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "With coefficients frozen on seven initial candidates, it leads every baseline in all nine catalog configurations.",
+          "support": ["Mean Dataset-Avg is 64.61 versus 60.20 for RouterDC, the best baseline.", "Dataset-Avg rises from 60.36 at T0 to 68.60 at T6 as models are added and one is replaced."]},
+        {"id": "K4.2", "role": "evidence", "claim": "It responds sensibly to removal and repricing.",
+          "support": ["Removing GPT-5 lowers it by 4.52 points to 64.08, still above the other policies.", "Halving the price of Gemini 2.5 Flash raises it by 0.04 points."],
+          "evidenceGap": "A 0.04-point change on one repricing event does not show that the scorer exploits price changes."}
+      ]
+    },
+    {
+      "id": "K5", "role": "reason",
+      "claim": "Selection overhead is small enough for online use.",
+      "support": ["Cached selection averages 31.9 ms per request, versus 45.20 ms for AvengersPro.", "An endpoint with online profiling handled 96 requests at concurrency 32 with 0.60 s median and 0.74 s 95th-percentile latency."],
+      "evidenceGap": "The endpoint run covers only 96 requests with a 500-request reference bank, and the paper never states a latency budget that counts as online use."
+    }
+  ],
+  "notes": [
+    "All results come from one seed-42 split of recorded outputs with no variance or confidence intervals, so differences under about one point, including most ablation deltas, may be noise.",
+    "The reported cost excludes the profiler, retrieval, selector and offline profiling cost, so the cost comparison covers answer generation only.",
+    "The lambda = 0 ablation costs exactly 124.82 dollars, the same as direct GPT-5, yet its quality differs (68.27 versus 65.11 Dataset-Avg); the paper does not explain the coincidence.",
+    "Baselines are the authors' own adaptations (for example multi-candidate RouteLLM and rank-based AvengersPro) with stated training budgets, and the fixed-catalog RouteAlign scorer is fitted on all 13 candidates.",
+    "The Pareto frontier curves are described as schematic guides, so the dominance claims rest on the plotted points.",
+    "The conclusion's wording about Pareto frontiers is stronger than the 1.05% higher cost against RouteLLM supports: RouteAlign is not cheaper there."
+  ]
+}

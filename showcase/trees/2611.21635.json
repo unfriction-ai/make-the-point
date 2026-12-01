@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "excerpt": "arXiv 2611.21635, Kwon S.: four-arm study of an AI code-review pipeline on 8 planted-defect cases, with cluster correction, positive controls and a record of retractions."
+  },
+  "scqa": {
+    "situation": "AI code-review pipelines are judged by how much they catch, and a second review pass looked like it nearly doubled planted-defect detection without raising the error rate.",
+    "complication": "Precision, completion status and significance can all improve for free in ways the report never shows, and the 3 reps are nested in 8 cases.",
+    "question": "What does the data actually support once the scorer is fixed first and p is cluster-corrected?",
+    "answer": "Once the scorer was fixed first and p was cluster-corrected, no planted-defect contrast separates, so the only surviving claim is that a second pass did not subtract round-1 catches, and the contribution is the method order, not an effect."
+  },
+  "governingThought": "Once the scorer was fixed first and p was cluster-corrected, no planted-defect contrast separates, so the only surviving claim is that a second pass did not subtract round-1 catches, and the contribution is the method order, not an effect.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "After cluster correction no between-arm contrast is significant, and the design could not have seen a medium effect.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "The two significant raw results move to non-significant under a case-level permutation test.", "role": "evidence", "support": ["FOUND p for F_r2ctrl vs F_typed goes from 0.017 to 0.0625 and F_gen vs octo from 0.019 to 0.109.", "Holm on 4 contrasts gives a minimum of 0.25; Holm on the raw Fisher values alone gives a minimum of 0.068.", "21 of 32 case-by-arm cells are 0/3 or 3/3, showing the reps carry little independent information."]},
+        {"id": "K1.2", "claim": "With 8 cases the design has essentially no power for a medium effect.", "role": "evidence", "support": ["Realized type I error of the sign test is 2/256 = 0.0078, one sixth of nominal .05.", "Power 0.80 needs a per-case win probability of about 0.80; 12 to 25 cases are needed, not more reps."]},
+        {"id": "K1.3", "claim": "Between-arm differences cannot be separated from run-to-run variance.", "role": "evidence", "support": ["Arms with byte-identical stored round-1 prompts scored 15/24 and 20/24 at round 1.", "Of the 8-unit F_r2ctrl vs F_typed gap, round-2 contributed 2 and 6 is round-1 baseline difference."], "evidenceGap": "Model version, settings, execution window and the run-selection rule were not collected, so the cause of the 15 vs 20 split is unknown."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "What survives is narrow: a second pass did not subtract round-1 catches.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Within-run pairing shows no planted defect found in round 1 was lost in round 2.", "role": "evidence", "support": ["Losses are 0/24 for F_gen and 0/24 for F_r2ctrl; gains are +3 and +2, p=0.250 and 0.500.", "All 5 gains fall in a single case, case_g02."], "evidenceGap": "FOUND is binary and says nothing about other valid claims, both arms use the same 8 cases, and no loss margin was pre-specified, so this implies nothing about future loss."},
+        {"id": "K2.2", "claim": "The generation-time decorrelation explanation for the gain is retracted, and no alternative is established.", "role": "evidence", "support": ["The control hiding the counterpart list scored 22/24 vs 18/24 for the disclosing arm, p=0.245, corrected 0.500.", "The sealed rule's 'if similar' branch fired, but its adjudication criterion was applied post hoc."]},
+        {"id": "K2.3", "claim": "The local 0.0% error rate (0/178) is a point estimate only, not a basis for prescription.", "role": "evidence", "support": ["Positive controls rejected 12/12 fabricated claims and retained 11/12 real ones, with 0 false rejections.", "Two of four sealed predictions and three of five A-6 predictions were wrong, with causes unknown."], "evidenceGap": "n=12, the mutations were built by a non-blind author, and the 40/40 re-adjudication is by a second model after scoring ended."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The contribution is a method order and an identity, not a numerical effect.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Fixing the scorer before seeing results and letting it kill the authors' own main effect is the primary contribution.", "role": "evidence", "support": ["The same data could have carried a paper reporting 0.017 and 0.019 uncorrected.", "Keys re-derived from clean control files changed 0 of 72 verdicts."], "evidenceGap": "The scorer was not wholly fixed before measurement: seeds ran with arm scoring, the 40/40 re-adjudication came after, the author was not blind, and one adjudication-rule seal postdates scoring start."},
+        {"id": "K3.2", "claim": "Selecting a subset redefines the denominator of the reported error rate, so that rate does not identify the quantity a gate needs.", "role": "evidence", "support": ["The reported rate counts errors only among kept items and has no term for missed real defects among dropped ones.", "Dropping items correlated with error lowers the rate without any change to the generator."], "evidenceGap": "The authors call it nearly trivial and not a theorem, and the novelty check covered only title and abstract level."},
+        {"id": "K3.3", "claim": "Metrics improved for free in three ways, and the authors' own draft rode all three.", "role": "evidence", "support": ["A completion check counted directories and reported 24/24 scorable when the primary input existed for 16/24 and the roster held for 2/24.", "Independence assumption lowered p; selective deletion was shown only by an anecdote."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper itself marks most of its secondary claims as observations, not contributions, and the tree follows that grading.",
+    "Many numbers rest on one author-built corpus of 8 cases, so no generalization to other codebases is claimed."
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.21617, industrial case study of a chain-of-thought prompt framework for generating technical specification documents with GitHub Copilot."
+  },
+  "scqa": {
+    "situation": "Governed enterprise integration programs require a Technical Specification Document for every interface, and writing them by hand is slow and expertise-intensive.",
+    "complication": "LLM research focuses on code, and naive single-pass prompting yields generic text, skipped sections and hallucinated design details, so industrial evidence on template-governed documents is scarce.",
+    "question": "Can a chain-of-thought prompt framework with a general-purpose coding assistant reliably produce approved TSDs at lower cost, and where does it fall short?",
+    "answer": "A phased chain-of-thought prompt framework with human checkpoints and version-controlled prompts cut TSD authoring effort by about 62% on fifteen production interfaces, but the benefit shrinks as interface complexity rises and expert effort remains."
+  },
+  "governingThought": "A phased chain-of-thought prompt framework with human checkpoints and version-controlled prompts cut TSD authoring effort by about 62% on fifteen production interfaces, but the benefit shrinks as interface complexity rises and expert effort remains.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The framework substantially reduced authoring effort and the result is statistically significant.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Effort fell from 793 to 300 person-hours across fifteen documents.",
+          "role": "evidence",
+          "support": [
+            "Pooled reduction was 62.2% and the mean per-document reduction was 64.0%.",
+            "Every document improved, with reductions from 50.0% to 72.5%."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The paired difference is unlikely to be chance and does not depend on estimated baselines.",
+          "role": "evidence",
+          "support": [
+            "Wilcoxon signed-rank gave p = 0.00065 for n = 15.",
+            "The eleven tracked-baseline documents gave a 64.5% mean reduction with p = 0.00098."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The measured effort describes steady-state use of an existing prompt set, not adoption from scratch.",
+          "role": "evidence",
+          "support": [
+            "One-time prompt engineering, exemplar curation and repository setup preceded the measured period and are excluded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The generated TSDs were good enough to be approved and adopted as documents of record.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "All fifteen TSDs passed the organization's approval checklist after review and correction.",
+          "role": "evidence",
+          "support": [
+            "Reviewed accuracy averaged 74.3% and template compliance averaged 89.0%.",
+            "Developer satisfaction averaged 3.7 out of 5."
+          ],
+          "evidenceGap": "Accuracy was judged by the developers who wrote the manual TSDs, who were not blinded and had a stake in the outcome, and satisfaction is self-reported."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The benefit decays with interface complexity, so the return concentrates in routine interfaces.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Effort reduction, accuracy and satisfaction all fall as complexity rises.",
+          "role": "evidence",
+          "support": [
+            "Effort reduction falls from 70.6% (Low) to 58.9% (Very High).",
+            "Accuracy falls from 91% to 62.5% and satisfaction from 4.5 to 3.0.",
+            "Rework rises from a mean of 1.0 section on Low to 4.75 on Very High."
+          ],
+          "evidenceGap": "Complexity ratings and accuracy judgments came from the same developers, and the Low band has a single document. The authors call the gradient a signal awaiting replication."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Residual human effort concentrates in diagrams, sequence flows and cross-system integration content.",
+          "role": "evidence",
+          "support": [
+            "Sequence diagrams, process-flow diagrams and architecture overview sections were reworked most often.",
+            "Reviewers judged integration and dependency content the weakest, and failure and recovery flows needed manual expansion.",
+            "Very High complexity interfaces still consume forty to fifty person-hours of expert work."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Phased decomposition with grounding and checkpoints is why the approach works better than single-pass prompting.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Early single-pass attempts showed generic content, skipped sections and unstated assumptions, which disappeared under decomposition.",
+          "role": "evidence",
+          "support": [
+            "The authors report this from the team's early production experience and cite prior prompt-chaining literature."
+          ],
+          "evidenceGap": "No controlled comparison of single-pass and phased prompting was run, and the authors say quantifying the difference remains open."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Prompt-as-a-Code lets prompt improvements be reused across interfaces.",
+          "role": "evidence",
+          "support": [
+            "The prompt set built for EAII-270 was adapted to EAII-265, a different resource type, with refinement rather than redesign."
+          ],
+          "evidenceGap": "Reuse is shown for one pair of interfaces and not isolated as a cause of the effort reduction."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The choice of model or Copilot mode did not measurably change results.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Mean effort reduction differed by less than two percentage points between the GPT-4.1/5 and Claude Sonnet 4 groups.",
+          "role": "evidence",
+          "support": [
+            "Eight documents used GPT-4.1/5 primarily and seven used Claude Sonnet 4.",
+            "Every document mixed Ask and Agent modes, so neither factor was varied under control."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Four of the fifteen manual baselines are expert estimates and not tracked actuals, though results are also reported for the eleven tracked ones.",
+    "The study is a single-organization, single-toolchain case study, so cross-organization generality is untested.",
+    "The Table III model observations are experience reports and are not part of the argument.",
+    "The team built and evaluated the framework, and learning effects over time may inflate later documents' efficiency."
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.27196, EDAGoat: an EDA-aware agent for project-level GPU optimization."
+  },
+  "scqa": {
+    "situation": "GPU acceleration has transformed EDA, and coding agents already perform parts of the optimize-and-validate cycle on GPU kernels.",
+    "complication": "Further speedups in expert-tuned GPU EDA tools need expert effort, and an agent's edits can break correctness or design quality, so a program that fails any check cannot count.",
+    "question": "How can a coding agent speed up complete GPU EDA solvers while still delivering qualified programs?",
+    "answer": "Pairing EDA-aware optimization patterns with controller-enforced validation lets coding agents find further speedups in expert-tuned GPU EDA tools while preserving correctness and design quality."
+  },
+  "governingThought": "Pairing EDA-aware optimization patterns with controller-enforced validation lets coding agents find further speedups in expert-tuned GPU EDA tools while preserving correctness and design quality.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Qualified delivery matters as much as speed, because a failed search forfeits its speedup.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A failed search scores 1×, so a high best-case speedup can coexist with frequent delivery failures.",
+          "role": "evidence",
+          "support": [
+            "Generic DeepSeek qualifies in 7 of 15 searches yet its three-search mean exceeds generic Astra's on both placers and the timer, even with failed searches included.",
+            "A program that fails even one required check on any public or hidden input does not qualify."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Generic agents fail mainly through GPU write races and changes to the required computation.",
+          "role": "evidence",
+          "support": [
+            "Of generic DeepSeek's eight failures, three involved GPU write races, four changed the required computation or input semantics, and one produced an illegal placement on bigblue3."
+          ],
+          "evidenceGap": "The failure breakdown covers one model's generic runs, eight failures in all. Generic Astra had none."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Cross-project optimization patterns (OE mode) help agents find faster code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "With Astra, OE keeps delivery at 15/15 and beats generic prompting in mean and best speedup on every project.",
+          "role": "evidence",
+          "support": [
+            "On IG, mean speedup rises from 1.121× to 1.506×.",
+            "Astra's slowest OE router (1.486×) beats generic Astra's best (1.264×).",
+            "The five-project geometric mean of mean speedups rises from 1.259× to 1.570×."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "With DeepSeek, OE raises best qualified speedup on four projects.",
+          "role": "evidence",
+          "support": [
+            "CULS rises from 1.909× to 3.216×, IG from 1.000× to 2.624×, DP from 1.221× to 1.254×, and XP from 1.168× to 1.727×."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "For a less reliable model, patterns alone do not deliver qualified programs. Mandatory validation (MV mode) does.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "With validation optional, DeepSeek's qualified delivery stays no better than generic.",
+          "role": "evidence",
+          "support": [
+            "OE delivers 6/15 against 7/15 for Generic-D, with only one of three searches qualifying on IG, DP, XP, and GCS.",
+            "Its nine failures came from unvalidated cache reuse, GPU write races, out-of-bounds accesses, and legality or QoR violations exposed on the full evaluation inputs."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Adding a controller that blocks evaluation and nomination until targeted checks pass raises delivery and speedup.",
+          "role": "evidence",
+          "support": [
+            "Delivery rises from 6/15 to 13/15 (86.7%).",
+            "Mean speedup exceeds Generic-A, Generic-D, and EDAGoat-D (OE) on every project, and best speedup exceeds both generic baselines.",
+            "The geometric mean rises from 1.356× to 1.528×.",
+            "In the InstantGR case study, an MV search ran 61 diagnostics, including 37 full routes with the official checker, and its router qualified at 2.098×."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The controller enforces that checks ran, but it cannot guarantee the checks are meaningful.",
+          "role": "rebuttal",
+          "support": [
+            "Whether a test input is legal and discriminating depends on the agent.",
+            "Post-hoc review found an out-of-domain input in a batching test that the controller could not detect.",
+            "XP Search 3 passed MV yet failed the source audit because its reader dropped a net name and an auxiliary filename."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The evidence is three searches per project per configuration on one GPU model, with five projects and only one task family that has two solvers. Speedup differences between configurations are small samples.",
+    "MV was run only with DeepSeek. Astra's MV variant is left to future work, so MV's effect on the stronger model is untested.",
+    "The case for MV rests on one OE-versus-MV comparison of a single model. Search-to-search variance, such as the 1.000× failures in Table III, could account for part of the gap.",
+    "The paper's claim of being the first EDA-aware GPU optimization agent is qualified by 'to our knowledge' and is not tested."
+  ]
+}

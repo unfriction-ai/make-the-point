@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.33227, Real Package, Wrong Controller: static auditing of vendor-protocol mismatches in LLM-generated PLC code"},
+  "scqa": {
+    "situation": "Language models generate Python that drives industrial protocols on PLCs, and existing code-grounding checks only ask whether an imported package or symbol exists.",
+    "complication": "Generated scripts often import real packages that belong to another vendor's protocol, which existence checks cannot see, and machine-versus-human classifiers on the same corpora look accurate for the wrong reasons.",
+    "question": "What can be reliably audited in LLM-generated PLC code, and what cannot?",
+    "answer": "Vendor–protocol consistency is a useful static audit target for LLM-generated PLC code, whereas machine-versus-human provenance classification on repository-labelled corpora is not authorship detection."
+  },
+  "governingThought": "Vendor–protocol consistency is a useful static audit target for LLM-generated PLC code, whereas machine-versus-human provenance classification on repository-labelled corpora is not authorship detection.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "A static, label-free check finds real vendor–protocol mismatches in generated scripts.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "About one generated script in seven uses a library not documented for its declared target.", "support": ["Primary estimate is 118 of 833 scripts, 14.2%, with the offending library reaching a communication call.", "The inclusive upper bound is 180 of 883, 20.4%."]},
+        {"id": "K1.2", "role": "evidence", "claim": "An existence baseline does not represent nearly all of these mismatches.", "support": ["In the balanced corpus 96.6% of mismatching scripts import packages and call methods that exist."]},
+        {"id": "K1.3", "role": "evidence", "claim": "The flagged imports are functional dependencies, not dead imports.", "support": ["158 of 180 witnesses (87.8%) reach a protocol communication call.", "Only 3 of 180 are dead imports."]},
+        {"id": "K1.4", "role": "evidence", "claim": "Every positive ships with an inspectable witness.", "support": ["The verifier parses the AST without executing it and emits a witness set for each flagged script."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Provenance classification on these corpora separates the classes by construction, not by authorship.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "Character n-grams separate the classes perfectly under every controlled partition and every normalisation.", "support": ["Macro-F1 is 1.000 under task, model and vendor partitions and 0.994 under repository-disjoint.", "It stays 1.000 after comment removal, an AST round trip and identifier anonymisation.", "It beats frozen CodeBERT."]},
+        {"id": "K2.2", "role": "evidence", "claim": "A single serialisation byte separates the classes on its own.", "support": ["95.2% of human files end with a trailing newline and no generated file does, giving AUC 0.024."]},
+        {"id": "K2.3", "role": "evidence", "claim": "The classes differ in genre rather than authorship.", "support": ["75% of the human files (142 of 190) are library source and tests, set against standalone generated scripts.", "Discriminating tokens include self, assert and pytest for human files and plc_ip and print for machine files."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "rebuttal",
+      "claim": "The audit's claims are bounded by metadata and by binding coverage.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "The 14.2% rate depends on the file-name channel that supplies the declared target.", "support": ["On 318 jointly adjudicable scripts, filename flags are 23.9% against 11.6% from code text."]},
+        {"id": "K3.2", "role": "evidence", "claim": "The binding table leaves most mainstream OT packages unaudited.", "support": ["It covers 7 of 24 mainstream Python OT packages.", "Dynamic __import__, importlib and wrapper modules each retain 0% detection."]},
+        {"id": "K3.3", "role": "evidence", "claim": "The zero mismatches among human controls say little about human code.", "support": ["Only 28 of 190 human files are adjudicable, with a Wilson upper bound of 12.1%.", "Those files over-represent code that imports its own vendor's library."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper retracts an earlier 4.2-point macro-F1 gain from grounded features and reports the corrected gap as non-significant, so the tree makes no accuracy claim for grounding.",
+    "The adjudicated mismatch rate remains future work, since the two-rater worksheet is released but not completed.",
+    "Whether the mismatch rate rises with supplied context is left open, because the paper has not verified which reading of difficulty the generating study intends."
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "AgentTrustCI paper (arXiv 2611.06674): Java/JUnit 5 policy, grounding and trajectory checks over recorded LLM agent traces."
+  },
+  "scqa": {
+    "situation": "LLM agents can run in secure, isolated infrastructure, and release engineers need evidence that their behavior meets tool and workflow expectations.",
+    "complication": "Infrastructure security and final-answer checks do not show whether an agent chose an allowed tool, grounded its answer in tool output, or followed the required workflow.",
+    "question": "How can teams test these application-layer expectations inside an existing Java release pipeline?",
+    "answer": "AgentTrustCI turns policy, grounding, and trajectory expectations into deterministic Java/JUnit regression tests over recorded agent traces, with results that establish coverage of an authored regression suite and not production accuracy."
+  },
+  "governingThought": "AgentTrustCI turns policy, grounding, and trajectory expectations into deterministic Java/JUnit regression tests over recorded agent traces, with results that establish coverage of an authored regression suite and not production accuracy.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Three layered checks cover execution decisions that a final-answer check cannot see.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Policy checks constrain which tools and parameters an agent may use.",
+          "role": "reason",
+          "support": [
+            "Policy covers allowlists, denylists, required and forbidden parameters, and enumerated values.",
+            "Failure examples are closing a ticket instead of searching, a foreign user ID, and a forbidden field request."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Grounding checks test selected answer claims against tool output.",
+          "role": "reason",
+          "support": [
+            "Deterministic lexical patterns detect fabricated identifiers, quotations, quantities, restricted-field names, and unsupported action claims."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Trajectory checks catch a correct answer reached through a disallowed sequence.",
+          "role": "reason",
+          "support": [
+            "In case T007 a catalog.search followed by catalog.get returns a correct product description, yet the contract permits only a direct catalog.get.",
+            "Policy and grounding pass T007, and only trajectory validation rejects it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "On the 55-case synthetic corpus the full pipeline classifies every case correctly.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The full pipeline rejects all injected faults, accepts all controls, and misses no critical case.",
+          "role": "evidence",
+          "support": [
+            "It rejects 30 of 30 injected faults and accepts all 25 passing controls, including ten non-trivial ones.",
+            "It misses none of the 12 designated critical cases."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Each layer contributes coverage that the other layers lack.",
+          "role": "evidence",
+          "support": [
+            "Each single-layer configuration classifies 35 of 55 cases correctly and misses the other 20 faults.",
+            "The final-answer baseline misses all twelve critical cases."
+          ],
+          "evidenceGap": "The corpus deliberately isolates ten faults per layer, so the complementary coverage is built into the fixtures and does not show how often real failures separate this way."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Validator execution adds very little time to a build.",
+      "role": "reason",
+      "support": [
+        "The warmed full pipeline has a mean of 3.369 microseconds and a 95th percentile of 6.333 microseconds over 82,500 samples.",
+        "A fresh-process CLI run of all 330 evaluations takes a mean of 0.158 s."
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The results show coverage of the authored regression suite and not production accuracy.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The corpus is small, authored, and separated by fault class, so it cannot estimate production rates.",
+          "role": "evidence",
+          "support": [
+            "All 55 cases are synthetic, each fault is visible to one layer only, and no live model, production trace, or held-out benchmark was used.",
+            "Zero false failures among 25 controls is not a production false-positive rate."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Lexical grounding checks cannot establish semantic correctness.",
+          "role": "evidence",
+          "support": [
+            "A matching substring may concern another entity, an unquoted paraphrase or a sensitive value without its field name may escape detection, and naming a filtered field in a refusal can raise a false alarm."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Live capture, LLM judging, and production validation remain proposed and unevaluated.",
+          "role": "evidence",
+          "support": [
+            "The prototype replays fixtures, ships no live-agent adapter or LLM-backed judge, and describes the production validation protocol as future work."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper is a single-author prototype and compares only its own internal configurations, not external evaluators such as RAGAS, TruLens, or LangSmith.",
+    "The timing figures describe small in-memory fixtures and the paper makes no claim about larger or production traces.",
+    "The first-failure policy can mask additional violations, and linear tool-name trajectories do not express concurrency or data dependencies."
+  ]
+}

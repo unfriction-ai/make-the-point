@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Melo, Trustworthy AI Teammates for Software Engineering: a research agenda (arXiv 2611.21624)."},
+  "scqa": {
+    "situation": "LLM coding assistants are now part of everyday software engineering, generating code, tests and documentation.",
+    "complication": "They are reactive, work from local context, give rationale that is hard to inspect, and leave accountability unclear, while benchmarks only measure isolated correctness.",
+    "question": "What should AI-assisted software engineering become, and how should it be judged?",
+    "answer": "Software engineering should move from AI coding assistants to trustworthy AI teammates that are lifecycle-aware, explainable and agentic under human oversight, and judge them on collaborative quality, not isolated correctness."
+  },
+  "governingThought": "Software engineering should move from AI coding assistants to trustworthy AI teammates that are lifecycle-aware, explainable and agentic under human oversight, and judge them on collaborative quality, not isolated correctness.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Current AI assistants fall short because they are reactive, local tools.",
+      "children": [
+        {"id": "K1.1", "role": "reason", "claim": "They work from local context rather than lifecycle context.",
+         "support": ["Assistants mostly see the prompt, the open file, nearby code or retrieved snippets.", "A patch can pass visible tests yet violate an implicit design decision or duplicate centralized logic."],
+         "evidenceGap": "The examples are illustrative and the paper reports no measurement of how often local context causes such failures."},
+        {"id": "K1.2", "role": "reason", "claim": "Their explanations do not let developers inspect why a suggestion fits.",
+         "support": ["Assistants explain what code does, but often not why it fits, which alternatives were considered or what trade-offs were made.", "Prior work is cited showing LLM code can hide vulnerabilities or maintainability problems behind plausible output."],
+         "evidenceGap": "The claim that developers over-trust or wrongly reject suggestions for lack of rationale rests on cited work, with no data given here."},
+        {"id": "K1.3", "role": "reason", "claim": "Accountability for AI-assisted changes is unclear, especially as agents grow more autonomous.",
+         "evidenceGap": "The paper asserts that logs, provenance and checkpoints are often missing in current workflows and gives no survey or case."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "A trustworthy teammate must meet three requirements.",
+      "children": [
+        {"id": "K2.1", "role": "reason", "claim": "It must be lifecycle-aware, selecting and justifying context from requirements, issues, tests, commits and CI rather than retrieving everything.",
+         "support": ["More context raises cost, latency, noise and privacy exposure, and windows are finite, so the system must choose.", "A bug-fix example cites the issue report, failing test, regression commit and architectural constraint."],
+         "evidenceGap": "The supporting example is hypothetical and no study shows lifecycle context improves suggestions."},
+        {"id": "K2.2", "role": "reason", "claim": "It must give principled explanations tied to engineering concepts so that developers calibrate trust.",
+         "support": ["A refactor explanation should name the duplication removed, the convention followed, the protecting tests and the remaining risk.", "A security patch should link to a vulnerability pattern and state the assumptions to verify."],
+         "evidenceGap": "These are illustrations of the desired behavior, not evidence that such explanations improve developer judgment, which the paper leaves to RQ2."},
+        {"id": "K2.3", "role": "reason", "claim": "It must collaborate agentically through specialised agents while preserving human oversight.",
+         "support": ["Tasks like bug localization, migration and security repair need planning, retrieval, modification, testing and review.", "A multi-agent system for repository-level bug localization is cited as an example of role decomposition."],
+         "evidenceGap": "Only one cited system illustrates the benefit, and the paper reports no result showing multi-agent workflows are more robust."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Agentic collaboration brings risks that must be designed against.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Over-automation can make developers approve agent output with little scrutiny.",
+         "support": ["Automation bias and complacency are described as a well-documented pattern.", "Developers with an AI assistant wrote less secure code yet were more confident it was secure."]},
+        {"id": "K3.2", "role": "reason", "claim": "Agents that share a base model, prompt or context can fail in correlated ways, so agreement gives false reliability.",
+         "evidenceGap": "The paper states this as a mechanism and cites no experiment showing critic agents miss generator errors."},
+        {"id": "K3.3", "role": "reason", "claim": "Human review can become nominal, leaving developers as a moral crumple zone.",
+         "support": ["Responsibility is fair only when matched by control, and developers may answer for steps they cannot inspect.", "Provenance records, rationale logging and well-placed checkpoints are proposed as the remedy."],
+         "evidenceGap": "The crumple-zone concept is borrowed from other domains and not shown to occur in software teams."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Evaluation must move from isolated correctness to collaborative quality.",
+      "children": [
+        {"id": "K4.1", "role": "reason", "claim": "Benchmarks such as HumanEval measure isolated functional correctness and miss context, rationale, maintainability and decision support.",
+         "support": ["HumanEval asks only whether generated code passes tests for a prompt."]},
+        {"id": "K4.2", "role": "reason", "claim": "Proposed metrics can capture collaborative quality: contextual alignment, trust calibration time, intervention quality, maintenance recovery cost and traceability completeness.",
+         "support": ["A hypothetical payment-service scenario shows how CAS and TCT could be computed."],
+         "evidenceGap": "The authors state the metrics are untested proposals and the scenario uses hypothetical values, so nothing shows they work."}
+      ]
+    }
+  ],
+  "prose": "Software engineering should move from AI coding assistants to trustworthy AI teammates and judge them on collaborative quality. Current assistants rely on local context, give opaque rationale and leave accountability unclear. A teammate needs lifecycle-aware context, principled explanations and agentic collaboration under human oversight, and must be designed against over-automation, correlated agent failure and nominal review. Evaluation should use metrics beyond isolated correctness.",
+  "notes": [
+    "The paper calls itself a forward-looking agenda and says its requirements and metrics are testable proposals, not validated results.",
+    "The three requirements are a conceptual synthesis of the literature, not an exhaustive taxonomy or a systematic review, so the key line may omit other requirements.",
+    "The research questions RQ1 to RQ5, the implications and the SWOT table are not given their own branches because they restate or apply the argument."
+  ]
+}

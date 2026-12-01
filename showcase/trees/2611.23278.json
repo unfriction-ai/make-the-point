@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.23278, Agents as Architecture Evaluators: Automating ATAM and SAAM for Continuous Assessment"
+  },
+  "scqa": {
+    "situation": "ATAM and SAAM identify architectural risks early, but they need weeks of stakeholder time and expert effort.",
+    "complication": "That cost leads organizations to skip formal evaluation, so architectural debt builds up unnoticed.",
+    "question": "Can agentic AI lower the barriers to software architecture evaluation?",
+    "answer": "A role-based multi-agent LLM workflow lowers the time and cost barriers to ATAM and SAAM evaluation, and works best as a drafting tool whose output a human architect reviews."
+  },
+  "governingThought": "A role-based multi-agent LLM workflow lowers the time and cost barriers to ATAM and SAAM evaluation, and works best as a drafting tool whose output a human architect reviews.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The workflow cuts evaluation time and cost by orders of magnitude.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A run takes minutes and costs well under a dollar, against weeks and thousands of dollars for a human-led ATAM.",
+          "role": "evidence",
+          "support": [
+            "The most expensive run (Claude 4.5 Sonnet) cost about $0.40 and finished in under 5 minutes.",
+            "A human-led ATAM takes 3 to 4 person-weeks and costs $5,000 to $10,000."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Cheap runs make continuous architectural assessment practical.",
+          "role": "reason",
+          "evidenceGap": "The study ran each case once as a batch. It never tested repeated or continuous use, and the cost figure leaves out the human review time the authors say is needed."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The generated evaluations are reasonably close to human ones in quality.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Human raters scored the reports as relevant and fairly complete.",
+          "role": "evidence",
+          "support": [
+            "The abstract reports relevance of 4.5/5 and completeness of 3.9/5.",
+            "Two of the authors did the human rating, scoring relevance, coherence, completeness and conciseness on a 5-point scale."
+          ],
+          "evidenceGap": "The raters are the paper's own authors, and Table 2's human completeness scores for several models fall below 3.9."
+        },
+        {
+          "id": "K2.2",
+          "claim": "The reports match the human ground truth in meaning, though not in wording.",
+          "role": "evidence",
+          "support": [
+            "BERTScore stayed in the 0.55 to 0.60 range for both ATAM and SAAM.",
+            "ROUGE-L, BLEU and METEOR scores were low across all models."
+          ],
+          "evidenceGap": "The paper gives no baseline for what a BERTScore of 0.55 to 0.60 means, so it cannot show the reports are similar in substance."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Agents sometimes find valid risks that human evaluators missed.",
+          "role": "example",
+          "support": [
+            "For the Wargame 2000 ATAM, Claude 4.5 Sonnet raised a time-cost scenario for realistic missile simulations that the original study lacked."
+          ],
+          "evidenceGap": "This rests on a single example, and the paper does not say how often it happened."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The agents work best as drafting tools with a human architect reviewing the output.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Agents list too many risks and scenarios without ranking their business importance.",
+          "role": "evidence",
+          "support": [
+            "Human raters penalized the reports on conciseness for listing low-impact risks beside critical ones.",
+            "The agents often prioritized minor issues such as dependency mismatches over structural concerns."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Writing recommendations needs business context the agents lack.",
+          "role": "reason",
+          "support": [
+            "The authors say realistic architectural changes depend on company budgets and team capabilities, which the agents do not know."
+          ],
+          "evidenceGap": "This is the authors' judgment. The study did not test recommendations against any human-written ones."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The inputs were clean structured summaries taken from academic papers, so the authors say the results are likely a best case. The study does not show the workflow works on raw enterprise documents.",
+    "The dataset has 39 case studies (18 ATAM, 21 SAAM). Extraction needed human fixes: 7 cases missed key information and 2 had hallucinated details.",
+    "The LLM judge and one of the three agent models are both Gemini 3 Flash, which the authors acknowledge may cause self-preference bias.",
+    "The abstract says the results confirm that agentic AI lowers adoption barriers, which is stronger than the preliminary evidence in the body."
+  ]
+}

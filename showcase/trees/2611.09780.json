@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.09780, Strategic Competition and Convergence in LLM Leaderboards: game-theoretic model plus LM Arena and OpenRouter data."},
+  "scqa": {
+    "situation": "Leaderboards compare LLMs through aggregated human preferences and can shape how developers invest.",
+    "complication": "Shared evaluation could push developers toward the same capabilities (monoculture) or similar performance levels, which would leave users with interchangeable models.",
+    "question": "Does competition on leaderboards make models interchangeable?",
+    "answer": "Leaderboard competition can make model performance converge without producing monoculture, sustaining competitive models with distinct strengths."
+  },
+  "governingThought": "Leaderboard competition can make model performance converge without producing monoculture, sustaining competitive models with distinct strengths.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "In theory, whether developers' capability profiles converge depends on their production functions.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Similar production functions can induce monoculture.",
+         "support": ["With identical production functions, a symmetric pure-strategy equilibrium exists with monoculture equal to 1.", "Under stability conditions, similar production functions give similar equilibrium investments and outputs."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Comparative advantage can sustain distinct capability profiles.",
+         "support": ["A two-developer, two-capability example has a specialized Nash equilibrium.", "Sufficiently different marginal capability costs imply differentiated equilibrium outputs."]},
+        {"id": "K1.3", "role": "evidence", "claim": "Monoculture does not require similar production functions, only that they locally support the same output direction.",
+         "support": ["A numerical example with very different production functions gives near-parallel outputs (cosine about 0.99999).", "Monoculture occurs at equilibrium exactly when a common direction is locally supportable."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "In theory, diminishing returns and catch-up can make performance levels converge.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "If improvements are directed at gaps and marginal returns vanish, gaps to the frontier shrink to zero.",
+         "support": ["Proposition 2 proves the gap vector goes to zero under a catch-up condition and vanishing marginal returns."]},
+        {"id": "K2.2", "role": "evidence", "claim": "Concave production, retained marginal capacity in lagging capabilities and competitive incentives jointly generate catch-up.",
+         "support": ["Proposition 3 gives a lower bound on improvement proportional to the gap under stated conditions."],
+         "evidenceGap": "The authors say the minimum-marginal-effect assumption is restrictive and sufficient only; nothing shows it holds for real developers."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Empirically, developers retain distinct capability profiles.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "There is little evidence of a common capability profile across developers.",
+         "support": ["Pairwise cosine similarities of residualized profiles are close to a permutation null.", "Clusters of developers are similar, for example Google and Meta, with OpenAI and Anthropic in a different cluster."]},
+        {"id": "K3.2", "role": "evidence", "claim": "Some developer-category strengths and weaknesses persist over time.",
+         "support": ["29 of 104 developer-category pairs have the same sign in every quarter.", "Anthropic persistently underperforms in English; Cohere overperforms in creative writing."],
+         "evidenceGap": "Only 29 of 104 pairs are stable, so most residuals are noisy, and the magnitude of specialization decreases in later periods."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Developers improve more in categories where they lag competitors.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "Larger gaps to the leader predict larger subsequent improvement.",
+         "support": ["Pooled catch-up coefficient is 0.48: a 10-point larger gap goes with 4.8 points more improvement.", "The coefficient is positive for 10 of 12 developers, with confidence intervals excluding zero.", "The relationship stays positive after controlling for overall model strength."]}
+      ]
+    },
+    {
+      "id": "K5", "role": "reason",
+      "claim": "The performance frontier is increasingly crowded while model usage becomes more dispersed.",
+      "children": [
+        {"id": "K5.1", "role": "evidence", "claim": "Gaps between the leader and lower-ranked models have narrowed.",
+         "support": ["Between July 2024 and September 2026 gaps to the 10th, 20th and 50th ranked models fell 53%, 61% and 66%."]},
+        {"id": "K5.2", "role": "evidence", "claim": "Crowding is not only developers releasing multiple models.",
+         "support": ["Distinct developers within 100 and 200 points of the leader rose 2.4x and 1.4x."]},
+        {"id": "K5.3", "role": "evidence", "claim": "Realized usage is increasingly spread across models and developers.",
+         "support": ["On OpenRouter, the effective number of models and developers rose 2.4x and 2.7x between January 2025 and August 2026."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The authors state the empirical results are correlational and do not show that evaluation causes the observed convergence.",
+    "The theory is not tested directly against the data; the empirical analyses look for patterns the model predicts.",
+    "Distinct evaluated profiles may not mean meaningful differences in downstream performance or user outcomes, and OpenRouter covers only a subset of usage.",
+    "The claim that diverse models serve different users is conditional in the paper, not shown."
+  ]
+}

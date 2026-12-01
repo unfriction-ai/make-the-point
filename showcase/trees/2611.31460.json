@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.31460, Below the Stopwatch: checking coding-agent performance claims with kernel traces"},
+  "scqa": {
+    "situation": "Coding agents open many pull requests that claim to make software faster, usually naming a mechanism such as caching or reading a file once.",
+    "complication": "A stopwatch shows that code got faster, but not that it got faster for the stated reason.",
+    "question": "How can a reviewer check whether an agent's performance claim holds, and what happens when it is checked?",
+    "answer": "Agent performance claims should be checked below the stopwatch, at the kernel level, because most are never measured and a claimed mechanism can be missing even when the code is faster."
+  },
+  "governingThought": "Agent performance claims should be checked below the stopwatch, at the kernel level, because most are never measured and a claimed mechanism can be missing even when the code is faster.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Most agent performance claims are not measured today.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Most PRs back their claim with reasoning only or with no evidence.", "role": "evidence",
+         "support": ["500 of 1,343 PRs support their claim by reasoning only and 269 offer no evidence, together 57.3%."]},
+        {"id": "K1.2", "claim": "Few PRs state how large the speed-up is.", "role": "evidence",
+         "support": ["Only 422 of 1,343 PRs (31.4%) state an effect size."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Kernel-level signals show whether the claimed mechanism is behind a speed-up, which timing cannot.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Faster PRs usually show their claimed mechanism, and slower PRs rarely do.", "role": "evidence",
+         "support": ["Of 32 faster PRs, the mechanism holds in 28; of 22 slower PRs, in 3."]},
+        {"id": "K2.2", "claim": "Kernel-trace signals tell claimed mechanisms from unclaimed ones better than instruction counts do.", "role": "evidence",
+         "support": ["Among faster PRs, kernel-trace signals move for 48.8% of claimed and 28.7% of unclaimed mechanisms (ratio 1.7).", "Instruction count drops for 87.9% of claimed and 76.7% of unclaimed mechanisms (ratio 1.15)."]},
+        {"id": "K2.3", "claim": "A PR can be faster while the trace contradicts its claim.", "role": "example",
+         "support": ["iPhotron PR #453 ran at 0.88× of base time, yet made 3.49× as many system calls and read 2.47× the bytes."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "A blind-build pipeline makes such checks practical.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "A build agent that never sees the claim can usually write a usable workload.", "role": "evidence",
+         "support": ["In the first 150 build jobs, the agent passed all harness checks for 91 PRs (61%), at about $0.37 per PR."]},
+        {"id": "K3.2", "claim": "The decision rule does not fire by chance.", "role": "evidence",
+         "support": ["Applied to base against base again, no signal moves in any of 1,796 tests."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "The results are preliminary, and a held mechanism is consistent with the claim but does not prove it.", "role": "rebuttal",
+      "support": ["The sample is small and early: 82 PRs, up to 15 from one repository.", "A human check of a stratified sample of 300 PRs is prepared but not yet done."]
+    }
+  ],
+  "notes": [
+    "Many holds rest on hardware counters: with kernel-trace signals alone, the mechanism holds in 20 of 34 PRs, and in 14 of the 28 faster ones.",
+    "Labels, claims and workloads all come from Claude models, and Claude Code is one of the agents studied.",
+    "Each PR is measured once, on one machine, and agent-written workloads may not reflect real use or may miss the conditions where a mechanism matters.",
+    "The paper's recommendation that agents attach trace evidence is a proposal and is not tested in the study."
+  ]
+}

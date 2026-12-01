@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Fu, Beitler, Houck: DevEx is for Humans, AX is for Agents (arXiv 2611.33480), introduction through discussion."},
+  "scqa": {
+    "situation": "Coding agents succeed or fail in the context humans give them, yet most evaluations measure only output, and AI spend per developer rose from $63 to $1,314 while the innovation ratio moved from 57% to 59%.",
+    "complication": "CAFE(S) names the properties of good context but leaves their measurement open.",
+    "question": "Can context-related friction in agent sessions be measured, and how far can the evidence be trusted?",
+    "answer": "AX, a rubric-guided LLM rating of session transcripts on Clarity, Actionability, Fidelity and Efficiency, is a feasible but exploratory way to measure context-related friction, to be used beside outcome and cost measures and compared within a fixed configuration."
+  },
+  "governingThought": "AX, a rubric-guided LLM rating of session transcripts on Clarity, Actionability, Fidelity and Efficiency, is a feasible but exploratory way to measure context-related friction, to be used beside outcome and cost measures and compared within a fixed configuration.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Poor context goes with worse AI experience in developer reports.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Developers reporting context problems were less likely to rate AI as very useful in all seven activities.",
+          "role": "evidence",
+          "support": [
+            "Ratios of the very-useful proportion ranged from 0.718 (communication) to 0.876 (documentation).",
+            "Six of seven unadjusted 95% intervals excluded one; architecture exploration was the exception, in the same direction."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "AX ratings of real sessions behave like a differentiated, plausible measure.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The dimensions received different ratings, with Actionability lowest.",
+          "role": "evidence",
+          "support": [
+            "Across 882 rated sessions, 59.6% of Actionability ratings were at or below 3, against 26.6% for Fidelity.",
+            "Pairwise dimension correlations ranged from 0.404 to 0.678."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Ratings were lower in longer sessions.",
+          "role": "evidence",
+          "support": [
+            "Spearman correlations with message count were -0.213, -0.344, -0.396 and -0.529 for Clarity, Actionability, Fidelity and Efficiency."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The scores and explanations were sound on manual review.",
+          "role": "evidence",
+          "support": [
+            "One researcher found all 15 randomly sampled sessions reasonable on score, explanation and suggested improvement."
+          ],
+          "evidenceGap": "The single reviewer saw AX's output beside the transcript, so this is a plausibility check and not an accuracy test."
+        },
+        {
+          "id": "K2.4",
+          "claim": "Scores are stable enough to compare, provided the configuration is fixed.",
+          "role": "evidence",
+          "support": [
+            "Changing question perspective moved all four means by less than 0.05, yet exact session-level agreement was only 63.7% to 78.8%.",
+            "Scale, item count and evaluator changed absolute scores; Luna's Fidelity mean was about one point from the Auto configuration."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "In a controlled scenario, AX ratings tracked injected context defects.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Defect conditions cost more tokens than the clean run.",
+          "role": "evidence",
+          "support": [
+            "All eleven defect runs used more tokens than the 473,829-token baseline, a mean rise of 91.1%."
+          ],
+          "evidenceGap": "Each condition was run once, with one shared baseline, and corrective documentation was reachable in the workspace, so the rise is not shown to come from the defects."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Evaluators flagged the intended dimensions far more often than the others.",
+          "role": "evidence",
+          "support": [
+            "Five evaluator models flagged 50-85% of targeted dimensions and 14.3-35.7% of non-targeted ones.",
+            "Fidelity was detected 22 of 25 times and Actionability 13 of 25."
+          ],
+          "evidenceGap": "The flag rule was chosen after seeing the data, condition labels were visible to most evaluators, and the interventions were imperfectly isolated."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Clarity and Actionability tend to be flagged together.",
+          "role": "evidence",
+          "support": [
+            "With Clarity targeted, non-targeted Actionability was flagged in 11 of 15 assessments; the reverse happened in 2 of 15."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "AX should complement outcome and cost measures, and its scope is limited.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Correct outputs can hide context friction.",
+          "role": "evidence",
+          "support": [
+            "All twelve runs passed the numerical activity-estimate check while token use rose by 91.1% on average."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Favorable ratings do not show the intent was right or the context secure.",
+          "role": "reason",
+          "support": [
+            "The authors state that an evaluator cannot reconstruct requirements never expressed, and that Security lies outside the instrument."
+          ],
+          "evidenceGap": "This is the authors' own reasoning and was not tested."
+        },
+        {
+          "id": "K4.3",
+          "claim": "A feedback loop in which reviewed corrections improve later context is a worthwhile next use.",
+          "role": "reason",
+          "evidenceGap": "The study did not test whether showing AX feedback changes behavior or outcomes; the authors call it a prospective application."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The abstract is partly missing from the extracted text, so the framing draws on the introduction and discussion.",
+    "The evidence rests on three small studies, one researcher and one task, which limits the strength of the overall conclusion."
+  ]
+}

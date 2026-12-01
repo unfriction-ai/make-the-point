@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.17440, Interpreting Coding Agents Through Their Behavioral Trajectories: 143,209 trajectories, 125 configurations, rule-based action parser."
+  },
+  "scqa": {
+    "situation": "Coding-agent benchmarks reduce each run to a binary outcome and report a solve rate.",
+    "complication": "Solve rate hides how agents explore, edit and verify code, and harnesses record traces in incompatible formats.",
+    "question": "What should evaluators measure beyond solve rate, and does behavior carry usable signal?",
+    "answer": "Evaluators should treat trajectory behavior as a complementary dimension alongside task success, because equal solve rates conceal different workflows, model, scaffold and effort systematically shift behavior, and behavioral profiles identify the deployed stack."
+  },
+  "governingThought": "Evaluators should treat trajectory behavior as a complementary dimension alongside task success, because equal solve rates conceal different workflows, model, scaffold and effort systematically shift behavior, and behavioral profiles identify the deployed stack.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Solve rate alone hides how agents work.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Agents with nearly identical solve rates separate on several workflow metrics.",
+          "role": "evidence",
+          "support": [
+            "Across 60 scaffold-matched pairs with a median solve-rate gap of 0.40 pp, every pair separates on at least two of six workflow metrics.",
+            "58 of 60 pairs (96.7%) separate on at least three metrics."
+          ],
+          "evidenceGap": "Matching on aggregate solve rate does not control which tasks each agent solves, so the pairs may differ in the tasks they solve."
+        },
+        {
+          "id": "K1.2",
+          "claim": "The separation is not run-to-run noise.",
+          "role": "evidence",
+          "support": [
+            "Separation on at least three metrics occurs in 0.78% of same-stack split-half null comparisons, against 96.7% of matched pairs."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Model, scaffold and reasoning effort systematically shift observable behavior.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Scaffold choice changes how models edit and read code.",
+          "role": "evidence",
+          "support": [
+            "Opus 4.7 makes 92.4% of recognized edits with native tools under Claude Code and 37.0% under a SWE-agent-like harness.",
+            "GPT-5.5 routes 69.0% of edits through Python scripts under a SWE-agent-like harness."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Higher reasoning effort adds actions that go to exploration, not repetition.",
+          "role": "evidence",
+          "support": [
+            "GPT-5.5 total actions rise from 24.2 at Medium to 43.4 at xHigh.",
+            "Opus 4.8 under Claude Code rises from 31.3 actions at Low to 54.4 at xHigh, with an unproductive-tail change of -0.50 actions."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Successive model releases change command style.",
+          "role": "evidence",
+          "support": [
+            "In the Claude Opus line, sed -n reads rise from 6.9% in Opus 4.6 to 57.7% in Opus 5.",
+            "GPT tool operations fall from 24.4 in GPT-5.4 to 12.8 in GPT-5.6 Sol."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Aggregate behavioral profiles identify the deployed agent stack on unseen data.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Profiles retrieve the stack across disjoint repository sets.",
+          "role": "evidence",
+          "support": [
+            "Across 111 stacks, the full profile reaches 85.1% Top-1 and 96.8% Top-3 recall against 0.9% chance."
+          ],
+          "evidenceGap": "Repository-disjoint splits do not control task composition, which may contribute to retrieval, so the result does not show task-independent signatures."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Profiles retrieve the stack across programming languages.",
+          "role": "evidence",
+          "support": [
+            "Across 16 stacks and ten 3-vs-2 language splits, the profile reaches 90.3% Top-1 and 98.8% Top-3 recall against 6.25% chance.",
+            "Action composition alone reaches 87.5% Top-1 in this panel."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The rule-based parser is accurate enough to support these comparisons.",
+      "role": "reason",
+      "support": [
+        "Against a six-LLM consensus on 500 actions, agreement is 82.4% for primary operation and 96.6% for read mode.",
+        "Agreement is lower for target file role (77.0%) and mutation type (68.8%)."
+      ],
+      "evidenceGap": "The audit uses an LLM consensus, not human annotators, and no human-labeled check backs the parser."
+    }
+  ],
+  "notes": [
+    "All trajectories come from one benchmark regime, so profiles may reflect task familiarity or benchmark-specific policies and may not transfer to real deployments.",
+    "The paper states that profiles are low-level operational signatures and do not show anything about problem-solving strategy or internal reasoning.",
+    "The claim that behavior should be an evaluation dimension rests on the three findings. The paper does not test whether behavior predicts cost, latency or practical preference."
+  ]
+}

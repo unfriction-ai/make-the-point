@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.09212, On the Limits of Execution Traces for Repairing Assertion Failures in LLM-Generated Code"},
+  "scqa": {
+    "situation": "Iterative self-debugging returns a failed program's error to an LLM, and the quality of that feedback is widely seen as its bottleneck.",
+    "complication": "After iterative repair the remaining failures are mostly assertion failures, which say little about where the fault lies, and prior studies disagree on whether richer execution traces help.",
+    "question": "When should a repair loop show an execution trace, and when should it resample instead?",
+    "answer": "A repair loop should show one inline execution trace for assertion failures whose failing input is visible and whose fault is an implementation slip, and should resample instead when the failing test is hidden or the task is algorithmic."
+  },
+  "governingThought": "A repair loop should show one inline execution trace for assertion failures whose failing input is visible and whose fault is an implementation slip, and should resample instead when the failing test is hidden or the task is algorithmic.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Assertion failures are the failures that remain after iterative repair, and they say little about where the fault lies.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Assertion failures make up most of the residual failures across three benchmarks.",
+          "role": "evidence",
+          "support": [
+            "They are 79.0% of residual failures on BigCodeBench, all 40 on HumanEval and 93.2% on LiveCodeBench.",
+            "Across earlier PyCapsule runs on BigCodeBench, assertion errors are 47-55% of all error events, three to five times the next type."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "An assertion failure is reported only after the fault has propagated to the output, so it carries far less information about the fault than a crash or a trace.",
+          "role": "reason",
+          "support": [
+            "The paper's data-processing argument gives I(L; b) <= I(L; y) <= I(L; trace), with a binary verdict carrying at most 1 bit.",
+            "An assertion failure's traceback names the assertion in the test, the same line wherever the fault is."
+          ],
+          "evidenceGap": "This is a theoretical argument with no experiment that measures how much information the model extracts, and the paper concedes the usable information may be much smaller than the bound."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Where the failing input is visible and the task is not algorithmic, one trace repairs more residual failures than fresh sampling at an equal budget.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "On BigCodeBench one trace repairs more tasks than fresh sampling, for every model size.",
+          "role": "evidence",
+          "support": [
+            "One trace repairs 299 tasks against 227 for fresh sampling.",
+            "By model size (7B, 14B, 32B, 72B) one trace repairs 93, 85, 63 and 58 tasks against 84, 64, 45 and 34."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The trace stops the model from resubmitting the same code and prompts larger, more productive edits.",
+          "role": "evidence",
+          "support": [
+            "Identical resubmissions fall from 28% to 8% on BigCodeBench and from 23% to 6% on HumanEval.",
+            "Attempts after which more tests pass rise from 13% to 17% on BigCodeBench and from 12% to 24% on HumanEval."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The trace advantage on BigCodeBench grows with model size because larger models' residual failures resist resampling.",
+          "role": "reason",
+          "support": [
+            "Fresh sampling repairs 26.2% of the set at 7B but 15.9% at 72B, while one trace stays between 27% and 32%.",
+            "A single fresh call passes on 10.9% of the 7B set but only 6.9% of the 72B set."
+          ],
+          "evidenceGap": "The paper says two factors \"likely contribute\" and offers the harder-task and same-wrong-program explanation without testing it."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Where the failing test is hidden or the task is algorithmic, a trace gives no gain and a loop should resample.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "When the failing test is hidden, repair attempts are no more productive than fresh samples.",
+          "role": "evidence",
+          "support": [
+            "On LiveCodeBench fresh sampling solves 29 tasks against 22 for one trace and 20 for all traces.",
+            "Trace-guided attempts after attempt 0 solve 11 tasks, the same number as attempt 0 alone."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "On algorithmic tasks a trace gives no gain even when the failing input is visible.",
+          "role": "reason",
+          "children": [
+            {
+              "id": "K3.2.1",
+              "claim": "Judged on public tests only, LiveCodeBench shows no gain from tracing.",
+              "role": "evidence",
+              "support": [
+                "The BPD set clears its public tests in 27.8% of problems under iterative repair, 28.5% with one trace and 26.5% with all traces.",
+                "Accuracy on all 175 problems is unchanged at 51.7%, 52.1% and 50.9%, and the 14B and 72B models lose."
+              ]
+            },
+            {
+              "id": "K3.2.2",
+              "claim": "The trace does not help because algorithmic failures are wrong algorithms or misread constraints rather than implementation slips.",
+              "role": "reason",
+              "evidenceGap": "The paper supports this only indirectly, by citing outside work on competitive programming, and has not labelled the causes of its own failures."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "One trace is enough, and it is the only variant that can pay for its extra tokens.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "One trace repairs at least as many tasks as all traces on every benchmark.",
+          "role": "evidence",
+          "support": [
+            "One trace repairs 299, 21 and 22 tasks against 261, 18 and 20 for all traces on BigCodeBench, HumanEval and LiveCodeBench.",
+            "Fewer replies mention the trace when all traces are shown."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "One trace can lower total token cost, whereas all traces never pay for themselves.",
+          "role": "evidence",
+          "support": [
+            "One trace changes total tokens by -3.9% on BigCodeBench and -16.0% on HumanEval, but +16.7% on LiveCodeBench.",
+            "All traces raise total tokens by 28.2%, 19.1% and 48.9%."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper gives two BigCodeBench trace repair rates: the abstract and conclusion say 26.7%, while Table I gives 299 of 1,014 tasks, which is 29.5%.",
+    "Each configuration was run once with no run-to-run variance, and the LiveCodeBench gap in favour of fresh sampling is not significant (p = 0.31).",
+    "The overall BigCodeBench gain is modest: one trace reaches 78.4% accuracy against 76.8% for fresh sampling.",
+    "The HumanEval residual set has only 40 tasks, too few to separate the two methods, and the study covers one model family (Qwen2.5) and Python function-level tasks.",
+    "Behaviour is measured with coarse proxies, namely resubmission, similarity and the word trace."
+  ]
+}

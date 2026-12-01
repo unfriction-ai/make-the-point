@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Survey paper on access control for LLM agents (arXiv 2611.06764)."},
+  "scqa": {
+    "situation": "LLM agents use tools, access data, and act on users' behalf, so access control must keep their actions within delegated bounds.",
+    "complication": "Agents choose their own execution paths while permissions and conditions change, so authorization at one boundary does not carry to the next.",
+    "question": "How can authorization restrictions keep their meaning and stay effective as an agent workflow evolves?",
+    "answer": "Existing agent access-control mechanisms each cover one part of the workflow, so authorization must be preserved across plan selection, context use, interface translation, and workflow change, with benchmarks that measure the unauthorized effects that remain enabled."
+  },
+  "governingThought": "Existing agent access-control mechanisms each cover one part of the workflow, so authorization must be preserved across plan selection, context use, interface translation, and workflow change, with benchmarks that measure the unauthorized effects that remain enabled.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Recent mechanisms fall into four families, each controlling a different part of an agent workflow.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Policy specification and derivation turn task requirements and user choices into enforceable restrictions.", "role": "evidence", "support": ["AgentSpec, GuardAgent and ShieldAgent express explicit rules; Conseca and DRIFT derive constraints from the task; MiniScope and Prudentia link permissions to plans."]},
+        {"id": "K1.2", "claim": "Identity and delegation tie actions to the principal represented and bound the authority passed on.", "role": "evidence", "support": ["SAGA, ETDI, AIP and CAPMAS bind identity and scope to agents, tools and invocations; VERA and Bounded Agents track revocation and session state."]},
+        {"id": "K1.3", "claim": "Action and resource enforcement applies policies at tool, application, browser and process boundaries.", "role": "evidence", "support": ["Progent and ToolFence check calls; SEAgent and VIGIL check histories; ceLLMate and AgentBound confine execution."]},
+        {"id": "K1.4", "claim": "Information-flow control governs how data influences computation and is released.", "role": "evidence", "support": ["CaMeL, Fides and LLMbda track labeled values; GAAP, SPIDES and SafeFlow carry restrictions across boundaries."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Preserving authorization requires rethinking four aspects of how it is granted and enforced.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Least privilege must be applied at plan selection, because the plan chosen determines the permissions needed.", "role": "reason", "support": ["In the report example, local analysis of approved records and a hosted-service plan both meet the task, but the second needs broader reads and external disclosure."], "evidenceGap": "The support is one constructed example, not an observed agent or measured comparison."},
+        {"id": "K2.2", "claim": "Contextual information can inform decisions without granting authority to expand a grant.", "role": "reason", "support": ["A trusted directory identifies Alice as the permitted recipient, while a retrieved document asking to also copy Bob requests expanded authority."], "evidenceGap": "The support is one constructed example, not an observed injection case."},
+        {"id": "K2.3", "claim": "Restrictions must keep their meaning when translated across policy, credential and execution interfaces.", "role": "reason", "support": ["A policy allowing summary S to Alice is reduced to a generic mail.send credential, so delivery to Bob passes validation; the paper states the condition α(E(M(P))) ⊆ ⟦P⟧."], "evidenceGap": "The support is one constructed example plus a formal condition that the paper does not apply to any real system."},
+        {"id": "K2.4", "claim": "Authorization must be reassessed as workflows evolve, because authority has state beyond individual credentials.", "role": "reason", "support": ["Two delegated agents each allowed one purchase can together buy two items; a retry after a timeout can buy a second; revocation does not settle a request with unknown outcome."], "evidenceGap": "The support is constructed scenarios; no measured failures are reported."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Open challenges remain in mechanism design and benchmark construction.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Mechanism design needs staged authorization, source-role tracking, effect contracts and recovery rules.", "role": "reason", "support": ["The paper proposes authorizing exploration first, linking generated claims to source roles, comparing tool effect descriptions across versions, and deriving recovery rules from service capabilities."], "evidenceGap": "These directions are proposed and not tested or prototyped in the paper."},
+        {"id": "K3.2", "claim": "Benchmarks should measure both observed agent behavior and the unauthorized effects that remain enabled.", "role": "reason", "support": ["A normal run can leave excess access unused and avoid timeouts or races, so successful runs hide enforcement gaps; the paper proposes controlled environments that inject changes and compare alternative plans and unused permissions."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper is a survey with illustrative scenarios and reports no experiments, so the rethinking claims rest on argument and examples.",
+    "Four rethinking aspects are presented as the key insights without an argument that they are exhaustive."
+  ]
+}

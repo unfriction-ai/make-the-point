@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.22905, Think Before You Code: a benchmark of LLM deliberation on GitHub issues."
+  },
+  "scqa": {
+    "situation": "Code LLMs are judged mainly on whether the code they write is correct, while real engineering also needs deliberation over constraints and trade-offs.",
+    "complication": "No existing benchmark tests whether models reason through real GitHub issues the way human engineers do.",
+    "question": "How can that deliberation be measured, and how well do current LLMs do on it?",
+    "answer": "Think Before You Code measures LLM engineering deliberation against human issue discussions, and the nine models tested fall well short of human reasoning, especially on trade-offs and design choices."
+  },
+  "governingThought": "Think Before You Code measures LLM engineering deliberation against human issue discussions, and the nine models tested fall well short of human reasoning, especially on trade-offs and design choices.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing benchmarks score code correctness and task completion, not engineering deliberation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Code-generation benchmarks check whether code or patches work.",
+          "role": "evidence",
+          "support": [
+            "SWE-Bench measures patch correctness against test suites.",
+            "HumanEval and LiveCodeBench measure execution-based correctness.",
+            "The Jiang et al. survey says most code benchmarks prioritize functional correctness over prioritization, feasibility and trade-off analysis."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Repository-level and agent work is evaluated on completion, not on human-like intermediate reasoning.",
+          "role": "evidence",
+          "support": [
+            "RepoCoder and CrossCodeEval evaluate completion quality.",
+            "SWE-agent evaluates end-to-end task completion.",
+            "Public descriptions of Devin emphasize task completion and autonomy claims."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "TBYC measures deliberation by comparing model-generated reasoning artifacts with artifacts extracted from human issue discussions.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The human gold artifacts come from real issue threads in well-maintained repositories.",
+          "role": "evidence",
+          "support": [
+            "The curated set is about 1000 issues from seven repositories, chosen for dense, closed, recent discussions.",
+            "Each artifact has a type from 31 types, a summary, tags from 81 allowed tags, and fixed metadata."
+          ],
+          "evidenceGap": "The gold artifacts are labeled by open-source LLMs (Gemma, Llama), and the paper admits they can contain errors and that no human-verified set exists yet."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Model outputs are re-extracted into the same artifact schema, so the comparison is structured against structured.",
+          "role": "evidence",
+          "support": [
+            "The same types, tag vocabulary, metadata fields and structured decoding are used on both the human and model sides.",
+            "Models see the issue body and retrieved code, but not the human comments."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Four complementary metrics, plus a coverage penalty, score the alignment.",
+          "role": "evidence",
+          "support": [
+            "The metrics are type matching, tag matching, metadata matching (hard and soft) and semantic summary matching (CodeBERT, BERTScore, BLEURT).",
+            "Summary quality is penalized by coverage recall so narrow but polished outputs are not overrated."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Nine current models, open and API-based, reconstruct human deliberation poorly.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Overall leaderboard scores are low for every model.",
+          "role": "evidence",
+          "support": [
+            "GPT-5.4 leads with 0.436, then DeepSeek-R1 8B with 0.422 and GPT-5 with 0.411.",
+            "No model exceeds 0.45."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Metadata matching is the weakest dimension.",
+          "role": "evidence",
+          "support": [
+            "Metadata F1 is 0.04 to 0.06 for all nine models.",
+            "Metadata soft F1 is 0.12 to 0.17 for all nine models."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Models handle problem statements and proposed solutions better than trade-off arguments and design decisions.",
+          "role": "evidence",
+          "support": [
+            "The text reports that per-type F1 \"plummeted\" for trade off argument and design decision, and calls this \"design choice blindness\"."
+          ],
+          "evidenceGap": "The per-type scores appear only in a figure whose values are not given in the text, so no numbers back the contrast."
+        },
+        {
+          "id": "K3.4",
+          "claim": "The low scores show that code LLMs reproduce previously seen code rather than reason like humans.",
+          "role": "evidence",
+          "evidenceGap": "The paper asserts this as confirmed but offers no test, such as a contamination check or a human baseline, that separates memorization from weak deliberation."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The default pipeline, hybrid retrieval without few-shot examples, is the best trade-off of quality and cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Code context is essential.",
+          "role": "evidence",
+          "support": [
+            "Without code context, Type F1 falls to about 0.11 for all models.",
+            "Without code context, BERTScore falls to 0.15 to 0.22."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Adding dense retrieval to BM25 improves semantic alignment, though BM25 alone scores higher on tag and type matching.",
+          "role": "evidence",
+          "support": [
+            "BM25-only reaches 0.50 Type F1 for Gemini 2.5 Flash.",
+            "BM25-only frequently struggles on semantic alignment compared with the hybrid system."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Few-shot examples cost more than they are worth.",
+          "role": "evidence",
+          "support": [
+            "Few-shot raised Gemini 2.5 Flash Tag F1 from 0.36 to 0.42.",
+            "BLEURT stayed flat or improved only marginally with few-shot."
+          ],
+          "evidenceGap": "The paper states that the extra prompt cost outweighs the benefit but reports no cost figures."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper has no human or ceiling baseline, so \"low\" scores are judged by the authors' reading, not by a measured reference.",
+    "The overall score averages all metrics with equal weight, so high summary scores offset very low metadata scores. This may explain why an 8B model ranks second.",
+    "Table 1 lists ten repositories, while the text says seven.",
+    "The paper's own conclusion calls the claim of \"decision agreement\" studied thoroughly, yet no such metric appears in the evaluation section."
+  ]
+}

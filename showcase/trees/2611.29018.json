@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.29018",
+    "excerpt": "Watermark Claims Under Test: Lessons from Auditing a Production LLM (Desyatirikov), full text with appendices."
+  },
+  "scqa": {
+    "situation": "Black-box Red-Green presence tests are published as a way to tell whether an LLM is watermarked without its key, and Anthropic stated that models released after 2 August 2026 carry SynthID-Text.",
+    "complication": "The tests were validated only on watermarks the tester controls, so it is unknown what they establish on a deployment whose watermark and parameters are undisclosed.",
+    "question": "What can a published presence test establish about a deployed, stated-watermarked model?",
+    "answer": "A presence test is informative only under explicit assumptions and same-family controls: on Claude the published probe is blind, its repairs hit native confounds, and the redesigned probe finds a Fable shift whose watermark origin stays unresolved."
+  },
+  "governingThought": "A presence test is informative only under explicit assumptions and same-family controls: on Claude the published probe is blind, its repairs hit native confounds, and the redesigned probe finds a Fable shift whose watermark origin stays unresolved.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The published probe cannot see a watermark on the deployed model, and clean-surrogate validation hides why.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Seeding the repeated-context history from the prompt leaves the watermark active but blinds the echo probe.",
+          "role": "evidence",
+          "support": [
+            "On Qwen2.5-3B the echo probe gives S = 9 on stock SynthID but S = 1 on the prompt-aware variant, the same as the unwatermarked control.",
+            "The paper presents this as a counterexample with known ground truth, not a claim about Claude's implementation."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The published test never rejects on Fable across ten initial configurations, although it detects a local reference at comparable sample sizes.",
+          "role": "evidence",
+          "support": [
+            "None of ten Fable configurations rejects; the largest S is 2, against S = 9 to 10 on the reference at the same sample size.",
+            "The Haiku echo sweep over one to fifteen digits never rejects either."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Two redesigns pass the local control but fail the deployed control, so same-family controls are needed.",
+          "role": "evidence",
+          "support": [
+            "The described probe rejects on the clean local model; variation in mean choice across digits is twelve times larger than under echo wording.",
+            "The masking differential is null on the clean local model but rejects on Haiku (T = 80.2 and 84.2, p = 0.001), because the request type changes line one's fruit (chi-square 92.8)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A redesigned probe finds a large context-dependent shift on Fable, but the planned decision is inconclusive and attribution to a watermark is unresolved.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The primary statistic rejects on Fable and stays null on two sibling models while they were unmarked.",
+          "role": "evidence",
+          "support": [
+            "Fable: S = 4, p99 = 0.0005; Haiku and Sonnet 5: S = 1, p99 = 1.00.",
+            "Continuous range is 0.57 on Fable against 0.07 on Haiku and 0.12 on Sonnet."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The pre-registered decision is inconclusive because Fable's refusals are concentrated by context.",
+          "role": "evidence",
+          "support": [
+            "First-round refusals run from 78 to 177 by final digit (chi-square p < 10^-10), violating the plan's refusal criterion; 44% of Fable requests were refused.",
+            "Refusal rate is uncorrelated with row-centred share (r = -0.03), but the paper calls these checks exploratory."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The evidence now favours a keyed watermark over a native preference or refusal selection.",
+          "role": "reason",
+          "children": [
+            {
+              "id": "K2.3.1",
+              "claim": "After the provider marked Sonnet 5, the same identifier acquired a Fable-sized shift with the same column pattern and no refusals.",
+              "role": "evidence",
+              "support": [
+                "Primary moved from S = 1, p99 = 1.00 to S = 4, p99 = 0.016; range from 0.12 to 0.47; kiwis column means correlate with Fable's at r = +0.86.",
+                "Sonnet 5.5 (r = +0.78) and Haiku 5.5 (r = +0.89), marked at launch, show the same pattern."
+              ]
+            },
+            {
+              "id": "K2.3.2",
+              "claim": "Haiku 4.5 and the local reference leave the attribution open.",
+              "role": "rebuttal",
+              "support": [
+                "Haiku 4.5, also listed as marked, shows nothing (S = 0, range 0.13).",
+                "An unwatermarked Qwen3-8B reference produces a forty-digit range of 0.59, matching Fable's 0.57."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A rejection or a null becomes evidence only after the test's operating conditions are checked.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Power is set by watermark strength and choice entropy, not by sample size.",
+          "role": "evidence",
+          "support": [
+            "A one-key watermark is detected in 13% of trials even at 1 000 samples per cell, while two keys suffice at ten samples.",
+            "At nine keys and 0.26 bits, detection still reaches 93% at ten samples."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Tokenization decides which contexts the probe actually controls.",
+          "role": "evidence",
+          "support": [
+            "Claude's token-count endpoint is consistent with three-digit groups and separate spaces around a digit run, so forty digits cover sixteen tokens.",
+            "A one-token context sees only a constant trailing space and is invisible to the column statistic."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The eight-point audit checklist covers these conditions and the remaining confounds.",
+          "role": "evidence",
+          "evidenceGap": "The checklist is distilled from this one audit of one stated-watermarked model; the paper does not test it on another deployment."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper says its Claude conclusions are conditional: no hosted response has keyed ground truth, because the detection API was unavailable.",
+    "The evidence rests on one stated-watermarked model over one week in September and a one-day re-check in November.",
+    "The tree maps the author's own conclusion, a hedged one; the paper itself keeps three explanations open."
+  ]
+}

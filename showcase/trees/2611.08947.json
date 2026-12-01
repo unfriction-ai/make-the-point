@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.08947, More with Less: Efficient Parallel Scientific Code Translation via an Agent-Skill Workflow"
+  },
+  "scqa": {
+    "situation": "Translating parallel scientific codes between CUDA, OpenMP and SYCL is costly by hand, and LLM pipelines such as LASSI are used to automate it.",
+    "complication": "Existing pipelines use fixed sequential workflows, retry every failure the same way, and judge correctness by criteria that do not match scientific computing.",
+    "question": "How can parallel scientific code be translated more correctly and at lower token cost?",
+    "answer": "An agent-skill workflow with a verdict-driven orchestrator, targeted repair skills and automated output checking translates parallel scientific code more correctly than LASSI while using fewer tokens, consistently across models and directions."
+  },
+  "governingThought": "An agent-skill workflow with a verdict-driven orchestrator, targeted repair skills and automated output checking translates parallel scientific code more correctly than LASSI while using fewer tokens, consistently across models and directions.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The framework reaches higher verified correctness than LASSI.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "It beats LASSI in all 18 model and direction combinations.",
+          "role": "evidence",
+          "support": [
+            "With DeepSeek V4 Flash it averages 88.7% against LASSI's 65.5%.",
+            "Per-model averages are 78.6% to 94.6% against 34.5% to 65.5%."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The lead survives a stricter LLM-based audit of the translated artifacts.",
+          "role": "evidence",
+          "support": [
+            "Under the complementary verification it keeps margins of 25.0%, 40.5% and 37.2% over LASSI across the three models."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The framework consumes fewer tokens than LASSI.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Total token use is lower per model.",
+          "role": "evidence",
+          "support": [
+            "Token consumption is 29.5% to 52.4% below LASSI per model.",
+            "Only two of the 18 cells spend more than LASSI, and both buy large correctness gains."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Cost per verified success is lower.",
+          "role": "evidence",
+          "support": [
+            "The framework spends 46k to 54k tokens per verified success, against 112k to 184k for LASSI, a 2.1 to 3.9 times advantage."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Results hold consistently across models and directions without architectural change.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Correctness and token use vary little across LLMs, because the verify-and-repair loop compensates for weaker first drafts.",
+          "role": "evidence",
+          "support": [
+            "Per-model correctness averages span 16.0 points, from 78.6% to 94.6%.",
+            "Token use stays within 1,018k to 1,115k per direction."
+          ],
+          "evidenceGap": "A 16-point spread across three models is not clearly narrow, and no experiment isolates the loop as the cause of the stability."
+        },
+        {
+          "id": "K3.2",
+          "claim": "The same framework covers all six directions among CUDA, OpenMP and SYCL.",
+          "role": "evidence",
+          "support": [
+            "A single configuration flag swaps the skills, prompts and compilers for each pair.",
+            "The framework is evaluated on all six directions and beats LASSI on every one with DeepSeek V4 Flash."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The design choices explain the gains.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The repair loop accounts for most of the final correctness.",
+          "role": "evidence",
+          "support": [
+            "On OpenMP to SYCL all three models start at or below 12.5% and reach 79.2%, 58.3% and 75.0% within nine repairs.",
+            "Success rises monotonically with accumulated tokens in all six plotted settings."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Skills and verdict-based routing make translation and repair more token-efficient.",
+          "role": "evidence",
+          "support": [
+            "The repair share of the token budget is smaller than LASSI's in the reported cases."
+          ],
+          "evidenceGap": "No ablation removes the skills or the routing, so the token savings are not tied to those components, and LASSI's repair share is lower than the framework's in some cells."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Compiler and runtime checks alone overestimate success, so the complementary verification is needed.",
+          "role": "evidence",
+          "support": [
+            "117 of 999 artifacts (11.7%) passed the in-loop check but failed the LLM verifier.",
+            "The verifier found no false negatives."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The only baseline is LASSI, re-run with three substituted open-source LLMs rather than its original models.",
+    "The benchmark is 30 HeCBench kernels, 24 for OpenMP-source directions, so conclusions are limited to kernel-level code.",
+    "The complementary verifier is itself an LLM (DeepSeek V4 Flash), which is also one of the three translation models, and it was not validated against human judgment.",
+    "The authors state that the failing benchmarks show no obvious pattern."
+  ]
+}

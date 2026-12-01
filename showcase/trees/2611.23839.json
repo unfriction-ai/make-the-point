@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Re-Testing LLM-Based C-to-Rust Translations Against Their Original C (arXiv 2611.23839)"},
+  "scqa": {
+    "situation": "Most C-to-Rust translators use LLMs and each reports a success rate from its own correctness check.",
+    "complication": "Few papers examine their checks; only one of 34 surveyed systems tests its check on known-wrong translations.",
+    "question": "Can the success rates that C-to-Rust translators report be trusted?",
+    "answer": "A translator's success rate is only as good as its check, and the checks of eleven released systems accepted defective translations, so authors should compare every output with the C's on held-out inputs, confirm verifiers reach their assertions, release exactly what the check accepted, and report how they tested the check."
+  },
+  "governingThought": "A translator's success rate is only as good as its check, and the checks of eleven released systems accepted defective translations, so authors should compare every output with the C's on held-out inputs, confirm verifiers reach their assertions, release exactly what the check accepted, and report how they tested the check.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Released translations often do not preserve the behavior of their original C.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "All eleven re-tested systems release defective translations.", "role": "evidence", "support": ["160 defects were found in 126 translations."]},
+        {"id": "K1.2", "claim": "Most of those defects are not edge cases.", "role": "evidence", "support": ["93 of the 160 defects are outright errors, meaning wrong outputs or crashes on ordinary inputs.", "54 more are edge-input defects."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The systems' own checks accepted many defective translations because they never compared the programs on an exposing input.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Checks in seven systems accepted 86 defective translations.", "role": "evidence", "support": ["56 of the 86 contain an outright error."]},
+        {"id": "K2.2", "claim": "For 81 of the 86, the released check never compared the programs on an exposing input.", "role": "evidence", "support": ["VERT's Kani harness evaluates the Rust at a fixed value before the symbolic draw, so the equivalence assertion is unreachable in all 21 defective passes.", "Syzygy's 106 random inputs exclude the empty input on which its translation fails."]},
+        {"id": "K2.3", "claim": "For three of the other five, the check ran an exposing input but compared only part of the result.", "role": "evidence", "support": ["The partial comparisons were the exit code of a test suite that exits 0 when tests fail, exit status and error message only, and an output repaired by a recovery tool."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Where a check compared fully, it worked.",
+      "role": "reason",
+      "support": ["ACTOR's inputs expose defects only in translations it rejected.", "FLOURINE's fuzzer rejected every defective file the authors found."]
+    },
+    {
+      "id": "K4",
+      "claim": "The findings hold up under checks on undefined behavior, build profile and harness power.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "A divergence counts only where the C has no undefined behavior.", "role": "evidence", "support": ["The C must pass ASan and UBSan under GCC and Clang, give identical results at -O0, -O1 and -O2, and give identical results with signed and unsigned char.", "Candidate defects that fall to undefined behavior or preconditions were excluded: 12 of 180."]},
+        {"id": "K4.2", "claim": "The defects do not depend on the build profile.", "role": "evidence", "support": ["86 of 88 re-run counted crashes and integer wrong outputs still diverge in the other profile; the other two are FLOURINE overflow panics."]},
+        {"id": "K4.3", "claim": "The harnesses are powerful enough to make the counts credible, and they undercount defects.", "role": "evidence", "support": ["Mutation analysis shows the harnesses catch from 20% of planted bugs (C2SaferRust) to 91% (PtrTrans).", "Of C2SaferRust's 935 surviving mutants not shown equivalent, 619 lie in code the inputs never execute."], "evidenceGap": "A 20% catch rate for C2SaferRust means the harness misses most planted bugs, so it shows the defect counts are a lower bound, not that they are complete."},
+        {"id": "K4.4", "claim": "The triage of divergences into defects is reliable.", "role": "evidence", "support": ["An LLM-based assistant grouped cases into defects and assigned classes and exclusions.", "An author labeled a stratified sample of 12 cases and agreed on the cause for all 9 and the class for 8."], "evidenceGap": "A 12-case sample is small for checking LLM triage of 180 candidates, and rules (iii) to (v) were added after seeing the cases they cover."}
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Four practices would make success rates trustworthy.",
+      "role": "reason",
+      "support": ["Compare every output on held-out inputs, check that a verifier reaches its assertion, release exactly what the check accepted, and report tests of the check."],
+      "evidenceGap": "The paper shows each failure these practices target but does not test that adopting them yields reliable success rates."
+    }
+  ],
+  "notes": [
+    "The 81 of 86 count and the 105 of 109 count come from different denominators, because held-out status is measurable only where artifacts record check inputs.",
+    "Re-tested systems are the eleven that ship runnable C and Rust, so the results may not generalize to the other 23 surveyed systems.",
+    "The paper's tooling and writing were partly done with an AI assistant, which the authors disclose."
+  ]
+}

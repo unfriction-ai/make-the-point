@@ -1,0 +1,30 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"arXiv:2611.13396","excerpt":"Paper: The AI Era's Lines of Code? A Case Study on What an Engineer's Token Spend Measures (JetBrains Research, CMU, UC Irvine)."},
+"scqa":{
+"situation":"Organizations use engineers' token spend in coding agents to monitor AI adoption, set budgets, and measure productivity.",
+"complication":"Spend counts every agent exchange but not what it was about, so its relationship to engineering output is unclear.",
+"question":"What does an engineer's token spend measure, and what can it be used for?",
+"answer":"Token spend measures how much engineers use agents across many kinds of work, not the outcome or value of that work, so it should be used at most for resource accounting and not as a productivity measure."},
+"governingThought":"Token spend measures how much engineers use agents across many kinds of work, not the outcome or value of that work, so it should be used at most for resource accounting and not as a productivity measure.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"A week's token spend varies only weakly with that week's output.","role":"reason","children":[
+{"id":"K1.1","claim":"Within an engineer, a week with twice the usual commits has only about 20% more tokens.","role":"evidence","support":["The elasticity of tokens on commits is 0.26 [0.19, 0.32].","Proportionality is rejected at every time unit (p < 0.001).","Instrumenting commits with lines changed raises it only to 0.48."]},
+{"id":"K1.2","claim":"Weeks with similar commit counts differ enormously in spend.","role":"evidence","support":["Within each commit quintile the 90th percentile of spend is 39 to 240 times the 10th."]},
+{"id":"K1.3","claim":"Available work metrics explain little of the variation in spend.","role":"evidence","support":["Commits, lines changed, bug-linked commits and commit-days explain 38% of between-engineer and 13% of within-engineer variation on held-out data.","Role, manager flag and team predict held-out engineers worse than the average week."]}]},
+{"id":"K2","claim":"Spend is largely a stable trait of the engineer.","role":"reason","children":[
+{"id":"K2.1","claim":"Who the engineer is accounts for most of the variation in weekly spend.","role":"evidence","support":["The person explains 79% of the deviance in the sample.","The 90th-percentile engineer used 71 times the tokens of the 10th over five weeks."]},
+{"id":"K2.2","claim":"Which engineers spend the most stays largely the same across weeks.","role":"evidence","support":["Split-half rank correlation of spend is 0.77, projected to 0.87 for the five-week total."]}]},
+{"id":"K3","claim":"Much agent spend goes to work that commits do not record.","role":"reason","children":[
+{"id":"K3.1","claim":"Up to about two fifths of spend does not vary with the week's commits.","role":"evidence","support":["Weeks with no commit account for 4% of tokens (the floor).","The spline and log(1+x) curve estimates give 39% and 42% (the upper bound).","The upper bound includes the fixed cost of using an agent and spend behind hand-written code."]},
+{"id":"K3.2","claim":"Engineers use coding agents for far more than writing code.","role":"evidence","support":["89% of technical respondents' evaluations reported at least one non-coding activity, such as data analysis (52%), brainstorming (49%), research (44%) and planning (39%).","59% named experiments and learning that have not yet brought tangible value."]},
+{"id":"K3.3","claim":"Some agent spend is wasted on poor output, which the token count cannot separate from valuable work.","role":"evidence","support":["49% of 67 answers on what cost time described wrong or low-quality output.","The telemetry shows when and how much was spent but not what it was for."]}]},
+{"id":"K4","claim":"Common uses of token spend as a productivity or efficiency measure therefore mislead.","role":"reason","children":[
+{"id":"K4.1","claim":"Spending targets and leaderboards should not be expected to raise output much.","role":"evidence","support":["If the within-engineer association were causal, doubling spend would raise commits by about 10%.","Meta and Amazon dropped usage rankings after reports of inflated usage."],"evidenceGap":"The 10% figure is an observational association from engineers who chose their own spend, and the paper says it is not the effect an imposed target would have."},
+{"id":"K4.2","claim":"Dividing spend by commits does not show how efficiently engineers use agents.","role":"evidence","support":["Tokens per commit fall about 40% in a week with twice the commits.","Only 17 of 34 top-decile engineers by tokens per commit stay in the top decile in the other half of weeks.","Weeks on the newer model had about 45% more tokens at the same commit count."]},
+{"id":"K4.3","claim":"A token threshold is an unreliable way to count AI adopters.","role":"evidence","support":["The heaviest third of users accounted for 79% of all tokens.","Weeks on the newer model had more tokens at the same commit count, so the share above a fixed threshold would rise with a model release."],"evidenceGap":"The model-release effect on a threshold count is inferred (the paper says it would likely rise), not measured."},
+{"id":"K4.4","claim":"Spend is useful for resource accounting, such as budgeting from multi-week totals.","role":"evidence","support":["Five-week totals rank engineers consistently (projected reliability 0.87), whereas single weeks rank-correlate at only 0.4 to 0.6."]}]}
+],
+"notes":["All estimates are associations from engineers who chose their own agent use, not causal effects.","The data cover five weeks and one company that builds AI coding tools, which may limit transfer.","Output is measured only as commits, and survey responses cannot be linked to individual telemetry, so the survey and telemetry findings are joined only by argument.","The paper's recommendations to record the task each session served and to develop value measures are not a node in the tree."]
+}

@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.01930, RECEIPT: Measuring and Repairing the Return Assumption of LLM Agents in Web Service Operations"
+  },
+  "scqa": {
+    "situation": "LLM agents operate Web infrastructure from the command line and assume each tool call returns in bounded time with its requested action finished.",
+    "complication": "Many commands ask a question before acting, and the harness either closes the program's input or keeps it open with nobody typing, so the agent can misjudge the command.",
+    "question": "Does the return assumption hold, and how can it be repaired?",
+    "answer": "An agent's reliability depends on what its harness lets it observe, not only on its LLM, so harnesses should return process state to the agent, as Receipt does."
+  },
+  "governingThought": "An agent's reliability depends on what its harness lets it observe, not only on its LLM, so harnesses should return process state to the agent, as Receipt does.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Closing input does not make a command safe.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "With closed input, some prompting commands return status 0 without doing the requested action.",
+          "role": "evidence",
+          "support": [
+            "On Litmus, 11.5% of tested invocations return status 0 without the requested action; docker system prune removes nothing and rm -i leaves the files.",
+            "In 12 further invocations the program acts without the confirmation it would have asked for, as ssh-keygen does with an empty passphrase."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Most harnesses close input when no terminal is attached.",
+          "role": "evidence",
+          "support": [
+            "7 of 8 tested harnesses close input of a plain command without a terminal; only Terminus 2 does not.",
+            "Claude Code sets GIT_EDITOR=true, so git rebase -i squashes a commit with status 0 and without confirmation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Keeping input open has its own costs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "An unanswered question at a plain terminal wastes time and tokens.",
+          "role": "evidence",
+          "support": [
+            "On 15 Tripwire task pairs, trap runs take 2.6 times the run time and 2.9 times the tokens of the controls.",
+            "Under a terminal at which nobody types, 123 of 125 Litmus invocations hang."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A persistent terminal can deliver the agent's next keystroke as the answer.",
+          "role": "evidence",
+          "support": [
+            "In the migration task, native Terminus feeds the queued cd command to the script's question and rebuilds the database."
+          ],
+          "evidenceGap": "The mechanism is shown in one worked task; the native Terminus result of 17 of 25 completed trap tasks is not tied to this cause alone."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Leaderboards rank input connections as well as LLMs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The input connection reorders LLMs by trap successes.",
+          "role": "evidence",
+          "support": [
+            "Kendall's tau-b between the closed-input and terminal rankings of 8 LLMs is 0.47.",
+            "Llama-3.3-70B ranks 7th with input closed and 3rd under a plain terminal."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Public tasks cannot score this effect.",
+          "role": "evidence",
+          "support": [
+            "In none of the 28 Terminal-Bench 2.0 tasks whose waits recur does a confirmation question guard the requested action."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Returning the process state to the agent repairs these failures without changing the LLM.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Receipt detects waits from system calls reliably.",
+          "role": "evidence",
+          "support": [
+            "Receipt reports 85.0% of the 120 Litmus waits under a terminal, against 66.7% and 68.3% for text baselines, with a median delay of 1.1 seconds.",
+            "A 1-second watchdog is as fast but ends 82 of 119 controls, whereas Receipt ends none."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Receipt cuts false successes and cost in mini-SWE-agent.",
+          "role": "evidence",
+          "support": [
+            "Across 5 LLMs, false successes fall from 34 with closed input to 9, a 73.5% reduction.",
+            "Receipt uses 24.4% fewer tokens than a plain terminal."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Receipt completes the trap tasks on a persistent-terminal harness.",
+          "role": "evidence",
+          "support": [
+            "On Terminus 2, Receipt completes all 25 trap tasks without a false success, against 17 for native Terminus and 20 for Receipt w/o report."
+          ]
+        },
+        {
+          "id": "K4.4",
+          "claim": "The intervention order is verified by a model checker.",
+          "role": "evidence",
+          "support": [
+            "A finite state explorer and TLA+ with TLC check 7 properties; without the rules the protocol violates 5, with them none.",
+            "Docker tests with real tmux reproduce 4 of the 7 forbidden orders without the rule and pass with it."
+          ]
+        },
+        {
+          "id": "K4.5",
+          "claim": "Receipt is cheap enough to deploy.",
+          "role": "evidence",
+          "support": [
+            "In a commercial agent runtime, checks take a median of 0.11 ms per call on Windows and 0.54 ms on Linux over 1,436 and 149 shell calls."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The evaluation uses small open LLMs, mostly Qwen2.5-Coder-32B, at temperature 0 with 15 to 25 self-built Tripwire task pairs, so the effect on frontier models is not shown.",
+    "Tripwire's traps are built by the authors to make a question guard the action, so how often such traps occur in real work is not measured; real use shows 1,345 waiting calls in public trajectories."
+  ]
+}

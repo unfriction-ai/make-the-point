@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.36559",
+    "excerpt": "Full paper text: Reinforcement Building (RB), automatic model-specific harness building for vulnerability repair agents."
+  },
+  "scqa": {
+    "situation": "LLM agents repair software vulnerabilities, and the strongest ones run inside harnesses of agents, tools and instructions built by hand for one model.",
+    "complication": "New models arrive every few weeks, harness gains do not necessarily transfer between models, and RLVR needs weight access and GPUs and learns little when rewards are almost always zero.",
+    "question": "How can defenders get a strong repair harness for each new model without rebuilding it by hand or updating weights?",
+    "answer": "Reinforcement Building automatically builds a model-specific repair harness from execution feedback, with no weight updates, and it beats the base harness, prior harness builders and weight updates trained on the same data."
+  },
+  "governingThought": "Reinforcement Building automatically builds a model-specific repair harness from execution feedback, with no weight updates, and it beats the base harness, prior harness builders and weight updates trained on the same data.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Each model needs its own harness, because harness gains do not carry over and hand rebuilding does not scale.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A harness built for one model can leave another model unchanged or worse off.",
+          "role": "evidence",
+          "support": [
+            "The harness built for Muse-Glimmer-30B lowers GPT-OSS-120B by 12.2 pp.",
+            "The harness built for Gemma-4-31B changes Nemotron-3.5 by -3.0 pp, and the Gemma-4-E4B harness leaves it unchanged.",
+            "Each model gained most from its own harness: Gemma-4-31B gains 32.2 pp from its own harness against 24.5 pp from the Muse-Glimmer one."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Weight updates are a poor substitute for model-specific harnesses.",
+          "role": "reason",
+          "support": [
+            "RLVR is impossible for closed-weight models and needs GPU training for open-weight ones.",
+            "On Gemma-4-E4B, with a base rate below 5%, RLVR obtained no significant gains even after 3,584 episodes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "RB gives the highest success rates of the methods compared, on SEC-bench and often on the harder benchmarks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "RB raises both models well above the base harness on all three benchmarks.",
+          "role": "evidence",
+          "support": [
+            "Gemma-4-31B on SEC-bench goes from 45.5% to 77.7% (+32.2 pp) and Gemma-4-E4B from 4.8% to 40.8% (+36.1 pp).",
+            "Gains are 8.5 to 36.1 pp across benchmarks, and five of six are significant (the exception is Gemma-4-E4B on CyberGym-E2E, +8.5 pp)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "RB outperforms ContraFix and EvoRepair, the prior harness builders, by adding tool and control edits instead of only context.",
+          "role": "evidence",
+          "support": [
+            "On SEC-bench RB beats ContraFix by 13.2 pp (21% relative) for Gemma-4-31B and 7.3 pp for Gemma-4-E4B.",
+            "RB gains 47 tasks and loses 11 for Gemma-4-31B, where ContraFix gains 39 and loses 34."
+          ],
+          "evidenceGap": "On the harder benchmarks the methods are close and RB only ties the best on CyberGym-E2E for Gemma-4-31B, so the lead is clear only on SEC-bench. The explanation (tools and controls versus context) is argued from the outcome, not tested against the competitors."
+        },
+        {
+          "id": "K2.3",
+          "claim": "RB beats weight updates trained on the same data and needs 7.4 times fewer episodes than RLVR on Gemma-4-31B.",
+          "role": "evidence",
+          "support": [
+            "RB reaches 77.7% after 190 training episodes while RLVR needs 1,408 to reach the same rate.",
+            "RLVR and WSP remain about 20 pp below RB on SEC-bench for Gemma-4-31B."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The gain comes from changing several harness components jointly to fit each model's main failure mode, not from adding repair knowledge.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "For Gemma-4-31B, the built harness removes the repetition loops that caused most failures.",
+          "role": "example",
+          "support": [
+            "Unfinished episodes fall from 45% to 0.5% and repeated commands per episode from 23 to 1.7.",
+            "Median steps fall from 102 to 29.",
+            "Making comments before commands mandatory alone raised the gate success rate by 32.5 pp."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "For Gemma-4-E4B, the built harness makes the model verify and revise its patch before finishing.",
+          "role": "example",
+          "support": [
+            "Episodes without a patch fall from 32% to 7%, and 41% end with a correct patch.",
+            "The fixcheck tool, which rebuilds and reruns the PoV, accounts for 21% of actions.",
+            "The base agent reran the PoV without rebuilding, while the built harness caught the incomplete GPAC guard."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Every added component contributes, and they work together.",
+          "role": "evidence",
+          "support": [
+            "Removing the instructions costs 35.5 pp of a 36.1 pp gain, and removing all three tools costs 30.4 pp.",
+            "Removing editsrc costs 20.2 pp, showsrc 18.2 pp, fixcheck 9.2 pp and the memory notes 17.8 pp, and the loop guard has no measurable effect for this model.",
+            "The single-component losses sum to far more than the whole gain."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "RB does not need the developer fixes, so the harness is not just the optimizer's knowledge passed on.",
+          "role": "evidence",
+          "support": [
+            "Four-round builds without fixes reached 20.2% on SEC-bench against a 4.0% base, about five times.",
+            "A filter removes edits that name files or functions of the fixes the optimizer read."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Reading the traces is what lets RB learn from few episodes, even when almost no episode succeeds.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "A failed episode's trace carries information that a binary reward does not.",
+          "role": "evidence",
+          "support": [
+            "The optimizer found that episodes with comments in their commands succeeded 70% of the time and never looped, against 43% and 28% loops without.",
+            "The binary reward does not include what the agent wrote."
+          ],
+          "evidenceGap": "No experiment holds the model constant and removes only the trace access, such as RB without traces or RLVR with a shaped reward, so the attribution to the learning signal rests on the authors' interpretation."
+        },
+        {
+          "id": "K4.2",
+          "claim": "The same loop works with other optimizers, but only when the optimizer is stronger than the target model.",
+          "role": "rebuttal",
+          "support": [
+            "With Muse-Glimmer-30B as optimizer, Gemma-4-31B rises from 41.5% to 68.2% (+26.7 pp).",
+            "When Gemma-4-31B optimizes its own harness, the gain falls to 6.5 pp."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The held-out gate and tool checks keep the learned harness from overfitting or breaking.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "The gate rejects most proposed plans, including ones that look good on training data.",
+          "role": "evidence",
+          "support": [
+            "It rejected 17 of the 22 rounds, and five plans in rounds 4 to 6 for Gemma-4-E4B lowered gate success by more than 30 pp."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "The tool check catches broken tools that the gate alone would accept.",
+          "role": "evidence",
+          "support": [
+            "A fixcheck plan with a 15 pp gate gain failed in 590 of 611 calls and was rejected, then repaired in the next round, producing the largest gain of the build."
+          ]
+        },
+        {
+          "id": "K5.3",
+          "claim": "The gate is why RB loses little of what the base harness already solved.",
+          "role": "evidence",
+          "support": [
+            "Gemma-4-E4B gains 72 tasks and loses 4."
+          ],
+          "evidenceGap": "The paper says this \"likely stems from the gate\" but runs no build without the gate to test it."
+        }
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "Building a harness per model is cheap and practical for defenders, though the gains depend on headroom.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K6.1",
+          "claim": "A build needs only inference and a few optimizer calls.",
+          "role": "evidence",
+          "support": [
+            "The Gemma-4-31B build took 13 optimizer calls, 85 minutes and about $22. The Gemma-4-E4B build took 12 calls, 98 minutes and about $27.",
+            "RLVR trains weights on GPUs for about three hours in every round."
+          ]
+        },
+        {
+          "id": "K6.2",
+          "claim": "Gains shrink as the base model approaches the benchmark ceiling.",
+          "role": "rebuttal",
+          "support": [
+            "GPT-OSS-120B at 60.2% gains 3.8 pp, and Muse-Glimmer-30B at 87.5% gains 0.0 pp."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The 7.4x efficiency claim compares one RLVR configuration (rank 32, learning rate 1e-5, binary reward) on one model, and a shaped reward could narrow the gap, as the authors acknowledge.",
+    "Headline relative gains (58% to 750%) are inflated by very low base rates, such as 0.0% to 10.4% on PatchBench for Gemma-4-E4B.",
+    "ContraFix selects among its own candidates while RB gets a single attempt, so the comparison is favorable to ContraFix, not RB.",
+    "All evaluation is on C/C++ sanitizer-crash benchmarks with PoV-based oracles, so generalization to other vulnerability classes or languages is not shown.",
+    "The released artifact is anonymized and the optimizer is a proprietary model, which limits independent replication."
+  ]
+}

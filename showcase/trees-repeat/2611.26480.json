@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.26480, Held While Waiting: what LLM agent sessions reserve on serverless and agent runtimes."
+  },
+  "scqa": {
+    "situation": "Serverless and agent runtimes such as Amazon Bedrock AgentCore give each LLM agent session its own isolated environment, and stop billing CPU while the session waits on the model.",
+    "complication": "Agent steps are almost all waiting, yet the environment stays reserved through the wait and counts against a session quota.",
+    "question": "What do agent sessions actually reserve, and what can be done about it?",
+    "answer": "Agent sessions hold isolated environments while they wait on the model, so capacity runs out in environments long before processing power; clients should close sessions promptly now, and platforms should let sessions share environments."
+  },
+  "governingThought": "Agent sessions hold isolated environments while they wait on the model, so capacity runs out in environments long before processing power; clients should close sessions promptly now, and platforms should let sessions share environments.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "An agent step is almost entirely waiting on the model, with very little computation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Deployed agents wait a median of 2.6 to 2.7 seconds per model reply.",
+          "role": "evidence",
+          "support": [
+            "Across 3,549 warm steps, the median wait was 2.74 s for LangGraph and 2.59 s for Strands, and 90% of steps waited between 1.7 and 6.5 s."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Computation is only 0.2 to 1.5 per cent of a deployed step.",
+          "role": "evidence",
+          "support": [
+            "Overhead outside the model client was a median of 4.5 ms per step, bracketed at 4.5 to 20.3 ms and raised to about 1.5% after a measured idle-wait penalty.",
+            "The paper says deployed CPU is bracketed rather than measured, because timing the model call hides the client's own serialisation."
+          ],
+          "evidenceGap": "Deployed CPU per step is an estimate bracketed from two instruments, and the paper says its upper end may double-count work."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Per-session runtimes hold an environment through the wait, so environments rather than CPU limit capacity.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "AgentCore stops billing CPU during waits but still holds the microVM, billed memory and a quota slot.",
+          "role": "evidence",
+          "support": [
+            "Every one of 256 AgentCore sessions ran all its steps in the same process, and none started cold after the first step.",
+            "Memory is billed from microVM ready until session termination, and every session counts against a 5,000-session account quota (2,500 in most regions)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Each core of work done holds roughly 70 to 600 environments.",
+          "role": "evidence",
+          "support": [
+            "By Little's law, 1,000 held sessions keep 1.6 to 15 cores busy.",
+            "Direct measurement of up to 400 concurrent sessions, scaled to 1,000, gave 110 to 260 environments per busy core, inside the calculated ranges."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Closing sessions when the conversation ends is the fix that needs only the client.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Leaving sessions to the 15-minute idle timeout holds 28 times more environments than closing them.",
+          "role": "evidence",
+          "support": [
+            "An unclosed session is held 933 s against 33 s for a closed one (933/33), which the simulation puts at 28,432 environments against 1,008 for 1,000 concurrent sessions."
+          ],
+          "evidenceGap": "The 28 times figure comes from a simulation of 33-second benchmark conversations with no think time, not from a measured deployment."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Sharing environments among sessions would recover most of the reservation, but only the platform can provide it.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Sharing 64 sessions per environment needs 59 times fewer environments at a small latency cost.",
+          "role": "evidence",
+          "support": [
+            "The simulation holds 17 environments against 1,008, and the 99th-percentile added delay is 13 to 40 ms per step against a 2.74 s median model wait."
+          ],
+          "evidenceGap": "The result is simulated with fixed CPU per step and assumed memory footprints, and no real platform sharing was tested."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Of the agent runtimes surveyed, only one allows sharing, and only in part.",
+          "role": "evidence",
+          "support": [
+            "A survey of nine platforms' public documentation found that AWS and Microsoft agent runtimes dedicate an environment per session.",
+            "Google's Vertex AI Agent Engine shares up to nine concurrent requests per instance only if the agent's code is asynchronous.",
+            "Every runtime that shares environments by default is a general-purpose one."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Platforms need to confine each session without reserving an environment while it waits.",
+          "role": "reason",
+          "support": [
+            "Agents run tools and sometimes code chosen by a model, so confining each session has real value."
+          ],
+          "evidenceGap": "The paper names isolates, per-session sandboxes and snapshot-and-suspend as candidates but tests none, so whether any gives enough confinement at that density is open."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The multiples count what the customer holds and pays for, not the provider's cost, which the author cannot observe.",
+    "The deployed data covers one benchmark, one model family, two frameworks and contexts up to 10k tokens, and the idle-wait CPU penalty was measured on one desktop only.",
+    "The author works for Amazon Web Services, which provides two of the platforms studied, and discloses this.",
+    "Platform facts come from public documentation as of 27 October 2026, and some of those pages changed during 2026."
+  ]
+}

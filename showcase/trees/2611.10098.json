@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.10098, Autonomous Code Review: Hidden-Test Results on GitHub Issues; a 12-issue retrospective benchmark of cross-provider review."},
+  "scqa": {
+    "situation": "Pull requests pair a code change with pre-merge review, and some claim LLM-assisted workflows make that review obsolete.",
+    "complication": "A benchmark cannot establish that broad claim, so only a narrow question can be tested: does autonomous cross-provider review change a hidden-test outcome?",
+    "question": "Does autonomous cross-provider review and adjudication change whether a patch passes hidden tests?",
+    "answer": "In this small, prior-exposed 12-issue benchmark, autonomous cross-provider review and adjudication produced no observed pass/fail change among completed workflows, and the result does not show that PR review is obsolete."
+  },
+  "governingThought": "In this small, prior-exposed 12-issue benchmark, autonomous cross-provider review and adjudication produced no observed pass/fail change among completed workflows, and the result does not show that PR review is obsolete.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Among completed workflows, no hidden-test outcome changed between the initial and final patch.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "All four passes were already present before review, and none of the 36 failures became a pass.", "role": "evidence",
+         "support": ["Forty of 48 planned workflows completed; four passed and 36 failed.", "The paired transition table shows 4 pass-to-pass and 36 fail-to-fail."]},
+        {"id": "K1.2", "claim": "The observed uplift was zero percentage points.", "role": "evidence",
+         "support": ["Initial and final pass rates were both 4/40."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "The result is a narrow property of this simulated workflow and does not generalize.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "The corpus is small and purposively selected, with clustered runs.", "role": "evidence",
+         "support": ["Twelve issues across five repositories; 48 workflows are repeated runs of 12 issue clusters.", "Only two Python tasks."]},
+        {"id": "K2.2", "claim": "Prior exposure of the tasks to the models weakens independence.", "role": "evidence",
+         "support": ["All issue contexts appeared in earlier pilot runs with the same models.", "The workflow was designed after those pilots."]},
+        {"id": "K2.3", "claim": "Task and oracle validity were not independently checked.", "role": "evidence",
+         "support": ["Nine of 12 inputs were title-only.", "No expert annotation of task-test alignment was done."]},
+        {"id": "K2.4", "claim": "Eight incomplete workflows make a completed-only analysis potentially selective.", "role": "evidence",
+         "support": ["Six terminations were OpenAI-author and two Anthropic-author.", "Initial results for five of them were not persisted, so the full-planned uplift is unrecoverable."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "The design cannot support the claim that PR review is obsolete.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "There is no human-review arm, randomization, or measure of engineering time or production quality.", "role": "evidence",
+         "support": ["The paper states the study did not include these."]},
+        {"id": "K3.2", "claim": "The metric detects only pass/fail changes, not review quality.", "role": "evidence",
+         "support": ["It does not grade review comments or measure maintainability, security, readability, or latency.", "The reviewer and adjudicator effects are bundled, not separately randomized."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The zero-width bootstrap interval for uplift is degenerate and the paper does not treat it as evidence that the true effect is zero.",
+    "The 0/36 versus 4/12 split by task-input form is confounded by task identity and is not offered as causal."
+  ]
+}

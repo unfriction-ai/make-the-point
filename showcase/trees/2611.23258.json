@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.23258", "excerpt": "EnvAgent: Multi-Agent Approach to Building Science Environments in the Clouds (full paper with appendix)"},
+  "scqa": {
+    "situation": "AI agents that generate and run code depend on a correctly configured execution environment, which for science artifacts is part of the experimental record.",
+    "complication": "Environment requirements are scattered and incomplete across repositories, existing workflows rely on hand-maintained Dockerfiles, and general-purpose code agents leave the whole construction workflow to the LLM.",
+    "question": "How can repository-level Docker environments be built and verified automatically and reliably?",
+    "answer": "Environment-specific multi-agent orchestration, combining deterministic utilities with coordinated LLM agents and judged by a declarative rubric benchmark, builds far more working environments than general-purpose code agents."
+  },
+  "governingThought": "Environment-specific multi-agent orchestration, combining deterministic utilities with coordinated LLM agents and judged by a declarative rubric benchmark, builds far more working environments than general-purpose code agents.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Environment construction calls for selective specialization: deterministic utilities for stable operations and LLM agents for repository-specific decisions.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Repository requirements are scattered and mutually inconsistent, so installing declared packages is not enough.",
+          "role": "evidence",
+          "support": ["Requirements sit across READMEs, dependency manifests, build scripts, CI configs, and source comments, and may be incomplete or inconsistent."],
+          "evidenceGap": "The cases given (omitted system libraries, glibc mismatches, incompatible native runtimes) are illustrations; the paper does not measure how often they occur."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Workspace setup, Docker execution, log capture and state tracking can be deterministic, while dependency inference, planning and failure repair need contextual reasoning.",
+          "role": "evidence",
+          "support": ["EnvAgent uses three rule-based utilities (workspace initialization, directory scaffolding, workspace state management) and LLM agents for scanning, hardware checking, planning, Dockerfile writing and summarizing."],
+          "evidenceGap": "No ablation compares the deterministic/agent split against an all-LLM or all-rule design, so the benefit of this division is asserted rather than isolated."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "EnvAgent constructs far more executable environments than Codex and Claude Code under matched models.",
+      "role": "reason",
+      "support": [
+        "Averaged over four matched model settings, EnvAgent builds 43.5 of 54 executable environments versus 23.5 for the baselines.",
+        "Executable rates range from 66.7% to 90.7% for EnvAgent and 37.0% to 51.9% for the baselines."
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Environments built by EnvAgent also score much higher on the composite of executability and rubric satisfaction.",
+      "role": "reason",
+      "support": [
+        "Average FCS is 62.02 for EnvAgent versus 24.19 for the baselines.",
+        "FCS rises from 26.15 to 70.07 with GPT-4.1, 22.31 to 53.41 with GPT-4.1-mini, 30.10 to 74.01 with Claude Opus 4, and 18.21 to 50.59 with Claude Haiku 3.5.",
+        "EnvAgent's weakest of seven models (42.25) beats the strongest baseline (30.10)."
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Judging environments needs a rubric-based benchmark, because a Docker image that builds and starts is not necessarily correct.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "A container can build while holding the wrong dependency version, missing an executable, or silently skipping tests.",
+          "role": "evidence",
+          "evidenceGap": "The paper states these failure modes but does not report how many built-and-started images in its own runs failed rubric checks for such reasons."
+        },
+        {
+          "id": "K4.2",
+          "claim": "EnvBench specifies what an environment must provide without prescribing how, so functionally equivalent environments score consistently.",
+          "role": "evidence",
+          "support": [
+            "54 repositories (21 from Chameleon Trovi, 33 from Multi-SWE-bench) across seven languages, with 2,108 weighted checks.",
+            "Seven reusable checker primitives cover structure, configuration, functionality and one integration probe; outcomes are PASS, WARNING or FAIL."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The gains cost substantially more tokens and time, which may limit practical adoption.",
+      "role": "rebuttal",
+      "support": [
+        "The authors report 2-10x greater token consumption for EnvAgent.",
+        "Mean run time for EnvAgent ranges from about 11 minutes to over 1.5 hours, against under 1.5 minutes for the baselines."
+      ]
+    }
+  ],
+  "prose": "Environment-specific multi-agent orchestration, combining deterministic utilities with coordinated LLM agents and judged by a declarative rubric benchmark, builds far more working environments than general-purpose code agents. Construction mixes stable operations with repository-specific decisions, so EnvAgent splits them. It builds 43.5 of 54 executable environments versus 23.5 and scores 62.02 versus 24.19 on the composite. Because a built image is not necessarily correct, EnvBench checks structure, configuration and functionality with 2,108 weighted checks. The cost is higher token use and run time.",
+  "notes": [
+    "Baselines were deliberately run on older, cheaper models, so the margin over current frontier models is untested.",
+    "The authors wrote the EnvBench rubrics and also built EnvAgent, so rubric design may favor their system; the paper offers no independent check.",
+    "FCS gives zero credit to non-executable environments, so a large part of the FCS gap restates the executable-count gap.",
+    "The 2-10x token claim in the text does not obviously match the garbled Table IV, where EnvAgent's input tokens appear far more than ten times the baselines'.",
+    "The cloud hardware provisioning study (20 extra repositories) is preliminary and excluded from the main comparison, so it is not part of this tree's argument."
+  ]
+}

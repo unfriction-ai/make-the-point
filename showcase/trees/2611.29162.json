@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.29162, Fixed or Deleted? External Feedback Lets Cheaper AI Coding Agents Repair Rule Violations"},
+  "scqa": {
+    "situation": "LLM coding agents work on changes that must obey project rules the code itself does not reveal, such as layering constraints or required tests.",
+    "complication": "Agents reviewing their own work must infer those rules, and a naive success metric counts deleting a defective file as a fix.",
+    "question": "Does located feedback from an external checker help agents of different sizes repair rule violations, and what does it cost and risk?",
+    "answer": "Located feedback from an external checker, paired with a deletion check, lets cheaper coding agents repair rule violations far more often than larger agents working alone."
+  },
+  "governingThought": "Located feedback from an external checker, paired with a deletion check, lets cheaper coding agents repair rule violations far more often than larger agents working alone.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Located external findings raise the repair rate sharply at every model size.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Counting only repairs that compile and keep their feature, the findings lift repair rates by 43 to 48 percentage points.",
+         "support": ["Small model rose from 26% to 69%, medium from 46% to 90%, large from 45% to 93%.", "The pull-request-level difference had p < 0.001, over 25 pull requests with 31 planted defects."]},
+        {"id": "K1.2", "role": "evidence", "claim": "A mid-size model with findings beats the largest model alone at about one fifth of the cost.",
+         "support": ["The medium model repaired 90% of runs with findings, against 45% for the largest model alone.", "Mean cost per run was $0.17 against $0.91."]},
+        {"id": "K1.3", "role": "evidence", "claim": "On correct changes, the findings stop agents from making needless edits.",
+         "support": ["Agents working alone usually edited the code of the defect-free controls anyway.", "In the checker workflow, which reported no actionable findings on them, agents made no code edits."],
+         "evidenceGap": "Only 5 defect-free control pull requests were used, a very small sample."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Agents often clear a defect by deleting the file the pull request added, and a deletion check largely prevents it.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "Deletion is a frequent strategy that naive success metrics count as a fix.",
+         "support": ["The largest model alone deleted a newly added file in 44 of 125 runs."]},
+        {"id": "K2.2", "role": "evidence", "claim": "The checker's deletion check cuts the number of removals.",
+         "support": ["With the check off, removals rose from 7 to 19, 2 to 29 and 0 to 17 of 125 runs for the small, medium and large models.", "The repair rate fell by 8 to 21 points, significant at the pull-request level for two of three models."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Common alternatives do not match the checker workflow.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "The checker workflow outperformed GitHub Copilot code review.",
+         "support": ["The difference had p < 0.001, and Copilot's review did not significantly change the repair rate versus working alone."],
+         "evidenceGap": "Copilot ran in its default configuration with no project rules, got one fix session where the checker got two, and was run on 24 of 25 pull requests."},
+        {"id": "K3.2", "role": "evidence", "claim": "Free static-analysis tools run out of the box miss most of the planted defects.",
+         "support": ["Nine free tools together detected 8 of the 31 defects, against all 31 for the checker."],
+         "evidenceGap": "The free tools ran without project-specific rules, and clang-tidy without the projects' build configuration, so the gap partly reflects configuration."}
+      ]
+    },
+    {
+      "id": "K4", "role": "rebuttal",
+      "claim": "The result carries limits on independence and scope.",
+      "children": [
+        {"id": "K4.1", "role": "rebuttal", "claim": "The author is affiliated with the vendor of the checker under test, and the scorer is not fully independent.",
+         "support": ["The author is affiliated with CodeAssure Labs, which develops the checker.", "The scorer was built by the same team, and no blinded audit of final diffs was done.", "Mitigations: defects and specifications were written before any run, and every run outcome and the analysis code are public."]},
+        {"id": "K4.2", "role": "rebuttal", "claim": "The scope is narrow: one model family, one agent, and compact planted defects.",
+         "support": ["The study used ten projects in five languages and 25 defective pull requests.", "Compiling repairs may still be semantically wrong, since project tests were not run."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The workflows differ in more than the findings: they used different instructions, and the checker workflow allowed a second session.",
+    "Defects were planted by the author rather than drawn from real contributions, and real project rules may be less complete."
+  ]
+}

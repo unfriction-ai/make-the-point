@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.16114, ADAPT: Agentic Diff-Aware Patch Testing for Pull Requests (abstract through threats to validity and conclusion)."},
+  "scqa": {
+    "situation": "Developers ship small, targeted changes through pull requests, and those changes should be guarded by focused tests.",
+    "complication": "Many merged PRs carry no tests, and prior test generators target whole units or achieve limited success on change-focused tests.",
+    "question": "Can an agent that generates and verifies tests from a PR diff produce change-focused regression tests better than prior approaches?",
+    "answer": "ADAPT, an agent that generates tests from a PR diff and refines them with a base/head fail-to-pass verifier, produces change-focused regression tests more often than BLAST and covers patches more often than ChaCo."
+  },
+  "governingThought": "ADAPT, an agent that generates tests from a PR diff and refines them with a base/head fail-to-pass verifier, produces change-focused regression tests more often than BLAST and covers patches more often than ChaCo.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "ADAPT generates fail-to-pass tests for far more PRs than the prior baseline BLAST.",
+      "children": [
+        {"id": "K1.1", "role": "evidence",
+         "claim": "Under the same model, GPT-4o, ADAPT's F2P rate is 26.6 points higher than BLAST's.",
+         "support": ["ADAPT+GPT-4o reaches 62.0% (264/426) against BLAST's reported 35.4% (151/426) on the same 426 PRs."]},
+        {"id": "K1.2", "role": "evidence",
+         "claim": "A stronger and cheaper model raises the F2P rate further.",
+         "support": ["ADAPT+GPT-5 mini reaches 89.9% (383/426).", "GPT-5 mini costs $16.62 in total against $478.95 for GPT-4o."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "The F2P verification tool works as an active refinement signal, not only a final check.",
+      "children": [
+        {"id": "K2.1", "role": "evidence",
+         "claim": "Agents call the verifier repeatedly within a run.",
+         "support": ["Repeated calls occur in 292 of 420 GPT-4o runs and 135 of 387 GPT-5 mini runs.", "Calls per run average 5.4 for GPT-4o and 1.8 for GPT-5 mini."]},
+        {"id": "K2.2", "role": "evidence",
+         "claim": "The verifier filters out most candidate tests that do not capture the change.",
+         "support": ["Only 992 of 6,713 submitted tests (14.8%) were F2P."]},
+        {"id": "K2.3", "role": "evidence",
+         "claim": "The verifier's feedback contributes beyond final validation.",
+         "support": ["Many successful instances needed several rounds of dual-version feedback.", "In the sympy-20801 trajectory, two diagnostic signals steered the agent from a non-running test to a valid F2P test."],
+         "evidenceGap": "The verifier is present in every run and there is no ablation, so the data show iterative use and not causal contribution, as the authors concede."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "F2P-valid tests target each PR's intended behavioral change and are of good quality.",
+      "children": [
+        {"id": "K3.1", "role": "evidence",
+         "claim": "Annotators rate the tests highly for importance, assertion strength and readability.",
+         "support": ["GPT-5 mini means are 4.54, 4.35 and 4.49 out of 5; GPT-4o means are 4.01, 3.79 and 4.16.", "Four annotators rated 70 tests per configuration, blind to the model."]},
+        {"id": "K3.2", "role": "evidence",
+         "claim": "The generated tests often cover behavior beyond the developer-written tests.",
+         "support": ["Annotators said the generated test covers extra behavior in 66% of cases for GPT-4o and 64% for GPT-5 mini."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "ADAPT reaches full patch coverage on more PRs than ChaCo, at lower cost and in less time.",
+      "children": [
+        {"id": "K4.1", "role": "evidence",
+         "claim": "ADAPT fully covers the changed lines on more of the shared PRs.",
+         "support": ["ADAPT covers 115 of 137 PRs (83.9%) against 109 (79.6%) for ChaCo.", "ADAPT covers 22 PRs only it covers, ChaCo 16, both 93, neither 6."]},
+        {"id": "K4.2", "role": "evidence",
+         "claim": "ADAPT costs less and runs faster per PR despite using more tokens.",
+         "support": ["ADAPT costs $0.145 per PR against about $0.44 for ChaCo.", "ADAPT averages 17.4 minutes per PR against 56.7 for ChaCo.", "ADAPT uses 1.98M tokens per PR against 0.60M."],
+         "evidenceGap": "ChaCo's cost is estimated from its recorded average, and its time is the span of generation calls, so the two sides are not measured the same way."}
+      ]
+    }
+  ],
+  "notes": [
+    "BLAST's 35.4% is its reported figure and was not re-run, and ADAPT works from the gold patch while BLAST takes an issue description plus the patch.",
+    "The quality ratings cover 70 sampled tests from the 243 PRs where both models produced valid tests, so they may overstate quality across all valid tests.",
+    "Annotators said the developer-written test covers behavior the generated test misses in 81% (GPT-4o) and 78% (GPT-5 mini) of cases, which tempers the claim of beyond-developer coverage.",
+    "Agreement between annotators is much lower on the comparative questions than on the quality ratings.",
+    "The PRs come from SWE-bench Verified Python repositories, and data leakage and generalization to other languages or larger PRs are acknowledged threats.",
+    "The ChaCo comparison uses different step, time and candidate budgets for each approach, and each approach's full-coverage criterion differs."
+  ]
+}

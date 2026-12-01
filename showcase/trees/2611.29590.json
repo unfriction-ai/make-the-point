@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.29590",
+    "excerpt": "KernelShift: Benchmarking Kernel Optimization Across Evolving Hardware (full paper with appendices)"
+  },
+  "scqa": {
+    "situation": "AI coding agents are increasingly used to optimize performance-critical code, while CPU hardware evolves through new architectural extensions (Neon, SVE, SVE2, SME2) that change which implementations are fast.",
+    "complication": "Newer extensions can require restructuring a kernel around unfamiliar programming models, so an agent can write correct but suboptimal code that relies on older instructions.",
+    "question": "Can coding agents adapt their kernel optimization as hardware evolves?",
+    "answer": "Coding agents beat compilers and general-purpose libraries on established Arm extensions but trail expert vendor kernels and do not yet reliably adapt to new programming models such as SME2, which KernelShift is built to measure."
+  },
+  "governingThought": "Coding agents beat compilers and general-purpose libraries on established Arm extensions but trail expert vendor kernels and do not yet reliably adapt to new programming models such as SME2, which KernelShift is built to measure.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "On established extensions, agents find large speedups over compilers and general-purpose libraries.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Every evaluated system beats the auto-vectorized compiler build it starts from.",
+          "role": "evidence",
+          "support": [
+            "Every system is faster than the -O3, SVE-enabled reference in all four repositories, by 2.4-19.8x.",
+            "Even -O3 with SVE reaches at most 0.47x of the expert references."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The best systems exceed production libraries such as ncnn and llama.cpp.",
+          "role": "evidence",
+          "support": [
+            "On SVE the best systems reach 2.74x the ncnn reference, 1.95x the llama.cpp reference and 1.56x the SIMD Loops reference."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Agent-written kernels speed up end-to-end LLM inference.",
+          "role": "evidence",
+          "support": [
+            "Prefill is 1.30-1.57x faster and decode 1.04-1.10x faster than llama.cpp's repacked i8mm path, with unchanged perplexity.",
+            "All 18 kernels use i8mm instructions with shape-specific tiling, layout and prefetching."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Highly tuned vendor kernels remain ahead of agents.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "No evaluated system matches the KleidiAI expert kernels.",
+          "role": "evidence",
+          "support": [
+            "The best system, Claude Code with Claude Opus 4.8, reaches 0.70x in geometric mean and beats the reference on two of six kernels."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Agent gains shrink as the expert reference gets stronger, so large speedups often reflect weak references.",
+          "role": "evidence",
+          "support": [
+            "Spearman rho is -0.69 across 79 SVE kernels and -0.75 within llama.cpp.",
+            "On llama.cpp RMSNorm the reference is 1.3x faster than scalar and agents beat it by a median 6.0x.",
+            "On q4_K_M GEMM and MoE the experts are 25-29x faster than scalar and agents reach only 0.57-0.69x."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Agents do not yet reliably adapt to new extensions that require unfamiliar programming models.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Performance relative to the expert falls from SVE to SME2 for most models.",
+          "role": "evidence",
+          "support": [
+            "SME2-to-SVE ratios are 0.42, 0.46 and 0.41 for DeepSeek-V4-Pro, GLM-5.3 and GPT-5.6-luna, while the Claude models stay similar."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Most models rarely use the new ZA matrix tiles.",
+          "role": "evidence",
+          "support": [
+            "Of 18 final SME2 solutions, ZA tiles are used by 15 (Opus), 5 (Sonnet), 5 (GLM-5.3) and 1 (DeepSeek-V4-Pro).",
+            "In the GPT-5.6-luna ladder, no final SME2-tier kernel uses ZA outer products and ZA code is written only twice, neither passing."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Incremental extensions such as SVE2 are adopted with little loss.",
+          "role": "evidence",
+          "support": [
+            "On eight SIMD Loops kernels the SVE2-to-SVE ratios are between 0.94 and 1.05 for every model.",
+            "On Graviton4, Neon and SVE2 reach 1.105x and 1.101x."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Giving agents documentation or pitfall hints does not reliably fix SME2 performance.",
+          "role": "evidence",
+          "support": [
+            "Arm documentation raises SME2 Speedup@40 from 0.083 to 0.130 but no best version uses streaming SVE and 14 of 20 use Neon.",
+            "Pitfalls in the prompt double Speedup@40 to 0.167, but 5 of 20 kernels get worse."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "KernelShift provides a realistic, extensible way to measure this adaptation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The benchmark is built from real, actively developed code and real model workloads.",
+          "role": "evidence",
+          "support": [
+            "99 kernels and 1,582 workloads come from ncnn, llama.cpp, Arm SIMD Loops and KleidiAI.",
+            "ncnn and llama.cpp shapes are traced from vision and LLM executions, and each kernel is scored against an expert reference."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "A hardware-in-the-loop environment gives all agent harnesses identical tools and feedback.",
+          "role": "evidence",
+          "support": [
+            "Compile, evaluate and disassemble run on Graviton3, Graviton4 and Apple M4 for Claude Code, Codex, nanobot and a tool-call loop.",
+            "Re-timing fixed code varies by only 0.2% and re-measuring on new instances shifts speedups by a median of about 1%."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "New kernels and hardware can be added with limited human effort.",
+          "role": "evidence",
+          "support": [
+            "Agents follow fixed skills with deterministic scripts; humans only select kernels, approve workloads and review references.",
+            "One logged extension took about 23 minutes of timed commands and 37 human messages."
+          ],
+          "evidenceGap": "Extensibility is shown by one extension of existing GEMM tasks, not by adding a new hardware generation."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The SME2 evidence rests on 20 KleidiAI kernels and the ladder experiment uses one model, so the claim about agents in general is narrower than it reads.",
+    "Results use a 40-tool-call budget, single-core timing and Arm CPUs only; the authors say x86, GPUs and multi-core effects are untested.",
+    "The end-to-end gain comes from kernels specialized to fixed shapes; the authors state it is not a general claim that agents out-engineer expert libraries.",
+    "Benchmark kernels were kept only if the expert reference was usable, which may favor weaker references and inflate agent speedups."
+  ]
+}

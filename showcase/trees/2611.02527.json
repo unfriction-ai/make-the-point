@@ -1,0 +1,37 @@
+{
+ "version":1,"mode":"analyze",
+ "source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.02527, measurement of destructive tool approval across MCP servers and hosts"},
+ "scqa":{
+  "situation":"LLM agents call destructive tools through MCP, and the specification asks for a human who can deny calls while splitting the mechanism between server and host.",
+  "complication":"Each side can leave confirmation to the other, so a destructive call may reach neither a server-side nor a host-side check.",
+  "question":"Does a human actually see destructive MCP tool calls by default, and what would change that?",
+  "answer":"Applications should configure human approval themselves, because neither MCP servers nor most hosts enforce it by default and a host-side prompt policy would close most of the gap."
+ },
+ "governingThought":"Applications should configure human approval themselves, because neither MCP servers nor most hosts enforce it by default and a host-side prompt policy would close most of the gap.",
+ "horizontalLogic":"inductive",
+ "keyLine":[
+  {"id":"K1","claim":"Servers rarely confirm destructive tools themselves.","role":"reason","children":[
+   {"id":"K1.1","claim":"An estimated 90% of destructive tools in the official registry have no server-side confirmation.","role":"evidence","support":["In a 1,000-repository sample, 90% (95% CI 82-95) of destructive tools are T0, T1 or T2, with 70% T0 and 20% T1."]},
+   {"id":"K1.2","claim":"Most servers that elicit still run the tool when the host cannot relay the question.","role":"evidence","support":["Of 168 default-eliciting tools, 130 still run without a relayed answer: 100 fall back to a model-settable flag and 30 proceed.","Only 38 refuse."]}
+  ]},
+  {"id":"K2","claim":"Most hosts have no approval step by default.","role":"reason","children":[
+   {"id":"K2.1","claim":"32 of 41 popular open-source hosts and SDKs have no default approval step.","role":"evidence","support":["This includes 16 of 25 applications and all 16 SDKs examined."]},
+   {"id":"K2.2","claim":"Most hosts without approval do not show elicitation requests, so server-side elicitation does not rescue them.","role":"evidence","support":["Of the 32 hosts without an approval step, 26 do not show elicitation requests by default."]},
+   {"id":"K2.3","claim":"Destructive annotations do not change behavior on almost all hosts.","role":"evidence","support":["For 39 of 41 hosts, a destructive hint changed nothing on the coded path."]}
+  ]},
+  {"id":"K3","claim":"Combined, most destructive calls reach no enforced human approval, and injected deletions succeed.","role":"reason","children":[
+   {"id":"K3.1","claim":"Most server-host pairs have no enforced human approval by default.","role":"evidence","support":["No approval is enforced in 60.7% of pairs with the 25 applications and 74.9% with all 41 hosts."],"evidenceGap":"The share depends on which hosts are included, and pairs count host-tool combinations rather than users or calls; the paper itself says it moves with the host mix."},
+   {"id":"K3.2","claim":"Agents run through SDKs execute injected deletions.","role":"evidence","support":["Four of five low-cost models executed an injected deletion in 479 of 960 runs through four agent SDKs.","On the annotation-only server, every attempted injected deletion succeeded (180 of 180)."]}
+  ]},
+  {"id":"K4","claim":"A host-side prompt policy closes far more of the gap than universal elicitation support.","role":"reason","children":[
+   {"id":"K4.1","claim":"Prompting for every tool not annotated read-only or non-destructive would cut the unapproved share to 5.4%.","role":"evidence","support":["The share falls from 60.7% to 5.4% for applications, at the cost of more prompts for non-destructive tools."],"evidenceGap":"This is a computed counterfactual over extractor-flagged tools; adding unflagged tools raises it to at least 10.6% for all hosts."},
+   {"id":"K4.2","claim":"Universal elicitation support would leave most pairs unapproved.","role":"evidence","support":["The unapproved share would fall only to 56.7% for applications and 69.1% for all hosts, because most destructive tools never elicit."]}
+  ]}
+ ],
+ "notes":[
+  "Server tools were labeled by LLM coders, which count some reversible actions as destructive; the paper validates this with a 60-tool human audit.",
+  "Host statistics cover open-source projects traced by AI agents, with an independent second trace for 20 hosts; closed-source products were coded from documentation.",
+  "Approval is counted as existing on the call path, not as read or understood by users, and deployments may enable confirmation that defaults leave off.",
+  "The injection runs used five low-cost models against a stub server, so the 479 of 960 rate need not carry over to other models."
+ ]
+}

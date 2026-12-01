@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.16143",
+    "excerpt": "Paper on audited evaluation of an evidence-graded experience-memory agent for Oracle-to-PostgreSQL migration; text truncated partway through Study 3 (Sections IX-XI and Study 4 results absent)."
+  },
+  "scqa": {
+    "situation": "LLM agents with experience memory are claimed to learn from their own experience, and an Oracle-to-PostgreSQL migration agent was built to test this.",
+    "complication": "Gains could come from retrieval, copying of reference targets, or extra attempts, and the first results showed a small memory gain that the authors' own audit put in doubt.",
+    "question": "Does the self-learning migration agent actually learn?",
+    "answer": "The agent's apparent learning is almost entirely reference reuse and metric artifacts, so claims of agent learning need leakage audits, model-free baselines and execution-judged evaluation."
+  },
+  "governingThought": "The agent's apparent learning is almost entirely reference reuse and metric artifacts, so claims of agent learning need leakage audits, model-free baselines and execution-judged evaluation.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The measured memory gain is reference reuse, not learning.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The gain sits on held-out units that share their PostgreSQL reference with a training pair.",
+          "role": "evidence",
+          "support": [
+            "72% of the 367 held-out units (264) share a reference with a training pair.",
+            "Verified memory beat no memory by 0.015 [0.004, 0.025] overall and 0.023 [0.008, 0.039] on shared units, but only 0.002 [-0.008, 0.011] on the 103 leak-free units."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A model-free baseline that copies the nearest training target beat every LLM system until the reference path was closed.",
+          "role": "evidence",
+          "support": [
+            "Copying scored RC 0.222 against at most 0.163 for any LLM system, and returned the exact reference for 47 units.",
+            "On the split grouped by reference, copying fell to 0.119 and exact copies fell to 0."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "A rerun on a reference-grouped split found no group-level memory effect.",
+          "role": "evidence",
+          "support": [
+            "On 374 test units in 118 reference groups the memory gain was 0.005 [-0.003, 0.017] and the policy gain was 0.000.",
+            "88% of the 0.029 unit-level gain came from one reference shared by 42 test units; without it the group-level contrast was 0.003 [-0.004, 0.014].",
+            "The authors compute that 118 groups could detect a memory effect of 0.018, below the 2.0-point threshold."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "The apparent learning curve comes from a strategy switch and one shared example, not from growing knowledge.",
+          "role": "evidence",
+          "support": [
+            "Until k = 6 the memory held no verified experience; at k = 5 the policy switched every unit from spec-first to example-assisted.",
+            "At k = 7 a single verified experience appeared and 356 of 367 units (97%) received it as their only positive example.",
+            "No rule was ever admitted."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The mechanisms meant to select, grade and adapt memory added nothing.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Admission and the adaptive policy did not beat plain memory.",
+          "role": "evidence",
+          "support": [
+            "P1 minus B5 was -0.004 [-0.010, 0.001]; unfiltered memory B4 (0.163) matched verified memory B5 (0.161).",
+            "Removing admission, graph context, case refinement or counter-examples changed RC by no more than noise; only removing memory hurt (-0.017)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "In the rerun the admission and policy mechanisms were never exercised.",
+          "role": "evidence",
+          "support": [
+            "No training experience was verified and no rule admitted in 301 training units; B5 and P1 produced identical outputs because the policy never left spec-first."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Reference-agreement and acceptance metrics mislead, so learning loops need execution-judged signals.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "RC measures agreement with a related documentation example, not migration correctness.",
+          "role": "evidence",
+          "support": [
+            "The PostgreSQL references are topical documentation snippets, not translations; G2 and G3 evidence tiers are empty and no pair was human-reviewed.",
+            "Returning the Oracle source unchanged scored 0.111, three quarters of the no-memory baseline."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A do-nothing agent beats the real agent on metrics that reward silence.",
+          "role": "evidence",
+          "support": [
+            "On 20 curated units an empty script scored 11 of 20 exact matches against 1 of 20 for the agent; mean fidelity was 0.550 against about 0.15.",
+            "On 34 units the do-nothing agent scored 21 of 34."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "PostgreSQL's acceptance check overestimates correctness.",
+          "role": "evidence",
+          "support": [
+            "The abstract states that 10-22% of accepted units were incorrect when judged against Oracle execution."
+          ],
+          "evidenceGap": "The supplied text is cut off before the accepted-verdict analysis, so the figure rests on the abstract alone and its derivation cannot be checked."
+        },
+        {
+          "id": "K3.4",
+          "claim": "A pre-registered, human-supervised correction loop gives real value.",
+          "role": "evidence",
+          "support": [
+            "The abstract reports clearly correct results rising from 98 of 216 to 167 of 224 units."
+          ],
+          "evidenceGap": "The before and after counts use different unit sets (216 and 224), and the supplied text ends before the fix-cycle results, so the gain cannot be attributed to the loop."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Knowledge write-back becomes less reliable as the knowledge base grows.",
+      "role": "reason",
+      "support": [
+        "The abstract reports that growing the knowledge base from 12 to 1,200 entries cuts retrieval reliability margins by 54%."
+      ],
+      "evidenceGap": "The Study 4 results are not in the supplied text; the design uses one XMLTABLE gap case and synthetic filler rules, so the abstract figure is unverified and may not generalize."
+    }
+  ],
+  "notes": [
+    "The source is truncated inside Study 3, so Study 4 and the six proposed evaluation rules (Section XI) are not covered by a node; the governing thought's recommendation is inferred from the abstract.",
+    "Studies 1-2 use a documentation-derived corpus and one model (Qwen3-Coder-480B), while Studies 3-4 use separate datasets and a different model routing, so the four studies support the governing thought by different kinds of evidence.",
+    "The authors state they cannot document that the 2.0-point smallest effect of interest was frozen before the runs."
+  ]
+}

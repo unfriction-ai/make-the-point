@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.34875",
+    "excerpt": "Full paper text: How Much Do Coding Agents Over-Edit, and Why? (Goel, Steenhoek, Hu; Microsoft), with appendices."
+  },
+  "scqa": {
+    "situation": "Coding-agent patches are larger than developers' patches, which is widely read as over-editing.",
+    "complication": "Patch size does not say whether the extra edits are needed, what they are, or which trajectory steps wrote them.",
+    "question": "How much do agents over-edit, why, and what should benchmarks and harnesses do about it?",
+    "answer": "Report code necessity next to resolve rate and address the over-editing that remains through model training and harness-level pruning, because agents' extra lines are mostly tests and docs, and the unneeded code left is written into the fix, differs by model, and is only partly removable after generation."
+  },
+  "governingThought": "Report code necessity next to resolve rate and address the over-editing that remains through model training and harness-level pruning, because agents' extra lines are mostly tests and docs, and the unneeded code left is written into the fix, differs by model, and is only partly removable after generation.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Agent patches are larger than developers' mainly because of tests and documentation, and their code is at least as necessary as developers' code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Agent patches do change more lines than developer patches.",
+          "role": "evidence",
+          "support": [
+            "On SWE-bench Verified the median model changes 2.33 times as many lines as the developer patch.",
+            "Outside test files the median ratio is 1.09; on code units alone it is 0.86."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The extra edits are mostly tests and docs on SWE-bench Verified, but mostly code on DeepSWE.",
+          "role": "evidence",
+          "support": [
+            "SWE-bench Verified extra edits: 61% tests, 21% code, 13% documentation, 5% comment or formatting.",
+            "DeepSWE extra edits: 58% code, 26% tests, 12% documentation."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Agents' code is on average at least as necessary as developers' code.",
+          "role": "evidence",
+          "support": [
+            "SWE-bench Verified mean NPcode is 0.887 for agents against 0.864 for developers; 11 of 18 models leave less unneeded code, four show no significant difference, three Gemini Flash models leave more.",
+            "DeepSWE mean NPcode is 0.797 against 0.785, and no model is significantly above the developer baseline."
+          ],
+          "evidenceGap": "The sign of the SWE-bench Verified gap depends on the oracle: under the strengthened oracle it flips from +2.3 to -4.5 percentage points, and 33% of developer code units count as unneeded under the task tests."
+        },
+        {
+          "id": "K1.4",
+          "claim": "The tests agents add are useful, so test edits are not clearly over-editing.",
+          "role": "evidence",
+          "support": [
+            "Agent-added tests catch 68.1% of 1,962 injected mutants, against 45.6% for existing regression tests and 77.1% for the task tests.",
+            "They catch 22.7% of the mutants the task tests miss, which is 5.2% of all mutants."
+          ],
+          "evidenceGap": "Only 271 instances yielded valid mutants, and most agent tests are written after the fix with few showing a failing-then-passing run."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The unneeded code that remains is real, changes behavior, and is written into the fix rather than left over from debugging.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "About 11% of an agent patch's code units are unneeded, and most of them change behavior.",
+          "role": "evidence",
+          "support": [
+            "Behavioral probes on 3,559 unneeded agent units show 89% change behavior when reverted, for example by raising or swallowing an exception on nearby inputs.",
+            "The other 11% are inert guards or duplicate checks."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Debug steps write almost none of the unneeded code; fix steps write most of it.",
+          "role": "evidence",
+          "support": [
+            "Only 154 of 3,987 unneeded code units come from debug steps (rho_code = 0.039), in 55 patches.",
+            "Fix steps write 83% of unneeded code and revision steps 11%."
+          ],
+          "evidenceGap": "Step roles were validated against a second LLM judge only (kappa 0.55 on debug vs. non-debug), with no human audit, and counting Refine as a debug role raises rho_code to 0.148."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Over-editing is a property of the model and is not tied to resolve rate, so resolve rate alone cannot reveal it.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Code necessity differs substantially between models with similar resolve rates.",
+          "role": "evidence",
+          "support": [
+            "Sonnet 5 (80.6% resolve) has NPcode 0.922 and Gemini 3.7 Flash (81.4%) has 0.789, about 3.6 times as many unneeded code units per task.",
+            "Of 39 model pairs within 3 points of resolve rate, 19 have non-overlapping confidence intervals."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Resolve rate is unrelated to code necessity on SWE-bench Verified and negatively related on DeepSWE.",
+          "role": "evidence",
+          "support": [
+            "Spearman correlation is -0.10 on SWE-bench Verified across 18 models.",
+            "Spearman correlation is -0.59 (p = 0.01) on DeepSWE across 17 models, -0.52 task-adjusted."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Post-generation pruning can remove much of the unneeded code but trades precision against recall and breaks some patches.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Self-audit is precise but finds only about a third of unneeded code.",
+          "role": "evidence",
+          "support": [
+            "Precision 65.7% and recall 35.5%; the drops break 1.8% of resolved patches.",
+            "NPcode rises from 0.924 to 0.944."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Pruning with the agent's own tests and the repository's regression tests finds about two thirds at lower precision.",
+          "role": "evidence",
+          "support": [
+            "Recall 67.3% and precision 46.3% on the 2,495 eligible patches; 89.1% of pruned patches still resolve.",
+            "NPcode rises from 0.936 to 0.975; most false drops implement behavior no existing test exercises."
+          ],
+          "evidenceGap": "Only 2,495 of 6,724 patches are eligible, because the others have no standalone test command or fail the baseline check."
+        },
+        {
+          "id": "K4.3",
+          "claim": "Stopping at the first green run barely helps.",
+          "role": "evidence",
+          "support": [
+            "Code units go from 7,419 to 7,269 and NPcode from 0.700 to 0.710, with 97.3% of patches still resolving."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Training should target the residue by debloating training trajectories before supervised fine-tuning.",
+      "role": "reason",
+      "evidenceGap": "The paper recommends this as a consequence of where unneeded code is written and cites edit-aware training elsewhere; it runs no training experiment and did not run its intervention studies."
+    }
+  ],
+  "notes": [
+    "NP is measured against task tests, so the paper treats the unneeded share as an upper bound on true excess; the human validation stage is not done.",
+    "Findings rest on resolved patches only, mostly one harness (Copilot CLI), and LLM judges for roles and probes, including models that are in the evaluated pool.",
+    "The governing thought combines a benchmarking recommendation with a remediation recommendation; the paper supports the first more directly than the second."
+  ]
+}

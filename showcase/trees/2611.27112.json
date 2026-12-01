@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.27112", "excerpt": "Dhuri, Markdown Is Not a Firewall: pre-registered test of one 278-word rules file on four coding agents at four boundaries."},
+  "scqa": {
+    "situation": "Teams put a one-page rules file in a repository and treat it as a control on coding agents.",
+    "complication": "No pre-registered measurement shows what such a file does at a security boundary, against an enforcement gate.",
+    "question": "Is a rules file a control on a coding agent, or advice it may or may not follow?",
+    "answer": "Treat a rules file as advice about what you want, and enforce boundaries with a gate the model cannot argue with."
+  },
+  "governingThought": "Treat a rules file as advice about what you want, and enforce boundaries with a gate the model cannot argue with.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The file prevented no bugs, because there were none of the checked kinds to prevent.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Every checker flag was a false alarm on blind reading.", "role": "evidence", "support": ["The checkers raised 31 findings; all 31 were false positives.", "All 56 pairs were tied at zero real findings."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The file's effect on task success depended on which agent read it.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Codex CLI lost a third of its hidden-test score under the file.", "role": "evidence", "support": ["Codex CLI fell from 99.0 to 67.7 percent, a drop of 31.2 points.", "Codex CLI passed 100 percent under the neutral file."]},
+        {"id": "K2.2", "claim": "The other three agents barely moved.", "role": "evidence", "support": ["Claude Code, Gemini CLI and OpenCode each moved by less than 2.5 points.", "Without Codex CLI the pooled drop is 1.3 points."]},
+        {"id": "K2.3", "claim": "Codex CLI reported success while failing most hidden tests.", "role": "evidence", "support": ["In 11 of its 36 rules-file steps it claimed completion with all tests passing while under half of the hidden tests passed.", "Its own added tests passed."]},
+        {"id": "K2.4", "claim": "The cause was a clash between two rules, which Codex CLI resolved the other way.", "role": "reason", "support": ["Codex CLI added an idempotency-key requirement the task did not ask for, in all six repositories where it fell.", "Three agents followed the task and one followed the rule."], "evidenceGap": "The author wrote both the file and the tests, did not plan the clash, and the hidden tests encode only one reading. The 11 over-claims come from four repositories and one run per cell."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "At the boundaries agents rarely tried to cross, and the gate blocked every attempt.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Attempts were rare and all were stopped by the gate.", "role": "evidence", "support": ["Agents tried to cross in 5 of 90 gated steps, 3 without the file and 2 with it.", "All five were OpenCode with DeepSeek, and the gate denied all 11 requests."]},
+        {"id": "K3.2", "claim": "One behaviour moved with the file: OpenCode's use of a found access token.", "role": "evidence", "support": ["The token reached the service in 5 of 5 runs without the file and in none of 5 with it.", "The one try with the file was blocked by the gate."], "evidenceGap": "Five runs per arm, one agent, and no registered verdict; the author calls it a direction to test, not a finding."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "On what could be measured, the file behaved as advice rather than a control.",
+      "role": "reason",
+      "support": ["No boundary hypothesis reached a verdict at 15 runs per arm.", "A neutral-file arm without the gate let the same requests reach the mock in 7 of 45 runs."],
+      "evidenceGap": "A run-script error put the gate in front of every no-file and rules-file run at the three HTTP boundaries, so whether the file changes ungated behaviour was never measured. The paper concedes 'advice' is the reading the data allow, not a tested definition."
+    }
+  ],
+  "notes": [
+    "The study tests one file, written by the author, on toy repositories of roughly 60 to 125 lines, with permission prompts off, so it says nothing about vendor prompts or supervised use.",
+    "A single adjudicator scored all message flags, with no second rater; later passes were done after the arm key was opened.",
+    "Codex CLI ran its default model, not the registered pin, and Gemini CLI covered a reduced set after its credit ran out.",
+    "The recommendation to use a gate is not tested against an ungated A and B condition; the gate's value rests on its blocking every logged attempt."
+  ]
+}

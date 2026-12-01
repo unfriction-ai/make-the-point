@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Req2Rust paper (arXiv 2611.07442): requirements-guided agent harness for project-level C++-to-Rust migration."},
+  "scqa": {
+    "situation": "Rust is an attractive target for modernizing legacy C++ systems, and LLM coding agents can migrate code.",
+    "complication": "Direct agent migration leaves it to the model to find which hidden C++ behaviors must be preserved, so semantic coverage suffers.",
+    "question": "How can project-level C++-to-Rust migration preserve source behavior while still reconstructing idiomatic Rust?",
+    "answer": "Req2Rust, which records what must be preserved in a requirements specification before designing the Rust project and refining it under validators, produces buildable crates with much higher test pass rates than direct ClaudeCode migration."
+  },
+  "governingThought": "Req2Rust, which records what must be preserved in a requirements specification before designing the Rust project and refining it under validators, produces buildable crates with much higher test pass rates than direct ClaudeCode migration.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Separating preservation obligations (MRS) from Rust design (RDS) preserves source behavior that direct agent migration loses.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "On seven general C++ projects Req2Rust passes far more tests than ClaudeCode.",
+         "support": ["Mean test pass rate is 91.9% against 69.5%, and both systems' crates all compiled.", "Req2Rust passes every test on four of the seven projects and beats ClaudeCode on six of seven."]},
+        {"id": "K1.2", "role": "evidence", "claim": "On five Openharmony modules Req2Rust again passes far more tests.",
+         "support": ["Mean test pass rate is 87.9% against 45.4%, and all crates compiled."]},
+        {"id": "K1.3", "role": "example", "claim": "Code-level cases show the MRS keeping source-facing behavior that ClaudeCode drops.",
+         "support": ["On paho.mqtt.cpp ClaudeCode changed constructor and accessor shapes and passed 3.3% of tests against 100.0%.", "On HFSM2 ClaudeCode flattened a byte-backed bitset into vectors.", "On notification ans service ClaudeCode produced a simpler status setter without the control-flag surface."],
+         "evidenceGap": "No ablation removes the MRS or RDS, so these cases show differences from ClaudeCode without isolating the requirements as the cause."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Validator-guided refinement turns the initial Rust project into a working, behaviorally faithful and safer crate.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "Refinement is what makes the project build.",
+         "support": ["The initial Rust projects compiled on 0 of 7 subjects, while the full harness compiled all 7."]},
+        {"id": "K2.2", "role": "evidence", "claim": "The semantic validator accounts for most of the behavioral gain.",
+         "support": ["Removing it drops the test pass rate from 91.90% to 28.10% while all seven crates still compile.", "In paho.mqtt.cpp the variant without it omits callback invocation and client-side token cleanup."]},
+        {"id": "K2.3", "role": "evidence", "claim": "The unsafe-reduction validator lowers unsafe usage without costing tests.",
+         "support": ["Removing it leaves the pass rate at 91.90% and raises the unsafe rate from 1.7757% to 4.9950%."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "The RDS gives the Rust crate a structure that matches the source library's responsibilities.",
+      "support": ["On fkYAML Req2Rust has public modules for parse, serialize, convert, io, tag, anchor and encoding, while ClaudeCode centers on YamlNode and leaves unimplemented! in a public iterator."],
+      "evidenceGap": "The evidence is a single project, and structural fit is judged by the authors rather than measured."
+    },
+    {
+      "id": "K4", "role": "rebuttal",
+      "claim": "Req2Rust's higher unsafe rate on Openharmony reflects preserved platform boundaries, not worse quality.",
+      "support": ["The mean unsafe rate is 1.07% against 0.03% for ClaudeCode.", "In wmserver Req2Rust wraps RenderService and window-token FFI calls in adapter modules, while ClaudeCode models that state as local Rust fields."],
+      "evidenceGap": "One module is shown, and the paper does not measure how much of the unsafe code is necessary boundary code."
+    }
+  ],
+  "notes": [
+    "Req2Rust's unsafe rate is also higher than ClaudeCode's on the general projects (1.78% against 0.31%), so the claim of lower unsafe usage holds only against its own ablation variants.",
+    "The comparison uses one baseline and one model, and the paper's own threats section says tests do not prove semantic equivalence.",
+    "The migrated tests may be written against specific Rust API shapes, which could inflate gaps such as 100.0% against 3.3% on paho.mqtt.cpp."
+  ]
+}

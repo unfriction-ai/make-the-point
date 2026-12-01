@@ -1,0 +1,32 @@
+{
+ "version":1,"mode":"analyze",
+ "source":{"kind":"text","ref":"paper.txt","excerpt":"LeanReviewBench paper (arXiv 2611.30361): benchmark for semantic alignment review in Lean projects"},
+ "scqa":{
+  "situation":"AI systems increasingly produce mathematics with Lean formalizations, and Lean checks that a proof establishes its formal statement.",
+  "complication":"Lean does not check that the formal statement preserves the informal source's content, and in large projects that correspondence depends on definitions spread across many declarations.",
+  "question":"How can semantic alignment review of existing Lean projects be evaluated?",
+  "answer":"LeanReviewBench, a benchmark of 197 project-level inputs from 18 Lean projects, tests semantic alignment review, and baselines from six language models show the task is far from solved."
+ },
+ "governingThought":"LeanReviewBench, a benchmark of 197 project-level inputs from 18 Lean projects, tests semantic alignment review, and baselines from six language models show the task is far from solved.",
+ "horizontalLogic":"inductive",
+ "keyLine":[
+  {"id":"K1","claim":"Reviewing semantic alignment in project-scale Lean formalizations needs a dedicated benchmark.","role":"reason","children":[
+   {"id":"K1.1","claim":"Lean verifies proofs but not that a formal statement matches its informal source.","role":"evidence","support":["The HyperbolicObstruction formalization omits a required two-dimensional simplicial complex condition, as its scope documentation acknowledges."]},
+   {"id":"K1.2","claim":"In large projects the meaning of a theorem is spread across many declarations.","role":"evidence","support":["For the Brownian Motion main theorem, the dependency cone has 227 nodes and Lean Compass selects 14 for semantic verification."]}
+  ]},
+  {"id":"K2","claim":"The benchmark's construction yields traceable, context-rich inputs with reference labels.","role":"reason","children":[
+   {"id":"K2.1","claim":"Inputs are built from development history, independent informal targets, a common Lean 4.34.1 environment, and extracted dependency context.","role":"evidence","support":["197 versioned inputs from 18 repositories, including 69 historical pairs.","Proof bodies are replaced by sorry while mathematical definitions are retained."]},
+   {"id":"K2.2","claim":"The reference labels are reliable.","role":"evidence","support":["GPT-6 Astra gives initial labels and uncertain cases go to a human annotator, giving 87 aligned and 110 misaligned labels."],"evidenceGap":"Labels come first from an AI annotator, with a human judging only the cases it flags as uncertain. No inter-annotator agreement or audit of the confident labels is reported."}
+  ]},
+  {"id":"K3","claim":"Baseline results show the task is hard and sensitive to prompting.","role":"reason","children":[
+   {"id":"K3.1","claim":"The best configuration reaches only 0.827 accuracy.","role":"evidence","support":["GPT-6.1 Sol with Direct prompting scores 0.827 accuracy and 0.844 misalignment F1; other configurations range down to 0.137 accuracy."]},
+   {"id":"K3.2","claim":"Prompting effects vary by model.","role":"evidence","support":["ReForm gives higher accuracy for Kimi K3.1 Pro, Qwen3.8 Max and Jev 1.14, and Direct for GPT-6.1 Sol, Qwen3.8 27B and Gemma 4 E4B."]},
+   {"id":"K3.3","claim":"A correct verdict can rest on wrong reasoning.","role":"evidence","support":["Of 101 correct GPT-6.1 Sol ReForm misaligned predictions, a GPT-6 Astra review found 92 had reasons consistent with the reference.","On arklib:sumcheck-full-rbr-after, the model claimed a finite commutative domain semiring admits field structure, which the Boolean semiring refutes."]}
+  ]}
+ ],
+ "notes":[
+  "The paper itself says that without a context ablation it cannot show the dependency context helps.",
+  "Inputs are uneven across projects and related versions overlap, which limits how well aggregate scores generalize.",
+  "Precision, recall and F1 are computed on different valid-output subsets per configuration, so they are not directly comparable."
+ ]
+}

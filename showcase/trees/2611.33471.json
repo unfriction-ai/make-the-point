@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.33471, artifact-centered design analysis of a 16-lab introductory Python course (COS 107)."},
+  "scqa": {
+    "situation": "Introductory programming asks novices to represent problems, code, test and debug at once, and now also to work among many tools and GenAI systems.",
+    "complication": "Tool fragmentation, uneven transfer from guided to independent work, and AI that can replace student reasoning threaten coherence and learning.",
+    "question": "How can one course organize its tools, labs and AI use so that responsibility for reasoning shifts from instructor to student?",
+    "answer": "COS 107 is a transparent design precedent that organizes tools, repeated lab structure, two-way transfer and role-separated AI around progressive learner agency, with effectiveness left untested."
+  },
+  "governingThought": "COS 107 is a transparent design precedent that organizes tools, repeated lab structure, two-way transfer and role-separated AI around progressive learner agency, with effectiveness left untested.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A tablet-inspired homepage gives the course one orientation layer across many tools.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "The homepage centralizes access to the syllabus, course video, point structure and Weeks 1-16 while leaving Canvas as the system for official coursework.", "role": "evidence", "support": ["Browser-, music-, mail- and settings-style areas each hold one course function, and the page links to Canvas."]},
+        {"id": "K1.2", "claim": "The shell reduces navigation effort for students.", "role": "reason", "evidenceGap": "The authors say this is an open empirical question and call the shell a proposed response, not a proven one; no usability data were gathered."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Labs 1-15 repeat one stable learning sequence while technical demands rise.",
+      "role": "reason",
+      "support": ["A structural audit found all 15 labs include IPO representation, guided programming, an independent task, a Colab/Gradio extension, debugging guidance, a checklist and submission requirements.", "Topics progress from basic output to collections, files, visualization, classes and SQLite."]
+    },
+    {
+      "id": "K3",
+      "claim": "Transfer is designed in two forms within each weekly lab.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Each guided task is paired with an independent task that uses a similar structure in a new context.", "role": "evidence", "support": ["Table 1 pairs a restaurant-tip calculator with a sales-tax calculator, a grade advisor with a movie-ticket program, and a Pet class with a Book class."]},
+        {"id": "K3.2", "claim": "A console-to-Gradio extension changes the form in which the solution is used.", "role": "evidence", "support": ["Students reorganize Python logic into a function and connect it to interface controls; by Lab 15 this reaches a SQLite task tracker with add, update, delete and view operations."]},
+        {"id": "K3.3", "claim": "Building both transfers into a stable structure lets students focus on adaptation rather than procedural uncertainty.", "role": "reason", "evidenceGap": "The authors present this as a design rationale, not a demonstrated effect; no student outcomes were examined."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Instructor-side and student-side AI play distinct roles and need different governance.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Instructor-side AI changes the format of course communication.", "role": "evidence", "support": ["The homepage video area and singing-syllabus and talking-avatar media are meant to supplement accessible written materials, not replace them."]},
+        {"id": "K4.2", "claim": "Student-side AI can change who develops the solution, so the syllabus restricts it.", "role": "evidence", "support": ["AI use on assignments requires explicit authorization, and students must disclose where, what, why and how AI contributed."]},
+        {"id": "K4.3", "claim": "Responsible AI use depends on programming knowledge.", "role": "reason", "evidenceGap": "The claim rests on one cited study of novices, not on evidence from this course."}
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Lab 16 is a deliberate break that fades the scaffold into an integrative Hallmark project.",
+      "role": "reason",
+      "support": ["The public Lab 16 page presents a large Pygame Flappy Bird codebase without the checklist, independent-task, Gradio and debugging sections of Labs 1-15.", "The syllabus links Lab 16 to Essential Skill #2 and the AAC&U Problem Solving VALUE Rubric."],
+      "evidenceGap": "That the break is deliberate scaffold fading is the authors' interpretation; Canvas may hold further directions the corpus excluded, and whether students show problem solving is untested."
+    },
+    {
+      "id": "K6",
+      "claim": "The design leaves tensions unresolved that only empirical study can settle.",
+      "role": "reason",
+      "support": ["Table 2 lists seven tensions, including tool proliferation, no-copy code blocks versus accessibility, media versus distraction, and AI support versus cognitive outsourcing.", "No student grades, submissions, surveys or interviews were analyzed, so no claim is made about effectiveness."]
+    }
+  ],
+  "notes": [
+    "The course designer was among the analysts, which the authors acknowledge creates a risk of positive-design bias.",
+    "The corpus covers one course at one institution, and the 15 optional challenges and Canvas-only materials were not analyzed.",
+    "The source gives no independent coding or external design review of the structural audit."
+  ]
+}

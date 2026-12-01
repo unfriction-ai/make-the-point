@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.38385, What Compact MoE Models Reveal About Coding Harnesses: four compact MoE models, five harnesses, 413 SWE-bench-Live issues."
+  },
+  "scqa": {
+    "situation": "Coding agents are scored as a model run inside a harness on repository issues, and rankings are usually read as properties of the model or the harness.",
+    "complication": "The same compact model solves an issue in one harness and fails in another, and similar scores can conceal different solved issues.",
+    "question": "What does a crossed model-harness evaluation reveal about why results differ?",
+    "answer": "Which issues a compact model solves depends on its pairing with a harness, because the pairing changes where execution diverges, from action entry to edits to recovery after failure, so totals and rankings alone mislead."
+  },
+  "governingThought": "Which issues a compact model solves depends on its pairing with a harness, because the pairing changes where execution diverges, from action entry to edits to recovery after failure, so totals and rankings alone mislead.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Every model and every harness solves some issues that no other model or harness solves.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Each model has exclusive successes.", "role": "evidence", "support": ["Exclusive issues: Qwen 16, Nemotron 4, gpt-oss 12, Gemma 12.", "The pattern holds on the 370 issues with eligible outcomes and no grader timeouts in all configurations."]},
+        {"id": "K1.2", "claim": "Each harness has exclusive successes.", "role": "evidence", "support": ["Exclusive issues: Codex 7, DeepSeek 5, mini 5, OpenCode 3, SWE-agent 17.", "At least one configuration succeeds on 199 of 413 issues."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Similar totals and rankings hide different solved issues and depend on the pairing.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Nearly equal totals cover different issues.", "role": "evidence", "support": ["On 411 jointly eligible issues, Qwen solves 100 in the DeepSeek harness and 101 in SWE-agent.", "They share only 63 successes, so a one-issue gap in totals comes with 75 different outcomes."]},
+        {"id": "K2.2", "claim": "Model rank reverses between harnesses on the same issues.", "role": "evidence", "support": ["Under mini-SWE-agent, Nemotron leads Qwen 88 to 62.", "Under SWE-agent, Qwen leads Nemotron 101 to 79."], "evidenceGap": "The two harnesses were collected in different cohorts, so the reversal is not cleanly attributable to the harness."},
+        {"id": "K2.3", "claim": "Model-harness interaction is statistically supported under shared study conditions.", "role": "evidence", "support": ["In the three-model, four-harness common-cohort block, a task-conditional logit gives likelihood ratio 229.43 on 6 degrees of freedom.", "The interaction persists when the three cells with severe action-interface difficulties are omitted."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Paired executions diverge at different stages depending on the pairing.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Some gaps arise at action entry, before any edit.", "role": "reason", "children": [
+          {"id": "K3.1.1", "claim": "Nemotron acts on far fewer tasks under Codex than under the DeepSeek harness.", "role": "evidence", "support": ["On 412 matched tasks, executable actions appear on 406 tasks under DeepSeek and 155 under Codex.", "Patches left: 152 and 47. Tasks passed: 34 and 13."], "evidenceGap": "The paper says this contrast spans recording, cohort and configuration differences, so the harness is not isolated as the cause."},
+          {"id": "K3.1.2", "claim": "For gpt-oss, both traces rarely record edits on issues solved under only one harness.", "role": "evidence", "support": ["Under mini and SWE-agent, both traces record edits on 5 of 59 discordant gpt-oss issues.", "Under Codex, a question-phrased samtools issue draws usage advice and the interaction ends."]}
+        ]},
+        {"id": "K3.2", "claim": "Other gaps arise after both agents act or edit.", "role": "reason", "children": [
+          {"id": "K3.2.1", "claim": "Qwen runs that both edit still earn different grades.", "role": "evidence", "support": ["Of 75 discordant issues, both traces record an edit attempt on 59.", "Both configurations submit a nonempty patch with a decisive grade on 45."]},
+          {"id": "K3.2.2", "claim": "Gemma acts on every matched issue in both harnesses but leaves far fewer patches under SWE-agent.", "role": "evidence", "support": ["Mini leaves 345 patches and passes 94 tasks. SWE-agent leaves 195 patches and passes 49.", "Pass shares among patches are similar: 27.2% and 25.1%, difference 2.1 points, 95% CI -3.4 to 8.3."]}
+        ]},
+        {"id": "K3.3", "claim": "Recovery after a tool refusal or failed edit differs by model and harness.", "role": "reason", "children": [
+          {"id": "K3.3.1", "claim": "After the same verified Codex refusal, gpt-oss retries the unavailable tool far more often than Qwen.", "role": "evidence", "support": ["Across 285 Qwen and 82 gpt-oss executions, gpt-oss requests the unavailable tool again in 91.5% of slots, against 7.7% for Qwen.", "Within three calls, 56.5% of Qwen and 24.4% of gpt-oss slots record an edit attempt. Over the remaining captures the gap is not precise: 73.7% against 80.5%, difference -6.8 points, 95% CI -16.5 to 4.4."]},
+          {"id": "K3.3.2", "claim": "A shell route can let work continue after a refusal.", "role": "example", "support": ["In the MetaMask case, Qwen under Codex receives the refusal, then reads, searches and uses sed through the shell tool, and both Codex and mini succeed."], "evidenceGap": "This rests on one case and generalizes nothing about how often a shell route rescues a refused edit."}
+        ]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Workflow mix is set by different components at different levels of the grid.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Planning share varies most across harnesses.", "role": "evidence", "support": ["The harness component is largest for planning share in both the common-cohort block and the full grid."]},
+        {"id": "K4.2", "claim": "Edit and read shares vary most across particular model-harness pairings in the full grid.", "role": "evidence", "support": ["In the full grid, paired intervals separate the pairing component from the harness and model components for edit and read shares.", "For edit share in the common-cohort block, the harness component is largest."], "evidenceGap": "The shares partly reflect the granularity of the available tools and logging, not only what agents decide to do."}
+      ]
+    }
+  ],
+  "notes": [
+    "Full-grid contrasts span separate cohorts, serving routes and grading budgets, so some pairing effects may reflect those conditions.",
+    "The observed union of successes comes from multiple executions per issue, and each slot is a single selected execution, so run-to-run variation is not measured.",
+    "Prompts, tools, adapters and stopping rules change together across harnesses, so no single harness property is isolated.",
+    "Classifier validation relies mainly on model-coder consensus, and the analysis code is private."
+  ]
+}

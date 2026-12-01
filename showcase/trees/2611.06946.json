@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "arXiv 2611.06946: Beyond the Agent Harness: Boundary Criteria for Software-Factory Orchestration (Lei Hua), full paper text pasted"},
+  "scqa": {
+    "situation": "Several systems now add a layer above the coding-agent harness that organises many agent runs into continuous delivery, and the existence of that layer is accepted.",
+    "complication": "Existing taxonomies use the words harness and factory differently and give no rule for assigning a mechanism or a failure to a layer.",
+    "question": "How should a mechanism or a failure be assigned to the agent harness, the factory harness, the domain layer, the plant or the model, and does the rule hold up?",
+    "answer": "Assign mechanisms by run scope (one run is agent harness, cross-run is factory harness, domain-dependent is domain) and code incidents on three separate fields of origin, control gap and fix; two model coders applied the frozen rules consistently, but that shows agreement only, and the case evidence and hypotheses remain preliminary."
+  },
+  "governingThought": "Assign mechanisms by run scope (one run is agent harness, cross-run is factory harness, domain-dependent is domain) and code incidents on three separate fields of origin, control gap and fix; two model coders applied the frozen rules consistently, but that shows agreement only, and the case evidence and hypotheses remain preliminary.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The open problem is the boundary of the layer above the agent harness, not its existence.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Existing sources use harness and factory in conflicting ways.", "role": "evidence",
+         "support": ["Li et al. place cross-run persistence and orchestration inside the harness.", "de Macedo classifies an orchestrator as a neighbour outside it.", "Sengupta et al. call the whole production system a harness and reserve factory for the larger system."]},
+        {"id": "K1.2", "claim": "None of those usages tells a designer where a resource lock, protected test file, retry budget or preflight check belongs.", "role": "evidence",
+         "support": ["The paper states that none of them gives a rule for assigning a given mechanism to a layer."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Boundary criteria built on an operational definition of a run assign mechanisms, and a three-field coding assigns failures.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "A mechanism is placed by the scope of the run it concerns.", "role": "evidence",
+         "support": ["A run is one agent-harness session from dispatch to terminal status.", "C1: confined to one run is agent harness. C2: coordinates runs, hands state to a later run, or is updated from run outcomes is factory harness. C3: must change with the application domain is domain.", "Residual tests assign infrastructure (plant) and model causes."]},
+        {"id": "K2.2", "claim": "A failure is coded on defect origin, control gap and fix layer, with positive evidence required before blaming the environment.", "role": "evidence",
+         "support": ["A missing gate is recorded as a control gap and does not move the origin.", "Without this rule H3 would be circular, since every failure a factory gate could catch would count as a factory failure.", "An unmodified baseline failing the same way shows only a non-regression, not a plant cause."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Two model coders applied the frozen criteria consistently to 46 held-out units, but this measures agreement only.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Agreement was high on mechanisms and incident fields.", "role": "evidence",
+         "support": ["Coders agreed on all 26 mechanism layers.", "On incidents they agreed on 18/20 origins (kappa 0.86), 19/20 control gaps (0.93) and 19/20 fix layers (0.91)."]},
+        {"id": "K3.2", "claim": "Much of the incident agreement comes from both coders recording the record as insufficient.", "role": "evidence",
+         "support": ["Both coded origin undetermined for 8 of 20 incidents, control gap unknown for 9 and fix unrecorded for 13.", "Among substantively coded incidents they agreed on 10/11 origins, 10/11 control gaps and 6/6 fix layers.", "Each coder flagged 23 of 46 units as ambiguous, mostly for missing information or bundling."]},
+        {"id": "K3.3", "claim": "The check does not show accuracy, usefulness or human-coder agreement.", "role": "evidence",
+         "support": ["The coders share a model family, the manual and the descriptions, so their errors may be correlated.", "One extraction agent wrote the descriptions and they were not checked for fidelity against the sources.", "The mechanism sample has no domain or model units, and whether the codes improve repair decisions was not tested."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The held-out check exposed conflicts in the rules, and the revision to v1.1 resolves them but lowers agreement.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Version 1.0 contained conflicts that can change a label.", "role": "evidence",
+         "support": ["Tie-break B4 inferred an agent-harness origin from a harness-side remedy, which reintroduces fix location into origin (case I16).", "The earliest-cause rule presumes one cause exists, and the point of delivery for control gap was undefined (case I03)."]},
+        {"id": "K4.2", "claim": "Version 1.1 resolves the targeted conflicts but agrees less and shifts the difficulty to the definition of a fix and incident scope.", "role": "evidence",
+         "support": ["Under v1.1 kappa was 0.93 for mechanisms, 0.78 for origin, 0.85 for control gap and 0.79 for fix layer, and coders flagged 29 and 30 of 46 units as ambiguous.", "Four v1.0 disagreements were resolved, seven agreed labels changed and nine new disagreements appeared.", "v1.1 was written after seeing these units, so the re-coding is a sensitivity analysis and not a validation."]}
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The System F case and seven hypotheses supply only preliminary evidence that the layering is useful.",
+      "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "Switching the execution backend within one agent family produced no observed functional difference.", "role": "evidence",
+         "support": ["In 48 same-condition runs, write-task acceptance was 10/10 on both sides and structured results 24/24 on both sides.", "The paper states this is a backend switch within one family and not a comparison of different agent harnesses."]},
+        {"id": "K5.2", "claim": "Documented failures in System F were mostly factory-layer or plant-layer problems.", "role": "evidence",
+         "support": ["About 40 platform fixes logged on 2026-10-01 were mostly factory-layer, by the author's classification made before the codebook existed.", "Of 18 coded development-set incidents, origin was factory in 10 and plant in 5."],
+         "evidenceGap": "The paper itself says the counts reflect selection from operations records, the classification was by the author, and the table is not evidence for H3."},
+        {"id": "K5.3", "claim": "Verification outside the agent's sandbox rejects forged, stale and tampered receipts.", "role": "evidence",
+         "support": ["Drills yielded SIGNATURE_INVALID, BINDING and STALE_TREE for the manipulations, and ACCEPTED for the original receipt.", "No drill had an agent attempt to reach the verifier, and checks and publication share a VM and system user."],
+         "evidenceGap": "The drills test rejection logic only; they do not show a lower false-pass rate or that the agent cannot reach the verifier."},
+        {"id": "K5.4", "claim": "A self-test result changed with the sandbox, which motivated the evidence rule for environmental causes.", "role": "evidence",
+         "support": ["A restricted-sandbox self-test reported 9 failures, 10 errors and 2 skips, versus 7, 12 and 4 externally, equal to the baseline.", "The report lacks baseline environment, test-level results and whether code differed, so the origin is coded undetermined."]}
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "The layering should be tested through seven pre-specified hypotheses, since the case does not yet establish it.",
+      "role": "reason",
+      "children": [
+        {"id": "K6.1", "claim": "Each hypothesis has a decision rule that separates support, refutation and an inconclusive result.", "role": "evidence",
+         "support": ["H1 compares harness switching with adding or removing an external verification gate.", "H3 asks whether most origins are factory or plant, keeping undetermined origins in the denominator.", "H7 is exploratory and claims neither support nor refutation."]},
+        {"id": "K6.2", "claim": "The single-operator design limits what current evidence can show.", "role": "evidence",
+         "support": ["Designer, operator and evaluator are the same person, adjudication was not blinded, and the platform history covers about four weeks.", "Six projects concentrated in healthcare and elderly care limit external validity, and E2 to E7 numbers are author-reported."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The abstract and conclusion state the point; the governing thought merges the criteria proposal and its preliminary validation.",
+    "Possible MECE overlap between K3 and K4, since both derive from the same held-out check.",
+    "Support lines for K5.1, K5.3 and K5.4 give numbers as reported; only E1 was recomputed from per-run data by the author."
+  ]
+}

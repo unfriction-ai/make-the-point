@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.35783",
+    "excerpt": "WeaveMX paper: declarative Markdown orchestration of multi-agent systems for asset generation, with formal model, implementation, and two case studies."
+  },
+  "scqa": {
+    "situation": "Complex multi-part digital assets need coordinated multi-agent systems rather than a single LLM prompt.",
+    "complication": "Code-centric state graphs demand heavy engineering, while open-ended harnesses and single-agent loops give inconsistent runs, lossy handoffs, and poor visibility.",
+    "question": "How can structured multi-agent systems be defined and run predictably without orchestration code?",
+    "answer": "Define multi-agent systems as zero-code Markdown specifications that skills and MCP tools execute and enforce through isolated workers, port contracts, and on-disk manifests."
+  },
+  "governingThought": "Define multi-agent systems as zero-code Markdown specifications that skills and MCP tools execute and enforce through isolated workers, port contracts, and on-disk manifests.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Single prompts, code-centric graphs, and open-ended harnesses each fall short for complex asset generation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A single prompt crams competing requirements into one context and yields false prose.",
+          "role": "evidence",
+          "support": [
+            "A one-turn prompt explaining rockets to a 4-year-old produced the claim that a rocket flies all the way to the stars."
+          ],
+          "evidenceGap": "One illustrative example; no measured error rate across prompts or topics."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Code-centric state graphs require Python or TypeScript glue code and replay downstream transitions on rewind unless skip logic is pre-coded.",
+          "role": "reason",
+          "evidenceGap": "Asserted from the framework landscape; the paper runs no comparison against LangGraph or similar."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Open-ended harnesses and single-agent loops drift across runs, share blind spots, and leave workspaces unrestricted.",
+          "role": "reason",
+          "evidenceGap": "Argued from design and prior self-correction studies; the paper reports no head-to-head runs against a Ralph loop or ad-hoc subagents."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Predictable execution comes from three layers: Markdown specs, execution skills, and enforcing MCP tools.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Orchestrators and workers are written as partially predefined Markdown files with file and parameter ports, by hand or from a short brief.",
+          "role": "evidence",
+          "support": [
+            "A two-to-five-sentence brief produced all four KidsWiki agent files, the stage guides, and a trigger rule in one pass."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The weave-orchestrator and weave-agent skills prescribe repeatable protocols for provisioning, dispatch, directory discipline, and handoffs.",
+          "role": "evidence",
+          "support": [
+            "Each stage runs a provisioner phase and then a dispatch phase, and workers must verify inputs on turn 1 and avoid scanning outside their directory."
+          ],
+          "evidenceGap": "Protocol adherence by the host agents is not measured; the paper shows no rate of skipped steps."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Five weave MCP tools sandbox each worker, check port contracts, and record lifecycles in weave.md manifests.",
+          "role": "evidence",
+          "support": [
+            "weave_verify checks inputs before work, and weave_update checks declared outputs on disk before marking a worker completed.",
+            "An out-of-band Node.js UI polls the manifests with zero LLM calls."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A formal port-graph model and two-tier auditing ground the static checks and runtime enforcement.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Cyclic specification graphs unwind at runtime into acyclic provenance graphs that stay inside the declared capabilities.",
+          "role": "evidence",
+          "support": [
+            "Propositions 1 and 2 prove strict acyclicity and a homomorphism onto the static graph, using a timestamp ordering argument."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Authoring-time heuristic audits and runtime Node.js checks together enforce port isomorphism, causal input availability, and monotonic state evolution.",
+          "role": "evidence",
+          "support": [
+            "The Tier 1 audit report for KidsWiki checks every agent against orchestrator bindings wave by wave.",
+            "Tier 2 runs plain filesystem logic with zero LLM calls."
+          ],
+          "evidenceGap": "No data on how many real specification errors Tier 1 catches or misses; the paper itself concedes it is not a sound type checker."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Two case studies show the approach corrects errors, scales to production, and supports cheap targeted edits.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "In KidsWiki, independent verifier sessions catch and repair the interstellar claim in a revision loop.",
+          "role": "example",
+          "support": [
+            "The Fact Checker flagged the interstellar error, the Writer revised it to orbit and Moon, and both checkers then passed."
+          ],
+          "evidenceGap": "A single hand-picked topic and age; no repeated runs or baseline comparison."
+        },
+        {
+          "id": "K4.2",
+          "claim": "The 9-stage, 17-role TheTuneMachine pipeline ran end to end with modest orchestration overhead.",
+          "role": "example",
+          "support": [
+            "The Rolling Stones episode finished active execution in 1 hour 23 minutes with 51 worker manifests and 60 invoke_subagent calls.",
+            "Root and stage orchestrators used 21.1% of the 8.52 M uncached tokens."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "A cross-stage surgical edit reached six stages through messages to existing worker sessions, with no new workers and no re-verification.",
+          "role": "example",
+          "support": [
+            "The edit took 14 minutes with 0 new worker spawns and 8 send_message dispatches to 7 sessions.",
+            "It used 0.96 M uncached tokens, 11.3% of the full-episode budget."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper reports no controlled comparison against code-based graphs or single-agent loops, so the predictability and repeatability advantages rest on design arguments and two case studies by the author.",
+    "Both case studies are one run each, on Google Antigravity, and the author built the tool and the pipelines, so generality across hosts and independent users is untested.",
+    "The paper discloses a latency trade-off: verification loops, isolated workspaces, and review gates take longer than a single prompt, which the tree does not weigh against the benefits.",
+    "The Claude Code and Windsurf support is described as setup notes, not out-of-the-box support or evaluated."
+  ]
+}

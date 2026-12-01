@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Short paper analyzing construct validity of nine agentic coding benchmarks: constructs, metrics, and task attributes."
+  },
+  "scqa": {
+    "situation": "Developers and vendors use benchmarks to compare LLM-based agentic coding tools.",
+    "complication": "Prior work found validity threats in these benchmarks, but their construct validity had not been analyzed.",
+    "question": "How well do current agentic coding benchmarks support the broad capability claims made from their scores?",
+    "answer": "Current agentic coding benchmarks operationalize broad capabilities with narrow metrics and inconsistently report confounding task attributes, so their scores should be read as measures of the specific capabilities their tasks exercise, and construct validity needs strengthening."
+  },
+  "governingThought": "Current agentic coding benchmarks operationalize broad capabilities with narrow metrics and inconsistently report confounding task attributes, so their scores should be read as measures of the specific capabilities their tasks exercise, and construct validity needs strengthening.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Benchmarks operationalize broad constructs with only a small set of metrics.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Most benchmarks rely on a single pass-rate metric.",
+          "role": "evidence",
+          "support": [
+            "Seven of the eight benchmarks analyzed for RQ1 report task pass rates.",
+            "Only FrontierCode and SWE-Atlas add rubric-based scores."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Most target constructs are inferred rather than explicitly stated by the benchmark authors.",
+          "role": "evidence",
+          "support": [
+            "Explicit construct statements were found only for DeepSWE and SWE-bench Multilingual; the others were inferred."
+          ],
+          "evidenceGap": "The inference was made by one author combined with LLM-based analysis, with no reported agreement check."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Task scopes are narrower than the labels, so scores do not establish capability across the software engineering lifecycle.",
+          "role": "reason",
+          "support": [
+            "SWE-bench Pro's label refers specifically to producing repository changes from issue descriptions verified by automated tests.",
+            "Passing tests may evidence implementation capability but not requirements understanding, architecture design, code review, or maintenance."
+          ],
+          "evidenceGap": "The authors did not audit validation procedures or estimate measurement models, so absence of validity evidence is not shown."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Benchmarks report potentially confounding task attributes inconsistently, which undermines comparability.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Reporting of task attributes varies across benchmarks.",
+          "role": "evidence",
+          "support": [
+            "Repository name appears in six of seven benchmarks.",
+            "Programming language is reported per example in four of seven benchmarks.",
+            "Task difficulty is reported in two of seven benchmarks.",
+            "Task categories differ between datasets, for example SWE-Atlas's hierarchy versus SWE-bench Pro's knowledge-area labels."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Such attributes plausibly influence agent success, so inconsistent reporting matters.",
+          "role": "reason",
+          "support": [
+            "Prior studies found performance differences across task categories.",
+            "Prior studies found negative correlations between fix complexity and agent performance, and between repository size and resolution rates.",
+            "Success rates varied by programming language for environment-configuring agents."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Stronger validation evidence and richer metrics are needed before scores support broad capability claims.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Defining constructs and validating multiple indicators, including factor structure, predictive relationships, and score stability, would support broader interpretations.",
+          "role": "reason",
+          "support": [
+            "Prior measurement work recommends defining constructs and validating relationships among multiple indicators."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Extending benchmarks with code-quality metrics, such as static analyses, is a promising direction.",
+          "role": "reason",
+          "evidenceGap": "The authors state this as a plan and note that static analysis would not by itself establish long-term effects; no evidence is given that it works for agent-generated changes."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The authors state that the findings identify potential threats and do not establish that any benchmark is invalid.",
+    "The study is preliminary, covers nine benchmarks drawn from three model reports, and excludes FrontierSWE from RQ1 and FrontierCode from RQ2."
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.26256, SkillBridge: cost-aware diagnosis and repair of cross-OS compatibility defects in agent skills."},
+  "scqa": {
+    "situation": "Agent skills bundle guide text, scripts, metadata and install steps, and users expect one skill to work on Linux, macOS and Windows.",
+    "complication": "Many skills are authored on one OS, and running every skill on every OS is expensive and cannot tell OS defects from credential, service or planning failures.",
+    "question": "How can cross-OS skill defects be diagnosed and repaired at acceptable cost?",
+    "answer": "Treat cross-OS compatibility as a contract problem: use static triage to pick which skill-OS pairs get dynamic validation, confirm causes by review, and repair the failing contract field, which finds more OS issues per validation and raises target-OS pass rates."
+  },
+  "governingThought": "Treat cross-OS compatibility as a contract problem: use static triage to pick which skill-OS pairs get dynamic validation, confirm causes by review, and repair the failing contract field, which finds more OS issues per validation and raises target-OS pass rates.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A failure counts as an OS issue only when review ties it to a violated OS assumption in the skill contract.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A pass/fail difference across OSes is only a symptom, because credentials, services, benchmark gaps and planning errors produce the same symptom.",
+          "role": "evidence",
+          "support": ["Review labels each pair confirmed, excluded or uncertain, and excludes account, service, benchmark-gap, rate-limit and non-OS planning failures."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Most confirmed defects leave traces in the contract before execution.",
+          "role": "evidence",
+          "support": [
+            "Review confirmed 175 target-OS cases, with 205 root-cause annotations.",
+            "Command/path/shell assumptions account for 86 (42.0%) and native app/API assumptions for 65 (31.7%).",
+            "Windows has the most confirmed cases (108 of 175)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Static triage concentrates expensive dynamic validation on higher-yield skill-OS pairs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Static analysis captures a majority of confirmed OS issues, at the cost of modest precision.",
+          "role": "evidence",
+          "support": ["Overall recall is 0.685, precision 0.218 and F1 0.331 on pairs with both a static decision and a reviewed label."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Static-guided selection reaches the same issue yield with far fewer validations than random selection.",
+          "role": "evidence",
+          "support": [
+            "To find 38 confirmed OS issues, SkillBridge needs 185 validations against about 865 for uniform random selection.",
+            "Non-cache tokens are 55.7M against 260.7M, and estimated cost is $11.1 against $51.7."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Repairing the contract field that caused the failure improves target-OS task success.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Contract-level repair raises the reviewer-judged target-task pass rate.",
+          "role": "evidence",
+          "support": [
+            "Over the same 175 cases the pass rate rises from 30.6% to 38.4%, a gain of 7.8 percentage points.",
+            "44 cases improve, 111 are unchanged and 20 have lower pass counts."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The review-separated workflow gives a more controlled repair path than a direct agent.",
+          "role": "evidence",
+          "support": [
+            "The direct agent reaches a 37.4% pass rate against 38.4% for SkillBridge.",
+            "Lower target-replay outcomes are 31 for the direct agent and 20 for SkillBridge."
+          ],
+          "evidenceGap": "The pass-rate gap is one point, comes from a single retrospective comparison with no significance test or repeated runs, and the reviewer is an agent."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The 34 static rules were bootstrapped from 30 problematic skills, and the paper calls them screening heuristics rather than validated predictors.",
+    "Reviewer-judged labels and replay outcomes come from an agent, not maintainer acceptance.",
+    "Efficiency results cover Linux/macOS only, and resource costs come from a Linux-measured proxy with one model's pricing.",
+    "Windows static signals use a different reviewed-label universe, so pooled precision, recall and F1 are a screening operating point, not a prevalence estimate.",
+    "Repair is measured only on the target OS replayed, not on previously passing OSes, and has no unrepaired control group."
+  ]
+}

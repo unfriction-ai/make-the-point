@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "arXiv 2611.07286: How Should Agents See Code? Rethinking Code Representations for Agentic Software Engineering"},
+  "scqa": {
+    "situation": "LLM agents solve repository-level software engineering tasks, but mostly reach code as raw text through lexical search and shell commands.",
+    "complication": "Representation is bundled with scaffold, retrieval and repair loop, so nobody knows which code view helps which task, or at what cost.",
+    "question": "Which code representations should agents use, for which tasks?",
+    "answer": "Agents should pick code-representation maps by task bottleneck: they save tokens and aid localization, but gains fade once the decisive step is writing the patch or test."
+  },
+  "governingThought": "Agents should pick code-representation maps by task bottleneck: they save tokens and aid localization, but gains fade once the decisive step is writing the patch or test.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Maps help most when finding code is the bottleneck.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "On fault localization all five maps raise recall@10 and cut tokens.", "role": "evidence",
+         "support": ["Recall@10 is 0.757–0.829 versus a 0.717 baseline.", "Token use falls 25–39%, with Hybrid cheapest.", "Maps replace most reads, greps and shell calls with 9–13 map calls."],
+         "evidenceGap": "Recall@1 is mixed, and wall time rises from 67s to 82–106s."},
+        {"id": "K1.2", "claim": "On program repair maps cut tokens but leave resolution near the baseline.", "role": "evidence",
+         "support": ["Tokens drop 17–26% versus 3.12M.", "Resolution is 44.3–50.6% versus 49.0%.", "Native Read falls from 12.7 to 7.6–8.7 per task."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Once the decisive step is authoring a patch or test, gains narrow and costs can rise.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "On security patching Callgraph resolves the most and uses fewer tokens, but every map adds latency.", "role": "evidence",
+         "support": ["Callgraph resolves 34.3% versus 28.9% baseline.", "Wall time rises from 66s to 136–290s.", "More instances use more tokens than fewer for every representation."],
+         "evidenceGap": "Differences are small at one run per instance; AST falls below baseline at 25.3%."},
+        {"id": "K2.2", "claim": "On test generation success changes are small and all maps use more tokens and time.", "role": "evidence",
+         "support": ["Hybrid and Docs reach 47.8% and 47.2% versus 44.7%.", "Callgraph drops to 37.9%.", "Wall time rises from 161s to 170–201s."]},
+        {"id": "K2.3", "claim": "Many wins and losses in repair and test generation are one-shot variance rather than representation effects.", "role": "reason",
+         "support": ["The dominant repair loss is correct localization with a wrong patch (16–23 losses per representation).", "Test-generation wins and losses are mostly the same test target landing either way."],
+         "evidenceGap": "The authors' attribution is a judgment from trajectory reading, and no repeated runs test the variance claim."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Each representation helps only the bug shape whose relation it exposes.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Single-relation maps win on matching faults and lose when the relation is missing.", "role": "evidence",
+         "support": ["AST wins on report-named in-file faults (17/17).", "Callgraph wins on call-reachable cross-file faults (17/17).", "Docs loses on crash-only symptoms with no term (7/9)."]},
+        {"id": "K3.2", "claim": "Hybrid is the safest default for localization.", "role": "evidence",
+         "support": ["Hybrid has zero losses and net +17 on LinuxFLBench."],
+         "evidenceGap": "On SecBench Hybrid trails Callgraph, and the claim rests on one benchmark and one run per instance."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Maps save tokens by displacing reads, and cost more when the agent must still read and edit.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Fewer-token runs are driven by read displacement.", "role": "evidence",
+         "support": ["On LinuxFLBench read displacement explains 109/109 callgraph fewer-token runs.", "On SWE-bench Pro it explains 115–188 of 181–197 fewer-token runs."]},
+        {"id": "K4.2", "claim": "More-token runs come from map overhead, over-exploration and oversized payloads.", "role": "evidence",
+         "support": ["Map overhead is the top category for AST (30/41 on LinuxFLBench).", "One Docs run spent 27.7x the baseline's tokens re-exploring an already-named file."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The treatment bundles map content with a usage steer and, on repair, a hook forcing one map query before native reads, so effects are not attributable to the data structure alone.",
+    "Results use one agent stack (Claude Code with Haiku 4.5 at low effort), four benchmarks and a single run per instance, so small differences are descriptive only.",
+    "The recommendation to select representations by bottleneck is the authors' inference; no experiment tested a bottleneck-based selector."
+  ]
+}

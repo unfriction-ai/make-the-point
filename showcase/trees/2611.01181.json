@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "arXiv 2611.01181, Do Coding Agents Catch Their Own Bugs? (They Don't.), Foresight-SWE benchmark paper"},
+  "scqa": {
+    "situation": "Coding agents are evaluated on tasks with fully stated requirements, yet real engineers must foresee defects their changes introduce that nobody specified.",
+    "complication": "Existing benchmarks do not measure this foresight, so it is unknown whether agents anticipate latent defects in their own changes.",
+    "question": "Can coding agents anticipate unstated defects while implementing a task?",
+    "answer": "Current coding agents rarely anticipate the defects their own changes introduce: they solve the stated task far more often than they avoid the later bug, and prompting only partly closes the gap."
+  },
+  "governingThought": "Current coding agents rarely anticipate the defects their own changes introduce: they solve the stated task far more often than they avoid the later bug, and prompting only partly closes the gap.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Foresight-SWE can measure foresight because it is built from real PR pairs where a later PR fixed a defect the earlier one introduced.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Candidate pairs were mined and filtered into 212 executable instances.",
+          "role": "evidence",
+          "support": [
+            "11,609 candidates were mined, 2,262 passed judge filters, 815 passed execution validation, 492 remained after problem-statement checks, and 212 were sampled.",
+            "The 212 instances span 35 repositories and 4 languages."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The pair attribution is reliable enough to trust.",
+          "role": "evidence",
+          "support": [
+            "Contamination among SZZ-inferred pairs falls from 34.4% to 7.8% after the LLM-judge panel.",
+            "A co-author not involved in construction found 90.9% of a 10% sample had a valid PR2 fixing a PR1 bug."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Agents solve the stated task far more often than they anticipate the later defect.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Across eleven models, resolve rate averages 60.7% but foresight resolve rate averages only 14.8%.",
+          "role": "evidence",
+          "support": [
+            "FRR ranges from 6.13% to 24.53%; Claude Opus 5 is best at 24.53%.",
+            "Qwen3.8 Flash Next has a 92.0% resolve rate but a 20.8% FRR."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Foresight is hardest for difficult and silent defects.",
+          "role": "evidence",
+          "support": [
+            "FRR falls from 18.3% to 2.1% across PR2 difficulty while resolve rate does not fall monotonically.",
+            "FRR is 18.5% on loud defects versus 12.5% on silent defects."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The bottleneck is identifying the latent defect, not implementing its fix.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "When the defect is explicitly described, models resolve it far more often than they foresee it.",
+          "role": "evidence",
+          "support": [
+            "On five models, resolve rate averages 91.23% when the defect is specified versus an average FRR of 19.91% when it is not."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Even easy fixes are missed.",
+          "role": "example",
+          "support": [
+            "In one instance the PR2 fix was a single-line change wrapping a generator in a tuple, yet all eleven models failed it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Prompting recovers only part of the gap and costs task completion.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Proactive prompting raises FRR for some models at a small cost in resolve rate.",
+          "role": "evidence",
+          "support": [
+            "GPT-5.6 Sol FRR rises 13.20 points and Claude Opus 5 rises 8.02 points, with resolve rate down 1.88 and 2.36 points.",
+            "Claude Sonnet 5 FRR falls from 16.98% to 13.68% under proactive prompting."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Native review commands improve foresight but cause regressions on the original task.",
+          "role": "evidence",
+          "support": [
+            "Self-review raises FRR for all three models but lowers resolve rate in every case; GPT-5.6 Sol drops 14.62 points.",
+            "The best result, Claude Opus 5 at 35.85% FRR, remains far below its 91.51% resolve rate with a specified defect."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The benchmark only includes defects that maintainers found, fixed and reproduced, so undiscovered defects are excluded.",
+    "FRR does not penalize unnecessary defensive changes, so a high score could reward over-generalized code.",
+    "The introduction says review skills do not increase FRR, but Table 3 shows self-review raising FRR for all three models, an inconsistency in the source.",
+    "The paper reports no human baseline for foresight."
+  ]
+}

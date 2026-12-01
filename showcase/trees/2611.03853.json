@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.03853: experimental comparison of Playwright RPA and a browser-use/LangGraph/Gemini 2.5 Flash-lite agent (APA) retrieving mammography and breast ultrasound reports from one laboratory portal."
+  },
+  "scqa": {
+    "situation": "Healthcare data sits in fragmented legacy web portals, and retrieving reports from them is a recurring need that RPA and LLM-based agents can both automate.",
+    "complication": "RPA is deterministic but breaks when interfaces change, while agents promise adaptability at higher computational cost, and no comparative experiment existed on a real healthcare process.",
+    "question": "Which approach should be used to automate report retrieval from a legacy healthcare portal?",
+    "answer": "For a single portal with a stable interface, RPA is the better choice than an autonomous agent."
+  },
+  "governingThought": "For a single portal with a stable interface, RPA is the better choice than an autonomous agent.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "RPA classified exams more accurately than the agent.",
+      "role": "reason",
+      "support": [
+        "Accuracy was 98.90% for RPA and 96.49% for APA over 456 decisions per solution.",
+        "F1-score was 98.27% for RPA and 94.48% for APA.",
+        "Precision was 96.60% versus 92.57%, and recall 100% versus 96.48%."
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "RPA ran faster and cost less.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "RPA was about 13 times faster per patient.",
+          "role": "evidence",
+          "support": [
+            "Mean execution time was 16.07 s per patient for RPA and 207.21 s for APA."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "RPA cost about six times less per report.",
+          "role": "evidence",
+          "support": [
+            "Cost per report was USD 0.030 for RPA and USD 0.187 for APA."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "RPA was more stable across repeated runs.",
+      "role": "reason",
+      "support": [
+        "Between T and T+7, RPA metrics varied by at most 1.31 percentage points.",
+        "APA metrics varied by 3.51 to 7.04 percentage points, with recall moving from 92.96% to 100%."
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The agent's reliability gave no offsetting advantage, because both completed the workflow equally well.",
+      "role": "reason",
+      "support": [
+        "Both solutions reached 100% login, patient search and complete download rates for the 65 registered patients."
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The agent's adaptability advantage could not be tested, so the finding holds only for a stable interface.",
+      "role": "rebuttal",
+      "support": [
+        "Both solutions ran on the same portal, which showed no structural layout changes during collection.",
+        "The study covers one laboratory portal and two collection rounds."
+      ]
+    }
+  ],
+  "notes": [
+    "The sample is small: 69 patients, 71 exams, one portal, one physician's patients, and one model (Gemini 2.5 Flash-lite), so a different model could change the cost and accuracy gap.",
+    "The RPA false positives were traced to a frame-selection bug that was fixed after testing, and the reported metrics still include them.",
+    "The APA cost was not split between LLM calls and infrastructure, so what drives the cost gap is unknown.",
+    "The cause of the APA's variation between rounds was not investigated, and API quota batching may have played a part.",
+    "The recommendation to prefer RPA applies to the stable-interface case; the paper offers no evidence on dynamic interfaces."
+  ]
+}

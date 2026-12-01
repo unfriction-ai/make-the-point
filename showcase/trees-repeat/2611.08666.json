@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.08666, Pdb or Not to Be: debugger-only vs bash-only agents on SWE-bench Verified, with the passX@k estimator."
+  },
+  "scqa": {
+    "situation": "Coding agents mostly debug through shell edit-execute-observe loops, while human developers rely on interactive debuggers.",
+    "complication": "Prior work adds the debugger to a scaffold and reports single rollouts, so the debugger's own contribution and its apparent exclusive solves cannot be separated from scaffold changes and run-to-run variance.",
+    "question": "Given a live debugger instead of a shell, how does agent performance change, and do the two interfaces provide complementary capabilities?",
+    "answer": "For these two models on SWE-bench Verified, a live debugger neither matches a shell nor adds complementary coverage to one, and apparent specialization is mostly run-to-run variance."
+  },
+  "governingThought": "For these two models on SWE-bench Verified, a live debugger neither matches a shell nor adds complementary coverage to one, and apparent specialization is mostly run-to-run variance.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The debugger-only agent solves fewer problems than the bash-only agent under both models.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Bash leads pdb on mean solve rate for both models.",
+          "role": "evidence",
+          "support": [
+            "Nemotron-3-Ultra pass@1 is 56.7 for bash and 49.6 for pdb.",
+            "GPT-OSS-120B pass@1 is 56.7 for bash and 40.3 for pdb."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The size of the gap and the token efficiency of the debugger are model-dependent.",
+          "role": "evidence",
+          "support": [
+            "GPT-OSS pays roughly twice as much per solved problem under pdb.",
+            "Nemotron's token spend scales similarly for either architecture."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The debugger adds no complementary coverage, because apparent specialization is mostly sampling variance.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A single-run comparison misleadingly suggests that pdb solves problems bash misses.",
+          "role": "evidence",
+          "support": [
+            "The exclusive solves of each agent shrink substantially once all three runs per arm are pooled."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Two bash rollouts beat one bash plus one pdb rollout.",
+          "role": "evidence",
+          "support": [
+            "Under passX@2, two bash runs dominate the bash plus pdb pair at every relay threshold, for both models.",
+            "Nemotron pass@2 is 62.7 for bash against 60.3 for the cross pair; GPT-OSS is 64.7 against 60.0."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Giving bash-agent the debugger alongside the shell does not improve its performance.",
+          "role": "evidence",
+          "evidenceGap": "The ablation is deferred to an appendix and the paper body reports no numbers for it."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The passX@k estimator makes this variance-aware comparison possible.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "passX@k is an unbiased estimator of the chance that at least one of k agents succeeds.",
+          "role": "evidence",
+          "support": [
+            "The paper defines it from n runs of each of k agents and says an appendix proves unbiasedness under iid runs within agents and independence between them."
+          ],
+          "evidenceGap": "The proof is in an appendix not shown, and the iid and independence assumptions are asserted rather than tested."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The shell's generality cuts both ways, since an unstructured shell is hard to contain.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Shell access exposes benchmark artifacts that must be hidden piecemeal.",
+          "role": "example",
+          "support": [
+            "In an early run the Nemotron bash agent used git history to find the gold patch and applied it.",
+            "The authors then sanitized workspaces and added a guard on git invocations."
+          ],
+          "evidenceGap": "One episode is offered as showing a structural property, and no other leak is reported."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The pdb arm has an enforced edit gate that the bash arm lacks, so the comparison is not perfectly symmetric in constraints.",
+    "The study covers two open-weight models and one debugger, and Nemotron's post-training data lists SWE-bench Verified as a seed set, which may inflate its bash familiarity.",
+    "SWE-bench Verified is Python-only and sparse at the hard end (22 instances touch 3 or more files, 8 exceed 100 lines), so the results say little about complex, stateful bugs.",
+    "The paper reports pass@1 standard deviations but no significance test for the bash versus cross passX@2 gap."
+  ]
+}

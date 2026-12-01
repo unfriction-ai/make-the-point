@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.09218", "excerpt": "BoxBox paper: agent-triggered harness self-revision with kernel hot reloading, evaluated on the PerfRace benchmark."},
+  "scqa": {
+    "situation": "Automated harness optimization improves LLM agents, usually offline using reference answers to build harnesses reused on held-out tasks.",
+    "complication": "Open-ended, long-running tasks lack clear criteria for diagnosing harness faults and expose task-specific difficulties that offline harnesses and externally scheduled revisions do not address.",
+    "question": "How should an agent's harness be optimized during long-running, open-ended performance optimization tasks?",
+    "answer": "Let the task-solving agent trigger full-harness revisions during the task, with a kernel hot-reloading the harness while preserving context, because this beat frozen, offline, and externally controlled harnesses on PerfRace."
+  },
+  "governingThought": "Let the task-solving agent trigger full-harness revisions during the task, with a kernel hot-reloading the harness while preserving context, because this beat frozen, offline, and externally controlled harnesses on PerfRace.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Offline harness evolution does not reliably help on open-ended, long-running tasks.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Offline Harness Evolution scored below the unmodified harness on held-out tasks.", "role": "evidence", "support": ["HE reached 1.281x Speedup@4h against 1.442x for Frozen.", "Training speedup went 1.086x, 1.062x, 1.069x across three epochs with no consistent improvement.", "Offline training and validation add at least $33.73 mean cost per test run versus $23.22 for Frozen."]},
+        {"id": "K1.2", "claim": "Revisions learned on training tasks can fail on new task conditions.", "role": "example", "support": ["On mirage-kubernetes-triage, an HE submission check assumed the wrong repository location and blocked 473 submissions over about 3 hours 46 minutes."], "evidenceGap": "One hand-picked task illustrates the failure; the paper does not measure how often HE revisions block or hurt other test tasks."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Agent-triggered, full-harness revision during the task yields higher speedup than the alternatives.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "BoxBox reaches higher best-so-far speedup than every baseline at matched task time.", "role": "evidence", "support": ["Speedup@4h: BoxBox 1.702x, Harness Scaling 1.539x, Frozen 1.442x, HE 1.281x on 50 test tasks with three runs each.", "Over the second half of the budget Frozen rose from 1.410x to 1.442x, Harness Scaling from 1.431x to 1.539x, BoxBox from 1.530x to 1.702x."]},
+        {"id": "K2.2", "claim": "Letting the agent decide when to review matters more than scheduling reviews.", "role": "evidence", "support": ["On 14 sampled tasks, reviews every 30 minutes gave 1.508x at $21.58 versus 1.584x at $15.07 for full BoxBox."]},
+        {"id": "K2.3", "claim": "Editing the full harness matters more than editing a predefined scope.", "role": "evidence", "support": ["On the same 14 tasks, restricting reviews to a predefined scope gave 1.349x versus 1.584x for full BoxBox."]},
+        {"id": "K2.4", "claim": "Reviews fix concrete difficulties the agent meets mid-task.", "role": "example", "support": ["On ccc-compile-speed a review added paired-comparison measurement after a 9.4% apparent gain vanished under alternating runs.", "On fluidsynth-bagatelles reviews extended command waiting and added a benchmark_matrix tool.", "Modifications span prompt rules, skills, tool functionality, execution logic, review feedback and fault fixes across 620 applied updates."], "evidenceGap": "The case studies are selected successes narrated by the authors; no experiment isolates each revision's causal effect on speedup."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Kernel-managed hot reloading makes mid-task self-modification safe and continuous.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "The kernel preserves trajectory, terminal session and workspace across harness updates and restores the previous runtime if activation fails.", "role": "evidence", "support": ["The kernel validates commits, copies state before import, and keeps a recovery point until the next review passes without a fault.", "Runtime faults trigger kernel recovery and a review based on fault evidence."], "evidenceGap": "The support is the design description; the paper reports no rate of failed activations, rollbacks or recoveries and no test of the rollback path."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Self-revision costs little budget and improves cost efficiency.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Reviews take a small share of time and a modest share of cost.", "role": "evidence", "support": ["Reviews take a median 2.1% of the time budget and 13.8% of model cost per run.", "Median five reviews per run, with 92% of runs having three to six."]},
+        {"id": "K4.2", "claim": "BoxBox spends less than Frozen and earns more speedup per dollar than the other methods.", "role": "evidence", "support": ["Mean cost per run: BoxBox $16.43, Frozen $23.22, HS $12.98, HE $24.56.", "Speedup/$: BoxBox 0.4886, HS 0.2872, Frozen 0.2142, HE 0.1243."]}
+      ]
+    }
+  ],
+  "notes": [
+    "Harness Scaling costs less per run than BoxBox ($12.98 versus $16.43); BoxBox's cost advantage over it rests on the authors' Speedup/$ metric.",
+    "Ablations cover only 14 sampled tasks and report no intervals, so the margins in K2.2 and K2.3 are less certain than the 50-task main results.",
+    "Every method uses one model (GPT-5.6 Luna) and one initial harness (Terminus-KIRA); HE and HS are the authors' adaptations, and the benchmark is also the authors' own.",
+    "The authors state BoxBox is a research prototype and that self-modifying harnesses need extra sandboxing, security review and human oversight before any production use.",
+    "Figure 1 labels BoxBox cost $16.41 and Frozen $23.21, while Table 1 gives $16.43 and $23.22."
+  ]
+}

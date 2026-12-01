@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.12823, Coding Agents in KVM: Practical Containment and User Control with Limited Resources (Nagashima)"},
+  "scqa": {
+    "situation": "Coding agents need broad authority such as installing compilers and building repositories to do development work.",
+    "complication": "Broad authority exposes user data and infrastructure, cloud workspaces risk vendor lock-in, and small groups lack resources for heavy security administration.",
+    "question": "How can researchers and engineers give coding agents the authority they need while keeping their choice of tools and infrastructure and operational costs manageable?",
+    "answer": "Run coding agents with broad authority inside replaceable KVM/QEMU Ubuntu VMs, as KVM-Agent does, keeping host administration outside the VMs, which balances autonomy, containment, and user control at a manageable resource cost."
+  },
+  "governingThought": "Run coding agents with broad authority inside replaceable KVM/QEMU Ubuntu VMs, as KVM-Agent does, keeping host administration outside the VMs, which balances autonomy, containment, and user control at a manageable resource cost.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "A VM boundary contains agent authority while leaving agents free to act.",
+      "children": [
+        {"id": "K1.1", "role": "evidence",
+         "claim": "Agents get root inside the guest while host administration, recovery, and resource control stay with the user outside it.",
+         "support": ["The guest has a separate kernel and virtual hardware.", "The implementation omits host-directory shares, host container sockets, and physical-device passthrough.", "Each VM has a recovery key kept on the host."]},
+        {"id": "K1.2", "role": "evidence",
+         "claim": "Primary account credentials stay on the trusted host, and guests receive only task-scoped access.",
+         "support": ["GitHub, OpenAI, and Anthropic passwords, passkeys, and admin sessions stay on the trusted host or controller.", "Device-code or login-URL authorization gives the guest service access.", "A GitHub fine-grained token can be scoped to the project's repositories with an expiry."]},
+        {"id": "K1.3", "role": "evidence",
+         "claim": "Sharing the clipboard between host and guest is worth its exposure.",
+         "support": ["The clipboard is used to transfer provider login URLs to the trusted browser.", "The authors say that in their experience this convenience justifies retaining it."],
+         "evidenceGap": "The justification rests on the authors' experience alone. The paper offers no measure of the convenience or of the exposure."},
+        {"id": "K1.4", "role": "rebuttal",
+         "claim": "Residual risks remain after containment and are acknowledged.",
+         "support": ["Table II lists stealable guest tokens, Internet exfiltration, removable guest firewall, and virtualization defects.", "Deleting a VM does not revoke stolen tokens."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Provisioning the environment independently of the agent application preserves user sovereignty over tools and providers.",
+      "children": [
+        {"id": "K2.1", "role": "evidence",
+         "claim": "Preinstalled alternative agent applications make switching applications or providers easier and reduce dependence on any single vendor.",
+         "support": ["Setup installs Codex, Claude Code, OpenCode, Aider, GitHub CLI, and Ollama.", "The virtualization stack is open source and can run on user-controlled hardware."],
+         "evidenceGap": "Switching effort is not measured. The paper lists it as future work."},
+        {"id": "K2.2", "role": "evidence",
+         "claim": "Local inference with Ollama is an option for users with enough compute, and it keeps inference inputs local.",
+         "support": ["The reference implementation supports CPU inference without GPU passthrough.", "No model weights are installed by default.", "The authors state open-weight inference does not guarantee equivalent capability."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "The operational cost of the VM approach is manageable for a small team.",
+      "children": [
+        {"id": "K3.1", "role": "evidence",
+         "claim": "Automation of setup and provisioning keeps administrative effort low.",
+         "support": ["Setup verifies the Ubuntu image against signed checksums, provisions the VM, and installs tools.", "Manual input remains for user-specific choices, credentials, and trust decisions."],
+         "evidenceGap": "No setup or recovery effort is measured. The paper lists this evaluation as future work."},
+        {"id": "K3.2", "role": "evidence",
+         "claim": "VM isolation imposes modest execution overhead.",
+         "support": ["Independent studies report KVM at 95.9% of bare metal for Linux kernel compilation.", "Another independent study reports 6% overhead for SPEC ACCEL 1.2 OpenMP workloads."],
+         "evidenceGap": "The studies do not evaluate KVM-Agent or coding-agent workloads. The authors say performance evaluation is future work."},
+        {"id": "K3.3", "role": "example",
+         "claim": "The authors find the VM resources, maintenance, and user decisions manageable in their own use.",
+         "support": ["KVM-Agent was used in four projects, including its own next version.", "The manager-worker setup runs tasks in parallel across three VMs on older laboratory computers."],
+         "evidenceGap": "This is a self-report from one small team with no measured effort, no comparison, and no other users."}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper reports no experiments on KVM-Agent. Its support is design description, the authors' experience, and two outside benchmark studies.",
+    "The paper states the trade-off suits research projects where source-code confidentiality is not a primary requirement, which limits the scope of the governing thought.",
+    "Network restrictions that survive full guest compromise are not configured by the setup. Users must write them, and the paper lists evaluating them as future work.",
+    "The paper's three trade-offs are the organizing frame for K1 to K3, and the sibling split follows them."
+  ]
+}

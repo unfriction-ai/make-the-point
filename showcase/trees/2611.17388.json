@@ -1,0 +1,37 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"arXiv:2611.17388","excerpt":"Paper on time-consistent, zero-leakage evaluation of Baseline, Tree-sitter AST and ServiceExplorer code graphs for SWE agents"},
+"scqa":{
+"situation":"Repository-aware SWE agents use structured knowledge layers such as AST call graphs and architectural dependency maps to navigate large codebases.",
+"complication":"Evaluations are confounded by temporal contamination, prompt-level solution leakage and uncontrolled variance, so the causal value of different graph topologies is unclear.",
+"question":"Under a strict zero-leakage benchmark, does a hierarchical two-level dependency graph improve file localization more than a flat AST graph, and across models?",
+"answer":"Under a zero-leakage, time-consistent benchmark, ServiceExplorer's two-level dependency graph improves file localization over both Baseline and flat Tree-sitter AST, and lets lower-tier models surpass the next tier's unaugmented baseline."},
+"governingThought":"Under a zero-leakage, time-consistent benchmark, ServiceExplorer's two-level dependency graph improves file localization over both Baseline and flat Tree-sitter AST, and lets lower-tier models surpass the next tier's unaugmented baseline.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"The benchmark is built so graph gains cannot come from leakage.","role":"reason","children":[
+ {"id":"K1.1","claim":"Repository snapshots and both indices are locked at exact T0 commits.","role":"evidence","support":["DragonFly is locked at commit af65fa373bbf and React at 65eec428c40d; indices are built only from the T0 worktree with git logs and post-T0 refs inaccessible."]},
+ {"id":"K1.2","claim":"All evaluated pull requests were merged after T0.","role":"evidence","support":["Automated verification confirms the earliest PR merge is after T0 across all 100 PRs (50 per repository)."]},
+ {"id":"K1.3","claim":"Prompts are lexically sanitized so agents cannot simply grep for targets.","role":"evidence","support":["An automated filter strips file names, paths and newly introduced symbols from all 400 prompts; Table 3 reports 0 of 200 tasks with leakage violations per repository."],"evidenceGap":"The sanitization filter and the leak check are described only in one line each; no examples or false-negative rate are given, and the agent harness is not described."}
+]},
+{"id":"K2","claim":"On Claude-Opus-4.6, ServiceExplorer beats both Baseline and Tree-sitter AST on both repositories.","role":"reason","children":[
+ {"id":"K2.1","claim":"Overall F1 rises significantly on DragonFly.","role":"evidence","support":["F1 goes from 0.4395 (Baseline) and 0.4605 (Tree-sitter AST) to 0.5106, +16.2% and +10.9%, p = 1.8e-6 and 3.0e-5.","Exact full-PR matches on Contextual tasks triple from 10.0% to 30.0%."]},
+ {"id":"K2.2","claim":"Overall F1 rises significantly on React, where flat AST lowers precision.","role":"evidence","support":["F1 goes from 0.2777 (Baseline) and 0.2699 (Tree-sitter AST) to 0.3216, +15.8% and +19.2%, p = 1.8e-4 and 4.9e-8.","Tree-sitter AST cuts precision from 0.3709 to 0.3106, while ServiceExplorer raises it to 0.4222."]},
+ {"id":"K2.3","claim":"ServiceExplorer wins in every repository and prompt granularity.","role":"evidence","support":["F1 is highest for ServiceExplorer in all eight repository-by-granularity cells of Table 2."],"evidenceGap":"Several per-cell gains are not significant: DragonFly Guided is +1.6% (p = 0.2551) and React Minimal and Contextual have p = 0.18 and 0.20 against Baseline. Single run, 50 PRs per cell, no multiple-comparison correction."}
+]},
+{"id":"K3","claim":"The gain generalizes across six models and lets weaker models pass the next tier.","role":"reason","children":[
+ {"id":"K3.1","claim":"ServiceExplorer raises combined F1 for every model tested.","role":"evidence","support":["Lifts range from +13.7% (GPT-6.1-Sol) to +68.4% (MAI-Code-1.1-Flash), all p < 0.001 in Table 6."],"evidenceGap":"Combined p-values pool the four granularities of the same 50 PRs, so the tasks are not independent and the p-values are overstated."},
+ {"id":"K3.2","claim":"Each lower-tier model plus ServiceExplorer beats the next tier's Baseline.","role":"evidence","support":["Flash 0.2759 vs Sonnet-4 0.2461; Sonnet-4 0.3355 vs Sonnet-4.5 0.2983; Sonnet-4.5 0.3727 vs Opus-4.6 0.3586; GPT-5.6-Sol 0.4058 vs GPT-6.1-Sol 0.3926."],"evidenceGap":"Some margins are tiny: Sonnet-4.5 plus ServiceExplorer beats Opus-4.6 Baseline on React by 0.2792 vs 0.2777. No confidence intervals are given for these cross-model comparisons."},
+ {"id":"K3.3","claim":"Pairing today's frontier model with ServiceExplorer unlocks next-generation performance ahead of time.","role":"evidence","support":["Claude-Opus-4.6 plus ServiceExplorer reaches 0.4161 and GPT-6.1-Sol plus ServiceExplorer 0.4464 combined F1.","Past generations improved F1 by +0.052 to +0.108 each."],"evidenceGap":"No next-generation model was evaluated; the claim extrapolates from a few past generation gaps, and a graph gain need not equal a model upgrade."}
+]},
+{"id":"K4","claim":"The hierarchy works because module-level structure matches how issues are described.","role":"reason","children":[
+ {"id":"K4.1","claim":"Flat AST symbol matching is too fine-grained and matches generic names across unrelated packages.","role":"evidence","support":["In React, AST parsing captures 6,490 functions but only 3 cross-file call edges, and recall rises (0.2913 to 0.3148) while precision falls."],"evidenceGap":"The mechanism is inferred from aggregate metrics; no ablation or error analysis of retrieved files tests it."},
+ {"id":"K4.2","claim":"Level-1 and Level-2 containment raises recall and precision together.","role":"evidence","support":["On React, recall rises +10.7% and precision +13.8%; zero-recall misses fall from 34.5% to 27.5%."]},
+ {"id":"K4.3","claim":"Models fail in different ways and ServiceExplorer fixes both.","role":"evidence","support":["Claude models are conservative while GPT-Sol models have high recall (0.5475 to 0.6587 on DragonFly) but low precision; GPT-6.1-Sol precision rises from 0.3448 to 0.5195."]}
+]},
+{"id":"K5","claim":"Small localization gains matter in real agent workflows.","role":"reason","children":[
+ {"id":"K5.1","claim":"Localization errors compound over long agent trajectories and trigger costly build-test-fix loops.","role":"evidence","support":["The paper models end-to-end success as proportional to p_step^K and says each missing module boundary forces one to three recovery turns."],"evidenceGap":"This is a stylized argument. No task-success, Pass@1, token or latency measurements are reported; the paper itself defers execution-verified results to future work."}
+]}
+],
+"notes":["Authors are affiliated with Microsoft and evaluate their own ServiceExplorer; no independent replication is reported.","Only two repositories, 50 PRs each and a single run per task; file-level F1 is the only metric.","Internal inconsistencies: Table 3 says five models but six are evaluated, and the zero-recall miss rate on React is given as 34.5% to 27.5% in one place and 34.0% to 22.0% in another.","The main significance analysis is Opus-4.6 only; other models report combined p-values."]
+}

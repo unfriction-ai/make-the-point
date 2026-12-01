@@ -1,0 +1,34 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"Rasoi paper: visual diffs of architecture for evaluating coding-agent changes, 12-developer one-week probe study."},
+"scqa":{
+"situation":"Coding agents let developers change software rapidly through natural language, and larger agent edits shift developer work toward reviewing changes.",
+"complication":"Agent edits can look correct while duplicating logic, touching out-of-scope modules, removing functionality, or causing architectural drift, and developers lose track of how the codebase evolves.",
+"question":"How can visual diffs help developers understand and evaluate the structural changes coding agents make?",
+"answer":"Visual diffs of a codebase's architecture help developers judge agent-made changes for themselves, by showing scope, side effects and system context, so they should appear at evaluation moments with detail matched to the question rather than aim to make developers trust the agent."},
+"governingThought":"Visual diffs of a codebase's architecture help developers judge agent-made changes for themselves, by showing scope, side effects and system context, so they should appear at evaluation moments with detail matched to the question rather than aim to make developers trust the agent.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Visual diffs helped developers verify that agent-made changes stayed within intended scope.","role":"reason","children":[
+{"id":"K1.1","claim":"P1 used the diff to confirm the agent touched only the expected command-handling code before committing.","role":"example","support":["P1 said the visualization helped verify that the agent was only touching the parts of the code that should have been changing."]},
+{"id":"K1.2","claim":"P8 used the diff to confirm that a new visualizer module and only 3 of 4 supporting modules changed.","role":"example","support":["P8 said the diff exactly pointed out that the agent had added a visualizer, and that only 3 out of the 4 modules were modified."]},
+{"id":"K1.3","claim":"P9 used the diff to spot that an expected modularization had not happened.","role":"example","support":["P9 saw no new or deleted nodes even at the lowest abstraction level after asking for new modules, and the code did turn out to be broken when run."]}]},
+{"id":"K2","claim":"Visual diffs surfaced unexpected side effects and regressions from agent code generation.","role":"reason","children":[
+{"id":"K2.1","claim":"P4 discovered the agent had removed an audio warning cue during a robustness pass.","role":"example","support":["The \"-1\" in the diff legend made P4 think they had not removed anything."]},
+{"id":"K2.2","claim":"P5 and P9 learned that parts of the system they had not realized were involved explained their bugs.","role":"example","support":["P5 finally understood what the agent actually changed.","P9 realized there was a rendering engine and said it was the issue."]}]},
+{"id":"K3","claim":"Visual diffs helped developers understand how modified parts relate to the rest of the codebase.","role":"reason","children":[
+{"id":"K3.1","claim":"Participants used the views to see connections and downstream impact in unfamiliar or inherited code.","role":"example","support":["P2 said the animations revealed many connections between components they were not aware of.","P3 used it on an under-documented Fortran codebase to see how data moves between modules."]},
+{"id":"K3.2","claim":"Most participants reported better understanding of connections and of how a change fit the larger system.","role":"evidence","support":["Eleven of 12 selected 5-7 for understanding how parts are connected.","Eleven of 12 selected 5-7 for understanding how a change fit into the larger system."],"evidenceGap":"These are self-reported Likert ratings from 12 participants with no comparison condition."}]},
+{"id":"K4","claim":"The value of oversight tools lies less in making developers trust the agent and more in making them confident in their own evaluation.","role":"reason","children":[
+{"id":"K4.1","claim":"Far more participants reported confidence in their own understanding than increased trust in the agent.","role":"evidence","support":["10 of 12 agreed Rasoi made them more confident in their own understanding of the system.","Only 2 agreed it increased their trust in the coding agent."],"evidenceGap":"Self-reported ratings from 12 participants with no comparison condition; trust and confidence may be linked, as P10 suggested."},
+{"id":"K4.2","claim":"Participants described Rasoi as a way to double-check the agent rather than rely on it.","role":"example","support":["P7 said it improved their own understanding but did not improve their trust in the agent.","P1 said it gave another way to ensure changes align with what they wanted rather than relying on the agent's explanation."]}]},
+{"id":"K5","claim":"Visual support should appear at moments of evaluation and provide the level of detail matching the developer's current question.","role":"reason","children":[
+{"id":"K5.1","claim":"Developers returned to Rasoi after larger changes rather than monitoring it continuously.","role":"evidence","support":["8 of 12 selected 5-7 that Rasoi was most useful at specific moments rather than throughout coding."],"evidenceGap":"Eight of 12 is a modest majority on a self-reported rating, and the claim about usage patterns is not backed by usage logs."},
+{"id":"K5.2","claim":"Developers wanted semantically relevant detail rather than denser graphs.","role":"evidence","support":["P3 found the view a bit too macro for tracing how a mesh change affects calculations.","P2 needed visibility into which functions were still linked to Firebase.","10 of 12 selected 5-7 that they could move smoothly between high-level and detailed views."]}]}
+],
+"notes":[
+"The study had no control condition, so the benefit cannot be separated from file-level diffs, agent summaries, or diagrams without versioned diffs; the authors say so.",
+"Participants were experienced developers working on their own codebases, which limits generalization to novices.",
+"Most evidence is participant quotes selected by the researchers, and Rasoi is a probe rather than a finished tool."
+]
+}

@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv 2611.19043",
+    "excerpt": "Full paper: More Context, Mixed Results: Evaluating LLMs for Identifier Recovery and Code Deobfuscation"
+  },
+  "scqa": {
+    "situation": "Java code is often protected by identifier renaming, and reverse engineers want to recover meaningful names, traditionally with static analysis and retrieval tools.",
+    "complication": "It is unclear how LLMs compare with those tools, and which context or retrieval setting suits detecting obfuscated identifiers versus recovering their names.",
+    "question": "How well do LLMs detect and recover obfuscated Java identifiers, and what context should a reverse engineer give them?",
+    "answer": "LLMs outperform traditional baselines at detecting and recovering obfuscated identifiers, but the best context differs by task and exact recovery stays low, so reverse engineers should use agentic retrieval for detection and enclosing-class or one-hop context for naming."
+  },
+  "governingThought": "LLMs outperform traditional baselines at detecting and recovering obfuscated identifiers, but the best context differs by task and exact recovery stays low, so reverse engineers should use agentic retrieval for detection and enclosing-class or one-hop context for naming.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "LLMs generally outperform traditional baselines on both detection and recovery.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "On detection, even the focal-method-only setting beats the best baseline by a wide margin.",
+          "role": "evidence",
+          "support": [
+            "DeepSeek reaches 80.69 to 85.75% total F1 at L0, against 43.83 to 45.83% for DOBF, the best baseline.",
+            "Anti-ProGuard and DeGuard score near zero."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "On recovery, baselines rarely reproduce the original names.",
+          "role": "evidence",
+          "support": [
+            "The four baselines average only 1.86% exact match over methods with predictions.",
+            "The best LLM result is 16.42% exact match overall."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The context that works best for detection differs from the context that works best for recovery.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Agentic retrieval is strongest for detection and cheaper than one-hop context.",
+          "role": "evidence",
+          "support": [
+            "Setting A reaches 91.56% F1 and gives the highest pooled F1 for all three models.",
+            "A consumes 24 to 27% fewer tokens than L3."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Deterministic enclosing-class and one-hop context is strongest for recovery.",
+          "role": "evidence",
+          "support": [
+            "L3 leads most semantic-recovery metrics, and DeepSeek gains 5.68 BERTScore F1 points from L0 to L3.",
+            "DeepSeek's agentic exact match is 12.09%, 4.33 points below L3."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "More context is not always beneficial, and it can hurt detection.",
+          "role": "evidence",
+          "support": [
+            "Under L2, DeepSeek's detection F1 is 16.25 to 20.29 points below L0.",
+            "Fixed retrieval R also substantially reduced DeepSeek's detection performance."
+          ],
+          "evidenceGap": "The authors hypothesize that irrelevant code interferes and say they do not formally identify the cause."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Exact recovery remains low and varies by identifier type, with classes hardest.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Exact recovery is low overall and highest for fields.",
+          "role": "evidence",
+          "support": [
+            "Exact match peaks at 16.42% overall under one-hop context.",
+            "Field exact match peaks at 32.93% under repository retrieval."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Class identifiers are the hardest to detect.",
+          "role": "evidence",
+          "support": [
+            "Mean class detection F1 is 48.48%, against 61.22% for fields and 62.78% for methods."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Larger methods with more targets hinder semantic recovery.",
+          "role": "evidence",
+          "support": [
+            "DeepSeek under L3 scores BERTScore F1 of 61% at eight field targets and 49% at 32."
+          ],
+          "evidenceGap": "The authors say the curves show an association and do not imply that additional targets cause the decline; high-count bins hold few methods."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Robustness is limited: control-flow obfuscation and end-to-end use degrade results.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Control-flow obfuscation degrades both tasks more than string encryption.",
+          "role": "evidence",
+          "support": [
+            "String encryption lowers Qwen's detection F1 from 38.40% to 37.45%.",
+            "Control-flow obfuscation lowers it to 33.89%, and combined with strings to 29.46%.",
+            "OLMo detection falls from 57.86% to 46.08% under control-flow obfuscation."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Detecting targets first and then naming them loses quality compared with supplying the true targets.",
+          "role": "evidence",
+          "support": [
+            "End-to-end BERTScore F1 is 44.14% for Qwen and 42.92% for OLMo, against 52.58% and 47.62% with oracle targets.",
+            "Both models lose roughly half their exact matches."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Contamination cannot be ruled out for Qwen and DeepSeek, and the repositories do not necessarily postdate DeepSeek's release, so scores may reflect prior exposure.",
+    "The compounding-obfuscation ablation uses only 100 Allatori methods and two models, and only default short-name renaming is tested.",
+    "The recommendations are inferred from benchmark results; the authors say no human study establishes that the suggestions speed up reverse engineering.",
+    "Weaker models in unfavorable settings, such as Qwen at L0, can do worse than DOBF or Isobe-Tamada on detection, so the baseline claim is general rather than universal."
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "arXiv 2611.22291 survey, 'When the World Is the Test Suite', truncated in Section 4.2.2"},
+  "scqa": {
+    "situation": "Coding agents built for software repair now write, test, and repair programs for robots, laboratories, and industrial controllers.",
+    "complication": "Unlike in software, no test suite ships with the code, so evidence that a program works is costly to obtain and can itself be wrong.",
+    "question": "What limits progress for agents that write programs for the physical world, and what should the field build?",
+    "answer": "Writing physical-world programs is becoming cheap, but trustworthy evidence about what they do is the limiting factor, so progress depends on a physical counterpart of continuous integration: verification that is cheap enough to run often, reliable enough to trust under search, and maintained alongside the experience it validates."
+  },
+  "governingThought": "Writing physical-world programs is becoming cheap, but trustworthy evidence about what they do is the limiting factor, so progress depends on a physical counterpart of continuous integration: verification that is cheap enough to run often, reliable enough to trust under search, and maintained alongside the experience it validates.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Programs give physical agents persistent, repairable behavior that pays off when task structure changes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Programs outperform end-to-end policies when the task changes in structure.",
+          "role": "evidence",
+          "support": [
+            "On LIBERO-PRO task perturbations, OpenVLA, pi0 and pi0.5 score 0.00 to 0.01 in the benchmark's own evaluation, while ASPIRE reaches 0.67.",
+            "Encore reaches 0.96 on the spatial, object and goal suites."
+          ],
+          "evidenceGap": "The published VLA rows are depressed by an evaluation-code flaw; a matching-instruction re-evaluation gives pi0.5 11.2% to 60.6%, so the margin is smaller than reported and the studies use different protocols."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Policies and hybrids hold their ground in distribution and on contact-heavy tasks, so the comparison is conditional.",
+          "role": "evidence",
+          "support": [
+            "A fine-tuned OpenVLA averages 65.0% on eight LIBERO tasks against 52.4% for RoboPro.",
+            "ASPIRE reaches 0.09 on nut assembly with Opus 4.6 but 1.00 with Opus 5.5, and Gemini Robotics-ER code scores 0% on dress folding."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Programs buy their gains at a cost in model calls, time, and bounded primitives.",
+          "role": "evidence",
+          "support": [
+            "CaP-X has a median policy wall time of 845 seconds per episode on LIBERO-PRO.",
+            "Offline development cuts this: RACaP's median is 380 seconds with 45.0% success against 13.3%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Judging a program's behavior is costly and error-prone, so evidence is the bottleneck.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Physical evaluation costs execution: an episode, a training run, or robot time.",
+          "role": "evidence",
+          "support": [
+            "A full Eurekaverse run costs about 15 US dollars in API fees and about 24 hours on eight A6000 GPUs.",
+            "PyRUA-REAL needed about 1.5 to 45 hours to a first real-robot success."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The judges themselves are often wrong.",
+          "role": "evidence",
+          "support": [
+            "The best of 13 VLM failure detectors reaches only 0.77 balanced accuracy on FailBench.",
+            "An audit of seven simulation benchmarks found 22 bugs, and fixing them moved one baseline from 0.4% to 53.2% and from last to first.",
+            "About a quarter of OpenRUA's failed episodes involve an unstated or contradicted success condition."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "When the same model writes the program and its check, errors can pass and be amplified.",
+          "role": "evidence",
+          "support": [
+            "11 of 13 failures on a battery-disassembly task were false reports of success.",
+            "Optimizing against a reward model adds 10.9 points of wrong-object failures.",
+            "In BIRD, human raters judged unnatural all nine HumanoidBench policies that exceeded 75% of the reference reward."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Execution traces and richer feedback help locate failures, but how much they contribute is rarely isolated.",
+          "role": "evidence",
+          "support": [
+            "ASPIRE rises from 14% to 62% with its execution engine and skill library together, and to 72% with evolutionary search.",
+            "Fly-by-Code reaches 75% against 48.3% with traces alone."
+          ],
+          "evidenceGap": "The ASPIRE ablation does not separate the contribution of traces from that of the skill library."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A physical continuous integration needs verification that is cheap, trustworthy under search, and maintained with experience.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Cheap proxies and screening make frequent verification affordable, but must be validated against later outcomes.",
+          "role": "evidence",
+          "support": [
+            "ORSO reports up to eight times less computation, and InterEvolve evaluates on a frozen behavioral foundation model at 2.1 GPU hours per task family.",
+            "RHyVE finds short-fork comparisons unreliable while the policy is still incompetent."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Separating the judge from the agent and storing only validated experience keep results trustworthy.",
+          "role": "evidence",
+          "support": [
+            "ASPIRE forbids calling ground-truth simulator functions, FAEA disqualified two solutions that read internal simulator state, and RHO isolates the editing agent from the evaluator.",
+            "Robo-COP adopts a new policy only after verification, reaching 73.8% against 65.8% for fine-tuning without it."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Simulation can stand in for physical trial, but whether passes transfer is rarely measured.",
+          "role": "evidence",
+          "support": [
+            "Figure 1 notes that whether each simulated pass transfers is rarely measured.",
+            "ACE-CaP-0's program developed in simulation and then transferred succeeded in no real trial, while on-demand simulation use during real development reached 100%."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The source text is cut off mid-sentence in Section 4.2.2; Sections 4.3 to 7 (checks in place of trials, safety, skill libraries, benchmarks, challenges) are not covered, so K3 leans on the abstract and earlier sections.",
+    "The governing thought combines the paper's central claim with its conclusion about what progress requires; the paper states the second part in the abstract only.",
+    "The paper is a survey, so most support lines are results reported by other studies under differing protocols."
+  ]
+}

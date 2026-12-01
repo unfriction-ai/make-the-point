@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "arXiv 2611.40698, Two Views, One Fix: GraphT5 for automated vulnerability repair (full paper text)."},
+  "scqa": {
+    "situation": "Automated vulnerability repair models mostly treat repair as sequence generation over source text.",
+    "complication": "Many vulnerabilities depend on control- and data-flow links between distant code regions, and token sequences represent those links poorly. Prior approaches that use structure flatten it or use it only to select text.",
+    "question": "Should a repair model read the dependency graph of the vulnerable function directly alongside its source code?",
+    "answer": "A repair model should read a vulnerability-focused dependence graph natively alongside source text, as GraphT5 does, because this beats the text-and-linearized-AST baseline on static metrics, though it only partly lifts test-passing repair."
+  },
+  "governingThought": "A repair model should read a vulnerability-focused dependence graph natively alongside source text, as GraphT5 does, because this beats the text-and-linearized-AST baseline on static metrics, though it only partly lifts test-passing repair.",
+  "horizontalLogic": "deductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Prior AVR approaches that use code structure discard the graph before it reaches the repair model.",
+      "children": [
+        {"id": "K1.1", "role": "evidence",
+         "claim": "All six of the 24 surveyed approaches that use tree- or graph-derived structure flatten it into tokens or use it only to select prompt text.",
+         "support": ["SPVF, VulRep and VulMaster serialize the AST into a token sequence.", "SeqTrans, APPATCH and SPVR use structure only to choose which statements or guidance the model sees."]},
+        {"id": "K1.2", "role": "reason",
+         "claim": "Token sequences represent control- and data-flow dependencies poorly.",
+         "support": ["The introduction gives a bounds check guarding a later memory access as an example of a distant dependence."],
+         "evidenceGap": "The paper asserts this with citations and gives an example, but reports no measurement of how much text-only models lose."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "GraphT5 consumes a Vulnerability Dependence Graph natively, beside the source text.",
+      "children": [
+        {"id": "K2.1", "role": "evidence",
+         "claim": "The VDG is a source-aligned slice of the Code Property Graph centered on the marked vulnerable lines.",
+         "support": ["Nodes are whole source lines, edges are limited to AST, CFG, CDG, DDG and REF types, and forward and backward slicing starts from the marked hunks."]},
+        {"id": "K2.2", "role": "evidence",
+         "claim": "A dedicated graph encoder passes messages along graph edges, and a gated dual cross-attention decoder fuses it with the text encoder.",
+         "support": ["Attention between lines is allowed only along directed VDG edges, with learned edge-type and distance biases.", "Learned gate baselines stay between 0.488 and 0.523 in every decoder layer, so neither input is ignored."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "On static similarity metrics GraphT5 beats the VulMaster baseline.",
+      "children": [
+        {"id": "K3.1", "role": "evidence",
+         "claim": "GraphT5 leads VulMaster on every metric in all three C/C++ datasets.",
+         "support": ["Relative gains are 10.2 to 21.1 % in Exact Match, 13.2 to 24.9 % in BLEU-4 and 6.3 to 10.5 % in CodeBLEU.", "Paired tests on the combined test set give p at most 1.11e-3."]},
+        {"id": "K3.2", "role": "evidence",
+         "claim": "The largest gains are in memory-safety categories.",
+         "support": ["CWE-119, 125, 787, 415 and 476 account for 40 of the 72 additional exact matches in categories where GraphT5 leads."]},
+        {"id": "K3.3", "role": "reason",
+         "claim": "The gains come from the graph view.",
+         "support": ["The paper calls the memory-safety gains consistent with the value-flow and lifecycle relations the VDG represents."],
+         "evidenceGap": "No ablation removes the graph branch, and the paper itself says per-category results do not establish causality."},
+        {"id": "K3.4", "role": "rebuttal",
+         "claim": "Against zero-shot closed LLMs the result is mixed.",
+         "support": ["GraphT5 beats GPT-4o and Gemini 2.5 Pro on Big-Vul + CVEfixes and ICVul, but Gemini 2.5 Pro has the highest Exact Match on PrimeVul (9.11 %)."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Dynamic validation shows the architecture transfers across benchmarks but only partly lifts test-passing repair.",
+      "children": [
+        {"id": "K4.1", "role": "evidence",
+         "claim": "On Vul4C, GraphT5 ties the best baseline for plausible patches.",
+         "support": ["It produces plausible patches for 12 of 81 vulnerabilities, tied with VulRepair, and has the highest compilation rate (45 of 81)."]},
+        {"id": "K4.2", "role": "evidence",
+         "claim": "On Vul4J, GraphT5 ranks third among reported totals.",
+         "support": ["It produces test-passing patches for 15 of 35 cases, behind Gemini 2.5 Pro (17) and VulTerminator (19)."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The static comparison against a task-specific model uses only VulMaster, which the authors retrained with default hyperparameters on their own splits.",
+    "Every evaluation assumes perfect line-level localization, and the paper does not measure sensitivity to localization errors.",
+    "The claim to be the first AVR model to consume a graph natively rests on the authors' own 24-approach survey.",
+    "Plausible patches on Vul4C and Vul4J can overfit the tests, and both benchmarks are small."
+  ]
+}

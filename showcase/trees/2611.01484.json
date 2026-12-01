@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "excerpt": "arXiv 2611.01484, CrossSWE: Benchmarking Cross-Repository Joint Development for Coding Agents (full paper text)."
+  },
+  "scqa": {
+    "situation": "Coding agents score increasingly well on single-repository SWE benchmarks, so researchers raise task complexity through longer horizons, larger codebases and bigger changes.",
+    "complication": "These efforts stay inside one repository, while real development often spans interdependent repositories and existing multi-repository benchmarks use the extra repositories only as context.",
+    "question": "How should we evaluate coding agents on tasks that truly require coordinated changes across repositories, and how do current agents do?",
+    "answer": "CrossSWE, a benchmark of 171 tasks whose fixes verifiably need joint changes across repositories, shows that current coding agents struggle (best model 58.48% Pass@1), mainly because they fail to keep repositories consistent."
+  },
+  "governingThought": "CrossSWE, a benchmark of 171 tasks whose fixes verifiably need joint changes across repositories, shows that current coding agents struggle (best model 58.48% Pass@1), mainly because they fail to keep repositories consistent.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing benchmarks do not test cross-repository joint development, so a new benchmark is needed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Single-repository benchmarks bound the context and the scope of changes to one repository.",
+          "role": "evidence",
+          "support": [
+            "SWE-bench Pro and SWE-Bench ProMax raise complexity through longer horizons and larger changes but stay within individual repositories."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Multi-repository benchmarks use the other repositories only as context, with patches and tests confined to one repository.",
+          "role": "evidence",
+          "support": [
+            "BeyondSWE and DepBench bring multiple repositories into view, but the generated patch and executable validation stay within one repository."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Real-world development often requires coordinated changes across repositories.",
+          "role": "evidence",
+          "support": [
+            "Figure 2 shows a cookie-handling fix that needs changes in both oauth2-proxy and Higress."
+          ],
+          "evidenceGap": "The paper calls cross-repository change a common real-world practice but gives one worked example and no frequency data."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "CrossSWE is built so that every task needs jointly necessary changes, and it is broad and large in scope.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A four-stage pipeline of candidate mining, human screening, environment construction and problem-statement writing produces the tasks.",
+          "role": "evidence",
+          "support": [
+            "Candidates come from GitHub history between January 2025 and September 2026, are screened manually, and get a Docker environment holding all repositories at base commits."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Joint necessity is verified by executing tests on every combination of patched and unpatched repositories.",
+          "role": "evidence",
+          "support": [
+            "All 2^N mixed-version configurations are run; the target tests must fail in every partial configuration and pass only when all gold patches are applied."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The benchmark covers a wide range of repositories, domains and languages, and its patches are larger than those of single-repository benchmarks.",
+          "role": "evidence",
+          "support": [
+            "171 instances span 165 repositories, 20 technical domains and 13 languages.",
+            "56.1% of instances modify more than ten files versus 6% in SWE-bench Pro and 30% in SWE-Bench ProMax; 66.7% change over 200 lines versus 13% and 32%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Current coding agents find joint cross-repository development hard.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Even the strongest of five models resolves only 58.48% of tasks.",
+          "role": "evidence",
+          "support": [
+            "GPT-6.1 Sol reaches 58.48% Pass@1, DeepSeek V4.1 Flash 52.63%, Claude Sonnet 5.5 50.29%, Qwen3.8-Flash-Next 45.03% and GLM-5.3 Flash 43.86%.",
+            "GPT-6.1 Sol's reported 75.2% on DeepSWE v1.1 is higher."
+          ],
+          "evidenceGap": "The 75.2% DeepSWE figure is the paper's baseline for 'conventional' tasks, but it comes from a different benchmark and is not a matched comparison."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Joint modification is harder than single-side modification with the same repositories present.",
+          "role": "evidence",
+          "support": [
+            "On 330 derived single-side tasks, GPT-6.1 Sol rises from 58.48% to 64.55% and DeepSeek V4.1 Flash from 52.63% to 61.81%, with fewer steps."
+          ],
+          "evidenceGap": "Only two of the five models were tested, and the single-side tasks are derived from the two-repository instances only."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Cross-repository inconsistency is the most prevalent failure mode, so keeping repositories consistent is the core difficulty.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Cross-repository inconsistency is the top failure category for four of the five models.",
+          "role": "evidence",
+          "support": [
+            "It accounts for 44.2% of GPT's failed trajectories, 41.2% of Claude's, 29.2% of DeepSeek's and 40.7% of GLM's.",
+            "The authors classified the primary failure cause of each unsuccessful trajectory by manual analysis."
+          ],
+          "evidenceGap": "The paper says inconsistency is the most prevalent category across all five models but quotes no Qwen figure in the text, and gives no sample size or inter-annotator agreement for the manual labels."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Incomplete implementation is the other major failure mode.",
+          "role": "evidence",
+          "support": [
+            "It accounts for 29.4% of Claude's failures, 25.0% of DeepSeek's and 25.4% of GLM's."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The claim that fewer steps reflect concentrated edits rather than less work, and the exploration-strategy comparison, are secondary findings and are left out of the key line.",
+    "All results use a single scaffold, mini-SWE-agent, with a 300-step and $10 limit, which the authors list as a limitation.",
+    "Only six of 171 instances involve three or more repositories, so the findings mostly describe two-repository tasks."
+  ]
+}

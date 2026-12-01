@@ -1,0 +1,35 @@
+{
+"version":1,
+"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.38055, Escalate on Failure: single-model mode-switching cascade for local code generation on Aider Polyglot."},
+"scqa":{
+"situation":"Local code generation is usually framed around which model, quantisation and engine to use, but a practitioner wants the time to an answer that passes the tests.",
+"complication":"Repeated fast retries lose yield quickly, and always-on reasoning is far too slow.",
+"question":"How should failures be handled to solve more exercises on a locally served model?",
+"answer":"After a few fast tries, switch the same model into reasoning mode: this solves more exercises than fast tries alone, without a second model, but not faster."
+},
+"governingThought":"After a few fast tries, switch the same model into reasoning mode: this solves more exercises than fast tries alone, without a second model, but not faster.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Escalating to reasoning mode solves more exercises than fast tries alone.","role":"reason","children":[
+ {"id":"K1.1","claim":"Every escalation run beat the matched baseline of ten fast tries.","role":"evidence","support":["Escalation runs solved 215 to 222 of 225 exercises, against 205 (91.1%) for the baseline.","Paired counts show 12 to 17 exercises solved only by the escalation run, against 0 to 4 only by the baseline."],"evidenceGap":"The baseline was run once, so its own run-to-run spread is unmeasured, and the stage boundaries were tuned on the same 225 exercises."},
+ {"id":"K1.2","claim":"Fast retries lose yield and reasoning mode restores it.","role":"evidence","support":["In two-model cascade run 1, fast-retry success fell from 60.0% on try 2 to 20.0% on try 4, and the first reasoning try restored it to 46.4%.","Reasoning mode accounted for 20 of the 22 solves after try 4, and six more fast tries in the baseline added only 7 of 27 open exercises."]}
+]},
+{"id":"K2","claim":"A second model is not needed to reach these solve counts.","role":"reason","children":[
+ {"id":"K2.1","claim":"The single-model schedule matches the two-model cascade within noise.","role":"evidence","support":["Single-model runs solved 215 to 222 on one GPU, and the two-model cascade solved 219 in each of two runs.","Paired differences against the no-second-model run were not significant (p = 0.45 and 0.51)."],"evidenceGap":"Only two cascade runs exist, and the second model always ran last, so its benefit is confounded with order and untested beyond exercises that survived six attempts."}
+]},
+{"id":"K3","claim":"The gain is more exercises solved, not speed.","role":"reason","children":[
+ {"id":"K3.1","claim":"Escalation runs have no lower median time to a passing solution than the baseline.","role":"evidence","support":["The median was 10.3 s for the baseline and 10.9 to 14.8 s for escalation runs."]},
+ {"id":"K3.2","claim":"Escalation runs take longer in wall clock.","role":"evidence","support":["Escalation runs took 2 h 17 min to 5 h 00 min, against 2 h 07 min for the baseline."],"evidenceGap":"Some runs ran side by side on the same machine, so wall clocks are not strictly comparable."}
+]},
+{"id":"K4","claim":"Variants of the schedule give at most modest, unestablished differences.","role":"reason","children":[
+ {"id":"K4.1","claim":"Starting the reasoning tries in a fresh conversation is a likely modest benefit at 4+4.","role":"evidence","support":["Fresh runs solved 222 and 219, against 215 to 217 with the conversation kept, and all six paired comparisons favour fresh."],"evidenceGap":"The six comparisons share the same keep runs and are not independent, and at 2+4 one of four comparisons favours keep."},
+ {"id":"K4.2","claim":"Escalating earlier gives no accuracy gain and takes longer.","role":"evidence","support":["2+4 solved 220 and 216 and 3+4 solved 219 and 221, against 216, 215 and 217 for 4+4.","2+4 took 3 h 11 min and 3 h 16 min with keep, and about 5 h with fresh, because more exercises reach the slow reasoning tries."]}
+]}
+],
+"notes":[
+"The headline solve rates are in-sample, on a public benchmark that may overlap training data, and are not comparable with two-try leaderboard scores.",
+"The author calls the report preliminary, and the harness is not yet public.",
+"The effect is attributed to the reasoning switch itself, but the baseline only adds more fast tries, so other uses of extra effort are untested."
+]
+}

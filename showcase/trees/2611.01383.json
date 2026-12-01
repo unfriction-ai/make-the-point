@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.01383, MESCoder: tree-structured self-corrective multi-framework front-end code generation from screenshots."},
+  "scqa": {
+    "situation": "MLLMs can generate front-end code from UI screenshots, but existing work targets single-file HTML.",
+    "complication": "React, Vue and Angular projects span many files and must compile and run as a whole, and one-shot generation fails often there.",
+    "question": "How can models generate executable multi-framework front-end projects from screenshots without losing visual fidelity?",
+    "answer": "MESCoder, which builds a scaffold, then lets a learned policy choose between local and cluster-level repair under sandbox feedback, raises compilation success across React, Vue and Angular and narrows the visual-fidelity gap to HTML."
+  },
+  "governingThought": "MESCoder, which builds a scaffold, then lets a learned policy choose between local and cluster-level repair under sandbox feedback, raises compilation success across React, Vue and Angular and narrows the visual-fidelity gap to HTML.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Multi-framework generation is harder than HTML because the whole multi-file project must compile and run.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "One-shot generation fails far more often on Angular than on React or Vue.",
+         "support": ["One-shot Angular compilation success ranges from 62.7 to 75.9 percent across six executors, against 83.9 to 97.5 percent on React and Vue, with one exception on Vue at 74.6."]},
+        {"id": "K1.2", "role": "reason", "claim": "Prior screenshot-to-code and self-correction methods remain HTML-centered or single-file and do not address multi-file projects.",
+         "support": ["The related-work survey describes existing methods as targeting self-contained pages or single programs."],
+         "evidenceGap": "The claim rests on the authors' own reading of the literature; no prior method is run on the multi-framework task as a baseline in Table 1."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "A scaffold plus a Project Agent that picks local or cluster repair makes errors localizable and fixable.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "The scaffold is fundamental because it turns project generation into localized decisions.",
+         "support": ["Removing the scaffold (flat generation) drops average CSR from 95.4 to 80.8, the largest ablation drop."]},
+        {"id": "K2.2", "role": "evidence", "claim": "Cluster-level repair handles cross-file failures that single-file repair cannot.",
+         "support": ["Removing the PATCH CLUSTER action drops CSR from 95.4 to 85.5.", "CSR gain over Rule Repair grows from +2.1 points on syntax errors to +23.8 on framework-specific engineering errors."]},
+        {"id": "K2.3", "role": "evidence", "claim": "A learned policy captures context-dependent repair scope better than fixed heuristics.",
+         "support": ["Replacing the MLP policy with a rule policy drops CSR from 95.4 to 82.6."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Two-stage training, offline initialization then online RL, teaches the policy when to escalate repair.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "Offline initialization gives a useful action prior.",
+         "support": ["The offline-initialized policy reaches a higher CSR plateau faster than random or rule initialization.", "Removing offline initialization drops CSR from 95.4 to 86.2."]},
+        {"id": "K3.2", "role": "evidence", "claim": "Online RL teaches the policy to escalate to cluster repair when and only when local repair has stagnated.",
+         "support": ["On stagnated-cluster states, PATCH CLUSTER rises to the dominant action after RL while PATCH LOCAL drops sharply.", "Removing online RL drops CSR from 95.4 to 84.1."],
+         "evidenceGap": "The text says the shift 'suggests' selective escalation; the 'only when' part is inferred from an action distribution on stagnated states, and the escalation comparison numbers sit in an appendix not shown."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "MESCoder raises compilation success across frameworks and executors while keeping visual quality.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "CSR improves for every executor-framework pair, most on Angular.",
+         "support": ["Angular CSR rises from 71.1 to 89.2 for GPT-4o and from 68.7 to 87.1 for Claude-3.7-Sonnet.", "React CSR rises from 97.3 to 99.1 for GPT-4o."]},
+        {"id": "K4.2", "role": "evidence", "claim": "Visual fidelity improves alongside executability and narrows the gap to HTML.",
+         "support": ["Angular CLIP for GPT-4o rises from 0.591 to 0.661 against an HTML reference of 0.784.", "React CLIP for GPT-4o rises from 0.758 to 0.766."]},
+        {"id": "K4.3", "role": "evidence", "claim": "The benefit is architectural rather than executor-specific.",
+         "support": ["The same policy and training recipe are applied across all six executors and improve all of them."],
+         "evidenceGap": "Uniform gains over One-Shot do not isolate the architecture from other factors; Table 1 omits Rule Repair and RLEF, so the comparison is only against the weakest baseline."}
+      ]
+    }
+  ],
+  "notes": [
+    "The governing claim of narrowing the visual gap holds only partly: Angular CLIP stays well below the HTML reference, for example 0.661 against 0.784 for GPT-4o.",
+    "The test set is 200 pages from one benchmark, and the results are averaged over three runs with no variance reported.",
+    "Several claims, such as the complexity breakdown and escalation analysis, point to appendices that the source text does not include."
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.20713",
+    "excerpt": "Injectra: Retrofitting Extensibility into Web-Based Desktop Applications (Qin Sun), full paper text."
+  },
+  "scqa": {
+    "situation": "LLMs can generate code from natural language, so users could customize the desktop software they rely on every day.",
+    "complication": "Getting generated code into existing desktop clients is hard: hosts differ in page discovery, launch, and code entry points, and no cross-application extension layer exists.",
+    "question": "How can a reusable code integration and enhancement execution layer be built for existing Web UI desktop applications?",
+    "answer": "Existing Web UI desktop apps can be retrofitted with extensibility by separating host integration from enhancement logic in a shared in-page execution layer, as Injectra does."
+  },
+  "governingThought": "Existing Web UI desktop apps can be retrofitted with extensibility by separating host integration from enhancement logic in a shared in-page execution layer, as Injectra does.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Host integration can be separated from enhancement logic because Web UI desktop apps share a JavaScript, HTML, and CSS execution foundation, and no existing approach covers them.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Electron and system-WebView apps differ in host integration but share the same page execution and rendering mechanisms.",
+          "role": "evidence",
+          "support": ["Electron bundles Chromium and Node.js; Tauri uses the OS WebView; both render interfaces with JavaScript, HTML, and CSS."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Prior approaches each depend on prerequisites that third-party Web UI desktop clients do not meet.",
+          "role": "evidence",
+          "support": [
+            "Webstrates and Jelly need a shared environment or generated interfaces.",
+            "DOMSteer needs a browser extension host.",
+            "Scotty needs Cocoa runtime mechanisms.",
+            "Interface Quilt overlays patches that require input forwarding and state synchronization."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Injectra's architecture turns heterogeneous host entry points into one verifiable page execution capability.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A common Web contract with explicit target, session, and capability checks lets different adapters sit under the same use cases.",
+          "role": "evidence",
+          "support": [
+            "Use cases depend only on WebBackend and WebSession interfaces.",
+            "Adapters exist for CDP, an Electron Frida Gadget bridge, and a WKWebView bridge."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Runtime access and pre-launch bootstrap cover both running apps and apps that need a prepared entry point, then converge on the same runtime.",
+          "role": "evidence",
+          "support": [
+            "The preparer inserts bootstrap code into a derived app copy, using in-place insertion or main module delegation, with the original left unchanged.",
+            "After one-time preparation, payload updates need no repackaging."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "A shared in-page runtime with identifier-based bundles allows replacement and cleanup of enhancements without a page refresh.",
+          "role": "evidence",
+          "support": ["The runtime records nodes and cleanup callbacks per enhancement identifier and cleans the old instance before applying a new one."]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Three-state execution feedback with no automatic replay keeps uncertain outcomes interpretable.",
+          "role": "evidence",
+          "support": ["Results are NotExecuted, Executed, or Unknown; an Unknown result halts automatic updates until the caller verifies the page."]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Validation shows the same execution layer is reused across hosts, access paths, platforms, and enhancement types.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "In the macOS CDP survey, 20 of the 26 applications actually launched completed all page validation checks.",
+          "role": "evidence",
+          "support": ["40 candidates were identified; 26 applications were launched in 31 attempts; 18 used baseline payloads and 2 used JavaScript-built DOM payloads."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Non-CDP paths also worked on specific applications.",
+          "role": "evidence",
+          "support": [
+            "Douyin 8.7.0 passed via the Gadget bridge.",
+            "Codex Switcher 0.2.11 passed via WKWebView.",
+            "QQ 6.9.86 and Claude's local shell page passed update and cleanup via pre-launch bootstrap."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "On Windows, 35 of 38 installed applications eventually obtained page validation evidence.",
+          "role": "evidence",
+          "support": ["29 items passed in the first round; re-verification reached a cumulative 35; the remaining 3 were not re-verified."]
+        },
+        {
+          "id": "K3.4",
+          "claim": "The same foundation supports theme, layout, and LLM-generated enhancements.",
+          "role": "evidence",
+          "support": [
+            "QQ colour themes were verified by computed styles and restored on revert.",
+            "The Doubao reading layout expanded the paper area from 575 to 975 pixels in a 975-pixel viewport.",
+            "On a synthetic Electron page, two LLM rounds produced a purple button with 20-pixel corners and a working Save."
+          ]
+        },
+        {
+          "id": "K3.5",
+          "claim": "Code injection succeeded for all 38 desktop applications tested on macOS.",
+          "role": "evidence",
+          "support": ["The abstract states that 38 installed macOS applications were all injected successfully."],
+          "evidenceGap": "The body reports 20 of 26 launched macOS applications passing, and the figure of 38 is the Windows installation list, so the abstract's claim is not backed by the reported results."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Injecting into the app's own web runtime is a cheaper and more direct route than external overlays.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Direct DOM access removes the input forwarding and state synchronization layer that overlay patches need.",
+          "role": "evidence",
+          "support": ["The author argues enhanced interfaces sit in the original page and handle input through the page's own event mechanism."],
+          "evidenceGap": "This is a design argument. No paired measurement compares latency, effort, or reliability against overlay approaches."
+        },
+        {
+          "id": "K4.2",
+          "claim": "A shared execution layer reduces the integration work upper-layer enhancement tools must do.",
+          "role": "evidence",
+          "support": ["Figure 1 contrasts the four integration steps tools handle alone with the reuse of Injectra's CLI."],
+          "evidenceGap": "The comparison is a qualitative diagram. The paper says integration cost, learning curve, and maintenance workload were not quantified."
+        }
+      ]
+    }
+  ],
+  "prose": "Existing Web UI desktop apps can be retrofitted with extensibility by separating host integration from enhancement logic in a shared in-page execution layer, as Injectra does. Web UI apps share a JavaScript, HTML, and CSS foundation, and prior approaches need prerequisites these clients lack. Injectra's contract, two access paths, identifier-based runtime, and three-state feedback turn varied host entry points into one verifiable capability. Validation on macOS and Windows and on theme, layout, and LLM-generated enhancements shows reuse, and the author argues in-page injection is more direct than external overlays.",
+  "notes": [
+    "The abstract says all 38 macOS applications were injected, but the evaluation reports 20 of 26 launched macOS applications, and 38 is the Windows list. The 35 of 38 Windows figure counts several integration forms, including experimental ones.",
+    "Evaluation is drawn from development-time validation records, not a predefined protocol, and the paper says its results are not an overall compatibility rate.",
+    "Enhancement examples are feasibility demonstrations on a few pages. The paper reports no user study and no measure of LLM generation accuracy.",
+    "The pre-launch path currently covers Electron CommonJS apps on macOS Apple Silicon. The Gadget and WKWebView bridges are macOS only, and Linux is unverified.",
+    "Injected payloads run as trusted code with no sandbox, and cleanup does not undo persistent or external side effects."
+  ]
+}

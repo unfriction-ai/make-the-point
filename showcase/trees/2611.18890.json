@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Benchmark Factory paper (arXiv 2611.18890): an agentic loop that builds coding-agent benchmarks and checks them with label-free quality anchors."
+  },
+  "scqa": {
+    "situation": "Teams deploying coding agents need benchmarks built from their own code, and public suites do not cover it.",
+    "complication": "Curating and validating benchmarks by hand is resource intensive, and an unvalidated benchmark silently distorts every comparison made on it.",
+    "question": "Can an autonomous loop build trustworthy benchmarks from a team's own code changes, and how far can its checks be trusted?",
+    "answer": "An autonomous meta-agent loop can build coding-agent benchmarks from a team's landed code changes and gate them with label-free quality anchors, which are necessary but not sufficient conditions, so human review stays focused on what the loop cannot repair."
+  },
+  "governingThought": "An autonomous meta-agent loop can build coding-agent benchmarks from a team's landed code changes and gate them with label-free quality anchors, which are necessary but not sufficient conditions, so human review stays focused on what the loop cannot repair.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The loop builds benchmarks by diagnosing failed anchors and repairing candidates, with rules that limit tailoring to the models.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Repairs run in an order that starts with the changes least able to tailor the benchmark, and the grader, expected ordering and holdout are protected.",
+          "role": "reason",
+          "support": [
+            "Repair order is query, presentation, pipeline, defective tasks, then threshold last.",
+            "The grader and expected ordering are frozen, and the holdout never gates acceptance or drives a repair."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Applied to five developer cohorts, the loop produced accepted benchmarks, though not without repair and human intervention.",
+          "role": "evidence",
+          "support": [
+            "Five benchmarks were accepted and one candidate (C5) was rejected.",
+            "Four of the five accepted benchmarks needed repair, and humans intervened in C1, C4 and C5.",
+            "In C2 a rewritten sourcing query separated Opus 4.7 and Sonnet 4.6 (67% vs 59%) by replacing 81 of 96 tasks."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Accepted benchmarks behave as intended on evidence the loop never saw.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "They rank an unseen model family in the expected direction.",
+          "role": "evidence",
+          "support": [
+            "GPT-5.5 passes 65.8% of tasks and GPT-5.4 60.5% (+5.3 points, p = 0.004, n = 552), ahead in four of five cohorts."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "They rank an unseen reasoning-effort setting in the expected direction.",
+          "role": "evidence",
+          "support": [
+            "Opus 4.7 at high effort passes 60.6% of tasks and at low effort 54.4% (+6.2 points, p = 0.002), positive in all five cohorts.",
+            "Both gains survive a Bonferroni correction and removal of the development cohort."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Expert review finds the grader's verdicts mostly sound, with under-specified tasks the main failure.",
+          "role": "evidence",
+          "support": [
+            "Three engineers rated a 5% sample of 30 tasks: task quality averaged 2.3 and verdict quality 2.6 on a 1-to-3 scale.",
+            "40 of 58 verdicts were correct (69%) and 5 wrong (9%), all FAILs on tasks whose description omitted details the landed patch contained."
+          ],
+          "evidenceGap": "The sample is small and single-rated, and raters saw model names and the grader's reasoning, so no inter-rater agreement exists and the ratings may lean toward the grader."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The anchors reject benchmarks that are known to be broken.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Deliberately broken benchmarks and graders fail the anchors.",
+          "role": "evidence",
+          "support": [
+            "A trivial benchmark (pass rates 0.91 to 0.95) failed the band and ordering anchors.",
+            "Five broken graders failed under a relaxed replay rule fixed in advance that the real grader passes."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Random redraws rarely manufacture an ordering that passes the anchors.",
+          "role": "evidence",
+          "support": [
+            "With model labels shuffled within each task, the ladder passed in at most 0.22% of single attempts and 1.4% within five."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Passing the anchors is only a necessary condition, so human review is still needed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The models that define the expected ordering also drive the repairs, so passing could reflect their quirks rather than coding capability.",
+          "role": "reason",
+          "support": [
+            "The capability ordering is an assumption that the out-of-sample axes mitigate but do not remove."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The anchors cannot catch defects that lower every model's pass rate alike, such as under-specified tasks.",
+          "role": "reason",
+          "support": [
+            "Accepted benchmarks still contained under-specified tasks, and a sourcing filter for them is left as future work."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Only the difficulty band rejects some degenerate graders, so the threshold must be protected from free tuning.",
+          "role": "reason",
+          "support": [
+            "The self-report grader passes at exactly t = 94, while the loop's thresholds all lay between 60 and 80.",
+            "The threshold moves last, and human review guards against it."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All cohorts come from one organization and no hand-curated suite exists for these codebases, so generalization is untested.",
+    "Per-cohort holdouts are small (21 to 24 graded tasks) and were re-drawn when the population changed, so H1 rests on pooled contrasts.",
+    "The grader is GPT-5.5, so self-preference could favor it in the model-family contrast, though the effort contrast uses one Claude model on both arms.",
+    "The source gives no cost comparison with hand curation beyond effort figures for the loop."
+  ]
+}

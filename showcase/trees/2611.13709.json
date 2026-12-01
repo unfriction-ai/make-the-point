@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "Voria et al. paper on coding agents' adherence to instructions in agent context files (arXiv 2611.13709)"},
+  "scqa": {
+    "situation": "Developers use agent context files such as AGENTS.md to steer autonomous coding agents without renegotiating expectations each time.",
+    "complication": "Nobody has tested whether individual instructions in these files are actually carried out in real commits.",
+    "question": "Do coding agents follow the explicit instructions in their context files?",
+    "answer": "Agents follow explicit, observable context-file instructions more often than not, but adherence is bimodal and varies by category and agent, so context files need enforcement beyond prose."
+  },
+  "governingThought": "Agents follow explicit, observable context-file instructions more often than not, but adherence is bimodal and varies by category and agent, so context files need enforcement beyond prose.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Only a minority of ACF content can be turned into an artifact-grounded compliance check.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Most candidate instructions fail the explicit, actionable and observable filters, with observability the sharpest cut.",
+          "role": "evidence",
+          "support": [
+            "Of 14,902 candidates, 69.3% are explicit, 58.6% also actionable, 44.0% also observable.",
+            "Build and Run falls from 8.8% to 2.9% of the dataset after the observability filter."
+          ],
+          "evidenceGap": "The 44.0% observable figure is an upper bound: the LLM annotator reached only 85.0% observability accuracy, with errors leaning toward over-inclusion."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Most observable instructions can be operationalized into measurement scripts, but not reliably.",
+          "role": "evidence",
+          "support": [
+            "4,123 of 6,552 (62.9%) reach an accepted script.",
+            "A manual spot-check found only 67 of 94 sampled scripts (71.3%) correctly implement their instruction."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Half of the operationalized instructions never meet an applicable commit.",
+          "role": "evidence",
+          "support": [
+            "Only 2,053 of 4,123 (49.8%) have at least one applicable commit.",
+            "Just 2,053 of 14,902 candidates (13.8%) yield a compliance observation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Where compliance can be measured, agents follow instructions more often than not, but in a bimodal pattern.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Mean compliance is 59.8% with a median of 100%.",
+          "role": "evidence",
+          "support": ["Across 2,053 evaluated instructions and 18,594 instruction-commit pairs."],
+          "evidenceGap": "No counterfactual shows what agents would do without the instruction, and scripts are permissive by default while 28.7% of sampled scripts misimplement their spec, so the net bias is unquantified."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Instructions are either always followed or never followed, rarely in between.",
+          "role": "evidence",
+          "support": [
+            "54.4% are followed in every applicable commit, 37.3% in none, 8.3% in between.",
+            "The split persists at 87.3% and 86.2% extremes when requiring at least 3 or 5 applicable commits."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Compliance differs by instruction category and by agent, though only some gaps are robust.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Implementation Details instructions are followed more often than Testing ones.",
+          "role": "evidence",
+          "support": ["Significant after Bonferroni correction (delta 0.15, small effect), the only category gap that holds at every evidence threshold."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Development Process instructions are the least followed category.",
+          "role": "evidence",
+          "support": ["Mean 34.0%, median 0.0%; significant against three categories in the full sample."],
+          "evidenceGap": "None of the three comparisons survive Bonferroni correction once instructions with fewer than 3 or 5 applicable commits are excluded."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Copilot-authored commits follow their context file more than Claude Code's do.",
+          "role": "evidence",
+          "support": ["Copilot mean 66.0% vs Claude Code 52.2% (delta 0.15, small); holds at every evidence threshold."],
+          "evidenceGap": "The comparison does not control for category mix, repository or language, so it is an association rather than an agent effect."
+        },
+        {
+          "id": "K3.4",
+          "claim": "Copilot also outperforms OpenAI Codex.",
+          "role": "evidence",
+          "support": ["Copilot 66.0% vs Codex 51.2% in the full sample (Bonferroni p = .018)."],
+          "evidenceGap": "Not significant at the 3+ or 5+ commit thresholds, and Codex rests on only 117 evaluated instructions."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Natural-language context files should be paired with independent, artifact-grounded enforcement.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Spot-checking a few rules is a poor substitute for systematic verification.",
+          "role": "evidence",
+          "support": ["Because non-compliance concentrates in instructions never followed, sampling followed rules misses the 37.3% that are ignored."]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Automated per-instruction compliance checking is practical today, if generated checks are reviewed.",
+          "role": "evidence",
+          "support": ["62.9% of observable instructions were operationalized, but roughly three in ten accepted scripts were wrong."]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Process-level conventions may be better encoded in project tooling such as hooks and CI than in prose.",
+          "role": "evidence",
+          "evidenceGap": "The authors call this tentative; it rests on the Development Process gap, which is not statistically solid under sensitivity checks."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All compliance results describe the operationalizable and evaluable subset (31.3% of observable instructions), skewed away from Security and Management.",
+    "Single-annotator validation and open-weight local models limit confidence in the extraction and script layers.",
+    "The agent-level gap is not controlled for category mix, so K3 agent claims are associations."
+  ]
+}

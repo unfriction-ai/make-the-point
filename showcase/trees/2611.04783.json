@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Shakiba and Chaffey, Who Is Doing the Thinking? HADT applied to 962 first-year student prompts."
+  },
+  "scqa": {
+    "situation": "AI-permissive courses assess final artefacts, so the student's process and contribution are invisible.",
+    "complication": "Bloom's and SOLO classify the cognitive level of the task or response, which describes the AI's output rather than the student's thinking.",
+    "question": "How can educators tell who is doing the thinking in student-AI interactions, and what drives it?",
+    "answer": "Student agency in AI prompts, measured by HADT, depends more on the phase of engineering work than on the student or on deadlines, so educators should read tier profiles against project phase rather than as a score to maximise."
+  },
+  "governingThought": "Student agency in AI prompts, measured by HADT, depends more on the phase of engineering work than on the student or on deadlines, so educators should read tier profiles against project phase rather than as a score to maximise.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "HADT is needed because existing taxonomies describe the AI's output, not the student's contribution, and it can be coded reliably.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Bloom's and SOLO give the same label whether the student designed the solution or delegated it.",
+          "role": "reason",
+          "support": [
+            "A Water Rescue Coordination System data-structure prompt is Create-level under Bloom's, yet the label does not show whether the student specified entities and constraints or delegated everything."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Two coders applying HADT's six tiers agreed almost perfectly.",
+          "role": "evidence",
+          "support": [
+            "On 261 double-coded prompts, agreement was 87.4%, unweighted kappa 0.82 and linearly weighted kappa 0.88.",
+            "Agreement was complete for T0, T1 and T4."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Most prompts show some student engineering contribution beyond delegation.",
+      "role": "evidence",
+      "support": [
+        "152 of 962 prompts (15.8%) were T0, so 84.2% were T1 to T5.",
+        "T0 ranged from 10% to 24% of prompts in each week."
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Agency tracks the development lifecycle.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Architecture-discovery prompts (T5) dominate requirements work and fade as the project moves to building.",
+          "role": "evidence",
+          "support": [
+            "T5 was 48.1% of Week 4 prompts and 9.5% in build and verify.",
+            "Odds of T5 versus the analysis phase were 0.38 in design and prototype and 0.11 in build and verify, after clustering by student."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Prompts analysing existing systems (T4) rise once students have systems to diagnose.",
+          "role": "evidence",
+          "support": [
+            "T4 reached 17.9% in build and verify.",
+            "The odds of T4 were 2.88 times as high in build and verify (95% CI 1.41 to 5.86, p = .004) after clustering by student.",
+            "T5 share fell for 20 of 27 longitudinal students and T4 share rose for 11."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Agency varies more within students than between them.",
+      "role": "evidence",
+      "support": [
+        "In a random-intercept model, 32% of tier variance lay between students and 68% within.",
+        "The median student used five of the six tiers."
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Deadlines are at most a weak driver of delegation.",
+      "role": "evidence",
+      "support": [
+        "T0 was 19.8% of prompts in deadline weeks versus 13.3% otherwise (OR 1.61, p = .009) when prompts were treated as independent.",
+        "With clustering by student the effect was not significant (OR 1.28, p = .13).",
+        "Within students, 12 had a higher T0 share in deadline weeks, 8 lower and 7 unchanged (Wilcoxon p = .94)."
+      ]
+    },
+    {
+      "id": "K6",
+      "claim": "Students rarely specify constraints on AI output because of a knowledge bottleneck, not a gap in instruction.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K6.1",
+          "claim": "Constraint-specifying prompts (T3) stayed rare even though students were taught the technique.",
+          "role": "evidence",
+          "support": [
+            "T3 was 5.3% overall and the least frequent tier in every week except Week 9.",
+            "Students were taught constraining techniques through examples, output-format specifications and explicit success criteria at several points."
+          ]
+        },
+        {
+          "id": "K6.2",
+          "claim": "Novices lack the domain and project knowledge needed to formulate useful constraints.",
+          "role": "reason",
+          "support": [
+            "The authors say this is consistent with evidence that beginners struggle to express intent in forms code LLMs interpret as intended."
+          ],
+          "evidenceGap": "The paper offers this as a possible explanation and admits the prompt data cannot separate students who lacked the knowledge from students who knew the constraints and left them out."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The phases are confounded with lecture topics, explicit AI instruction and assessment demands, so the paper cannot isolate phase itself as the cause of the shifts in K3.",
+    "The AI Journal is self-reported and participation fell from 187 prompts in Week 4 to 58 to 75 per week later, so delegation (T0) may be under-reported and later weeks may reflect a different subset of students.",
+    "Of the 33 coder disagreements, 30 were between T3 and T5, which makes the T3/T5 boundary the least reliable; both coders were also course lecturers.",
+    "The data come from one first-year course at one university using low-code tools and explicit AI teaching, and the longitudinal findings rest on 27 of 105 students.",
+    "Several tests ran without multiple-comparison correction, and tiers are ordinal rather than a quality scale, so the ICC treats tier as numeric only descriptively.",
+    "The advice to use HADT formatively rather than for marks rests on a Goodhart's-law concern the paper argues but does not test."
+  ]
+}

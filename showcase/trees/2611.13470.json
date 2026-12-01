@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.13470: empirical study of domain-informed analysis for LLM-based three-way issue classification (Intrinsic Bug, Extrinsic Bug, Not a Bug)."
+  },
+  "scqa": {
+    "situation": "Issue reports must be classified as Intrinsic Bug, Extrinsic Bug, or Not a Bug, and LLMs are a natural candidate for the task.",
+    "complication": "The three classes use similar language, and prompt-only refinements plateau.",
+    "question": "Can domain-informed analysis of LLM outputs improve classification beyond prompt modification alone?",
+    "answer": "Expert analysis of LLM failure rationales can be turned into a multi-stage pipeline that separates bug validity from bug origin and classifies issue reports more reliably than prompt-only changes."
+  },
+  "governingThought": "Expert analysis of LLM failure rationales can be turned into a multi-stage pipeline that separates bug validity from bug origin and classifies issue reports more reliably than prompt-only changes.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Prompt-only refinement plateaus, so it cannot be the way to improve this task.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The best prompt-only configuration reaches a ceiling of 81.5% accuracy and 0.801 macro F1.",
+          "role": "evidence",
+          "support": [
+            "Gemini-2.5-Pro with the v1 prompt scored macro F1 0.801 and accuracy 81.5% on 428 labeled reports.",
+            "Prompt v1 gave the highest macro F1 for five of six models."
+          ],
+          "evidenceGap": "The study tests only three prompts selected in a 30-issue pilot, so a plateau across prompt engineering in general is inferred, not shown."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Adding domain rules to prompts can hurt performance.",
+          "role": "reason",
+          "support": [
+            "The strongest prompt, v1, removed the upstream-library-attribution rule and beat the baseline for all six models, with gains of +1.4 to +11.9 pp macro F1."
+          ],
+          "evidenceGap": "One rule removal is generalized to all expert-authored domain rules, and the paper offers no ablation showing why the removal helped."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Rationale analysis reveals recurring failure patterns that point to what the pipeline must fix.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Two reasoning patterns separate wrong from right predictions in all three classes: mishandled contradictory evidence and conclusion-first reasoning.",
+          "role": "evidence",
+          "support": [
+            "63.4% of correct responses had no contradicting evidence present, against 4.3% of misclassified ones.",
+            "Evidence-first reasoning appeared in 91.4% of correct responses and 41.6% of misclassified ones; conclusion-first appeared in 5.4% and 40.8%.",
+            "Both patterns held within Intrinsic Bug, Extrinsic Bug, and Not a Bug."
+          ],
+          "evidenceGap": "The 7,704 rationales were coded by Gemini 2.5 Pro, and its agreement with human coders was checked on only 20 records. The patterns are correlations in model-written rationales, which the authors say may not reflect internal reasoning."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Extrinsic Bug is a distinct source of difficulty, often dismissed as Not a Bug.",
+          "role": "evidence",
+          "support": [
+            "Extrinsic Bug reports were misclassified in 50.6% of records, against 12.2% for Intrinsic Bug and 17.3% for Not a Bug.",
+            "Extrinsic Bug mistaken for Not a Bug is the largest error direction, at 32.5% of all errors.",
+            "Models revised away from the correct label in 10.3% of Extrinsic Bug cases, against 2.3% for the other classes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A domain-informed pipeline that separates validity from origin improves results over the prompt-only baseline.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The pipeline improves macro F1 and Extrinsic Bug recall for five of six models.",
+          "role": "evidence",
+          "support": [
+            "Macro F1 gains ranged from +0.8 pp (DeepSeek-R1) to +4.8 pp (Gemini-3-Flash).",
+            "Extrinsic Bug recall rose most for Gemini-3.1-Pro (0.505 to 0.738) and Gemini-3-Flash (0.617 to 0.757)."
+          ],
+          "evidenceGap": "Results are single-run. The paper reports no significance test for the pipeline against the baseline, unlike the McNemar tests used in RQ1. Gemini-2.5-Pro's macro F1 is unchanged at 0.801."
+        },
+        {
+          "id": "K3.2",
+          "claim": "The strongest pipeline configuration beats the best prompt-only baseline on accuracy and Extrinsic Bug recall.",
+          "role": "evidence",
+          "support": [
+            "Gemini-3-Flash with the pipeline reached 0.827 accuracy and 0.757 Extrinsic Bug recall.",
+            "The best-accuracy prompt-only baseline scored 0.815 and 0.682, a gain of +1.2 pp and +7.5 pp."
+          ],
+          "evidenceGap": "The +1.2 pp accuracy gain is small, was not tested for significance, and compares the best pipeline model against the best baseline model, which is a different model."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Each pipeline element contributes, including the independent Recover re-check.",
+          "role": "reason",
+          "support": [
+            "Recover produced net-positive flips on five of six models and harmed only DeepSeek-R1.",
+            "For Gemini-3.1-Pro, the C configuration (B plus Recover) raised Extrinsic Bug recall from 0.449 to 0.692."
+          ],
+          "evidenceGap": "Net flips are small for most models (+2 to +4). The paper gives no ablation of the two domain-informed Stage 1 rules, and some intermediate configurations score below baseline."
+        },
+        {
+          "id": "K3.4",
+          "claim": "The pipeline generalizes to unseen reports.",
+          "role": "reason",
+          "support": [
+            "On an independent validation set of 30 npm issues, macro F1 ranged from 0.829 to 0.935 and accuracy from 0.800 to 0.933."
+          ],
+          "evidenceGap": "The validation set has only 30 reports, 10 per class, annotated by the authors. The paper reports no baseline on this set, so it does not show improvement."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Bug origin is more reliable than bug validity, so the validity decision accounts for most of the remaining error.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Stage 2 origin classification is more accurate than Stage 1 validity classification.",
+          "role": "evidence",
+          "support": [
+            "Stage 2 accuracy ranged from 0.864 to 0.907 across the six models.",
+            "Stage 1 accuracy ranged from 0.785 to 0.871."
+          ],
+          "evidenceGap": "The two stages are different binary tasks on different input populations, since Stage 2 sees only issues already judged to be bugs. The accuracies are not directly comparable."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Extrinsic bugs are lost at the validity boundary, before origin is ever assessed.",
+          "role": "evidence",
+          "support": [
+            "32.5% of all misclassifications were extrinsic bugs mistaken for Not a Bug.",
+            "Stage 1 Not a Bug recall (0.720 to 0.836) is lower than Bug recall (0.813 to 0.930) for five of six models."
+          ],
+          "evidenceGap": "Paper-level error counts come from the prompt-only runs, not the pipeline. The paper itself notes the boundary may be ambiguous even for human annotators."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All 428 reports come from one ecosystem (npm) in one dataset (InEx-Bug), and the authors say results may not transfer to Maven, PyPI, or industrial projects.",
+    "The paper treats the dataset labels as ground truth. Label noise would affect both the metrics and the failure analysis.",
+    "The authors cannot rule out training-data leakage, since model training cutoffs and sources are not transparent.",
+    "The headline claim that expert analysis drives the gains is not isolated by a comparison against a non-expert-informed decomposition, so some gain may come from the two-stage structure alone."
+  ]
+}

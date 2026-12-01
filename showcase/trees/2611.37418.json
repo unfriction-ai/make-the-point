@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.37418, AMoRE: an agentic framework for end-to-end metamorphic testing of web applications"
+  },
+  "scqa": {
+    "situation": "End-to-end web tests need an oracle for dynamic pages, and metamorphic testing replaces expected outputs with relations between related executions.",
+    "complication": "Metamorphic relations are written by hand for individual pages, so they do not scale to arbitrary or AI-generated web interfaces.",
+    "question": "Can an agent discover executable metamorphic relations on an unseen web interface and keep them useful once compiled and replayed?",
+    "answer": "An LLM agent can discover executable metamorphic relations for unseen web interfaces and compile them into Playwright tests that replay without the model, but human review of the drafts must stay in the design."
+  },
+  "governingThought": "An LLM agent can discover executable metamorphic relations for unseen web interfaces and compile them into Playwright tests that replay without the model, but human review of the drafts must stay in the design.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The LLM proposes and deterministic code decides, which keeps verdicts independent of model variance.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The model fills structured slots whose element references must resolve against a runtime Set-of-Mark inventory, so it never emits free selectors or code.",
+          "role": "reason",
+          "support": [
+            "The compiler validates that every step and binding resolves against the inventory before mapping it to Playwright locators."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Compilation, replay, and final evaluation never call the LLM.",
+          "role": "reason",
+          "support": [
+            "The Playwright worker alone runs the compiled code and the relation engine alone produces the verdict.",
+            "No verdict changed while the observations stayed identical across replays."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Discovery and compilation work on real commercial sites at low cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Most exploration attempts compile into tests, and many of those execute.",
+          "role": "evidence",
+          "support": [
+            "Across Amazon, Booking, Airbnb, MediaMarkt, and GitHub, 63 of 100 attempts compiled and 48 completed a first paired execution.",
+            "Compilation varied by site and family, from 80% for MediaMarkt to 15% for Booking and from 80% for idempotence to 36% for permutation."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Each compiled relation costs about five cents and ten minutes of unattended exploration, and replays in under half a minute.",
+          "role": "evidence",
+          "support": [
+            "The 63 compiled relations cost $3.17, with a median of 10.5 minutes of exploration and 19.3 model calls each.",
+            "Paired execution took a median of 24.3 seconds."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Replays are stable enough for regression use.",
+          "role": "evidence",
+          "support": [
+            "Of 35 relations replayed twice more, 23 completed all three runs and 16 reproduced identical observations and verdicts every time.",
+            "Two of the seven remaining relations changed verdict, because their observations changed."
+          ],
+          "evidenceGap": "Only 16 of 35 replayed relations were fully identical and the paper reports drift on MediaMarkt and Airbnb pages, which does not establish stability sufficient for regression use."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Compilation does not guarantee a valid relation, so a human review gate is needed.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Many compiled relations fail for reasons other than defects in the target site.",
+          "role": "evidence",
+          "support": [
+            "Of 48 executed relations, 22 passed every comparison and 26 failed at least one.",
+            "Manual review of the 26 failures found no confirmed website defect: 6 were correctly rejected non-equivalent pairs, 9 were invalid relations or wrongly directed comparisons, 10 were brittle observables, and 1 was an unstable replay."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A reviewer would have repaired the misaligned relations and weak observables before they ran.",
+          "role": "reason",
+          "support": [
+            "On GitHub, several drafts compared the whole q parameter with equality and some parsed the label 7M as the integer 7."
+          ],
+          "evidenceGap": "The evaluation ran in auto mode only, so no reviewer actually caught or repaired anything, and the claim rests on the authors' expectation."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "No prior work combines runtime MR discovery by exploring a web interface, compilation into replayable browser tests, and an LLM-independent verdict.",
+      "role": "reason",
+      "support": [
+        "A systematic mapping of 30 studies, screened from 276 deduplicated records, found none that combine all three."
+      ],
+      "evidenceGap": "The mapping study is the authors' own and used LLM-assisted abstract screening, so the absence of prior work rests on a corpus the authors defined."
+    },
+    {
+      "id": "K5",
+      "claim": "AMoRE shifts the tester's work from authoring E2E tests to reviewing drafts and reduces testing effort.",
+      "role": "reason",
+      "evidenceGap": "The paper compares no manual baseline and ran no reviewer study, and its effort figures cover only unattended exploration, not the cost of review."
+    }
+  ],
+  "notes": [
+    "The evaluation is preliminary: five sites, five generations per site and family, one model, and one three-day window in July 2026.",
+    "The strict verdict was assessed only as a consistency check, because no faults were seeded, so detection of real defects is not shown.",
+    "The conclusion that human review must remain follows from the failure analysis, while the paper itself ran no review-mode study."
+  ]
+}

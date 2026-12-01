@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.14027",
+    "excerpt": "Systematic literature review of 50 primary studies on LLM-driven software refactoring (abstract through RQ5 and start of RQ6; text ends mid-Table 9)."
+  },
+  "scqa": {
+    "situation": "Developers avoid manual refactoring because it is exhaustive, so researchers use LLMs to automate it.",
+    "complication": "Studies use different tools, datasets, prompts and metrics, so there is no clear picture of how effective LLM refactoring really is.",
+    "question": "How effective is LLM-driven refactoring, and what does the field need next?",
+    "answer": "LLM-driven refactoring looks promising, but a fragmented and weakly validated evidence base means the field needs standardized benchmarks, metrics, data-leakage controls and human evaluation before its accuracy can be trusted."
+  },
+  "governingThought": "LLM-driven refactoring looks promising, but a fragmented and weakly validated evidence base means the field needs standardized benchmarks, metrics, data-leakage controls and human evaluation before its accuracy can be trusted.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Studies report promising results when LLMs are paired with supporting tools and well-chosen prompts.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "External tools and frameworks improve LLM refactoring over standalone LLMs.",
+          "role": "evidence",
+          "support": [
+            "iSMELL, which uses CodeBERT, gave a 28.7% improvement over standalone LLMs.",
+            "EM-Assist raised Recall from 39.4% to 53.4% against JExtract.",
+            "Reinforcement learning raised CodeT5 from 41 to 66 successful tests.",
+            "Static analysis plus semantic similarity removed hallucinations that had affected 80% of Move Method results."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The best prompting technique depends on the language and task, with no single winner.",
+          "role": "evidence",
+          "support": [
+            "One-Shot did best for Java correctness and for build-system refactoring (F1 0.76 against 0.66 for Zero-Shot).",
+            "Few-Shot did best for Python, cutting cyclomatic complexity by 17.35%.",
+            "Context-enhanced prompting with UTRefactor cut test smells from 2,375 to 265, an 89% reduction against 55% for standard LLM approaches."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Reported accuracy is high, and Extract Method is the most studied and most promising refactoring type.",
+          "role": "evidence",
+          "support": [
+            "Reported Accuracy was never below 78.61% apart from one study at 58.78%, and F1 was never below 74%.",
+            "Extract Method is the most often applied refactoring type, and Large Class and Long Method are the most often mentioned smells."
+          ],
+          "evidenceGap": "Only 22 of 50 studies report performance metrics. The 100% Accuracy cited for Extract Method comes from one program and measured switch-statement fixes, and recall in another study had a median of 48%."
+        },
+        {
+          "id": "K1.4",
+          "claim": "LLMs still generate erroneous code, struggle with complex refactorings and misread developer requests.",
+          "role": "evidence",
+          "support": [
+            "The abstract states that LLMs often generate erroneous code, struggle with more complex refactoring and miss refactoring requests."
+          ],
+          "evidenceGap": "The RQ6 section that should document these challenges is cut off in the supplied text, so only the abstract's summary and the 80% hallucination figure in K1.1 back this."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The evidence base is fragmented, so results cannot be compared across studies.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Datasets differ widely in source, size and composition, and skew toward open-source Java and Python.",
+          "role": "evidence",
+          "support": [
+            "35 of 50 studies (70%) drew data from open-source projects.",
+            "Java appears in 66% of studies and Python in 44%.",
+            "Dataset sizes range from 116 methods to 41,311 refactoring cases, or even a single program."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Metrics and baselines are not standardized.",
+          "role": "evidence",
+          "support": [
+            "22 studies report performance metrics such as Accuracy and F1, 19 report quality metrics such as cyclomatic complexity, and the definition of Accuracy varies.",
+            "74% of studies compare against baselines, but the baselines range from JDeodorant and JMove to other LLMs and manual refactoring."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Reported results are weakly validated, which limits trust in their accuracy.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Most studies do not report any precaution against data leakage.",
+          "role": "evidence",
+          "support": [
+            "36 of 50 studies (72%) did not mention data leakage precautions, and five more were unclear.",
+            "Only 14 studies used train/test splits, held-out data, unseen projects or cross-validation.",
+            "Pre-training on public repositories can let models memorize benchmark solutions."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Human evaluation is rare and uses small samples.",
+          "role": "evidence",
+          "support": [
+            "Only 13 of 50 studies (26%) used human feedback.",
+            "Participant counts ranged from 3 to 60."
+          ]
+        }
+      ]
+    }
+  ],
+  "prose": "LLM-driven refactoring looks promising, but a fragmented and weakly validated evidence base means the field needs standardized benchmarks, metrics, data-leakage controls and human evaluation before its accuracy can be trusted. Studies report gains when LLMs are paired with tools and well-chosen prompts, though the best prompt is situational and LLMs still produce erroneous code. Results cannot be compared because datasets, metrics and baselines differ. Most studies report no leakage precautions and few use human evaluation.",
+  "notes": [
+    "The review counts what authors reported and does not verify outcomes, so the accuracy figures inherit each primary study's own methods.",
+    "The paper is internally inconsistent in places, for example 70% against 72% for missing leakage precautions and 58.58% against 58.78% for the lowest Accuracy.",
+    "The One-Shot figures for Java are attributed to a preprint that the review's own criteria exclude.",
+    "The supplied text ends inside RQ6 and omits the future-work, validity-threats and conclusion sections, so the paper's own recommendations are inferred from RQ2 to RQ5 summaries and the abstract."
+  ]
+}

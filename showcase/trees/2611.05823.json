@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "arXiv 2611.05823, A Hybrid Approach for Automated Security Pattern Recovery (SecPatRec), full paper with appendices"},
+  "scqa": {
+    "situation": "Security patterns prescribe reusable architectural roles and interactions, but recovering their implementations from code is hard because roles are abstract, span components and admit many implementations.",
+    "complication": "LLM-only approaches map roles but not interactions, and reading a whole repository in one prompt does not scale.",
+    "question": "How can security pattern roles and their interactions be recovered from large Java and Python repositories accurately and cheaply?",
+    "answer": "Pair an LLM agent that detects and grounds pattern roles through code search with static code property graph analysis that recovers their interactions, which beats a one-shot LLM baseline in aggregate and scales to repositories the baseline cannot read."
+  },
+  "governingThought": "Pair an LLM agent that detects and grounds pattern roles through code search with static code property graph analysis that recovers their interactions, which beats a one-shot LLM baseline in aggregate and scales to repositories the baseline cannot read.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Splitting the task between an LLM and static analysis matches what each does well.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "When roles are mapped exactly, CPG traversal recovers interactions almost perfectly.",
+          "role": "evidence",
+          "support": ["With MLS = 1 (80 instances), IRC = 1 on 73 of them, 0.93 on average, against 12% to 38% perfect instances in lower MLS bands."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The remaining interaction error comes mostly from role mapping, so mapping is the lever for improvement.",
+          "role": "reason",
+          "evidenceGap": "This is inferred from the MLS = 1 subset; the paper does not break down errors in the other instances between mapping faults and traversal faults."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "SecPatRec recovers roles well and interactions moderately on a human-validated dataset.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Averaged over four LLMs and 100 instances it scores RDA 0.84, MLS 0.84 and IRC 0.66.",
+          "role": "evidence",
+          "support": ["100 groundtruth instances, five patterns, 93 Java and Python repositories.", "Per-model RDA runs 0.79 to 0.86 and IRC 0.61 to 0.72."],
+          "evidenceGap": "Groundtruth was drafted by Claude Code and 77.2% of roles were kept unchanged; inter-annotator agreement on the 114 doubly annotated roles was 0.17 (Cohen's kappa); each LLM ran once per instance at temperature 0.7."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Static analysis cannot see links made at run time, which depresses interaction recovery on some patterns.",
+          "role": "evidence",
+          "support": ["On P4 session-based access control in Java, IRC is 0.16 to 0.46, because Spring applies @PreAuthorize at run time and no call links the enforcers.", "On P4 in Java the baseline beats SecPatRec for three of four LLMs, e.g. 0.35 against 0.16 for GLM."]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The hybrid beats the one-shot baseline in aggregate and scales to large repositories.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "On the 84 repositories both can run, SecPatRec has a higher IRC for every LLM.",
+          "role": "evidence",
+          "support": ["IRC gain of +0.02 to +0.12; MLS difference of -0.01 to +0.10.", "The baseline is still ahead in 21 of 60 metric cases, mostly RDA (9 cases)."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "SecPatRec processes the 16 repositories that exceed the baseline's input limit.",
+          "role": "evidence",
+          "support": ["The baseline is not sent requests above 900K tokens and scores 0 on those instances; RDA and MLS of SecPatRec do not fall as codebases grow."]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Its estimated cost per run grows far more slowly with codebase size.",
+          "role": "evidence",
+          "support": ["Log-log slope 0.08 to 0.28 against 0.83 to 1.00 for the baseline.", "Cheaper above 9k to 36k tokens, and 6 to 60 times cheaper at 1M tokens."]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Keyword search alone is enough for the agent, so the vector database can be dropped.",
+      "role": "reason",
+      "support": ["Removing either search tool changes RDA and MLS by less than 0.03 for every LLM.", "Removing semantic search saves 165 to 188 MB of memory."],
+      "evidenceGap": "Single runs per setting; the paper admits the two ablation settings differ from each other as much as from the full pipeline, and IRC moves by up to 0.09."
+    }
+  ],
+  "notes": [
+    "Costs use public API prices, also for the self-hosted DeepSeek and GLM, so they are estimates.",
+    "Scope is two languages, FastAPI and Spring Security, and five authentication and access-control patterns from one catalogue.",
+    "The pattern specifications were LLM-generated, and the repositories and catalogue are public, so training-data exposure is possible.",
+    "Baseline scores of 0 on 16 over-limit instances inflate the all-100 comparison, which the paper acknowledges by also reporting the 84-instance comparison."
+  ]
+}

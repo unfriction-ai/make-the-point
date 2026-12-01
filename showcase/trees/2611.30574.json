@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.30574",
+    "excerpt": "Smytzek et al., Improving Repair Agents with Cause-Chain Diagnoses (FORECAST), full paper text pasted in the prompt; the conclusion is cut off mid-sentence."
+  },
+  "scqa": {
+    "situation": "Repair agents start from an issue text and must reconstruct how the program fails before they can fix it.",
+    "complication": "Fault localization only ranks where to look, not how the failing run departs from passing ones.",
+    "question": "Can a diagnosis of the failure, added to the issue, make existing repair agents resolve more issues?",
+    "answer": "Appending a cause-chain diagnosis, inferred from passing and failing test executions, to the issue lets unmodified repair agents resolve significantly more issues, cheaper per fix and without larger patches."
+  },
+  "governingThought": "Appending a cause-chain diagnosis, inferred from passing and failing test executions, to the issue lets unmodified repair agents resolve significantly more issues, cheaper per fix and without larger patches.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "role": "reason",
+      "claim": "Every agent resolves significantly more issues with the diagnosis, with both models.",
+      "children": [
+        {
+          "id": "K1.1",
+          "role": "evidence",
+          "claim": "Over all agents the resolved share rises sharply with both models.",
+          "support": [
+            "Claude Haiku 4.5: 48.5% to 70.9%.",
+            "Qwen3.5: 31.2% to 56.1%, above Haiku without the diagnosis.",
+            "All ten agent-model differences are significant after Bonferroni correction."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "role": "evidence",
+          "claim": "The gain persists across repeated runs.",
+          "support": [
+            "In all 55 comparisons the FORECAST run beats the baseline run of the same agent (p < 0.05 after correction).",
+            "Gains range from 23 to 137 instances."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "role": "evidence",
+          "claim": "The gain is not just access to test information.",
+          "support": [
+            "RepairAgent already runs the developer's tests and still gains most (+45.0 and +40.0 points).",
+            "Giving mini-SWE-agent the failing tests' output instead recovers only 40% of the gain."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "role": "reason",
+      "claim": "The gain comes from what the chain says about the failure at hand.",
+      "children": [
+        {
+          "id": "K2.1",
+          "role": "evidence",
+          "claim": "An unrelated chain from the same project neither helps nor harms.",
+          "support": [
+            "With a foreign chain, mini-SWE-agent resolves 119 and RepairAgent 54, against baselines of 118.0 and 51.7."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "role": "evidence",
+          "claim": "Order and content of the causes matter.",
+          "support": [
+            "Unordered causes keep 40% and 37% of the gain.",
+            "Locations alone keep 9% and 12%.",
+            "Neutral THEN wording performs the same, so the loss stems from order, not the connector."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "role": "reason",
+      "claim": "The diagnosis keeps fixes small and saves LLM tokens.",
+      "children": [
+        {
+          "id": "K3.1",
+          "role": "evidence",
+          "claim": "Changes to existing code do not grow.",
+          "support": [
+            "On instances both modes resolve, median patches differ by at most two lines.",
+            "Patches apply as reliably as without it, and the median patch touches one file."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "role": "evidence",
+          "claim": "Tokens per resolved issue fall.",
+          "support": [
+            "Down 60% with Haiku 4.5 and 50% with Qwen3.5, in nine of ten configurations.",
+            "Haiku cost per resolved instance falls from $0.85 to $0.49."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "role": "reason",
+      "claim": "Computing the diagnosis needs no LLM and its cost can be shared across repair attempts.",
+      "children": [
+        {
+          "id": "K4.1",
+          "role": "evidence",
+          "claim": "Machine time is the price.",
+          "support": [
+            "Median 40 minutes per instance, mostly tree building.",
+            "In the evaluation each diagnosis served ten configurations."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper's own tests show no detectable effect of divergences, feature combinations, or the simplification parameters, though RepairAgent without divergences drops 10 to 14 instances.",
+    "Causes are verified only as separating failing from passing runs; the paper says it does not prove that one cause brings about the next.",
+    "Diagnoses are derived from developer tests of SWE-bench Lite; issues without a reproducing test are out of scope.",
+    "Variants ran only with Qwen3.5 and two agents. Haiku gains rest on a single baseline run, and two agents are re-implementations or ports.",
+    "A related but misleading diagnosis remains untested, and data contamination on a public benchmark cannot be ruled out.",
+    "The pasted text ends mid-sentence in the conclusion."
+  ]
+}

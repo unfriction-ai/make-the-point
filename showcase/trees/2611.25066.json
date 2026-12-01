@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv 2611.25066",
+    "excerpt": "DVBench paper: end-to-end benchmark for UVM design verification agents, 95 tasks, 13 agent-model configurations."
+  },
+  "scqa": {
+    "situation": "Design verification with UVM is labor-intensive, and LLM agents offer a path to automating it.",
+    "complication": "Existing benchmarks test decoupled subtasks and miss the dependencies between verification stages.",
+    "question": "Can agents complete the full UVM verification workflow end to end, and where do they fail?",
+    "answer": "DVBench, an end-to-end UVM benchmark, shows that the best current agent completes only 21.05% of tasks, so full verification remains far from solved."
+  },
+  "governingThought": "DVBench, an end-to-end UVM benchmark, shows that the best current agent completes only 21.05% of tasks, so full verification remains far from solved.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing benchmarks need replacing because decoupled subtasks overlook inter-stage dependencies, so DVBench evaluates the whole workflow.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "DVBench has 95 expert-built tasks across 9 domains and 5 difficulty levels, each requiring the full workflow from a hidden-RTL specification.",
+          "role": "evidence",
+          "support": [
+            "19 experts worked for 3 months; each task has expert specs, oracle feature lists, test plans and a UVM testbench with over 90% coverage.",
+            "RTL sizes range from 142 to 22,722 SLOC."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Evaluation is fine-grained: final testbench, reference model and intermediate documents are scored separately.",
+          "role": "evidence",
+          "support": [
+            "Overall success requires compilation, golden-RTL acceptance, all 10 mutants killed, at least 90% on four coverage metrics, and an exact reference model.",
+            "Feature lists and test plans are scored by an LLM judge with expert-validated rubrics but do not count toward success."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Current agents perform poorly end to end even though they compile and pass golden RTL.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The best configuration, Codex with GPT-6 Astra, succeeds on only 21.05% of tasks.",
+          "role": "evidence",
+          "support": [
+            "Across 13 agent-model configurations, success ranges from 2.11% to 21.05%; Claude Code with Claude Opus 5.5 reaches 16.84%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Runnable testbenches do not guarantee effective verification.",
+          "role": "evidence",
+          "support": [
+            "Codex with GPT-6 Astra compiles 95 tasks and passes golden on 90, but only 53 kill all mutants, 67 have exact models, 35 meet coverage, and 20 succeed."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Success falls sharply on harder tasks.",
+          "role": "evidence",
+          "support": [
+            "Best configurations solve 5 of 6 L1 tasks, but no configuration solves more than 3 of 21 L5 tasks."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Failures trace to weak early planning, insufficient discriminating tests and reference-model defects.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Early document quality is strongly associated with overall success.",
+          "role": "evidence",
+          "support": [
+            "Pearson correlation with overall success is 0.856 for feature-list F1 and 0.887 for test-plan F1, across 13 configuration means."
+          ],
+          "evidenceGap": "Thirteen correlated configuration means cannot show that document quality causes success, and the claim that failures originate early is not tested directly."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Most failures come from stimulus that cannot separate correct from faulty hardware, and from wrong reference models.",
+          "role": "evidence",
+          "support": [
+            "In 50 unsuccessful Codex with GPT-6 Astra traces, 70% were insufficient testing, 26% reference-model defects and 4% simulation budget.",
+            "In dv-009, inputs changed only at the falling edge, so a transparent-write mutant survived."
+          ],
+          "evidenceGap": "The 50 traces were selected, come from an earlier evaluation snapshot, and cover one configuration only."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Long-horizon debugging can fail to keep the reference model globally consistent.",
+          "role": "example",
+          "support": [
+            "Fetch target queue: 253 turns and 98.9M tokens ended with 1,888 of 24,561 reference points mismatching, while instruction buffer succeeded in 113 turns."
+          ],
+          "evidenceGap": "Two runs of one configuration illustrate the point and do not establish a general pattern."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The results are credible and informative about cost, since contamination risk is low and better agents can also be cheaper.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Contamination risk appears low.",
+          "role": "evidence",
+          "support": [
+            "A TS-Guessing-style probe on 60 tasks recovered 0% to 5.0% of masked specification spans across four models."
+          ],
+          "evidenceGap": "The probe covers only specification wording on 60 of 95 tasks, and exact-match recovery under one prompt can understate contamination."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Stronger performance can coincide with lower resource use.",
+          "role": "evidence",
+          "support": [
+            "In Codex, GPT-6 Astra beat GPT-6.1 Sol by one task while cutting tokens 49.6% (2.94M to 1.48M) and runtime 46.8%."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Differences of one or two tasks between top configurations (for example 21.05% vs 20.00%) are small on 95 tasks, and no variance across runs is reported.",
+    "The claim that Claude Code leads on average rests on 53 vs 51 vs 48 successes, a narrow margin.",
+    "Feature-list and test-plan scoring relies on an LLM judge; the paper describes validation with expert examples but gives no agreement statistics.",
+    "The paper's per-response output budget (64,000 tokens) differs from the later public deployment (128,000 tokens)."
+  ]
+}

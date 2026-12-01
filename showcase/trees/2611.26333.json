@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "arXiv 2611.26333, OceanCoder: verification-guided LLM for OrcaFlex simulation modelling"},
+  "scqa": {
+    "situation": "Ocean engineering simulation models need expert knowledge, and LLMs can generate simulation programs.",
+    "complication": "A program that runs can still model the wrong system or report the wrong quantity, and training data for OrcaFlex is scarce.",
+    "question": "How can an LLM be trained to generate OrcaFlex programs that complete the engineering task, not just run?",
+    "answer": "Training Qwen3-8B on constraint-verified data and then rewarding it with three-layer engineering verification yields OceanCoder, which completes far more ocean engineering modelling tasks than base and closed-source models, though mainly on parameter changes."
+  },
+  "governingThought": "Training Qwen3-8B on constraint-verified data and then rewarding it with three-layer engineering verification yields OceanCoder, which completes far more ocean engineering modelling tasks than base and closed-source models, though mainly on parameter changes.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Verified, constraint-expanded seed data gives the model most of its domain competence.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Expanding expert seeds from shared parameter records keeps task text and reference programs consistent.",
+          "role": "evidence",
+          "support": ["12,000 pairs across 12 categories, 10 seeds per category and 100 variants per seed, each verified before admission."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "SFT on this corpus lifts Pass@1 from zero to 46.77%.",
+          "role": "evidence",
+          "support": ["Qwen3-8B and Qwen3-235B score 0.00% Pass@1; ChatGPT-6 Sol scores 7.82%; OceanCoder-SFT scores 46.77% ± 1.08 over three rounds."]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Three-layer verification of inputs, processes and outputs separates executable programs from correct ones.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Execution success alone overstates task completion.",
+          "role": "evidence",
+          "support": ["Execution checks alone accept 22 of 100 audited programs that fail the task; ChatGPT-6 Sol executes 27.52% of programs but passes 7.82%."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The full verifier agrees with manual inspection on all 100 audited programs.",
+          "role": "evidence",
+          "support": ["Input checks cut false acceptances from 22 to 6, and output checks remove the rest; normalisation removes 13 false rejections."],
+          "evidenceGap": "The 100-program audit covers SFT outputs only, and the normalisation rules were added after seeing the false rejections, so 100% agreement is partly tuned to this sample."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Graded verification rewards in GRPO improve results beyond binary success rewards.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Four-level GRPO beats both SFT and binary-reward GRPO on the benchmark.",
+          "role": "evidence",
+          "support": ["Pass@1 is 51.43% ± 0.94 for four-level GRPO, 46.77% for SFT and 46.47% for binary GRPO; ESR is 70.53% against 67.37% for binary."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Intermediate rewards supply learning signal that binary rewards discard.",
+          "role": "evidence",
+          "support": ["142 of 438 usable groups give non-zero advantages under four-level rewards, against 118 under binary; 390 of 1,752 candidates earned partial rewards."],
+          "evidenceGap": "The group counts are a plausible mechanism, but the paper shows no test linking them to the benchmark gain, and the ablation uses one binary run on 150 training tasks."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The gains are concentrated in familiar task types, and harder tasks remain largely unsolved.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "GRPO improves core parameter variations but barely moves structural and engineering-context tasks.",
+          "role": "evidence",
+          "support": ["Pass@1 goes from 80.78% to 88.83% on core tasks, 10.69% to 11.25% on structural tasks and 1.75% to 3.51% on engineering-context tasks; 28 of 31 added accepted tasks are core."]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Structural and engineering-context tasks fail at different stages.",
+          "role": "evidence",
+          "support": ["Structural: 123 GRPO programs execute but only 27 pass acceptance. Engineering context: only 4 programs execute."]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The 150 GRPO training requirements come from the SFT training sources, so GRPO's benchmark gain rests on a small, reused task set.",
+    "Comparison models are evaluated zero-shot, so the gap to OceanCoder reflects fine-tuning on in-domain data as well as verification."
+  ]
+}

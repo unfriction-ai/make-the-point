@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv 2611.15718",
+    "excerpt": "ORBIT paper: construction, closed-book evaluation of five LLMs, judge and surface-cue analyses, appendices."
+  },
+  "scqa": {
+    "situation": "LLMs are used for IT operations, but benchmarks rarely show why a model fails.",
+    "complication": "Single accuracy numbers hide weaknesses, generated items had template defects, and models judging themselves accept bad answers.",
+    "question": "What should teams take from ORBIT when selecting and supervising ITOps assistants?",
+    "answer": "ORBIT is a diagnostic aid, not a deployment test: models look strong on multiple-choice but weak at free-text fault diagnosis, so teams should compare them with one independent judge and have engineers check every diagnosis."
+  },
+  "governingThought": "ORBIT is a diagnostic aid, not a deployment test: models look strong on multiple-choice but weak at free-text fault diagnosis, so teams should compare them with one independent judge and have engineers check every diagnosis.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "ORBIT items carry recorded sources and were audited and cleaned.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Most items record a source for their answer.",
+          "role": "evidence",
+          "support": [
+            "2,803 of 3,178 items (88.2%) have at least one recorded source.",
+            "Only 798 items (25%) cite public pages; 2,005 cite an unreleased internal repository."
+          ],
+          "evidenceGap": "A valid link does not prove the page supports the answer, and the authors have not yet checked support manually."
+        },
+        {
+          "id": "K1.2",
+          "claim": "An audit removed defective items and the troubleshooting format was rebuilt from real threads.",
+          "role": "evidence",
+          "support": [
+            "367 defective items were excluded and 208 troubleshooting items rebuilt from practitioner threads with accepted answers.",
+            "A second LLM from another vendor kept 208 of 348 audited items."
+          ],
+          "evidenceGap": "Experts have not reviewed the rebuilt items; a 30-item expert review is pending."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Multiple-choice accuracy overstates what models can do in free text.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Every model scores far lower on open-ended and troubleshooting items than on multiple-choice.",
+          "role": "evidence",
+          "support": [
+            "Multiple-choice 81.5-89.0%, open-ended 35.6-54.7%, troubleshooting 12.5-26.9%.",
+            "Drops are significant for every model, and model rankings change with format."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Part of the multiple-choice score reflects documentation recall and surface cues.",
+          "role": "evidence",
+          "support": [
+            "Retrieval items are 79% of multiple-choice items and models score 90.4-97.1% on them.",
+            "Choosing the option with most word overlap with the question is right on 57.9% of items."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Diagnosis of real faults is the weakest skill, so engineers must check every diagnosis.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Diagnostic multiple-choice items are much harder than other multiple-choice items.",
+          "role": "evidence",
+          "support": [
+            "The 362 diagnostic items are 30.1 to 33.9 points harder than the other 2,151 for every model."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "No model diagnoses more than a minority of real faults in troubleshooting items.",
+          "role": "evidence",
+          "support": [
+            "Strict-prompt troubleshooting accuracy is 12.5-26.9%.",
+            "Under the lenient root-cause rubric the best model reaches 40.9%."
+          ],
+          "evidenceGap": "The root-cause rubric was written after seeing strict verdicts, and the troubleshooting threads predate the models' training, so recall may inflate scores."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Difficulty labels predict failure.",
+          "role": "evidence",
+          "support": [
+            "Hard multiple-choice items are 29.2 to 33.5 points harder than standard ones for every model."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Comparing models requires one independent judge, and ORBIT separates task types better than it separates these five models.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Self-judging inflates scores and reorders models.",
+          "role": "evidence",
+          "support": [
+            "On 287 defective items self-judges accepted 7 to 75% of answers; the independent judge accepted 3 to 5%.",
+            "Llama 3.3 70B was second on open-ended items self-judged and last under the independent judge."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Overall model differences are mostly small relative to what ORBIT can detect.",
+          "role": "evidence",
+          "support": [
+            "The smallest detectable overall difference is about 3.0 points.",
+            "All significant overall model differences are negligible in size (h < 0.2), while every multiple-choice to open-ended drop exceeds h = 0.5."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "The single independent judge gives a trustworthy common scale.",
+          "role": "evidence",
+          "support": [
+            "A second judge from another vendor agrees on 75.7% of open-ended and 89.6% of troubleshooting verdicts and ranks models similarly."
+          ],
+          "evidenceGap": "Agreement with human grading is unmeasured, and the second judge is more lenient (open-ended kappa 0.53)."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Multiple-choice and generative items are different item sets with different scorers, so the format gap also reflects difficulty, answer specificity, and judge behavior.",
+    "Only five mid-2025 models from one platform were tested closed-book; no frontier or reasoning model, and no open-book run that uses the recorded evidence.",
+    "No link is shown between ORBIT rankings and engineers' judgments on real incidents, so fitness for production is not established."
+  ]
+}

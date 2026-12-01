@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Safe by Accident: Crash-Testing LLM-Written Code (arXiv 2611.10585)"},
+  "scqa": {
+    "situation": "LLM-written code is judged by running it once in one environment and crediting what passes.",
+    "complication": "A pass can belong to the environment: Python's sqlite3 default quietly opens a transaction that autocommit mode does not.",
+    "question": "How much of the crash safety of LLM-written database code is the code's own, and what makes it so?",
+    "answer": "Much of the crash safety that LLM-written database code appears to have is borrowed from the library default, so code should be crash-tested under a second, less forgiving configuration, and safety should be requested explicitly."
+  },
+  "governingThought": "Much of the crash safety that LLM-written database code appears to have is borrowed from the library default, so code should be crash-tested under a second, less forgiving configuration, and safety should be requested explicitly.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "A default-mode crash test credits the code with safety that the library supplies.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "More than half of the database code that survives every crash in the default mode is half-updated in autocommit mode, for every model.",
+         "support": ["54% (41-66%) of 1,092 working solutions never half-updated in default mode are half-updated in autocommit mode.", "The share runs from 26% for Claude Sonnet 5 to 77% for Qwen3-Coder-30B.", "Switching the mode multiplies every model's unsafe share by 1.8 to 4.2."]},
+        {"id": "K1.2", "role": "evidence", "claim": "The borrowed safety hides in ordinary code, including with conn: blocks that look like transactions but open none.",
+         "support": ["70% of working database code has no transaction control; 42% of it is safe by accident.", "12% uses with conn:, and 73% of that is safe by accident.", "The 19% that starts its own transaction with BEGIN is never safe by accident."]},
+        {"id": "K1.3", "role": "evidence", "claim": "The effect appears where a transaction can help.",
+         "support": ["70% of safe-looking code on database-only tasks is safe by accident, against 3% on tasks with an outside effect."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Telling the model about its environment is not a dependable fix.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "The local code models ignore a stated autocommit mode.",
+         "support": ["Their unsafe share in autocommit moves from 78% to 74%, not significant.", "A placebo naming the default mode changes it by +2 points (-2 to +7)."]},
+        {"id": "K2.2", "role": "evidence", "claim": "The API models act on the stated mode.",
+         "support": ["Their unsafe share in autocommit falls by 30 points (16-42).", "For Gemma 4 and Flash-Lite the placebo moves it 5-6 points, while naming autocommit lowers it a further 32."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "Asking for crash safety, or repairing unsafe code, makes the safety the code's own, but mainly for strong models.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "An explicit request for crash safety helps every model and turns accidental safety into designed safety.",
+         "support": ["The unsafe share in autocommit falls by about 27 points in both groups.", "Among safe-looking database code, the safe-by-accident share falls from 54% to 24%."]},
+        {"id": "K3.2", "role": "evidence", "claim": "Strong models repair nearly all unsafe code, while local models repair about half at best.",
+         "support": ["API models fix 85-98% in one attempt and 95-99% after two rounds.", "Local models fix 1-52% in one attempt, and the best reaches 61% after two rounds.", "13-34% of local models' repairs add a new kind of failure, against 0-7% for API models."]},
+        {"id": "K3.3", "role": "reason", "claim": "Strong models write safe code mostly when asked, not by default.",
+         "support": ["Claude Sonnet 5's unsafe share in default mode falls to 3% under the explicit request.", "Under the plain prompt 60% of Claude Sonnet 5's working code is fully crash-safe."],
+         "evidenceGap": "The plain-prompt figures show many strong-model solutions already safe, and the paper gives no plain-versus-explicit comparison of designed safety for the strong models to show that safe code comes mostly on request."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Running the same crash test under two configurations separates what the code earned from what the environment supplied.",
+      "support": ["Each solution is judged twice, so the comparison needs no human baseline or matched models.", "The harness classifies all 58 reference solutions as intended.", "Two people blind-judging 48 verdicts agreed with the harness on 43 (90%).", "Repeating the campaign reproduces all 202,401 scenario outcomes."]
+    }
+  ],
+  "notes": [
+    "Absolute rates describe this task mix of 24 tasks, one library default, one language and one database.",
+    "Unsafe rates are lower bounds because crashes are injected only before calls, at most 40 points per solution.",
+    "Local and API model groups differ in several ways at once, and group differences are descriptive; the placebo run omits Claude Sonnet 5 and gpt-oss-120b.",
+    "The paper expects, but has not measured, similar effects for ORMs and other defaults."
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.17304, field study of Claude Code diagnosing eight production database incidents."
+  },
+  "scqa": {
+    "situation": "LLM coding agents are increasingly asked to debug running systems from live runtime data, and databases are a hard class because locks and deadlocks are transient.",
+    "complication": "Little is known about where such agents get stuck, and the common assumption is that the model's reasoning is the limit, which has gone untested in the field.",
+    "question": "What limits an LLM coding agent's diagnosis of production database incidents: its reasoning or its access?",
+    "answer": "Access to production state, more than reasoning, limits an agent's diagnosis of production database incidents, so tool builders should build a forensics layer inside existing security controls rather than a larger model."
+  },
+  "governingThought": "Access to production state, more than reasoning, limits an agent's diagnosis of production database incidents, so tool builders should build a forensics layer inside existing security controls rather than a larger model.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The agent diagnosed by costly serial self-correction rather than by failing outright.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Every concurrency-dependent incident began with a false start, and each wrong guess cost a deploy cycle.",
+          "role": "evidence",
+          "support": [
+            "All five concurrency-dependent incidents began with a false start.",
+            "The agent shipped twenty-two fix commits across eight incidents, and the throughput investigation burned six hypotheses.",
+            "The team shipped two to four production deployments on every incident day."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The agent reached the right diagnosis every time, and its wrong hypotheses were not fabrications.",
+          "role": "evidence",
+          "support": [
+            "Seven of eight fixes held, and in the eighth the symptom was resolved while the underlying cause was deferred.",
+            "Wrong hypotheses were coded as consistent with everything the agent had observed at that point."
+          ],
+          "evidenceGap": "A single author who was also the participant coded hypotheses as evidence-consistent or fabricated, with no inter-rater agreement or member checking."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Access to production state was the most pervasive bottleneck.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "An access gap was present in all five concurrency-dependent incidents.",
+          "role": "evidence",
+          "support": [
+            "The gaps were the live pg_locks view, untruncated deadlock detail, live throughput metrics, and an explicit environment context.",
+            "The three incidents that did not depend on concurrency needed nothing beyond what the agent had.",
+            "No incident was limited by reasoning alone."
+          ],
+          "evidenceGap": "Five incidents from one ten-day window are coded by the participant, and the study cannot show that the access gaps caused the false starts."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Where reasoning failed, it failed alongside an access gap that shaped or delayed correction of the error.",
+          "role": "evidence",
+          "support": [
+            "In four incidents the agent made a reasoning error: a first guess contradicted by code, a cap in deployment values left uninspected, anchoring on a historical cause, and misreading rollback semantics.",
+            "Each of those four also had an access gap, and the errors were retired by production evidence."
+          ],
+          "evidenceGap": "The paper cannot say whether a stronger model would have avoided the reasoning errors, and most calls were served by an open-weights model with hypotheses not attributed to models."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The code shows which interleavings are possible, not which one occurred, so reading the repository was not enough.",
+          "role": "reason",
+          "support": [
+            "The repository holds about 406,000 lines, and the agent read only what it chose to search.",
+            "Locks and deadlocks are gone by the time the agent looks, and the application log truncated the deadlock detail."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A forensics layer inside existing security controls is the right remedy, because access cannot simply be granted.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Production sits behind layers of security, so tooling must be a read-only, audited surface rather than raw credentials.",
+          "role": "evidence",
+          "support": [
+            "The environment sits behind a VPN, an identity-management layer, and a local access-control application.",
+            "The agent's production channels were partial: log skills, SQL run by a human through a read-only proxy, and kubectl without exec."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The layer should combine a safe interrogation API, a lock-and-deadlock flight recorder, and a production replay harness.",
+          "role": "reason",
+          "evidenceGap": "The paper proposes these components and has not built or evaluated any of them, and it lists their evaluation as future work."
+        }
+      ]
+    }
+  ],
+  "prose": "Access to production state, more than reasoning, limits an agent's diagnosis of production database incidents, so tool builders should build a forensics layer inside existing security controls rather than a larger model. The agent converged on the right fix every time, but often after wrong guesses that each cost a deploy cycle. Access gaps appeared in all five concurrency-dependent incidents, and reasoning errors always occurred alongside one. The code cannot show which interleaving occurred. Production access is hard to grant, so the remedy must live inside existing controls.",
+  "notes": [
+    "The study is one agent, one system, and one ten-day window, so the concurrency split holds for this sample only.",
+    "The author was employed by the company and directed the agent, and the raw data cannot be shared.",
+    "The paper presents access as the main limit while granting that a causal claim needs a controlled comparison, so the headline is stronger than the design supports."
+  ]
+}

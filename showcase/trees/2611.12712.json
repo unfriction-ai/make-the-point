@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "SVApshot paper (arXiv 2611.12712): LLM-generated SVA snapshots of RTL as regression suite."},
+  "scqa": {
+    "situation": "LLMs increasingly create and modify RTL hardware designs.",
+    "complication": "AI changes are hard to audit manually, and existing LLM assertion generators lack iterative repair and ways to maintain assertions across design evolution.",
+    "question": "How can teams verify that AI-modified RTL preserves existing functionality?",
+    "answer": "Capturing an RTL module as a snapshot of LLM-generated, formally proven SVA assertions gives an automated regression suite that can catch bugs in AI-modified RTL."
+  },
+  "governingThought": "Capturing an RTL module as a snapshot of LLM-generated, formally proven SVA assertions gives an automated regression suite that can catch bugs in AI-modified RTL.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "SVApshot automates assertion generation by treating the current RTL as a golden reference.",
+      "children": [
+        {"id": "K1.1", "role": "reason",
+         "claim": "Trusting the RTL removes false positives and so enables LLM-driven semantic repair of failing assertions.",
+         "support": ["By establishing trust in the RTL, the authors assume all proof results are correct."],
+         "evidenceGap": "This is a design assumption, not a tested result, and the paper admits missing input assumptions cause spurious failures."},
+        {"id": "K1.2", "role": "reason",
+         "claim": "A five-stage pipeline of generation, syntax correction, set extension and repair runs without a human in the loop.",
+         "support": ["CNF-based duplicate detection filters redundant assertions and ends the extension loop when the LLM produces only duplicates.", "Failing assertions get up to 5 LLM repair attempts each, checked by formal verification."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "The generated snapshots reach high coverage on many of the 14 modules tested.",
+      "children": [
+        {"id": "K2.1", "role": "evidence",
+         "claim": "Final checker coverage is high on several modules.",
+         "support": ["alu reaches 100%, ptw_arb 95.7%, div_unit_4bits 99.7% and mul_unit 98.9% with GPT 4.1 mini.", "Other modules stay low, such as branch_unit at 42.0% and tlb at 39.3%."]},
+        {"id": "K2.2", "role": "evidence",
+         "claim": "LLM repair turns a meaningful share of failing assertions into proven ones.",
+         "support": ["GPT 4.1 mini fixed 27% on the first attempt and 43.3% within five attempts.", "Llama 3.3 70b fixed 17.3% and 25.8%, and Llama 3.1 405b 15.6% and 43.8%."]},
+        {"id": "K2.3", "role": "evidence",
+         "claim": "Newer or larger LLMs give higher coverage, so future models should improve results further.",
+         "support": ["Llama 405b matched or beat Llama 70b on all six shared modules, and was far better on mul_unit (70.3% vs 1.76%)."],
+         "evidenceGap": "Only six modules were compared, GPT 4.1 mini was beaten on some modules by Llama, and the forecast for future models is extrapolation."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "The snapshot detects bugs in modified RTL, whether human-injected or AI-introduced.",
+      "children": [
+        {"id": "K3.1", "role": "example",
+         "claim": "A manually injected bug in the scoreboard module was caught by a snapshot assertion.",
+         "support": ["The bug set inst_d[2] instead of inst_d[1] on a 64-bit multiply, and as__SetMul64SetsInstD1 failed."],
+         "evidenceGap": "One bug chosen by the authors says nothing about the detection rate across bug types or modules."},
+        {"id": "K3.2", "role": "example",
+         "claim": "An AI refactor of ptw_arb produced a counterexample against the original snapshot.",
+         "support": ["After claude-4-sonnet refactored the FSM, as__IdleStateOnlyDtlbReqOutput failed because next-state and output logic were confused."],
+         "evidenceGap": "A single refactor of one module is an anecdote, not a measured catch rate."}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Producing a snapshot is cheap in money, though slow in time.",
+      "children": [
+        {"id": "K4.1", "role": "evidence",
+         "claim": "The average cost per snapshot is about 0.5 euro.",
+         "support": ["Cost was computed from input and output tokens at inference-provider prices."]},
+        {"id": "K4.2", "role": "evidence",
+         "claim": "Semantic repair dominates runtime and could be shortened by lowering the attempt limit.",
+         "support": ["Stage 5 takes 55 minutes, 77.4% of total time, and FPV tool usage is 69.4% of the time in Stages 3-5."]}
+      ]
+    },
+    {
+      "id": "K5", "role": "reason",
+      "claim": "The same snapshots could support fine-grained benchmarking of LLM-generated RTL beyond pass/fail equivalence.",
+      "evidenceGap": "The paper calls benchmarking beyond its scope and runs no benchmarking experiment, so the scoring idea is untested."
+    }
+  ],
+  "notes": [
+    "The paper does not verify the input RTL is correct, so snapshots preserve existing behavior, bugs included.",
+    "Coverage was measured on proven assertions only, and the paper chose not to evaluate bug-catching rates, arguing formal tools already catch bugs.",
+    "Coverage varies widely by module and LLM, such as mul_unit at 1.76% with Llama 3.3 70b, which sits uneasily with the claim of high coverage generally."
+  ]
+}

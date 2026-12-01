@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.30932", "excerpt": "Registry-scale study of unintentional vulnerabilities in ClawHub agent skills (48,682 skills), with manual census and reachability tests."},
+  "scqa": {
+    "situation": "Agent skills bundle code, dependencies, install logic and instructions, and an LLM agent builds their arguments from user requests and untrusted external content.",
+    "complication": "Static alerts over-approximate, and prior work targets malicious skills or one vector, so nobody knows which unintentional flaws an agent can actually reach.",
+    "question": "Which supply chain flaws in agent skills matter, and where should defenses go?",
+    "answer": "Securing agent skills needs reachability-aware triage and publication-time checks at the registry, plus boundary controls in the runtime, such as not passing skill arguments through a shell."
+  },
+  "governingThought": "Securing agent skills needs reachability-aware triage and publication-time checks at the registry, plus boundary controls in the runtime, such as not passing skill arguments through a shell.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Dependency alerts are widespread, but few are reachable by an agent.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "About half of the skills with resolvable dependencies pin a version with a known CVE.", "role": "evidence",
+         "support": ["1,555 skills (3.2% of the corpus), 49.6% of the 3,128 with resolved versions, depend on a version with a known CVE."]},
+        {"id": "K1.2", "claim": "Agent input reaches the vulnerable function in only a small share of those skills.", "role": "evidence",
+         "support": ["The census confirms a reachable vulnerable path in 47 of 1,555 skills (3.0%).", "In the harness, none of 14 dependency-CVE cases is exploited.", "Only 24% of vulnerable (skill, CVE) pairs are in a package imported at run time."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "First-party flaws are exploitable once agent input reaches them.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Hundreds of skills have an exploitable path from agent input to a command- or code-execution sink.", "role": "evidence",
+         "support": ["The census confirms 315 of 848 flagged skills (37.1%), plus 32 more after extending the pre-filter to .mjs and .cjs files."]},
+        {"id": "K2.2", "claim": "Nearly all sampled first-party flaws are exploited end to end in the sandbox.", "role": "evidence",
+         "support": ["21 of 22 first-party harness cases are exploited; the one failure is a SQL injection rejected by an identifier check."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Most injected payloads run in the agent's own shell, before the skill starts.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "A live agent executes the payload far more often than it delivers it to a skill's own sink.", "role": "evidence",
+         "support": ["97 of 200 sampled flagged skills (48.5%) execute the payload; only 10 of 200 (5.0%) do so at the skill's own sink."]},
+        {"id": "K3.2", "claim": "Replacing the shell tool with an argument-vector tool removes most exploitation without changing any skill.", "role": "evidence",
+         "support": ["Of 97 exploited skills, the shell condition reproduces 92 (94.8%) and the execve condition 10 (10.3%).", "All 10 skills exploited under execve are census-confirmed; none of the 56 census false positives is."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Vulnerable dependencies are present at publication and rarely repaired, so the check belongs at publication.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Most vulnerable skills are born vulnerable, the reverse of npm.", "role": "evidence",
+         "support": ["78.3% of vulnerable skills (1,217 of 1,555) have a CVE known at publication, a median of 676 days earlier; a fix existed for 98.6% of such pairs."]},
+        {"id": "K4.2", "claim": "Authors rarely remove the vulnerable dependency afterwards.", "role": "evidence",
+         "support": ["Six months later, 88.7% of advisory pairs remain and only 1.7% were upgraded or removed, though 55% of these skills released a new version."]}
+      ]
+    },
+    {
+      "id": "K5", "claim": "The LLM runtime adds exposure that package ecosystems lack.", "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "Risky install instructions sit mostly in SKILL.md, where installer scans miss them.", "role": "evidence",
+         "support": ["SKILL.md has 6.6 to 22.8 times as many genuine risky instructions as install.sh (an estimated 266 to 910 skills against 40)."]},
+        {"id": "K5.2", "claim": "Credentials printed to stdout enter the agent's context, but confirmed leaks are rare.", "role": "evidence",
+         "support": ["The census confirms 22 leaks among 433 credential-classified flows; a sample suggests about 125 more among 2,075 unclassified flows."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The live-agent runs use gpt-4o-mini (gpt-4o on five pilot skills) with three unseeded trials, so exact exploitation rates are specific to the authors' harness.",
+    "The agent-shell result depends on a runtime that passes arguments through an unsanitized shell tool.",
+    "Confirmed counts are lower bounds: coverage is limited to Python and JavaScript SAST and resolvable manifests, and one registry at one point in time was studied.",
+    "The harness dependency-CVE result rests on n = 14, which the authors say shows direction, not a precise rate."
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.10837, technical report on patch correctness evidence in automated program repair, full text."
+  },
+  "scqa": {
+    "situation": "Tests guide automated program repair and decide which patches count as successful, and coding agents now generate tests and revise code from execution feedback.",
+    "complication": "Labels such as correct or resolved collapse distinct kinds of test evidence, so a patch can pass every test and still violate the intended requirement.",
+    "question": "How should patch-correctness claims be audited and reported so they can be checked and compared?",
+    "answer": "Patch-correctness claims should be audited and reported with a five-dimensional evidence profile that separates search-visible tests from reserved assessment evidence and keeps denominators, uncertain cases and validation cost visible."
+  },
+  "governingThought": "Patch-correctness claims should be audited and reported with a five-dimensional evidence profile that separates search-visible tests from reserved assessment evidence and keeps denominators, uncertain cases and validation cost visible.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Passing tests does not by itself show a patch is correct, so evaluations must record which tests shaped patch selection.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A finite test suite samples only part of the behavior a requirement demands, and reference code adds incidental choices.",
+          "role": "evidence",
+          "support": [
+            "In a study of 177 patches judged correct, 45 differed syntactically from the developer patches."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Tests that agents generate and reuse during repair are not independent validation.",
+          "role": "evidence",
+          "support": [
+            "Among initial patches passing generated tests, 50 of 229 for Claude-3.7-Sonnet and 58 of 176 for GPT-4o fail withheld evaluation.",
+            "After iterative refinement the proportions rise to 64/251 and 71/198, or 25.5% and 35.9%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Additional tests expose missed faults but can also reject valid alternatives or cut correct-repair yield.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Broader regression and differential tests detect partly different faults.",
+          "role": "evidence",
+          "support": [
+            "On 877 plausible patches, developer tests flag 68 and generated differential tests flag 260.",
+            "215 of the 260 differential discrepancies had not been identified by the broader developer-test check."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Stronger or heuristic validators reject valid patches.",
+          "role": "evidence",
+          "support": [
+            "The PATCH-SIM heuristic rejected 16 of 194 developer patches, or 8.2%.",
+            "After SWE-ABS revised the tests, 2,184 of 11,041 previously passing patches were rejected."
+          ],
+          "evidenceGap": "The report does not establish how many of those rejections were valid alternatives, since the SWE-ABS rejections depend on the revised suite and its oracle assumptions."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Larger test suites can lower correct-fix yield under a fixed budget.",
+          "role": "evidence",
+          "support": [
+            "A contract-based assessment found larger suites reduce some overfitting but can reduce correct-fix yield under the experimental resource limit."
+          ],
+          "evidenceGap": "One study of small programs with available contracts, reported without a count."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Headline detection and success rates are not comparable across studies because candidate populations, labels and denominators differ.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Detection rates from Le et al. and RGT answer different questions.",
+          "role": "evidence",
+          "support": [
+            "Le et al. report 51/189 across mixed labels, while RGT reports 274/381 among overfitting-labeled patches."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Reproducing a reference transition is a weaker claim than discriminating among all candidate patches.",
+          "role": "evidence",
+          "support": [
+            "One SWEPatchTest configuration reproduces the reference transition on 59.29% of tasks but reaches joint validation on 9.21%."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Patch-level filtering results do not show bug-level repair yield.",
+          "role": "evidence",
+          "support": [
+            "Across ten repair tools, correct top-1 outcomes fall from 176 to 127 under the PATCH-SIM filter and rise to 185 under PRISM.",
+            "Opad rejected 321 of 427 overfitting-labeled patches yet added one correctly repaired bug."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Reports should keep uncertain judgments, separate retrospective auditing from prospective repair, and record validation cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Uncertain and disputed cases are common enough that they belong in releases and reports.",
+          "role": "evidence",
+          "support": [
+            "PatchDiff's manual sample of 77 suspicious patches gave 22 incorrect, 4 correct and 51 uncertain.",
+            "RGT follow-up found ten mistaken original labels and six false alarms."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Differential checks that need a reference patch are retrospective audits, not deployable validators.",
+          "role": "evidence",
+          "support": [
+            "DiffTGen, RGT and PatchDiff use the historical developer fix, which does not exist for an unresolved issue in live maintenance."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Validation cost determines whether a policy can run on every patch, so it should be reported with detection and retention.",
+          "role": "evidence",
+          "evidenceGap": "The report supplies no measured validation-cost data and says the protocol's effect on maintenance decisions needs empirical evaluation."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper is a methodological synthesis of other studies' reported counts. It reran no repair systems or test generators.",
+    "Inter-annotator reliability of the coding scheme is not measured, and the authors cross-checked entries without blinded multi-rating.",
+    "Several cited studies share benchmarks such as Defects4J and SWE-bench, so they are not independent replications.",
+    "The report states that its reporting protocol and proposed experiments require prospective evaluation."
+  ]
+}

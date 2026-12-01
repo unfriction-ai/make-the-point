@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Pre-QED position paper (arXiv 2611.15207): environment specifications for agentic verification."
+  },
+  "scqa": {
+    "situation": "LLM agents now write machine-checked proofs, and OSS-Verify applies this to open-source libraries by turning existing fuzz harnesses into crash-freedom theorems.",
+    "complication": "A fuzz harness fixes one call sequence and one calling context, so its proof covers one usage scenario and can pass while the library is still buggy.",
+    "question": "What should agentic verification prove, if not the fuzz harness?",
+    "answer": "Agentic verification should prove verification harnesses, built with an LTL-guided agentic workflow, that model all legal usages of an API, because the bottleneck has shifted from how to prove to what to prove."
+  },
+  "governingThought": "Agentic verification should prove verification harnesses, built with an LTL-guided agentic workflow, that model all legal usages of an API, because the bottleneck has shifted from how to prove to what to prove.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A proof about a fuzz harness covers only one usage scenario, so it can pass while the library is buggy.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A fuzz harness hard-codes a single call sequence under a single calling context.",
+          "role": "evidence",
+          "support": [
+            "In the handle-API example, the fuzz harness opens a handle, reads once with len 64 at pos 0, and closes it.",
+            "In the automaton model, the harness covers only the path NONE to OPEN to READ to NONE and misses the READ self-loop."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "OSS-Verify can prove the example harness crash-free while an out-of-bounds read remains.",
+          "role": "example",
+          "support": [
+            "The proof holds for all inputs up to 64 MB.",
+            "Any legal client that reads twice from the same handle triggers the out-of-bounds read, because h_read clamps len to h->cap rather than h->cap minus h->pos."
+          ],
+          "evidenceGap": "The example is a small library the authors wrote themselves. The paper does not show that any real OSS-Verify proof hides such a bug, and the authors did not run OSS-Verify on the example."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A verification harness models all legal API usages, so a proof about it is a proof about every well-behaved client.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The harness decodes its input into arbitrary API operations and admits only those that respect the API contract.",
+          "role": "evidence",
+          "support": [
+            "The example harness maps byte pairs to open, read, or close, tracks state in a variable, and skips illegal operations.",
+            "It must meet two requirements: cover all valid call sequences (control flow) and generalize calling contexts while enforcing preconditions (data flow)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Because the harness keeps the same entry point and theorem, it plugs into the existing proof pipeline unchanged.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this and reports no attempt to run a verification harness through the OSS-Verify pipeline."
+        },
+        {
+          "id": "K2.3",
+          "claim": "On the example, the verification harness exposes the defect that the fuzz harness proof missed.",
+          "role": "example",
+          "support": [
+            "An input that opens a 64-byte stream and issues two 40-byte reads reads 16 bytes past the end, so the proof attempt fails."
+          ],
+          "evidenceGap": "This is shown by hand reasoning on one toy library. No proof attempt or bug found in a real library is reported."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "An agentic workflow using LTL can construct verification harnesses automatically from code and documentation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "LTL suits API ordering rules because they are temporal properties over call sequences.",
+          "role": "reason",
+          "support": [
+            "The paper states the example ordering rules O1 and O2 as LTL formulas using always, next, and weak until.",
+            "All extracted ordering rules are safety properties, realized as an explicit automaton state in the harness."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The workflow of a main agent, a harness subagent, an LTL subagent, and a synthesis stage yields validated harnesses.",
+          "role": "evidence",
+          "support": [
+            "The harness subagent refines against code-coverage feedback.",
+            "The LTL subagent refines through spot checks and an LLM-as-judge assessment.",
+            "Synthesis annotates each guard with the rule it enforces."
+          ],
+          "evidenceGap": "The validation checks are coverage and an LLM judge, which do not establish that the harness admits all and only legal clients. The paper reports no ablation of the LTL subagent."
+        },
+        {
+          "id": "K3.3",
+          "claim": "The workflow scales to real libraries, with verification harnesses covering far more of each API than fuzz harnesses.",
+          "role": "evidence",
+          "support": [
+            "Across 29 libraries, average API coverage is 89.3% for verification harnesses and 22.1% for fuzz harnesses.",
+            "The workflow extracted 234 LTL properties, 8.1 per subject on average."
+          ],
+          "evidenceGap": "API coverage counts which functions appear in the harness. The paper concedes it does not measure call sequences or calling contexts, which is the property the argument rests on."
+        },
+        {
+          "id": "K3.4",
+          "claim": "The generated harnesses are easy to review and need no rewriting.",
+          "role": "evidence",
+          "support": [
+            "The authors report light-weight inspection of code quality, harness shape, and agreement with documentation, with no rewrites needed in any case."
+          ],
+          "evidenceGap": "The review is by the authors themselves, with no stated protocol, reviewer count, or error rate."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Proving verification harnesses is harder than proving fuzz harnesses, which makes them worthwhile open challenges.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The prover must reason about arbitrarily long call sequences and library state that persists across them.",
+          "role": "reason",
+          "support": [
+            "It must establish a loop invariant, such as h->pos never exceeding h->cap, plus per-API lemmas, at the machine-code level."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Meeting these challenges will need significant specification inference, protocol-aware reasoning, and possibly liveness reasoning.",
+          "role": "reason",
+          "evidenceGap": "This is the authors' stated position. No experiment or attempted proof of a verification harness is reported."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper reports no proof of any verification harness, so the claim that the approach yields usable specifications for formal verification is untested.",
+    "The legal-usage contract is extracted by LLM agents and only lightly checked, so the claim that the proof covers every well-behaved client depends on that contract being correct and complete.",
+    "The paper does not compare against expert-written specifications, so it does not show that verification harnesses are the right alternative to fuzz harnesses."
+  ]
+}

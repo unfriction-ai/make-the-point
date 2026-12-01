@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "EndWeaver: LLM-based smoke testing for multi-ending game quests, evaluated on four game environments with ablations."},
+  "scqa": {
+    "situation": "Game quests increasingly have multiple endings and ship in frequent builds, so smoke testing must quickly confirm each quest can be completed.",
+    "complication": "Existing automated testers (RL, GA, random) need millions of interactions, converge on a single easy path, and produce redundant action sequences.",
+    "question": "How can multi-ending quests be smoke tested reliably, cheaply, and with coverage of every ending?",
+    "answer": "Use EndWeaver, which combines LLM multi-level planning with a state-action transition graph to complete multi-ending quests reliably, cover more endings, and use far fewer interaction steps than baselines."
+  },
+  "governingThought": "Use EndWeaver, which combines LLM multi-level planning with a state-action transition graph to complete multi-ending quests reliably, cover more endings, and use far fewer interaction steps than baselines.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Existing smoke-testing approaches are poorly suited to multi-ending quests.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "RL and search baselines need millions of interactions and retraining on new quests.", "role": "evidence",
+         "support": ["In Mini RPG, GA used over 124 million total steps and PPO over 10 million."]},
+        {"id": "K1.2", "claim": "Reward-driven methods converge to the simplest ending.", "role": "evidence",
+         "support": ["In Minecraft, PPO reached Ending A in 89.9% of successful runs and Ending C in 2.7%."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "EndWeaver completes quests more reliably than baselines.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "It reaches 100% completion in Mini RPG, Overcooked Plus and Minecraft.", "role": "evidence",
+         "support": ["Table I shows 100.0 ± 0.0 completion in all three, against a best baseline of 78.4% (ELLM-PPO, Overcooked Plus)."]},
+        {"id": "K2.2", "claim": "It still leads in PySC2, by a smaller margin.", "role": "evidence",
+         "support": ["EndWeaver reached 81.2% completion against 78.6% for ELLM-PPO, within overlapping confidence intervals (±3.5 and ±3.9)."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "EndWeaver covers more of the hard endings.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "It produces a balanced ending distribution in Overcooked Plus and Minecraft.", "role": "evidence",
+         "support": ["In Minecraft its Endings A/B/C were 37.0%, 34.3% and 28.7%; Random reached no Ending C."]},
+        {"id": "K3.2", "claim": "In PySC2 it does not lead on the hardest ending.", "role": "rebuttal",
+         "support": ["Its Ending C share was 6.4%, below PPO (7.3%) and ELLM-PPO (10.3%)."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "EndWeaver needs orders of magnitude fewer environment steps.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Total steps are in the thousands, against millions for trained baselines.", "role": "evidence",
+         "support": ["EndWeaver used 6,750 (Mini RPG), 15,036 (Overcooked Plus), 1,413 (Minecraft) and 25,406 (PySC2) steps."]},
+        {"id": "K4.2", "claim": "Interaction steps understate EndWeaver's full cost.", "role": "rebuttal",
+         "support": ["It uses roughly 42k to 58.5k input tokens per quest, and online generation in PySC2 would raise this to about 461.2k."]}
+      ]
+    },
+    {
+      "id": "K5", "claim": "Each framework component contributes to the result.", "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "Removing the transition graph cuts completion and ending coverage.", "role": "evidence",
+         "support": ["With GPT-4o in Overcooked Plus, completion fell from 100.0% to 46.1% without the graph."]},
+        {"id": "K5.2", "claim": "Removing multi-level planning collapses ending diversity.", "role": "evidence",
+         "support": ["Without it, all five LLMs reached Ending A in 100% of runs and B and C in 0%."]},
+        {"id": "K5.3", "claim": "LLM reasoning capability caps the hardest-ending coverage.", "role": "evidence",
+         "support": ["GPT-4o-mini and Claude-3.5-Haiku reached 0% Ending C while DeepSeek-V2, Qwen and GPT-4o reached 27.2% to 32.9%."]}
+      ]
+    },
+    {
+      "id": "K6", "claim": "EndWeaver can be adapted to new games without retraining.", "role": "reason",
+      "evidenceGap": "The paper says migration cost can potentially drop, but reports no experiment that ports it to a new game or measures the specification effort."
+    }
+  ],
+  "notes": [
+    "All quests, quest descriptions, and the PySC2 multi-endings were built by the authors, and the paper admits the descriptions are manually constructed and the quests ordinary.",
+    "Ablations were run in Overcooked Plus only, so component claims are not shown for the other environments.",
+    "Authors did not account for reward-tuning cost in baselines or for LLM inference cost in EndWeaver's step totals."
+  ]
+}

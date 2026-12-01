@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.14106",
+    "excerpt": "ProofCoder: Continuous Reasoning for Automated Software Verification (full paper text pasted inline)"
+  },
+  "scqa": {
+    "situation": "LLM-based provers for Rocq check every candidate proof with the proof assistant, but most place the model inside a controller-driven tactic loop, and AutoRocq is the state-of-the-art agentic system.",
+    "complication": "Even AutoRocq keeps a semi-constrained protocol that limits tool use, and in the motivating example it finds the right case split but cannot interpret the local proof state to finish the proof.",
+    "question": "Does a coding-agent-style prover with free tool use, continuous reasoning and localized repair prove more verification lemmas than the state of the art, and which design choices matter?",
+    "answer": "ProofCoder, a coding-agent-style Rocq prover that reasons continuously and repairs proofs locally, raises proof success over AutoRocq at about half the cost, so verification provers should be built around feedback-driven proof repair, not just tactic generation."
+  },
+  "governingThought": "ProofCoder, a coding-agent-style Rocq prover that reasons continuously and repairs proofs locally, raises proof success over AutoRocq at about half the cost, so verification provers should be built around feedback-driven proof repair, not just tactic generation.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "ProofCoder outperforms AutoRocq on both benchmarks and with both models.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "It solves more lemmas than AutoRocq in every setting.",
+          "role": "evidence",
+          "support": [
+            "SV-COMP with gpt-6-sol: AutoRocq 94 of 200, ProofCoder-TL 119, ProofCoder-WP 120 (27.7% relative gain for WP).",
+            "SV-COMP with claude-sonnet-4.5: AutoRocq 86, TL 111, WP 113 (31.4% relative gain for WP).",
+            "Verker with gpt-6-sol: AutoRocq 38 of 80, TL 46, WP 48.",
+            "Every SV-COMP lemma AutoRocq proved was also proved by at least one ProofCoder configuration."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "It does so at roughly half the inference cost.",
+          "role": "evidence",
+          "support": [
+            "SV-COMP with gpt-6-sol: $0.084 (WP) and $0.090 (TL) per lemma against $0.177 for AutoRocq.",
+            "SV-COMP with claude-sonnet-4.5: $0.352 (WP) against $0.678 for AutoRocq.",
+            "Verker savings are smaller with claude-sonnet-4.5: $0.970 (WP) against $1.336."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The gains come from better execution of the same proof ideas, concentrated on loop invariants.",
+          "role": "evidence",
+          "support": [
+            "SV-COMP loop invariants with claude-sonnet-4.5: AutoRocq 34 of 121, ProofCoder 58; this is 24 of WP's 27 extra proofs.",
+            "In more than half of the tasks solved only by ProofCoder, AutoRocq attempted the same key proof steps."
+          ],
+          "evidenceGap": "The claim that execution, not strategy, explains the gain rests on manual inspection that is not quantified or described in detail, and on Verker with claude-sonnet-4.5 the loop-invariant result reverses (AutoRocq 12, TL 11, WP 9)."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Continuous reasoning between tool calls is a key design choice.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Removing continuous reasoning lowers success while raising cost.",
+          "role": "evidence",
+          "support": [
+            "Tactic-level with gpt-6-sol: SV-COMP falls from 119 to 115 and Verker from 46 to 40; cost more than doubles on both datasets.",
+            "Whole-proof with gpt-6-sol: SV-COMP falls from 120 to 113 and Verker from 48 to 43; cost rises 55% and 79%."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Continuous reasoning cuts backtracking and makes revisions stick.",
+          "role": "evidence",
+          "support": [
+            "ProofCoder-TL backtracks 0.45 times per proof on SV-COMP against 2.4 (NoCR) and 3.05 (NoCR+Rollback); 1.39 against 5.8 and 7.6 on Verker.",
+            "Backtrack preservation on SV-COMP is 88.7% for TL, 65.0% without reasoning and 48.5% with rollback.",
+            "Adding AutoRocq's rollback tool to the reasoning-free agent did not improve proof success."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Localized repair of the failing suffix matters even more than continuous reasoning.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Replacing localized repair with a full restart on every failure sharply cuts success.",
+          "role": "evidence",
+          "support": [
+            "ProofCoder-WP-Reset with gpt-6-sol: SV-COMP falls from 120 to 81 lemmas and Verker from 48 to 24.",
+            "The restart strategy also raises SV-COMP cost from $0.084 to $0.192."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Whole-proof and tactic-level generation succeed about equally but search and repair differently.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Success rates differ by at most three lemmas per setting, and whole-proof is cheaper everywhere.",
+          "role": "evidence",
+          "support": [
+            "WP is ahead in three of four model-and-benchmark settings.",
+            "Whole-proof is the cheapest configuration in every setting because larger fragments need fewer model turns."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Whole-proof inspects state and backtracks more, and the resulting proofs differ.",
+          "role": "evidence",
+          "support": [
+            "check_state calls with gpt-6-sol on SV-COMP: 206 for WP against 6 for TL.",
+            "SV-COMP backtracks per lemma with gpt-6-sol: 1.01 for WP against 0.45 for TL.",
+            "Mean Jaccard similarity of proofs solved by both is 0.30 to 0.41, and few pairs are identical."
+          ]
+        }
+      ]
+    }
+  ],
+  "prose": "ProofCoder, a coding-agent-style Rocq prover that reasons continuously and repairs proofs locally, raises proof success over AutoRocq at about half the cost, so verification provers should be built around feedback-driven proof repair, not just tactic generation. It outperforms AutoRocq on both benchmarks with both models, solving more lemmas at roughly half the cost, with gains concentrated on loop invariants. Continuous reasoning is a key design choice: removing it lowers success, raises cost, and increases backtracking. Localized repair matters even more, since restarting on every failure cuts success sharply. Whole-proof and tactic-level generation succeed about equally but follow different search and repair strategies.",
+  "notes": [
+    "All results come from a single run per configuration at temperature 0, with no confidence intervals. Some ablation gaps are small, such as 119 against 115 on 200 SV-COMP lemmas.",
+    "The SV-COMP set is the 200 highest-complexity lemmas, not the full benchmark, and no ground-truth proofs exist, so some tasks may be unprovable.",
+    "AutoRocq runs on a different agent framework (LiteLLM) than ProofCoder (OpenCode), and the authors enabled AutoRocq's Rollback tool themselves. Framework differences may confound the headline comparison; only the ablations share infrastructure.",
+    "The abstract says continuous reasoning cuts backtracking four to six times, and the RQ2 answer says four to seven times. The reported means give about 4.2 to 6.8 times.",
+    "The 47% to 60% headline pairs AutoRocq and ProofCoder-WP with gpt-6-sol only. With claude-sonnet-4.5 on Verker, WP solves fewer lemmas than TL and fewer loop invariants than AutoRocq.",
+    "The causal link from continuous reasoning to better repair is inferred from ablation behavior and one worked example, not isolated experimentally.",
+    "The ablations use gpt-6-sol only, so whether the same effects hold with claude-sonnet-4.5 is untested."
+  ]
+}

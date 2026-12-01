@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Systematic literature review of 23 primary studies (2024-2026) on LLMs for vulnerability prediction, assessment, exploitability, risk and prioritization."
+  },
+  "scqa": {
+    "situation": "LLMs have moved beyond vulnerability detection into prediction, assessment, exploitability estimation, risk assessment and prioritization.",
+    "complication": "The evidence for this shift has not been synthesised separately from the detection literature, and reported results may not transfer to operations.",
+    "question": "How should practitioners use LLMs for these tasks, and what must be shown before they can be trusted operationally?",
+    "answer": "Present LLM systems for vulnerability prediction and prioritization should support analyst judgement rather than replace it, and three validation studies (an analyst study, a time-split benchmark, and a cost-and-privacy comparison) would settle the open questions."
+  },
+  "governingThought": "Present LLM systems for vulnerability prediction and prioritization should support analyst judgement rather than replace it, and three validation studies (an analyst study, a time-split benchmark, and a cost-and-privacy comparison) would settle the open questions.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "role": "reason",
+      "claim": "The evidence base is thin and uneven, strongest where the label space is tightest.",
+      "children": [
+        {
+          "id": "K1.1",
+          "role": "evidence",
+          "claim": "Studies concentrate on assessment, while the class closest to remediation decisions is smaller and less mature.",
+          "support": [
+            "Assessment is the largest class at 9 of 23 studies, ahead of risk assessment and prioritization at 7 each.",
+            "Fig. 2 note: excluding two boundary studies, assessment is 8 and prioritization 5."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "role": "evidence",
+          "claim": "Reported accuracy is high for severity and CVSS scoring but weaker and more qualified for exploitability and prioritization.",
+          "support": [
+            "Table VI reports results matching or exceeding baselines for severity scoring, but competitive-but-not-decisive for exploitability and mixed for known-exploited prediction."
+          ],
+          "evidenceGap": "All figures are author-reported, were not re-run, and are not pooled; Table VI shows direction of effect only, not magnitude."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "role": "reason",
+      "claim": "Reported performance is not reliable evidence of operational value.",
+      "children": [
+        {
+          "id": "K2.1",
+          "role": "evidence",
+          "claim": "Random splits from a single period cannot establish prospective validity, and the advantage over baselines is not stable across periods.",
+          "support": [
+            "A prioritization study varying the knowledge cutoff finds performance not uniform across time, and even higher on post-cutoff items.",
+            "When studies tighten validation from textual overlap to exploit confirmation, reported capability falls."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "role": "evidence",
+          "claim": "High accuracy against CVSS shows the metric structure is learnable, not that models judge severity better than analysts.",
+          "support": [
+            "No included study reports a controlled head-to-head in which analyst decisions are the outcome."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "role": "reason",
+      "claim": "Explanation usability is an audited evidence gap rather than a demonstrated capability.",
+      "support": [
+        "No included primary study reports a human-subject evaluation in which triage decisions or trust calibration are the measured outcome."
+      ]
+    },
+    {
+      "id": "K4",
+      "role": "reason",
+      "claim": "Reproducibility is the weakest reported dimension, so headline numbers cannot be rerun.",
+      "support": [
+        "Only 7 of 23 studies publish code, data or prompts.",
+        "Studies usually omit adapters, orchestration code, random seeds and cost figures.",
+        "QA5 (results reported reproducibly) averages 0.52 and QA6 (limitations discussed) 0.41."
+      ]
+    },
+    {
+      "id": "K5",
+      "role": "reason",
+      "claim": "Cost and privacy friction constrain deployment of hosted models.",
+      "support": [
+        "Hosted proprietary pipelines must send advisory text, and often code context, to a third party; local open-weight models need compute many teams cannot provision."
+      ],
+      "evidenceGap": "The review states the trade-off is rarely quantified in the studies it covers, and offers no measured cost or privacy figures."
+    }
+  ],
+  "notes": [
+    "The review singly screened with a single reviewer and retrieved through OpenAlex rather than the six named databases, so coverage may be incomplete.",
+    "Eight of the 23 primary studies are not peer-reviewed as listed, and five are boundary studies retained as scope exceptions.",
+    "The mean quality score is 4.03 of 6, so the underlying studies are of middling quality."
+  ]
+}

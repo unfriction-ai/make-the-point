@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "arXiv 2611.24924, Agentic Harness Engineering Beta (AHE-Beta): paper text through Appendix E, cut off mid-sentence in the AHE baseline description."},
+  "scqa": {
+    "situation": "Coding-agent performance depends on the harness around a fixed model, and harness evolution methods now automate its revision.",
+    "complication": "Existing methods lean on benchmark outcomes, which miss implicit user requirements and can reward narrow, benchmark-specific patches.",
+    "question": "How should harnesses be evolved so they meet real user requirements and generalize?",
+    "answer": "Evolving harnesses from simulated-user requirements, with a team that turns them into general changes and merges only verified, reviewed ones, beats benchmark-driven evolution on pass@1, user rating and tokens, and the gains transfer."
+  },
+  "governingThought": "Evolving harnesses from simulated-user requirements, with a team that turns them into general changes and merges only verified, reviewed ones, beats benchmark-driven evolution on pass@1, user rating and tokens, and the gains transfer.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Benchmark-driven harness evolution misses implicit requirements and overfits.",
+      "role": "reason",
+      "support": [
+        "Benchmark rollouts give trajectories and verifier results that can miss unstated preferences, mid-run corrections and the need for visible verification evidence.",
+        "Score-based selection cannot tell general fixes from task-specific patches, so it can trap evolution in benchmark-specific local optima.",
+        "34 of 137 verifier-passing sessions delivered no completed reply and got the minimum user rating of 1."
+      ],
+      "evidenceGap": "The overfitting claim rests on cited prior work, not on a test in this paper; the 34 sessions show a missed requirement but not that score-based selection overfits."
+    },
+    {
+      "id": "K2",
+      "claim": "AHE-Beta replaces score-driven evolution with a three-step requirement-centered loop.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "User-driven evaluation lets simulated users surface requirements through multi-turn work.",
+          "role": "reason",
+          "support": [
+            "Personas are distilled from 50 real developers' writing and GitHub activity and cover seven dimensions.",
+            "The simulator sees only replies and progress, keeps a goal ledger, files issues and rates each session from 1 to 4."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Team-based modification turns issues into general changes.",
+          "role": "reason",
+          "support": [
+            "Triage rejects task-specific or invalid issues and rewrites the rest as task-free requirements.",
+            "The Architect merges requirements with a shared root cause and the PM mines unstated ones from all sessions, at most three PRDs per round.",
+            "Developers write an RFC and open a PR for each admitted item."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Requirement-driven selection merges a change only if it resolves a verified requirement and passes review.",
+          "role": "reason",
+          "support": [
+            "Admission passes only items backed by session evidence, and hidden tests and graders stay out of the evidence package.",
+            "A PR merges only after RFC design review and code review against the RFC's acceptance criteria.",
+            "No benchmark scores are consulted during evolution."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "On held-out tasks the evolved harness beats Base Harness and rivals on explicit and implicit requirements.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "AHE-Beta raises pass@1 and user rating while cutting tokens.",
+          "role": "evidence",
+          "support": [
+            "Pass@1 rises from 21.9% to 33.3%, above Claude Code at 27.2%, AHE at 23.7% and Meta-Harness at 21.1%.",
+            "User rating rises from 2.59 to 3.04, while Meta-Harness, AHE and Claude Code fall below Base Harness.",
+            "Mean tokens per task fall from 2.40M to 1.42M, 40.8% fewer."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Real users prefer AHE-Beta, in the same direction as the simulator.",
+          "role": "evidence",
+          "support": [
+            "In a blind A/B on six coding tasks, users preferred AHE-Beta in 31 of 48 valid pairs, with 10 equal and 7 lower.",
+            "It scored higher on all five dimensions, most on process understandability, 4.13 to 5.33."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Interaction during evolution exposes requirements that a single final review misses.",
+          "role": "evidence",
+          "support": [
+            "N=8 with interaction reaches 28.9% pass@1 against 23.7% without it, using 45.7% fewer tokens (1.71M against 3.15M)."
+          ],
+          "evidenceGap": "One run per setting, a 5.2-point gap, and main-comparison standard deviations of up to 6 points, so the gap may be noise."
+        },
+        {
+          "id": "K3.4",
+          "claim": "The gains generalize across task domains and execution models.",
+          "role": "evidence",
+          "support": [
+            "Pass@1 and user rating beat Base Harness in all four domains, with fewer tokens in each; Tool Use goes from 0.0% to 26.7% and Optimization from 19.4% to 38.9%.",
+            "Unchanged on GLM-5.3, pass@1 rises 15.8 points and user rating 1.70 to 3.03; on DeepSeek-V4.1-Flash, 5.3 points and 3.33 to 3.39."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The user rating, the evolution signal and the evaluation metric all come from an LLM simulator, so the loop partly grades itself; the 48-pair human study is the only independent check.",
+    "Evolution uses one run per setting, and the headline variant (N=32) uses a single run; the main comparison averages three evaluation runs.",
+    "AHE-Beta with N=16 got a lower user rating than Base Harness despite higher pass@1, so rating gains do not hold in every configuration.",
+    "The DeepSeek user-rating gain is 0.06 on a 4-point scale, and the A/B study covers only six coding tasks.",
+    "The source text is cut off in Appendix E, so the AHE baseline description is incomplete."
+  ]
+}

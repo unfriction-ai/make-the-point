@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "arXiv 2611.29942 survey of LLM-assisted software migration; text truncated in Section IX-E/Table XIII"},
+  "scqa": {
+    "situation": "LLMs migrate individual functions and modules well, and the field has moved toward whole repositories and deployable applications.",
+    "complication": "Success at module level does not carry over to repositories, and most reported repository results rest on weak acceptance evidence.",
+    "question": "What does LLM-assisted migration currently establish at repository and application level, and what is missing?",
+    "answer": "LLM-assisted migration is proven at module level but unproven for complete applications, because acceptance evidence is weak and requirements, repair, and architecture-comparison gaps remain."
+  },
+  "governingThought": "LLM-assisted migration is proven at module level but unproven for complete applications, because acceptance evidence is weak and requirements, repair, and architecture-comparison gaps remain.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Module-level success does not carry over to repositories and deployable applications.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Reported repository-level results are modest next to module-level and maintenance successes.",
+          "role": "evidence",
+          "support": [
+            "The best configuration on RepoTransBench succeeds on only 32.8% of repository-level tasks.",
+            "Practitioners find LLMs acceptable for single-file migrations far more than for entire projects (62.3% versus 4.9%).",
+            "At Google, an LLM generated 74.45% of submitted migration changes over a year-long program."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Each tier adds constraints that lower tiers fail to verify.",
+          "role": "reason",
+          "support": [
+            "Dependency ordering, build configurations, and platform services appear at the repository and application tiers.",
+            "Android-to-iOS migration breaks across method, file, and package granularities even with retrieved project context.",
+            "Internal reference mismatches are the largest failure category in the Android-to-iOS pilot study."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Current acceptance evidence is too weak to show that migrated applications work.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Most repository-level studies accept results on build success, supplied tests, or static and model-based proxies.",
+          "role": "evidence",
+          "support": [
+            "30 of the 46 direct migration studies target repositories, yet verified runtime execution on target platforms is rare.",
+            "Only four repository-level studies require a deployed application, and they differ in how far that requirement was met."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Compilation, visual similarity, test outcomes, and runtime behavior check different properties and cannot be merged into one success rate.",
+          "role": "reason",
+          "support": [
+            "RepoTransBench's 32.8% and FreshBrew's 52.3% use different tasks and acceptance criteria and are not comparable.",
+            "A successful build leaves behavior unresolved, and a similar output can still be wrong."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "No reviewed system independently accepts a migrated mobile application against a specified behavior contract.",
+          "role": "evidence",
+          "support": [
+            "ECAT's emulator probes feed repair rather than acceptance, and its outcome is model-judged.",
+            "None of the three deployed-application systems has a final acceptance step held out from the repair loop.",
+            "Only ScarfBench combines deployment with held-out behavioral tests, and it targets enterprise Java rather than mobile."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "System designs leave gaps in requirements, repair, and architecture comparison.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Requirements engineering is the least supported activity.",
+          "role": "evidence",
+          "support": [
+            "Most systems treat the source code and its tests as the de facto specification.",
+            "No reviewed study declares in advance an executable contract of which platform differences are acceptable."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Repair loops fix local errors but not cross-unit or upstream failures.",
+          "role": "evidence",
+          "support": [
+            "Among the reviewed systems, none detects a failure that code edits cannot fix and escalates it to requirements or design.",
+            "Build files, configurations, and resources are rarely transformed by the migration systems themselves."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Multi-agent gains are not isolated from extra calls, feedback, and budget.",
+          "role": "evidence",
+          "support": [
+            "Most multi-agent systems are stage-specialized chains with fixed hand-offs.",
+            "RepoTransAgent's No Agent baseline removes role decomposition and iterative refinement together.",
+            "ECAT's discriminator ablation changes roles, contexts, and prompts together, shows no matched budget, and scores by model judgment."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Six open problems remain before complete applications can be migrated reliably.",
+      "role": "reason",
+      "support": [
+        "The survey lists application integration, platform differences, non-functional properties, generalization, attribution of gains, and cost and maintenance.",
+        "Evidence is concentrated in C-to-Rust (14 of 46 studies) and version and API upgrades (17), with platform migration at only five studies."
+      ],
+      "evidenceGap": "The supplied text ends inside Section IX-E, so the cost and maintenance problem and the research agenda table are not available to check."
+    }
+  ],
+  "notes": [
+    "The source text is truncated, so conclusions about open problems rest on Sections IX-A to IX-E only.",
+    "The survey says its gaps describe the published corpus, not industry practice, and its corpus is not exhaustive.",
+    "The Google 74.45% figure concerns in-place maintenance workflows, so it contrasts with repository-level results only loosely."
+  ]
+}

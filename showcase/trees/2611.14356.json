@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.14356, EngineAgent: agentizing on-device LLM inference engine model enablement."
+  },
+  "scqa": {
+    "situation": "On-device LLM inference engines sit between rapidly evolving model architectures and fragmented mobile CPU, GPU and NPU hardware, and must be extended to support each new model.",
+    "complication": "Enablement is handcrafted, costly and slow, and existing coding agents miss cross-layer dependencies and cannot debug across host and device.",
+    "question": "How can model enablement for on-device inference engines be automated reliably?",
+    "answer": "Automate on-device model enablement with EngineAgent, which separates reusable engine and hardware knowledge from model-specific implementation, and which outperforms coding-agent baselines."
+  },
+  "governingThought": "Automate on-device model enablement with EngineAgent, which separates reusable engine and hardware knowledge from model-specific implementation, and which outperforms coding-agent baselines.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Manual model enablement is a costly, recurring burden for engine maintainers.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Enabling one model touches many files and layers.",
+          "role": "evidence",
+          "support": [
+            "Enabling Qwen3.5-2B in MNN touched 42 files and over 4.2K lines.",
+            "ExecuTorch needed 20 files and over 1K lines for text-only CPU support."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Support is incomplete and arrives late.",
+          "role": "evidence",
+          "support": [
+            "2 of 4 engines do not support Gemma4-E2B-it, and 3 of 4 do not support MiniCPM-V 4.6.",
+            "Initial enablement can take up to 30 days after release."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Existing coding agents fail at enablement because they lack engine-hierarchy knowledge and hardware-grounded debugging.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Agents rarely complete enablement end to end.",
+          "role": "evidence",
+          "support": [
+            "Only 1 of 18 attempts (6 agents on 3 engine–backend pairs, MiniCPM-V 4.6) succeeded, and that one was on the simpler MNN–CPU stack."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Agents find local code but miss modifications in distant abstraction layers.",
+          "role": "evidence",
+          "support": [
+            "CodePlan on MNN–CPU changed configuration paths but missed the dependent vision and runtime implementations.",
+            "SWE-Agent changed model components without propagating them across export and execution paths."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Agents make host-side progress but fail hardware-grounded validation.",
+          "role": "evidence",
+          "support": [
+            "OpenCode and OpenHands on llama.cpp–Vulkan adapted the host but left the Vulkan execution path incomplete.",
+            "Codex stopped after an incomplete build and skipped device validation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "EngineAgent's three designs address those two failure causes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A pre-built hierarchy-aware index lets agents recover the complete modification scope.",
+          "role": "evidence",
+          "support": [
+            "Removing the index cuts end-to-end success from 9/12 to 3/12.",
+            "Removing the index raises average exploration turns from 42 to 271."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Pre-validated hardware-aware build, test and debug skills give stable device feedback.",
+          "role": "evidence",
+          "support": [
+            "Removing the skills cuts end-to-end success from 9/12 to 5/12.",
+            "Removing the skills raises compilation and debugging failures from 11 to 83."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "A builder, debugger and independent auditor loop checks each layer and the end-to-end result.",
+          "role": "evidence",
+          "support": [
+            "The auditor runs layer unit tests, returns the earliest failing layer, and approves only after on-device validation."
+          ],
+          "evidenceGap": "The paper describes the loop but its ablation removes only the index and the skills, so it does not isolate the builder–auditor loop's contribution."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "EngineAgent beats coding-agent baselines on success, time and cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "It succeeds on far more tasks.",
+          "role": "evidence",
+          "support": [
+            "EngineAgent succeeds on 9/12 tasks (75%) with either DeepSeek-V4-Flash or GPT-5.6 Sol.",
+            "Codex, the strongest baseline, succeeds on 4/12 (33.3%); OpenCode and CodeGraph + OpenCode + AgentTracer succeed on 1/12; SWE-Agent on none."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "It uses less time and money.",
+          "role": "evidence",
+          "support": [
+            "With DeepSeek-V4-Flash: 3.82 h and $1.53 per task versus 4.78–4.91 h and $2.11–$2.44.",
+            "With GPT-5.6 Sol: 4.16 h and $11.29 per task versus 4.82 h and $14.90 for Codex."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The reusable artifacts are cheap to build and maintain.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Initial construction is a modest one-time cost.",
+          "role": "evidence",
+          "support": [
+            "The index costs $0.66–$1.25 and the skills $1.83–$2.68 per engine."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Incremental updates cost a small fraction of construction.",
+          "role": "evidence",
+          "support": [
+            "Across five MNN commits, an index update averages $0.0077 and a skills update $0.0646, which are 0.7% and 3.5% of initial costs."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The benchmark has only 12 tasks (3 models, 4 engine–backend pairs) and the authors built both the benchmark and the system, so the 75% versus 33.3% gap rests on a small sample.",
+    "The failure analysis in K2 uses one target model (MiniCPM-V 4.6) and three engine–backend pairs, and the authors themselves categorized the failures.",
+    "The update cost figures come from five commits of one engine (MNN), so the maintenance claim is shown for a single engine."
+  ]
+}

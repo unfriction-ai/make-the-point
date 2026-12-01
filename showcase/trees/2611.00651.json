@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.00651, The Testability Gap: pre-registered census of 59 cognitive-architecture LLM repositories plus five classic controls."
+  },
+  "scqa": {
+    "situation": "LLM systems increasingly advertise modules named after cognitive science, and case-study audits showed that a module's name and its computation are independent claims.",
+    "complication": "Case studies say nothing about how far the naming-implementation gap extends across the whole system class.",
+    "question": "Across the class, how much of the cognitive naming corresponds to anything checkable?",
+    "answer": "The scarce resource in cognitive-architecture LLM systems is testability, not honesty: the class mostly offers no checkable handles, and where it does, many documented modules have never existed."
+  },
+  "governingThought": "The scarce resource in cognitive-architecture LLM systems is testability, not honesty: the class mostly offers no checkable handles, and where it does, many documented modules have never existed.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Auditability layer: many repositories offer no entry point for verification.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "22% of repositories document no code reference whatsoever.",
+          "role": "evidence",
+          "support": [
+            "13 of 59 repositories have zero code references in their documentation, so the integrity question is unaskable for them."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Exactly one repository in 59 ships executable falsification criteria for its own claims.",
+          "role": "evidence",
+          "support": [
+            "That repository's criteria include shuffled histories yielding phi near 0 and stronger coupling exceeding noise.",
+            "A further 34% carry self-audit artifacts by filename, a weaker signal that the authors caveat."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Integrity layer: among checkable repositories, documented code is often missing.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "42% of repositories have at least one dangling reference, with a heavy tail.",
+          "role": "evidence",
+          "support": [
+            "Within that subgroup the median dangling fraction is 8%, the top quartile 19.6%, and the maximum 79.5%.",
+            "Extraction was validated on 20 repositories with 96.6% precision, 100% recall, and no dangling verdict overturned."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Most dangling references are ghosts that never existed at any commit.",
+          "role": "evidence",
+          "support": [
+            "159 of 186 dangling paths (85.5%) never existed in full visible history, against 27 (14.5%) that were once real.",
+            "In 18 of 25 gap repositories every dangling path is a ghost."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Ghosts are aspirational architecture written in the present tense, not documentation rot.",
+          "role": "reason",
+          "support": [
+            "Ghost paths have no commit history, so decay cannot explain them."
+          ],
+          "evidenceGap": "The census never inspects how the documentation describes these modules or whether anyone intended to build them, so 'aspirational' is an interpretation of the ghost count."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Neither popularity nor cognitive rhetoric predicts the integrity failures.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Claim density does not predict dangling rate.",
+          "role": "evidence",
+          "support": [
+            "Spearman rho = -0.101 with n = 59."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Stars do not predict dangling rate.",
+          "role": "evidence",
+          "support": [
+            "Spearman rho = 0.015; a 148-star system has 58.6% dead paths while several 10-star systems resolve everything."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Classic cognitive architectures, where the architecture is the implementation, show no gap.",
+      "role": "rebuttal",
+      "support": [
+        "All five classic controls show zero dangling references."
+      ],
+      "evidenceGap": "With five controls the comparison against the main sample is not significant (p = 0.059), and the authors call it underpowered and only a historical anchor."
+    }
+  ],
+  "notes": [
+    "The pre-registered hypothesis that the gap is universal was falsified, and the 42.4% gap-positive fraction depends on counting zero-reference repositories at M2 = 0. Under the exclusion reading it is 54.3% and the hypothesis would pass.",
+    "The census is static only: it shows documented code exists or not, not whether existing code computes anything.",
+    "Sampling is the most-starred Python repositories on GitHub with self-selected topic tags, so findings may not generalize to other forges or languages.",
+    "The claim that honesty is not the constraint is the authors' framing; the data measure path existence, not intent."
+  ]
+}

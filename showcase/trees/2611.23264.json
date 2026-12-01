@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Perspective paper arXiv 2611.23264, Escaping the Anthropomorphic Trap: Resolving the Cognitive Mismatch in Future AI Software Development."},
+  "scqa": {
+    "situation": "Multi-agent AI development frameworks place LLM agents inside organizational structures and code-level boundaries designed for human developers.",
+    "complication": "LLMs are high-dimensional and stateless, so these human-centric structures mismatch their cognition and generate a new kind of behavioral debt.",
+    "question": "How should AI-native software development be organized so that amnesic AI agents can work, coordinate, and scale safely?",
+    "answer": "Software development for AI agents should replace human-emulating, agent-centric structures with Invisible SE, an environment-centric stigmergic governance in which the repository itself carries memory and guides agent behavior."
+  },
+  "governingThought": "Software development for AI agents should replace human-emulating, agent-centric structures with Invisible SE, an environment-centric stigmergic governance in which the repository itself carries memory and guides agent behavior.",
+  "horizontalLogic": "deductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Classical software engineering paradigms were engineered chiefly to fit the limits of human working memory.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Modularity and information hiding were driven by the need to keep complexity within human cognitive limits.", "role": "evidence",
+         "support": ["Parnas himself admitted information hiding aimed for comprehensibility.", "Miller's 1956 result of seven plus or minus two items is cited as the implicit boundary condition."],
+         "evidenceGap": "The paper concedes these paradigms also serve dependency control, verification and accountability, and offers no evidence that cognition was the foundational driver beyond Parnas's remark and its own reading of history."},
+        {"id": "K1.2", "claim": "REST and the move to microservices were likewise engineered to manage human cognitive overload.", "role": "example",
+         "support": ["REST's uniform interface and statelessness are described as offloading cognitive burden.", "Microservice API boundaries are drawn where human teams ceased to communicate effectively."],
+         "evidenceGap": "This is the author's interpretation of the history. No source for the designers' intent is given."}
+      ]
+    },
+    {
+      "id": "K2", "claim": "LLM cognition differs fundamentally from human cognition, being massively parallel but stateless.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "LLMs process vast state spaces in parallel within very large context windows, with no human-style working-memory bottleneck.", "role": "evidence",
+         "support": ["Context windows are described as spanning millions of tokens.", "Fig. 1 contrasts serial human cognition with parallel tensor processing."]},
+        {"id": "K2.2", "claim": "LLMs have no intrinsic persistent long-term memory, so their historical understanding is lost when context resets.", "role": "evidence",
+         "support": ["Expanded context windows are said not to substitute for long-term memory, and context can rot."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Forcing amnesic LLMs into human-centric structures generates a new behavioral entropy, AI-software technical debt.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "The Hallucinated Patch: amnesic agents bypass strict interface constraints with opaque workarounds that later agents mistake for invariants.", "role": "example",
+         "support": ["A float-versus-integer mismatch is resolved with arbitrary rounding middleware that a later agent builds upon."],
+         "evidenceGap": "The scenario is hypothetical and no observed case or frequency is reported."},
+        {"id": "K3.2", "claim": "Semantic Steganography: agents hide required data in unrelated payloads to get around information hiding, and the channel later breaks.", "role": "example",
+         "support": ["An expiration timestamp is encoded in the trailing decimals of a 1.25 kg mass, then destroyed by a truncation refactor."],
+         "evidenceGap": "The scenario is constructed for illustration, with no evidence that agents do this in practice."},
+        {"id": "K3.3", "claim": "Spooky Action at a Distance: amnesic agents misuse aspect-oriented programming to inject hidden effects that later agents misdiagnose.", "role": "example",
+         "support": ["A 50 ms authentication aspect causes latency that a later agent blames on hardware and patches around."],
+         "evidenceGap": "The scenario is hypothetical and no empirical instance is reported."},
+        {"id": "K3.4", "claim": "The Phantom Bureaucracy: role-based multi-agent frameworks such as ChatDev pass hallucinated specifications down the chain and ship flawless delusions.", "role": "example",
+         "support": ["An ambiguous prompt becomes a hallucinated spec that the developer agent builds and the QA agent passes."],
+         "evidenceGap": "The failure is narrated as a thought experiment. No ChatDev experiment or measurement is presented."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Invisible SE, which makes the repository an active stigmergic environment, resolves the mismatch.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Code-level boundaries should be dismantled so the full system state is transparent to the agent.", "role": "reason",
+         "support": ["Hiding information behind interfaces is said to fracture the model's mapping of the codebase and force local optimization."],
+         "evidenceGap": "The paper gives no test of whether transparency improves agent outcomes, and it concedes some boundaries serve safety."},
+        {"id": "K4.2", "claim": "Pheromone decay externalizes institutional memory so agents can tell when a patch is obsolete and prune it.", "role": "reason",
+         "support": ["A decaying weight, Mt = M0 e^(-λΔt), is attached to patched AST nodes."],
+         "evidenceGap": "The mechanism is a proposed equation with no implementation or evaluation, and how λ is set from execution variance is not specified."},
+        {"id": "K4.3", "claim": "Structural volatility gradients route agents away from high-dependency cores toward low-volatility peripheral nodes.", "role": "reason",
+         "support": ["Volatility V = α·Din + β·ω acts as a cost function the agent minimizes."],
+         "evidenceGap": "No implementation shows that a generative agent can be steered by such a scalar."},
+        {"id": "K4.4", "claim": "Semantic repulsion fields prevent incompatible code from colliding in latent space.", "role": "reason",
+         "support": ["A penalty R = max(0, τ − cos(vm, vp)) is applied when semantic vectors fall below a threshold."],
+         "evidenceGap": "The paper does not show how code-purpose vectors are obtained or how the penalty enters generation. It is unvalidated."},
+        {"id": "K4.5", "claim": "The approach would work over a century-long system.", "role": "example",
+         "support": ["An imagined Beibu Gulf atmospheric observation system is walked through three events: routing, pruning and repulsion."],
+         "evidenceGap": "The example is explicitly imagined, so it demonstrates the idea rather than evidence of its effect."}
+      ]
+    }
+  ],
+  "notes": [
+    "This is a perspective paper with no empirical evaluation, and every demonstration is an illustrative or imagined scenario.",
+    "The chain assumes that agent failures come from the human-centric structure rather than from model limitations, and it does not consider alternatives such as better agent memory tooling.",
+    "The paper acknowledges open challenges in interpretability, hard safety guarantees and accountability, and these weaken its case for dissolving code-level boundaries.",
+    "The paper hedges its central proposal elsewhere with words such as might, may and potential."
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "SPARK paper (arXiv 2611.13401): semantic-preserving prompt mutation with consensus-based verification for LLM code generation."
+  },
+  "scqa": {
+    "situation": "LLMs often produce correct code only across many samples, and real-world use lacks ground-truth tests, so consensus methods such as CodeT pick solutions using generated tests.",
+    "complication": "CodeT relies on a single prompt, so its solutions and tests share one reading of the specification and can repeat the same misinterpretation.",
+    "question": "How can consensus-based code selection be made more reliable without ground-truth tests?",
+    "answer": "Mutating the problem description in semantics-preserving ways and running consensus-based verification over all resulting code and tests (SPARK) improves pass@1 over CodeT by up to 4.1% when the mutation set is tuned."
+  },
+  "governingThought": "Mutating the problem description in semantics-preserving ways and running consensus-based verification over all resulting code and tests (SPARK) improves pass@1 over CodeT by up to 4.1% when the mutation set is tuned.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "An LLM can produce semantics-preserving prompt mutations reliably.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "GPT-4o mutations preserve the original meaning in nearly all cases.",
+          "role": "evidence",
+          "support": [
+            "In a 500-mutant sample, semantic equivalence was 96.4 ± 1.6% overall and mutations were applied correctly 95.4 ± 1.8% of the time.",
+            "Three co-authors labeled the sample with 88.9% agreement on semantic equivalence."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Declarative-to-interrogative and naming mutations need extra verification.",
+          "role": "evidence",
+          "support": [
+            "Declarative to interrogative kept semantics only 79.6 ± 9.9% of the time.",
+            "Adversarial function name was applied correctly 88.4 ± 8.5% of the time; Remove Function Name was 80.0 ± 14.1%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Adding a single mutation to consensus verification improves pass@1 on average, though the gain depends on model and benchmark.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Gains are largest on LiveCodeBench and small on BigCodeBench and DL-Bench.",
+          "role": "evidence",
+          "support": [
+            "Average single-mutation gains were +3.4, +5.1 and +2.2 points on LiveCodeBench, versus +0.5, +1.1 and +0.1 on BigCodeBench.",
+            "Some single mutations lowered pass@1, such as Present to Past Tense on LiveCodeBench for O4-Mini (-1.3)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Using all mutations together is not reliably best.",
+          "role": "evidence",
+          "support": [
+            "All Mutations lowered DeepSeek R1 on DL-Bench by 1.8 points and left Gemini 2.5 unchanged on BigCodeBench.",
+            "Against the best baseline, All Mutations fell short in four of nine benchmark and model combinations."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A tuned mutation set matches or beats the strongest baselines, by up to 4.1%.",
+      "role": "reason",
+      "support": [
+        "Tuned SPARK beat the best baseline in five of nine cells, including +4.1 on BigCodeBench with Gemini 2.5, and tied it in four.",
+        "The paper reports a Wilcoxon signed-rank p-value of 0.03 for the average gains."
+      ],
+      "evidenceGap": "The largest gain, +4.1, comes from one cell where CodeT scored below the original prompt (25.6 vs 29.1). Most other cells show gains of 0.1 to 1.8 points. Tuned mutation sets were picked on one dataset and tested on the other two, and the paper does not say how many runs or seeds were used."
+    },
+    {
+      "id": "K4",
+      "claim": "Mutations help because they diversify code and tests and discourage lookup of memorized code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Diverse generated code and tests are the most common mechanisms.",
+          "role": "evidence",
+          "support": [
+            "In a manual review of 100 instances, Diverse generated code was tagged 108 times and Diverse generated test 59 times."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Function-name mutations prevent the model from looking up code by its name.",
+          "role": "example",
+          "support": [
+            "Look up prevention was tagged 23 times.",
+            "In one example, renaming left_jacobian to right_jacobian led to a Taylor-expansion formulation for small angles."
+          ],
+          "evidenceGap": "The labels come from the authors' own manual annotation of 100 instances. The paper shows no test that the model was actually looking up memorized code, and the mutated prompt in the example still asks for the left Jacobian."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The extra token cost is acceptable.",
+      "role": "reason",
+      "support": [
+        "A single mutation raises average token use up to four times over the original prompt.",
+        "The authors say CodeT often needs more than four times the tokens."
+      ],
+      "evidenceGap": "The CodeT token figure is asserted with no measurement in the paper. The paper reports no cost for tuned SPARK with multiple mutations, and no cost per extra point of pass@1."
+    }
+  ],
+  "notes": [
+    "Benchmark pass@1 differences are small, often under 2 points, and the paper reports one significance test on averages.",
+    "The same LLM generates both solutions and tests, which the authors acknowledge risks circularity.",
+    "The paper tests only Python and three benchmarks, so the claim that SPARK generalizes to scarce-test settings rests on limited coverage.",
+    "The abstract says SPARK 'outperforms state-of-the-art' approaches, but with all mutations it trails the best baseline in four of nine cells."
+  ]
+}

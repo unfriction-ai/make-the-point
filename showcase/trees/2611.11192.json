@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.11192, A2HTrans: agentic Android-to-HarmonyOS migration framework and evaluation on 14 apps."},
+  "scqa": {
+    "situation": "Android apps must be migrated to HarmonyOS, whose language ArkTS is low-resource, and existing LLM migration works at method or file level.",
+    "complication": "Project-wide dependencies, workflow coordination and sparse tests make end-to-end migration error-prone.",
+    "question": "How should Android apps be migrated to HarmonyOS reliably and efficiently?",
+    "answer": "Migrate with a structured agentic workflow, A2HTrans, that decomposes apps into feature-guided, dependency-ordered tasks and verifies them with a compiler, a fine-tuned ArkTS repair model and an LLM judge, because migration is an architectural adaptation problem and this approach beats Claude Code on completeness, correctness and time."
+  },
+  "governingThought": "Migrate with a structured agentic workflow, A2HTrans, that decomposes apps into feature-guided, dependency-ordered tasks and verifies them with a compiler, a fine-tuned ArkTS repair model and an LLM judge, because migration is an architectural adaptation problem and this approach beats Claude Code on completeness, correctness and time.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Android-to-HarmonyOS migration is an architectural adaptation problem, not a direct code translation problem.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "The dominant migration failures are loss of feature scope and broken project scaffolding rather than syntax errors.",
+         "support": ["Open coding of A2HTrans outputs found 748 issues across the migrated projects.", "Scope contraction was the largest category at 194 issues (25.9%), followed by build scaffold constraint at 166 issues (22.2%)."]},
+        {"id": "K1.2", "role": "reason", "claim": "The two platforms differ fundamentally in application architecture.",
+         "support": ["The authors contrast Android's behavior spread across UI components, lifecycle callbacks, services and build configuration with HarmonyOS's different project model, declarative ArkUI hierarchy, JSON5 configuration, routing and lifecycle."],
+         "evidenceGap": "The paper states this as an explanation of its issue counts and does not test it, for example by comparing issue rates against a migration between similar platforms."}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "A2HTrans preserves more functionality and UI quality than Claude Code.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "A2HTrans scores higher on all three functionality metrics.",
+         "support": ["Completeness 83.9% vs 77.5%, correctness 80.0% vs 74.1%, appropriateness 85.9% vs 83.4%.", "The gains reported in the abstract and conclusion are 8.3% completeness and 8.0% correctness."]},
+        {"id": "K2.2", "role": "evidence", "claim": "A2HTrans scores higher on both UI metrics.",
+         "support": ["Operability 88.2% vs 83.8% and UI alignment 88.9% vs 84.3%."]},
+        {"id": "K2.3", "role": "example", "claim": "On the AndOTP app, A2HTrans keeps the full set of startup interactions that Claude Code compresses.",
+         "support": ["A2HTrans exposes all three add-token options (scan QR, import QR image, manual entry) and the sorting menu, while Claude Code reduces add-token to manual entry."],
+         "evidenceGap": "One app is shown as a case study, so it illustrates the pattern but does not show it holds across the 14 apps."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "A2HTrans migrates faster than both baselines.",
+      "support": ["Average time is 11.06 minutes for A2HTrans, 15.53 for Claude Code (28.8% less) and 125.49 for the prompt-based approach."]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Tool-augmented verification with a fine-tuned ArkTS model addresses ArkTS being low-resource.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "Fine-tuning on 1.7K specification-code pairs lets small models outperform much larger general LLMs on Java-to-ArkTS translation.",
+         "support": ["Fine-tuned Qwen2.5-7B, CodeLLaMA-13B and DeepSeek-16B reach pass@1 of 0.67, 0.68 and 0.70, roughly three times their base models.", "GPT-4.1 scores 0.36, Claude-Sonnet-4.5 0.33, Qwen-3 0.32 and Gemini-2.5 0.30."],
+         "evidenceGap": "The test is 200 standalone Java functions converted to ArkTS, not repair of compiler errors inside whole-app migration, which is the role the model plays in A2HTrans."},
+        {"id": "K4.2", "role": "reason", "claim": "Combining compiler syntax checking with LLM-based semantic validation significantly improves correctness of translated apps.",
+         "evidenceGap": "The paper asserts this as a contribution but reports no ablation removing the repair model or the LLM judge, and compares only against whole-system baselines."}
+      ]
+    }
+  ],
+  "notes": [
+    "Scores come from manual review by the authors, who built A2HTrans, with no blinding and no significance test, and the paper says both two and three reviewers.",
+    "The paper says ten apps in one place and 14 elsewhere, and names Claude-Sonnet-4.6 in the abstract and Claude-Sonnet-4.5 in the body.",
+    "Time and quality gaps over Claude Code are modest, and several apps tie at 100% across all approaches.",
+    "The time advantage over Claude Code depends on a task-specific skill the authors wrote for the baseline."
+  ]
+}

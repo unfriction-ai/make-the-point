@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.23249, Di Santi, The Obsolescence of High-Level Code: Agentic Generation from Semantic Artifacts"},
+  "scqa": {
+    "situation": "High-level source code has served as both the human-facing medium and the persistent artifact from which execution is derived.",
+    "complication": "AI agents can now generate executable implementations from semantic intent, but stochastic generation can violate the specification silently and specifications can be incomplete.",
+    "question": "Must high-level source code remain the primary persistent artifact of software development?",
+    "answer": "High-level source code need not remain the primary persistent artifact: a semantic specification plus an external oracle can be the maintained authority while agents regenerate the implementation in any target form."
+  },
+  "governingThought": "High-level source code need not remain the primary persistent artifact: a semantic specification plus an external oracle can be the maintained authority while agents regenerate the implementation in any target form.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Separating maintained intent from generated code already has historical precedent.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "GeneXus developers maintained a semantic model and never read the generated code.", "role": "example",
+         "support": ["Developers kept a data dictionary, business rules, transactions and reports, and the generator was deterministic.", "GeneXus is described as demonstrating this for substantial, production-oriented systems."]},
+        {"id": "K1.2", "claim": "CASE tools, application generators and model-driven development maintained higher-level representations from which code was derived.", "role": "example",
+         "support": ["Regeneration was achieved by modifying the higher-level description and re-running the generator."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Independently generated artifacts from one frozen specification produce the same observable outcomes under a common oracle.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "All ten independently generated LLVM pricing artifacts passed the common oracle.", "role": "evidence",
+         "support": ["Each artifact passed 9/9 golden and boundary cases, 4/4 unknown-jurisdiction cases and 1000/1000 random cases."]},
+        {"id": "K2.2", "claim": "All ten independently generated LLVM authorization artifacts passed the common oracle.", "role": "evidence",
+         "support": ["Each artifact passed 12/12 golden and boundary cases, 8/8 invalid-input cases and 1000/1000 seeded random cases against an independently written reference oracle."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Trust in generated code must rest on an external oracle that is asymmetric to the generator.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "An LLM that grades its own output is likely to hallucinate validation, so the oracle must be deterministic execution rather than stochastic review.", "role": "reason",
+         "support": ["The paper names this the Oracle Tautology and cites one reference."],
+         "evidenceGap": "The paper asserts the risk and gives no measurement of it in its own experiment."},
+        {"id": "K3.2", "claim": "A composite oracle of contracts, tests, property-based and differential checks gives useful cumulative evidence.", "role": "reason",
+         "evidenceGap": "The paper states that the mechanisms test different failure modes and shows no data on what each one catches."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Implementation language or target form can become a deployment parameter chosen for latency, memory, energy or compatibility.", "role": "reason",
+      "support": ["An earlier technical note found an agent-generated LLVM IR kernel about 74 times faster than CPython, on a toy kernel."],
+      "evidenceGap": "The paper says this experiment does not quantify operational properties, and the earlier 74x result did not resolve the hypothesis."
+    }
+  ],
+  "notes": [
+    "The experiment uses one generator model, one target representation and two small single-function domains, so coherence outside them is untested.",
+    "Zero failures at n = 10 per domain bounds the failure rate only loosely, as the paper admits.",
+    "The paper leaves open stateful systems, where regenerating from scratch risks losing data-preserving decisions, and composition across modules.",
+    "Passing the oracle shows conformance to the stated specification only, and the paper concedes that an oracle that is too weak could let reward hacking through."
+  ]
+}

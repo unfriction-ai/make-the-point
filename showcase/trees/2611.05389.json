@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.05389, AI Express: unified pay-as-you-go generative AI SaaS platform"},
+  "scqa": {
+    "situation": "Professionals, researchers and students use generative AI for text, images and code.",
+    "complication": "The tools are fragmented across separate subscriptions, which raises cost and workflow friction.",
+    "question": "How can access to these AI capabilities be made cheaper and simpler?",
+    "answer": "AI Express unifies diverse generative AI services on a scalable microservice platform with a pay-as-you-go credit system, cutting cost and fragmentation."
+  },
+  "governingThought": "AI Express unifies diverse generative AI services on a scalable microservice platform with a pay-as-you-go credit system, cutting cost and fragmentation.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {"id": "K1", "claim": "Fragmented AI subscriptions inflate cost and workflow friction.", "role": "reason",
+     "evidenceGap": "The paper asserts this in the introduction and gives no data on subscription spend or context-switching overhead."},
+    {"id": "K2", "claim": "A microservice architecture delivers the services in one interface and scales.", "role": "reason",
+     "children": [
+      {"id": "K2.1", "claim": "Independent service nodes behind a shared gateway cover text and code, vision and data analytics.", "role": "evidence",
+       "support": ["Requests pass an API gateway with JWT authentication, validation and rate limiting, then NGINX load balancing, to three nodes backed by PostgreSQL and Redis.", "All modules share a common interface and communicate via RESTful APIs."]},
+      {"id": "K2.2", "claim": "The platform holds up under load.", "role": "evidence",
+       "support": ["JMeter testing: 500 concurrent users over 10 minutes with 99.2% availability.", "Average response time rose only 18% at peak load."]}
+     ]},
+    {"id": "K3", "claim": "The pay-as-you-go credit economy is a viable, cheaper alternative to subscriptions.", "role": "reason",
+     "children": [
+      {"id": "K3.1", "claim": "The credit engine deducts credits reliably and in proportion to computational effort.", "role": "evidence",
+       "support": ["Concurrent testing validated the ACID properties of the PostgreSQL-based credit engine.", "Token deductions matched the computational effort."],
+       "evidenceGap": "No figures are given for the test volume or the size of any mismatch between deductions and effort."},
+      {"id": "K3.2", "claim": "Credits cost far less than subscriptions for a typical user.", "role": "example",
+       "support": ["One student's code review, data analysis and resume tasks cost $45 per month on traditional services and 340 credits ($3.40) on AI Express, a 92% reduction."],
+       "evidenceGap": "A single case study stands for all users, and the paper itself says only 'potentially lower costs for moderate users'."}
+     ]},
+    {"id": "K4", "claim": "The modules perform well and users accept the platform.", "role": "reason",
+     "children": [
+      {"id": "K4.1", "claim": "Text services respond in under a second and the slowest service takes about 3.1 seconds.", "role": "evidence",
+       "support": ["Average latency: Grammar Checker 600 ms, Script Generator 850 ms, Code Reviewer 1250 ms, Data Analyst 2400 ms, Watermark Remover 3100 ms."]},
+      {"id": "K4.2", "claim": "The AI modules are accurate.", "role": "evidence",
+       "support": ["The code reviewer effectively identified syntactical errors on sample Python and JavaScript repositories.", "The query agent achieved a high success rate converting natural language to SQL and pandas.", "The watermark remover yielded high SSIM with minor blurring in complex textures."],
+       "evidenceGap": "No accuracy numbers, sample sizes, baselines or SSIM values are reported."},
+      {"id": "K4.3", "claim": "Users rate the platform highly.", "role": "evidence",
+       "support": ["Fifty student users rated it 4.2 out of 5 after beta, with a 94% task completion rate.", "The SUS score was 82."],
+       "evidenceGap": "The sample is fifty students from a beta, and the benchmark for 'average web applications' is not named."}
+     ]}
+  ],
+  "notes": [
+    "The paper compares AI Express with ChatGPT+ and GitHub Copilot in a feature table but reports no head-to-head performance or quality benchmark.",
+    "Many cited references appear unrelated to the claims they are attached to, so the citations add little support."
+  ]
+}

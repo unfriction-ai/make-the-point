@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.14952, JoyFrontBench: front-end coding agent benchmark with goal-oriented acceptance contracts."},
+  "scqa": {
+    "situation": "Front-end coding agents are judged on benchmarks that score visual fidelity, functional behavior and multi-step workflows.",
+    "complication": "Aggregate task scores can stay high while essential workflows fail, so they do not show whether an application achieves its user goal.",
+    "question": "How should front-end coding agents be evaluated so that application success is separated from partial implementation?",
+    "answer": "Evaluate front-end coding agents with goal-oriented acceptance contracts and report application success alongside graded task scores, because high task scores coexist with much lower application success."
+  },
+  "governingThought": "Evaluate front-end coding agents with goal-oriented acceptance contracts and report application success alongside graded task scores, because high task scores coexist with much lower application success.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "High task scores coexist with substantially lower application success.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Under OpenHands, mean task score is far above mean application success across the five models.", "role": "evidence",
+         "support": ["Mean ATS is 87.69% and mean CTPR is 80.19%, against a mean ASR of 51.52%.", "GPT-5.6 Sol has the highest ATS (90.53%) but ranks third in ASR (55.71%)."]},
+        {"id": "K1.2", "claim": "Many failed applications still score high on graded tasks.", "role": "evidence",
+         "support": ["On the public set, 32.3% of unsuccessful OpenHands runs with valid judgments reach at least 90% ATS."]},
+        {"id": "K1.3", "claim": "Failures come from broken mandatory rules or incomplete core tasks that graded scores hide.", "role": "example",
+         "support": ["Mandatory-only failures are 54.4% of valid failed runs, completion-only 28.6%, and both 17.1%.", "Q20 dashboard scores 90.48% ATS but accepts a negative transfer and does not update the budget view.", "Q29 animation meets all six mandatory criteria but two core tasks score 75% and 50%, below the 80% threshold, giving 87.50% ATS and no success."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Acceptance contracts fixed before generation make the distinction explicit.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "A core task passes only if all mandatory criteria pass and a shared completion threshold is met, and the application passes only if every core task passes on the same artifact in one run.", "role": "evidence",
+         "support": ["Mandatory criteria verify operability of required steps or correctness of committed state, such as persistence after reload.", "Core tasks, mandatory criteria and validation protocols are fixed before generation."]},
+        {"id": "K2.2", "claim": "The problems and rubrics are grounded in practitioner requirements and reviewed.", "role": "evidence",
+         "support": ["100 problems, 764 tasks and 2,596 atomic criteria derive from interviews with more than 30 practitioners.", "Two reviewers assess specifications and rubrics independently and a third resolves disagreements."],
+         "evidenceGap": "The paper reports no inter-reviewer agreement or count of review changes, so the quality of the review is not measured."},
+        {"id": "K2.3", "claim": "Evidence-grounded judging with auditing and deterministic scoring keeps results reproducible.", "role": "evidence",
+         "support": ["A judge records evidence-linked verdicts, a deterministic auditor checks records with up to three remediation rounds, and a model-free scorer computes ATS, CTPR and ASR."],
+         "evidenceGap": "Reproducibility is asserted from the pipeline design; the paper reports no rerun of the same judgments on the same artifacts."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Rankings and outcomes depend on harness and run, so results describe model–harness configurations.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Model rankings change across harnesses.", "role": "evidence",
+         "support": ["The OpenHands–OpenCode ASR difference ranges from −9.05 to +11.90 points.", "GLM-5.3 ranks second under OpenCode but fifth under OpenHands."]},
+        {"id": "K3.2", "claim": "Application success varies across repeated runs of the same problem.", "role": "evidence",
+         "support": ["Averaged across models, 48.6% of the 70 test problems yield both successful and unsuccessful outcomes over three OpenHands runs.", "Kimi K3 has the highest mixed share (65.7%)."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "The automated evaluation and the chosen threshold are credible enough to support these findings.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "The automated judge agrees substantially with an adjudicated human reference at criterion and problem-score level.", "role": "evidence",
+         "support": ["On 726 pointwise criteria, exact agreement is 83.47%, Cohen's kappa 0.651 and Macro-F1 0.825.", "Problem-level scores give Pearson r of 0.807 and Spearman rho of 0.766."]},
+        {"id": "K4.2", "claim": "A completion threshold of 0.80 is a sound default.", "role": "evidence",
+         "support": ["Mean ASR on the public set falls from 58.22% at 0.75 to 50.89% at 0.80 and 44.89% at 0.90.", "At 0.80, 86.6% of core tasks require every criterion to pass, against 99.1% at 0.90."],
+         "evidenceGap": "The threshold was picked on the public set from score changes and criterion discreteness, with no independent standard showing 0.80 is correct."}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper does not validate application-level acceptance against humans; its human-reference study covers criterion verdicts and pointwise scores only.",
+    "The benchmark draws on one organizational setting with Chinese-language specifications for self-contained front-end applications, so generality is limited.",
+    "The top three models differ by under two ASR points, so the ranking among them is not firmly separated.",
+    "A single model family acts as judge, which is a possible common-source bias the paper does not test."
+  ]
+}

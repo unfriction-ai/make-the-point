@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "excerpt": "SWE-Time: Benchmarking Temporal Repository Understanding (arXiv 2611.12083), full paper with appendices."
+  },
+  "scqa": {
+    "situation": "Repository-level code-understanding benchmarks have expanded spatial scope from functions to whole repositories.",
+    "complication": "They treat each repository as a static snapshot, so how models reason about repository evolution over time is unexplored.",
+    "question": "Is repository evolution a distinct and challenging dimension of code understanding, and how can it be measured reliably?",
+    "answer": "SWE-Time shows that repository evolution is a distinct and challenging dimension of code understanding: current coding agents score at most 61.9 on verifiable retrospective and prospective tasks."
+  },
+  "governingThought": "SWE-Time shows that repository evolution is a distinct and challenging dimension of code understanding: current coding agents score at most 61.9 on verifiable retrospective and prospective tasks.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing benchmarks leave temporal reasoning unmeasured because they assess a fixed repository snapshot.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Spatial benchmarks cover functions, files, cross-file interactions and repositories but not change over time.",
+          "role": "evidence",
+          "support": [
+            "CRUXEval, LongCodeU, SWE-QA, RepoReason and similar benchmarks all assess a given code context.",
+            "Table 1 marks none of the code-understanding benchmarks as temporal."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Temporal software-engineering work does not combine temporal reasoning with real developer queries and verifiable scoring.",
+          "role": "evidence",
+          "support": [
+            "LLMBisect, AgentSZZ, LinkAnchor and SWE-EVO are temporal but lack real developer queries or code-understanding focus per Table 1."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "SWE-Time measures temporal understanding in both directions with deterministically verifiable tasks built from real developer events.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Task Backward asks agents to find the first-bad commit of a regression, and Task Forward asks them to predict which GitHub Actions workflows a requested change would activate.",
+          "role": "evidence",
+          "support": [
+            "The benchmark has 1,661 cases from 65 repositories: 631 Backward cases from 49 repositories and 1,030 Forward cases from 16.",
+            "Scoring is exact match on the 40-character SHA or on the full workflow set."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The RealWorld-to-Verifiable framework validates Gold independently and screens out ambiguity and leakage.",
+          "role": "evidence",
+          "support": [
+            "All 631 Backward cases passed independent good-to-bad probes on the Gold commit and its parent.",
+            "Forward routing passed 29 hand-specified tests, and two reviewers agreed 91.0% (kappa 0.856) on a 200-case sample.",
+            "Of 1,899 Forward candidates, 1,030 were accepted, 740 rejected and 129 excluded as uncertain.",
+            "An independent audit of 100 accepted Forward cases found no Gold divergence in 97, with 99.0% of conclusive decisions clean."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Temporal isolation keeps future evidence away from the agent.",
+          "role": "evidence",
+          "support": [
+            "Backward exposes history only up to a cutoff, and Forward exposes a pre-change tree with no Git history.",
+            "Reports are sanitized by deletion, network access is restricted, and cases get human leakage review."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Current coding agents leave substantial headroom on SWE-Time.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The best agent reaches only 61.9 on average, and every agent does better on Direct than Staged cases.",
+          "role": "evidence",
+          "support": [
+            "Claude Opus 4.8 in Claude Code scores 61.2 on Backward and 62.7 on Forward, and Qwen 3.8 Max leads Forward at 63.9.",
+            "Across 15 agents, Direct cases outperform Staged cases in both tasks."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The tasks cannot be solved by shortcuts such as recency, retrieval or repository priors.",
+          "role": "evidence",
+          "support": [
+            "On Backward, Recent-1 scores 0.7, BM25 2.3 and 9.0, and LLM reranking 14.0, against 62.0 for the agent.",
+            "On Forward, Repository Prior scores 31.3 against 63.3 for the agent."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Performance depends on historical code evidence and developer intent, while consistent reasoning across repository states remains hard.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Historical code evidence is essential for first-bad localization.",
+          "role": "evidence",
+          "support": [
+            "Removing code states and diffs while keeping commit metadata drops Backward Overall from 62.0 to 28.0."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Developer intent and change scope drive performance.",
+          "role": "evidence",
+          "support": [
+            "Removing the symptom drops Backward from 62.0 to 41.7.",
+            "Removing the issue drops Forward from 63.3 to 37.3, and adding the gold change scope raises it to 85.7."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Agents struggle to stay correct when the repository state changes.",
+          "role": "evidence",
+          "support": [
+            "Pair Exact is 48.7%, so fewer than half of paired states are solved in both.",
+            "Exact falls from 63.3% to 54.3% on the paired state, with 12.8% Invariance Error."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Difficulty grows as the reasoning space expands.",
+      "role": "reason",
+      "support": [
+        "Backward falls from 65.2 to 57.0 across history-window bins.",
+        "Forward falls 21.0 points across changed-path bins and 31.4 points across workflow-context bins."
+      ],
+      "evidenceGap": "The paper reports an association from binned scores and does not control for other case properties, though it words the finding as association."
+    }
+  ],
+  "notes": [
+    "Forward measures only GitHub Actions workflow routing under a fixed pull-request context, so the paper's claim about prospective understanding in general rests on one narrow proxy.",
+    "Public repositories may be seen in pretraining, which the Limitations section admits and which could inflate scores.",
+    "Diagnostic analyses use fixed 300-case subsets and a single reference agent, Claude Opus 4.8.",
+    "Repository-clustered bootstrap intervals for Opus 4.8 are wide, [55.4, 66.9] for Backward and [49.4, 71.6] for Forward, and the Opus-Qwen Forward ordering reverses under repository-macro aggregation."
+  ]
+}

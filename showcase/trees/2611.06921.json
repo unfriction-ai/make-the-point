@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "TimeArch paper (ECSA 2026 industry track): multi-agent approach to software architecture design"},
+  "scqa": {
+    "situation": "GenAI coding workflows speed up implementation by moving from prompts straight to code.",
+    "complication": "Architectural reasoning linking requirements, quality attributes, decisions and code stays implicit, which limits traceability, validation and governance.",
+    "question": "How can architecture design be made explicit and governed in GenAI-enabled development?",
+    "answer": "TimeArch, a multi-agent lifecycle approach with human approval gates, makes the missing architectural layer explicit, and a prototype shows it is feasible but still needs human review and industrial evaluation."
+  },
+  "governingThought": "TimeArch, a multi-agent lifecycle approach with human approval gates, makes the missing architectural layer explicit, and a prototype shows it is feasible but still needs human review and industrial evaluation.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Current GenAI and multi-agent workflows leave an architectural gap between requirements and code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "GenAI coding workflows move from prompts to code with architecture left implicit.",
+          "role": "reason",
+          "support": ["Requirements are translated into code with limited support for capturing architectural intent, evaluating alternatives and documenting rationale."],
+          "evidenceGap": "The paper backs this with citations to position papers and platform descriptions and reports no measurement of how often architecture goes missing."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Existing multi-agent architecture approaches cover only parts of the lifecycle.",
+          "role": "reason",
+          "support": ["SALLMA, a knowledge-based multi-agent framework and MAAD focus on architecture generation, blueprinting or partial evaluation."],
+          "evidenceGap": "The related work is a short narrative comparison with no systematic search or feature-by-feature comparison."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "TimeArch closes the gap by running architecture design as a governed lifecycle.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "It structures work in four phases: requirement definition, architecture design, validation and assurance, and delivery and evolution.",
+          "role": "reason",
+          "support": ["Each phase has defined outputs, such as validated drivers, candidate architecture, risk register and approved baseline."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Generator, evaluator and human roles with approval gates keep decision authority with the architect.",
+          "role": "reason",
+          "support": ["A phase advances only when mandatory artifacts exist, critical evaluator findings are resolved, traceability links are complete and the human approves.", "Approved stages are locked and any unlocking is recorded."]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Retrieval grounding and deterministic checks anchor outputs in established practice and traceability.",
+          "role": "reason",
+          "support": ["A curated knowledge base of ADD 3.0, ISO 25010 and AWS Well-Architected excerpts is retrieved by stage and shown in a sources panel.", "Rules check that every driver traces to a requirement and every ADR references a driver."]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A working prototype shows the approach is feasible.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "TimeArch ran the lifecycle on heterogeneous inputs and produced architecture artifacts across domains.",
+          "role": "evidence",
+          "support": ["Cases covered Intelligent Transport Systems, IoT monitoring and mobile apps such as MoodFlow, with inputs from SRS and BRD files to audio and forms.", "It generated SRS, SAD, assessment reports and full architecture packages, published in a replication package."],
+          "evidenceGap": "The project team itself ran and judged the cases with no external raters or predefined rating criteria, and the paper gives no counts or scores."
+        },
+        {
+          "id": "K3.2",
+          "claim": "TimeArch supports traceability across requirements, drivers, design outputs and validation artifacts.",
+          "role": "evidence",
+          "support": ["The evaluation is said to suggest traceability support, and deterministic checks cover traceability gaps."],
+          "evidenceGap": "The paper reports no traceability measure, and says the checks find structural gaps better than they judge architectural soundness."
+        },
+        {
+          "id": "K3.3",
+          "claim": "TimeArch adds value over a skilled architect using a general-purpose LLM or a structured prompt template.",
+          "role": "reason",
+          "evidenceGap": "The authors state they ran no baseline comparison and rest the claim on design differences alone."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The prototype has known limits, so human review stays necessary and stronger claims need more evaluation.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Outputs are not repeatable.",
+          "role": "evidence",
+          "support": ["Repeated runs on the same input sometimes gave different quality scores and risk severities."]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Validation and artifact quality fall short in places.",
+          "role": "evidence",
+          "support": ["Some score explanations were shallow, some Mermaid diagrams failed to render, process and deployment views were less detailed, and large documents hit Edge Function timeouts."]
+        },
+        {
+          "id": "K4.3",
+          "claim": "The evidence is qualitative and limited in scope.",
+          "role": "evidence",
+          "support": ["The authors call the findings feasibility evidence, not a conclusive assessment, from a few cases in a controlled setting with no industrial projects."]
+        }
+      ]
+    }
+  ],
+  "prose": "TimeArch, a multi-agent lifecycle approach with human approval gates, makes the missing architectural layer explicit, and a prototype shows it is feasible but still needs human review and industrial evaluation. Current GenAI and multi-agent workflows leave an architectural gap between requirements and code. TimeArch closes the gap by running architecture design as a governed lifecycle. A working prototype shows the approach is feasible. The prototype has known limits, so human review stays necessary and stronger claims need more evaluation.",
+  "notes": [
+    "The paper says its approach differs from simpler alternatives, but offers no head-to-head evidence, so the added-value claim rests on design argument.",
+    "K4 is a rebuttal-type key-line item beside three reasons; it is a scoping limit on the answer rather than a further reason for it."
+  ]
+}

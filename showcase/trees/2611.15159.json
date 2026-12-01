@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.15159: mixed-methods study of 1,786 maintainer-flagged AI slop PRs across 10,000 popular GitHub repositories."
+  },
+  "scqa": {
+    "situation": "FOSS projects depend on outside pull requests, and GenAI has lowered the barrier to contributing.",
+    "complication": "Maintainers report low-quality AI slop PRs, but earlier studies were theoretical, platform-level or practitioner accounts, not project-level.",
+    "question": "How common are maintainer-identified AI slop PRs in FOSS projects, how are they handled, and why do maintainers flag them?",
+    "answer": "Maintainer-identified AI slop PRs surged from mid-2025 and are almost always rejected quickly, but they hit few repositories and are mostly flagged with no stated reason."
+  },
+  "governingThought": "Maintainer-identified AI slop PRs surged from mid-2025 and are almost always rejected quickly, but they hit few repositories and are mostly flagged with no stated reason.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The volume of slop PRs rose sharply from mid-2025.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Monthly slop PRs stayed between 0 and 5 until September 2025, then climbed to a peak of 342 in May 2026.",
+          "role": "evidence",
+          "support": [
+            "Monthly counts rose from 13 in September 2025 to 50 the next month, and from 62 in January 2026 to 335 in July 2026.",
+            "May, June and July 2026 held stable at 342, 327 and 335 PRs."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The surge coincides with the spread of agentic coding tools that can open PRs with little human oversight.",
+          "role": "reason",
+          "support": [
+            "The authors say the surge temporally coincides with widespread adoption of agentic coding tools during 2025."
+          ],
+          "evidenceGap": "Only a timing overlap. The authors state the study cannot establish causality, and they name confounders such as AI slop becoming a community meme."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Slop PRs affect few repositories, and a few outliers dominate.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Only 76 of 10,000 popular repositories received flagged slop PRs.",
+          "role": "evidence",
+          "support": [
+            "The 10,000 repositories are popular, mature and actively maintained projects.",
+            "New affected repositories per month ranged from 0 to 6 before a jump to 14 in May 2026."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Two repositories account for about 42% of all slop PRs.",
+          "role": "evidence",
+          "support": [
+            "huggingface/transformers has 454 PRs (25.42%) and pallets/click has 291 (16.29%).",
+            "The median repository has 4.5 slop PRs and most have fewer than 5."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Most slop PR authors open only one such PR.",
+          "role": "evidence",
+          "support": [
+            "1,074 distinct authors opened at least one flagged PR, with a median of 1 and a maximum of 52."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Slop PRs are rejected quickly and almost never merged.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Almost no slop PRs are merged.",
+          "role": "evidence",
+          "support": [
+            "97.9% were closed unmerged and 0.6% merged.",
+            "The non-slop baseline from an earlier study merges 84.73% of PRs."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Unmerged slop PRs are closed within hours.",
+          "role": "evidence",
+          "support": [
+            "Median closure time for unmerged PRs is 0.27 days, about 6 hours, against a mean of 3.25 days."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Slop PRs are mostly additive but similar in typical size and discussion to non-slop PRs.",
+          "role": "evidence",
+          "support": [
+            "94.1% add more lines than they delete, with a median addition ratio of 0.934.",
+            "Median size is 1 commit and 2 files, the same as the baseline, with about 3 comments on average."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Authors rarely disclose AI use or protest rejection.",
+          "role": "evidence",
+          "support": [
+            "13.9% disclosed AI upfront and 1.6% after a maintainer asked.",
+            "4.1% of authors protested the flagging or closure."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Most slop PRs are flagged without a stated reason, and the stated reasons run from concrete to ideological.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Unspecified is the largest single reason category.",
+          "role": "evidence",
+          "support": [
+            "439 PRs have no reason from the maintainer, falling to 100 when the two outlier repositories are excluded.",
+            "The paper also lists 117 \"looks AI to me\" PRs."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Some reasons rest on verifiable facts such as build failures, missing verification and policy violations.",
+          "role": "evidence",
+          "support": [
+            "The codebook includes build failure (42 maintainer, 10 bot), insufficient verification (67, 10) and AI policy violation (141, 79)."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Other reasons are subjective, such as ideological stance or \"looks AI to me\".",
+          "role": "evidence",
+          "support": [
+            "Ideological stance covers 9 maintainer and 54 bot PRs, and \"looks AI to me\" covers 117 maintainer PRs."
+          ]
+        },
+        {
+          "id": "K4.4",
+          "claim": "Missing reasons are consistent with maintainer fatigue.",
+          "role": "reason",
+          "evidenceGap": "The authors only hypothesize fatigue and name alternatives: a do-not-feed-the-troll policy or discussion in private channels. They only coded reasons posted in the PR."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Recall of the mining method cannot be estimated, so incidence figures are a lower bound. Slop is identified only by the words slop, ai junk or ai spam in titles or labels.",
+    "The false-positive review (precision 91.17%) was done by a single author.",
+    "Conclusions about trends and reasons are correlational and descriptive, and the sample is popular, mature repositories only.",
+    "The paper's reason counts are dominated by two outlier repositories, which the authors partly address by reporting figures without them.",
+    "The paper gives the typical closure time as under a day in one place and 3 to 4 days in its conclusion, which mixes median and mean."
+  ]
+}

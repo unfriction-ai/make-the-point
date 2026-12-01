@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.02416: fault-free profiles and decision-level training for SLM-based root cause analysis."
+  },
+  "scqa": {
+    "situation": "Root cause analysis in microservice systems is moving to LLMs, and cost and privacy constraints favor self-hosted small language models.",
+    "complication": "Small models stay inaccurate even when they follow a diagnostic procedure, because their prompts lack normal-behavior context and their final choice departs from their own analysis.",
+    "question": "How can a small language model be made to select the root cause accurately?",
+    "answer": "Give the SLM fault-free frequency profiles for every signal and train only its final decision with preference pairs from its own reasoning, which lets a 4B model beat larger baselines."
+  },
+  "governingThought": "Give the SLM fault-free frequency profiles for every signal and train only its final decision with preference pairs from its own reasoning, which lets a 4B model beat larger baselines.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing SLM pipelines fail at two points: the input lacks normal-behavior context, and the final decision departs from the model's own analysis.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Existing data processing flags routine fluctuations as failure evidence, so the prompt cannot separate them from real faults.",
+          "role": "reason",
+          "support": [
+            "A JVM memory metric on Bank is flagged in 97 % of fault-free windows because of garbage collection.",
+            "The root-cause component is a candidate in 99 % of incident windows but has the largest anomaly score in only 8 %."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Qwen3-4B's final answer often departs from its own propagation analysis and leans on large anomaly scores.",
+          "role": "reason",
+          "support": [
+            "Across 640 trajectories it cites large anomaly scores in 76 % and departs from its propagation analysis in 68 %."
+          ],
+          "evidenceGap": "The analysis covers one model on one dataset, and an LLM judge labeled the trajectories, so it does not establish the pattern for SLMs in general."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Supplying a diagnostic procedure does not remove this bias.",
+          "role": "reason",
+          "support": [
+            "A few-shot example lifts Top-1 from 16 % to 56 % only when it names the same root cause, and falls to 21 % when names are masked.",
+            "FoundRoot-14B picks the component with the most anomalous metrics in 72 % of its top answers."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Historical Frequency Profiling gives the model normal-behavior context by recording how often each signal is flagged without faults.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The Expected Outlier Baseline puts metrics and logs on one scale and orders candidates so rare anomalies come first.",
+          "role": "reason",
+          "support": [
+            "On Bank, the first candidate in the EOB prompt is the root cause for two thirds of incidents, against 8 % for the largest anomaly score."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The profile does not need the entire fault-free history.",
+          "role": "reason",
+          "support": [
+            "Shortening profiling to about half a day lowers average Exact by at most 3.4 points.",
+            "Bank loses 29.1 points with only 1.7 hours of history."
+          ],
+          "evidenceGap": "The evaluation profiles windows on both sides of each incident, whereas a deployment would have only earlier telemetry."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Biased-Decision Correction trains only the decision that follows the model's own shared analysis.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Preference pairs built from decision forks, privileged-context rescue and partial credit cover correct-versus-incorrect and partly correct responses.",
+          "role": "reason",
+          "support": [
+            "Adding the rescue pairs raises Bank Exact from 33.0 % to 47.1 %.",
+            "Each step in the ablation raises accuracy on average, though Component on Bank and Fault Type on Market fall slightly at the partial-credit step."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "In the case study, training changes only the selection, not the analysis.",
+          "role": "example",
+          "support": [
+            "On incident qa_229 the off-the-shelf model names the node in seven of eight responses but selects it in one, while the trained model selects it in all eight."
+          ],
+          "evidenceGap": "This is a single incident used as an illustration."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The resulting 4B system matches or beats stronger baselines across datasets and model sizes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "It achieves the highest Exact on three of four datasets and ties on Market.",
+          "role": "evidence",
+          "support": [
+            "On Bank it reaches 48.7 % against 18.5 % for OpsAgent-14B."
+          ],
+          "evidenceGap": "The Market tie rests on 60 evaluation incidents, and several baselines were run once per incident or taken from the authors' released results."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Under identical input, the trained 4B model outperforms an off-the-shelf 14B model.",
+          "role": "evidence",
+          "support": [
+            "Mean Exact over the three OpenRCA datasets is 33 % for trained 4B against 26 % for off-the-shelf 14B."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "A Bank-trained adapter transfers to unseen systems without further fine-tuning.",
+          "role": "evidence",
+          "support": [
+            "On DejaVu-A, DejaVu-B and Eadro-SN it exceeds FoundRoot-14B in Exact and Partial.",
+            "FoundRoot-14B leads on GAIA, which scores only the component (88.6 % vs 68.6 %).",
+            "Exact on DejaVu-A and DejaVu-B stays at most 10.7 %."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The training and evaluation splits are small, with 21 to 159 evaluation incidents per dataset.",
+    "The chosen-response verification and prefix review use a commercial reviewer LLM, and a self-hosted reviewer was not tested.",
+    "The profile may lose relevance after workload or configuration changes."
+  ]
+}

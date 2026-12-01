@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "arXiv 2611.20455, Embeddings vs. Grep: Rethinking the Dense Advantage in Code Search (RepoPremium benchmark paper), inlined in the prompt"},
+  "scqa": {
+    "situation": "Code-search benchmarks show dense encoders well ahead of BM25, while coding agents do well with grep, and teams build embedding indexes because of the benchmark gaps.",
+    "complication": "Existing benchmarks use curated queries, old code, a BM25 that reuses the dense retriever's chunking, and labels that count edited tests as relevant, so they cannot say what the dense advantage measures.",
+    "question": "What does the dense advantage in code search buy, and where does it come from?",
+    "answer": "Most of the dense advantage in code search comes from evaluation choices and from queries that lack the code's rare identifiers, so measure dense gains against a fair lexical baseline, fuse dense retrieval with BM25, and add the code's words to queries that lack them."
+  },
+  "governingThought": "Most of the dense advantage in code search comes from evaluation choices and from queries that lack the code's rare identifiers, so measure dense gains against a fair lexical baseline, fuse dense retrieval with BM25, and add the code's words to queries that lack them.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Evaluation choices inflate the dense advantage.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Splitting files into chunks for BM25 handicaps the lexical baseline.",
+          "role": "evidence",
+          "support": [
+            "Indexing whole files for BM25 cuts the curated premium from +0.121 to +0.034.",
+            "Against whole-file BM25 the raw premiums fall to +0.059 to +0.125.",
+            "No encoder of thirteen keeps a significant premium on Cur-Pre or Raw-Post against BM25 at its best size."
+          ],
+          "evidenceGap": "BM25's chunk size was picked on the evaluation queries, and the core covers ten Python repositories."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Counting edited test files as relevant rewards a habit of dense retrievers, not localization.",
+          "role": "evidence",
+          "support": [
+            "Dense retrieval ranks a test file first for 59% of curated queries, against 34% for BM25.",
+            "Adding edited tests raises the tuned premium from +0.034 to +0.165 on Cur-Pre and from +0.059 to +0.136 on Raw-Post.",
+            "Mixing label rules widens the Raw-Post-minus-Cur-Pre gap from +0.025 to +0.102."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "What survives against a fair baseline is mostly wider coverage.",
+          "role": "evidence",
+          "support": [
+            "Dense retrieval has Recall@10 higher by +0.10 to +0.19, but ranks its first hit significantly higher only on Raw-Pre'22.",
+            "Outside Python a modest premium remains on TypeScript and Rust but not on Go."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The remaining premium sits on queries that lack the code's rare identifiers, and supplying them closes it.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The premium shrinks as the rare tokens a query shares with the code get rarer.",
+          "role": "evidence",
+          "support": [
+            "The premium falls from +0.217 in the lowest tau quartile to +0.050 in the highest.",
+            "The slope is negative in 37 of 38 slices."
+          ],
+          "evidenceGap": "The paper calls this exploratory: tau was chosen on the same slices, the per-query link is weak (r = -0.124), and the preregistered held-out test had the same sign but an interval covering zero."
+        },
+        {
+          "id": "K2.2",
+          "claim": "LLM-written identifiers help BM25 far more than dense retrieval, letting generate-then-grep match the encoder in every Python pool.",
+          "role": "evidence",
+          "support": [
+            "Generation adds 0.11 to 0.19 nDCG@10 to BM25, while the encoder gains +0.03 to +0.07 from the same expanded query.",
+            "Generate-then-grep leads significantly on Cur-Pre by 0.081 and is never behind in point estimate.",
+            "Prose stripped of identifiers leaves the premium unchanged."
+          ],
+          "evidenceGap": "On the three raw pools the BM25 lead intervals cover zero, so a small dense lead remains possible, and the generator may know the repositories."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Query wording moves the premium when the change is held fixed.",
+          "role": "evidence",
+          "support": [
+            "On 351 matched tasks the raw view's premium is larger by +0.091 for jina-code-0.5b and +0.111 for Qwen3-Embedding-0.6B, both intervals excluding zero.",
+            "On DeepSWE task descriptions the premium is not distinguishable from zero and BM25 strictly wins 38 to 52% of queries."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "Contamination from encoder training does not explain the premium.",
+          "role": "rebuttal",
+          "support": [
+            "The 2022, 2023 and 2026 raw pools lie within 0.063 of each other with no ordering by date.",
+            "On 11 further Python repositories 2022 and 2026 PRs differ by +0.019."
+          ],
+          "evidenceGap": "The paper admits that with so few repositories modest date effects cannot be excluded, and the matched-replication date effect is about half the wording effect with an interval covering zero."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Nothing predicts which retriever wins a query, so fuse once instead of routing.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The two retrievers win different queries, but no predictor finds which.",
+          "role": "evidence",
+          "support": [
+            "BM25 strictly beats dense retrieval on 24% of Cur-Pre and 21% of Raw-Post queries, and a per-query oracle would add about 0.09 nDCG@10.",
+            "Classifiers and LLM judges reach AUROC 0.47 to 0.54 with every interval covering 0.5.",
+            "The frozen router gained +0.005 over always fusing on the lockbox against +0.077 for the oracle, and missed its preregistered criterion."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "A fixed rank fusion of dense retrieval and whole-file BM25 beats either retriever alone.",
+          "role": "evidence",
+          "support": [
+            "Fusion raises nDCG@10 by +0.060 over dense alone on the development pool.",
+            "On 539 preregistered lockbox queries the two fusions beat dense retrieval by +0.019 and +0.045 on the labels as released."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "For agents the choice of LLM matters more than the search tool.",
+          "role": "evidence",
+          "support": [
+            "With the LLM fixed, four search setups score within about 0.04 exact-match on 96 tasks, with no resolved difference.",
+            "Across four LLM setups on 30 tasks, exact-match ranges from 0.03 to 0.30."
+          ],
+          "evidenceGap": "The model comparison uses only 30 queries and mixes model family with scale, and scoring is file-level with no execution-based check."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper tuned BM25 and the generation setup on the evaluation queries, and the core is ten Python repositories, so modest effects cannot be excluded.",
+    "The three guidelines sit in the governing thought as the proposal; the lockbox is dominated by three single-repository slices.",
+    "The paper's own lexical baseline is ranked BM25, not literal grep, so the claim about grep is indirect except in the agent evaluation."
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "AgentTorrent: A Dataset of Context and Harness Engineering Artifacts on GitHub"},
+  "scqa": {
+    "situation": "Developers now commit context files, skills, hooks, MCP configurations and planning documents that steer agentic coding tools.",
+    "complication": "Existing datasets cover single artifact types, with different repository samples and collection dates, so researchers cannot merge them to study adoption across repositories and artifact types.",
+    "question": "What dataset lets researchers study these artifacts together, and can it be trusted?",
+    "answer": "AgentTorrent links configuration artifacts, imports, planning documents and credited commits in the same 10,944 engineered GitHub projects, with documented, evaluated and updatable collection."
+  },
+  "governingThought": "AgentTorrent links configuration artifacts, imports, planning documents and credited commits in the same 10,944 engineered GitHub projects, with documented, evaluated and updatable collection.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "No related dataset records all these artifact types for the same repositories.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Related datasets each cover one artifact type and use different samples and dates.", "role": "evidence", "support": ["Table I lists GitSkills, SpecMine, GHAgentFiles, Zarzycki, MCP-Eco, Robbes et al., Khosravani and Mockus, AIDev and AgentConfigs with differing selection criteria."]},
+        {"id": "K1.2", "claim": "Within one sample AgentTorrent holds configuration artifacts, imports, planning documents and credited commits together.", "role": "evidence", "support": ["Configuration artifacts, planning documents and credited commits co-occur in 388 repositories.", "The release has 62,374 configuration artifacts, 10,662 imports, 27,593 planning documents and 1.28 million credited commits."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The repository sample is selected for engineered projects independently of configuration.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Activity and licence filters remove personal and inactive projects.", "role": "evidence", "support": ["Filters require non-fork, licensed repositories with at least two contributors, a pull request, 18 months of age and a recent commit, plus median commits and watchers."]},
+        {"id": "K2.2", "claim": "An open-weight model classification of engineered projects is reliable.", "role": "evidence", "support": ["A second model agreed with DeepSeek V4.1 Flash on 1,018 of 1,039 sampled repositories (98.0%, Cohen's kappa 0.87).", "The first author reviewed the 21 disagreements and found 10 errors in the first model's labels."], "evidenceGap": "Agreed-upon labels were not human-reviewed, and both models may share errors, so agreement does not measure accuracy."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Detection heuristics are grounded in documentation and evaluated for accuracy.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Heuristics cite vendor documentation or repository examples.", "role": "evidence", "support": ["Each of 358 path heuristics cites vendor documentation or source code and a verification date.", "Automated tests require a source for each heuristic."]},
+        {"id": "K3.2", "claim": "Precision of detections is near perfect.", "role": "evidence", "support": ["Estimated precision is 99.87% for configuration artifacts, 99.96% for credited commits, 99.98% for imports and 99.8% for planning documents.", "Confidence intervals are wide, with lower bounds of 90.5% to 96.6%."], "evidenceGap": "Labels came from the same model family that helped develop the heuristics, so the authors admit the labels are not independent."},
+        {"id": "K3.3", "claim": "Few artifacts and credited commits are missed.", "role": "evidence", "support": ["Heuristics found 383 of 386 configuration items in 100 repositories with detections.", "One of 200 repositories without detections had a missed artifact.", "Heuristics found 18 of 19 credited commits in a uniform sample of 1,000."], "evidenceGap": "Only 19 credited commits were sampled, and the extrapolated interval allows up to 833 repositories with missed artifacts."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The collection pipeline supports regular, checked updates.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Automated checks track documentation changes and unknown artifacts.", "role": "evidence", "support": ["A weekly watch checks 438 vendor pages and opens issues when they change.", "Reviews of unmatched paths and credits revealed new locations such as .claude/workflows and 87 additional tools."]},
+        {"id": "K4.2", "claim": "Quarterly releases will reuse unchanged labels and files.", "role": "evidence", "evidenceGap": "This is a plan; no release after the first is shown."}
+      ]
+    }
+  ],
+  "prose": "AgentTorrent links configuration artifacts, imports, planning documents and credited commits in the same 10,944 engineered GitHub projects, with documented, evaluated and updatable collection. No related dataset records all these artifact types for the same repositories. The sample is selected for engineered projects independently of configuration. Detection heuristics are grounded in documentation and evaluated for accuracy. The pipeline supports regular, checked updates.",
+  "notes": [
+    "Detected artifacts do not establish tool use, and credits do not measure contribution or capture uncredited usage.",
+    "Collection covers default branches of active, licensed projects in ten languages, and sampling changes between releases can change counts without any change in adoption.",
+    "The claim that no other dataset links these artifacts rests on the authors' own survey of related work."
+  ]
+}

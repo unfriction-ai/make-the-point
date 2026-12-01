@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "HELIX (arXiv 2611.06513): operator-level dynamic partitioning for heterogeneous LLM inference in vLLM."},
+  "scqa": {
+    "situation": "Heterogeneous LLM serving systems split work across specialized accelerators using fixed partitions such as prefill/decode or attention/FFN.",
+    "complication": "Operator bottlenecks shift with workload, model and hardware, and each new accelerator is forced into a predefined role or needs a ported engine.",
+    "question": "How should LLM inference be partitioned across heterogeneous accelerators?",
+    "answer": "LLM serving should use workload-aware, operator-level partitions found by a profile-guided dynamic-programming search and dispatched as subgraphs in vLLM, because fixed A/F and P/D splits are suboptimal and HELIX's searched partitions cut decode latency by up to 3.5×."
+  },
+  "governingThought": "LLM serving should use workload-aware, operator-level partitions found by a profile-guided dynamic-programming search and dispatched as subgraphs in vLLM, because fixed A/F and P/D splits are suboptimal and HELIX's searched partitions cut decode latency by up to 3.5×.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Fixed partitions cannot fit because the best operator placement changes with workload, model and hardware.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Batch size moves decode GEMMs between memory-bound and compute-bound regimes.", "support": ["A roofline analysis on an A100-80GB shows decode GEMMs moving from memory- to compute-bound as batch size grows."]},
+        {"id": "K1.2", "role": "evidence", "claim": "The optimal attention-to-FFN device ratio depends on evolving KV-cache occupancy and request count.", "support": ["Recent analytical work on A/F provisioning (Song et al.) reports this dependence."]},
+        {"id": "K1.3", "role": "evidence", "claim": "Changing only the GPU shifts the partition boundaries.", "support": ["Replacing the H100 with a B200 moved the convergence to A/F from 64 to 32 queries.", "The B200 matches and starts to outperform DRAM-PIM for attention around batch 16.", "At batch 4 and 2K context, the speedup over A/F fell from 3× on H100 to 1.9× on B200."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "Existing A/F engines make emerging accelerators impractical because each needs a whole ported engine.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "Existing A/F solutions run independent, network-connected engines per prefill, attention and FFN pool, so a new accelerator means porting the entire engine.", "support": ["The paper describes a common design in which an orchestrator assigns hardware pools to independent engines."], "evidenceGap": "The paper characterizes these systems by description only and reports no porting effort or comparison."}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "A profile-guided dynamic program finds latency-minimal, memory-feasible placements fast enough for engine initialization.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "The DP search matches exhaustive search and beats random search.", "support": ["On all synthetic DAGs the DP returned the same solution as exhaustive search.", "On the full Llama graph, none of 4,000 Monte Carlo random searches found a lower-latency partition; their average was 3.1× worse."]},
+        {"id": "K3.2", "role": "evidence", "claim": "The search is cheap.", "support": ["Placing the full set of Llama stages takes roughly 16 milliseconds.", "Pareto pruning cut a memory-constrained 16-stage search from 267 s to 785 ms."]}
+      ]
+    },
+    {
+      "id": "K4", "role": "reason",
+      "claim": "Treating accelerators as subgraph executors inside vLLM lets partial-coverage hardware join serving without porting a model.",
+      "children": [
+        {"id": "K4.1", "role": "evidence", "claim": "HELIX extends vLLM's piecewise-compilation boundary to every hardware change and inserts transfer modules between subgraphs.", "support": ["Contiguous nodes on one backend are fused into maximal subgraphs, each compiled by its own backend and dispatched independently."]},
+        {"id": "K4.2", "role": "evidence", "claim": "Adding new hardware only requires implementing a compilation interface and profiling costs.", "support": ["The paper states this and shows a 3DCIM simulator and profiling backends coexisting."], "evidenceGap": "The only emerging accelerators integrated are simulators; no third-party vendor integration effort is shown."}
+      ]
+    },
+    {
+      "id": "K5", "role": "reason",
+      "claim": "Searched partitions beat the standard A/F and AttAcc partitions across models and hardware mixes.",
+      "children": [
+        {"id": "K5.1", "role": "evidence", "claim": "On GPU + 3DCIM, the searched partition beats A/F, most for the hybrid model.", "support": ["Bamba 9B gains roughly 1.7–3.2× over A/F by assigning all GEMMs to 3DCIM.", "Llama 8B and Mixtral gain 2.2–1.1× over A/F, and the optimum converges to A/F near batch 64."]},
+        {"id": "K5.2", "role": "evidence", "claim": "On GPU + DRAM-PIM, the searched partition beats AttAcc-style offload and stays feasible under memory pressure.", "support": ["For Llama 8B at 4 queries it is 2–2.7× faster than AttAcc.", "At 64 queries and 8K context, it moves some attention heads to the H100 where AttAcc and GPU-only are infeasible."]},
+        {"id": "K5.3", "role": "evidence", "claim": "On H100 + 3DCIM + DRAM-PIM, searched partitions beat both baselines in every case.", "support": ["Below 64 queries, Llama 8B is 1.8–3.5× faster than A/F and 1–8.7× faster than AttAcc.", "Mixtral is 1.8–3.6× faster than A/F.", "A/F wins below 16 queries and AttAcc beyond, yet HELIX outperforms both."]},
+        {"id": "K5.4", "role": "evidence", "claim": "The gains carry into end-to-end generation throughput in HELIX-vLLM.", "support": ["Figure 9 compares generation throughput of the three-way partitions against the A/F and AttAcc baselines."], "evidenceGap": "The text gives no throughput numbers for this comparison, so the size of the end-to-end gain is not stated."}
+      ]
+    }
+  ],
+  "notes": [
+    "Single-step latencies in Sections 7.2 to 7.4 are estimates summed from profiled primitives, not measured end-to-end runs.",
+    "The 3DCIM and AttAcc results come from simulators, DRAM-PIM GEMM latency from a roofline model, and the three-way system is hypothetical hardware; the headline 3× to 3.5× speedups rest on these models.",
+    "Only decode is evaluated, on three models (Llama 3.1 8B, Mixtral 8x7B, Bamba 9B), each said to represent its architectural family.",
+    "Pareto pruning and memory bucketing are treated as heuristics, so optimality is only claimed for the reduced-graph objective.",
+    "The abstract claims up to 3× for dense and sparse models over A/F, while the body reports up to 3.6× for Mixtral."
+  ]
+}

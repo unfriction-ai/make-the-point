@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "arXiv 2611.23257, StatePortal: Agentic Checkpoint Synthesis for Testing Deep States in Interactive Software (text truncated in appendix B.22)"},
+  "scqa": {
+    "situation": "Testing interactive software, especially self-rendered games, often requires a long interaction history to reach a deep state, and that cost recurs across commits.",
+    "complication": "GUI automation that could amortize the cost assumes a DOM or accessibility tree that self-rendered engines do not expose, and pixel agents need O(n) model decisions with compounding errors.",
+    "question": "How can deep states be reached and tested cheaply, reliably and with a trustworthy verdict?",
+    "answer": "Synthesize a reusable checkpoint from a test case and read-only source, restore it through a per-application hook, and score it with a conjunctive programmatic and visual oracle."
+  },
+  "governingThought": "Synthesize a reusable checkpoint from a test case and read-only source, restore it through a per-application hook, and score it with a conjunctive programmatic and visual oracle.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Checkpoint seeding makes deep states reachable and completes more tests than pixel-only agents.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Seeding a pixel GUI agent with synthesized checkpoints raises completion from 0% to 10.4%.",
+          "role": "evidence",
+          "support": [
+            "Pooled over three models and seeds, Agent S3 reaches Start on 7.8% of trials with 0% E2E, versus 36.6% Start and 10.4% E2E with a checkpoint (bootstrap CI 4.9 to 16.6).",
+            "Per-model exact McNemar tests are significant after Holm correction (p at most 0.00195)."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Delivering the target action through the generated transition spec raises completion further, to 27.5%.",
+          "role": "evidence",
+          "support": [
+            "StatePortal records 27.5% E2E (CI 19.3 to 36.1) at 106.7k mean tokens, a 17.1-point gap over Agent S3 with checkpoint at a similar Start rate.",
+            "On gpt-5.6-terra, cost is 51.6k tokens against 302.0k for cold Agent S3."
+          ],
+          "evidenceGap": "The comparison changes the action channel itself (hook versus pixels), and 50 of 61 tasks are source-API calls that bypass the UI entirely, so the gap partly reflects a different, easier task path."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Joint synthesis of Start and transition from one exploration fits better than delegated planning.",
+          "role": "evidence",
+          "support": [
+            "StatePortal converts 71.6% of Starts to Goal versus 55.2% for the delegated planner (16.4-point difference, CI 7.0 to 25.9).",
+            "Overall E2E is 27.5% versus 24.2%."
+          ],
+          "evidenceGap": "The two configurations were run separately, and the paper says these are marginal outcomes, not a paired causal estimate of joint generation."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A frozen checkpoint replays reliably with no further model calls, so its cost amortizes across commits.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Replays reproduce the original verdict almost always.",
+          "role": "evidence",
+          "support": [
+            "98.90% of 1,361 replays of 112 checkpoints reproduce the original verdict (CI 96.8 to 100), including all 328 replays of the 29 accepted checkpoints.",
+            "One checkpoint is inconsistent across replays and one is consistent but differs from its original verdict."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Replay is fast and adds no token cost.",
+          "role": "evidence",
+          "support": [
+            "Median replay takes 422 ms with all model calls disabled.",
+            "StatePortal's cumulative token cost is below both Agent S3 configurations from the first run on, for every model."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A conjunctive programmatic and visual oracle catches rendering faults that state checks miss.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The hybrid oracle rejects nearly all controlled visual faults that leave state fields unchanged.",
+          "role": "evidence",
+          "support": [
+            "It rejects 77 of 80 faults (96.25%, CI 91.25 to 100): blank render 40/40 and striped occlusion 37/40.",
+            "The programmatic-only oracle accepts all 80 by construction."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The visual judge is calibrated against an independent reference and cannot rescue a failed state check.",
+          "role": "evidence",
+          "support": [
+            "Two blinded VLM annotators agree on 199 of 200 samples (kappa 0.9896); the judge reaches 96.0% strict accuracy with 3.39% false accept and 4.88% false reject.",
+            "Acceptance is the conjunction, so the visual channel can only downgrade a programmatic pass."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Synthesized checkpoints can expose real defects that the repository's own tests miss.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "One checkpoint places buggy and fixed builds in the same deep state, so their rendered outputs can be compared without a model.",
+          "role": "evidence",
+          "support": [
+            "StatePortal separates buggy from fixed on 7 of 8 comparable tasks, against 4/8 and 2/8 for the two seeded pixel agents and 2/3 and 1/2 for the cold ones.",
+            "All 129 fixed-version cells of the three restoring configurations reuse the buggy-side checkpoint with no new synthesis."
+          ],
+          "evidenceGap": "Single seed, 11 tasks of which only 9 are comparable. The pixel mask is defect-aware, and the false-separation control fires on 4 of 26 same-version pairs (15.4%). The paper calls the study descriptive and non-confirmatory."
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The per-application hook that makes restoration possible can be onboarded automatically from source.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "An onboarding agent produced working hooks for all ten applications without human intervention.",
+          "role": "evidence",
+          "support": [
+            "All ten applications pass 60/60 self-tests, 30/30 development cases and 20/20 hidden cases, at 5.49M tokens and 2,838 s.",
+            "An independent replication also succeeds, at 6.07M tokens and about 7 dollars."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Onboarding rests on one model and two hidden cases per application; the authors say it shows feasibility, not a success rate on arbitrary software.",
+    "Task provenance gates (reproducibility, oracle validity, leakage, mutation kill) were verified only on the 2048 pilot region.",
+    "Four of the ten applications are tiny to mid-size browser or Unity games, and 50 of 61 tasks are source-API transitions, which limits how far results generalize to UI-driven behavior.",
+    "The appendix text is truncated mid-section B.22, so the fuzzing study claim is not covered."
+  ]
+}

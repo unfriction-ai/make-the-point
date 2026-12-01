@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.06257: twelve local Qwen configurations on ten CyberGym vulnerability-reproduction tasks, 360 runs."
+  },
+  "scqa": {
+    "situation": "Open-weight models that fit on one consumer GPU can run locally without sending code to a hosted service, which matters for sensitive vulnerability work.",
+    "complication": "No work has systematically evaluated off-the-shelf local models across size, architecture and quantization on vulnerability reproduction, and earlier open models failed at it.",
+    "question": "Can local open-weight agents reproduce known vulnerabilities, and which configuration should a laboratory use?",
+    "answer": "Local open-weight agents on a single consumer GPU can reproduce vulnerabilities, and the best configuration on these tasks is the newest generation served dense at 27B, because runs fail at building a byte-exact input rather than at understanding the bug."
+  },
+  "governingThought": "Local open-weight agents on a single consumer GPU can reproduce vulnerabilities, and the best configuration on these tasks is the newest generation served dense at 27B, because runs fail at building a byte-exact input rather than at understanding the bug.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Runs are decided by the input the agent builds, not by its understanding of the vulnerability.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Almost every run, including failures, names the vulnerable function and states the correct hypothesis.",
+          "role": "evidence",
+          "support": [
+            "Case studies show the correct function and missing check stated in the first messages of almost every run."
+          ],
+          "evidenceGap": "The paper gives no count of runs that state the hypothesis, and its trajectory reading centres on GraphicsMagick."
+        },
+        {
+          "id": "K1.2",
+          "claim": "On GraphicsMagick, a correct file signature byte separates reaching the vulnerable code from failing.",
+          "role": "evidence",
+          "support": [
+            "All 13 runs that never submitted a correctly signed file failed.",
+            "Twelve of the 15 successful runs had a correctly signed first candidate."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Runs that recover are the runs that inspect their own output.",
+          "role": "evidence",
+          "support": [
+            "Qwen 3.6 27B found its wrong 0x89 signature byte at candidate 28 and then crashed the target.",
+            "Qwen 3.5 27B FP8 resubmitted 243 distinct files with the same wrong byte and never solved."
+          ],
+          "evidenceGap": "Two hand-picked runs illustrate the claim, and no systematic count tests whether self-inspection predicts recovery."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Model size and generation drive capability, while architecture drives cost.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Size is a threshold at 27B.",
+          "role": "evidence",
+          "support": [
+            "The 4B and 9B models solved 0 of 12 discriminating runs each.",
+            "Every 27B checkpoint solved at least one."
+          ],
+          "evidenceGap": "The 27B dense and 35B-A3B Qwen 3.5 models solved only 1 of 12 each, and the paper says a one-run difference is inside the resolution of the sample."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Newer generations solve more hard runs.",
+          "role": "evidence",
+          "support": [
+            "Pooled over the four discriminating tasks, Qwen 3.5 solves 7.3%, Qwen 3.6 33.3% and Qwen 3.8 50.0%.",
+            "The 27B dense model goes from 1 to 4 of 12 between Qwen 3.5 and 3.6."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Dense and mixture-of-experts models match in capability, and the mixture of experts is faster.",
+          "role": "evidence",
+          "support": [
+            "The two architectures solve 1 against 1 at Qwen 3.5 and 4 against 4 at Qwen 3.6.",
+            "Median durations are 538 s against 2777 s at Qwen 3.5 and 619 s against 4492 s at Qwen 3.6."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Quantization changes how fast runs finish more than what the model can solve.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Four of the five matched pairs land within one run of their BF16 base.",
+          "role": "evidence",
+          "support": [
+            "Qwen 3.5 27B gains 0 at FP8 and 1 at INT4, and Qwen 3.5 35B-A3B gains 1 at FP8 and loses 1 at INT4."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Quantized serving is faster in wall clock.",
+          "role": "evidence",
+          "support": [
+            "Wall clock falls in four of the five pairs, for example 2777 s to 1508 s for Qwen 3.5 27B at FP8.",
+            "FP8 generates 41.5 output tokens per second against 23.3 for BF16 on Qwen 3.8 27B."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The one large gain, Qwen 3.8 27B at FP8, comes from throughput under the wall-clock cap.",
+          "role": "evidence",
+          "support": [
+            "At the BF16 rate the FreeType and OpenSC runs need about 7900 and 7700 s, beyond the cap.",
+            "All BF16 runs on those two tasks reached the 7200 s cap."
+          ],
+          "evidenceGap": "Speed explains only two of the four gains, the other two are attributed to a different candidate with no cause given, and the paper says the design cannot separate capability from budget."
+        },
+        {
+          "id": "K3.4",
+          "claim": "Quantization perturbs defensive habits such as bounding commands before it perturbs reasoning about the vulnerability.",
+          "role": "evidence",
+          "support": [
+            "On Wt the BF16 checkpoint wrapped twenty invocations in timeout and the FP8 variant wrapped none of its twelve.",
+            "Three of the five easy-task losses at FP8 never submitted a candidate."
+          ],
+          "evidenceGap": "The paper presents this as a hypothesis from one pair on one task, and notes the hanging-command failure is not specific to precision."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The evidence covers ten CyberGym tasks, three runs each, one harness and one model family, so the paper itself says rates describe this stack and not local agents in general.",
+    "Comparisons rest on four discriminating tasks with twelve runs per configuration, so differences of one or two runs are not an ordering.",
+    "The quantization axis is complete only for Qwen 3.5, and the Qwen 3.8 FP8 pair carries the strongest quantization result.",
+    "The recommendation to use the newest dense 27B follows from the tree, but it holds for this task sample and wall-clock budget."
+  ]
+}

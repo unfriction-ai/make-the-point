@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.04456, empirical study of 84,200 agent skills and 750,898 commits from GitHub."
+  },
+  "scqa": {
+    "situation": "Agent skills are becoming a common way to extend LLM agents without retraining, and they behave like maintained software artifacts.",
+    "complication": "Prior studies treat skills as static artifacts, so how skills change over time, and why, is unknown.",
+    "question": "How do real-world agent skills evolve, and what should skill tooling do about it?",
+    "answer": "Real-world agent skills evolve actively but immaturely, and the evolution data points to five needs: execution-contract design for reliability, just-in-time updating of project-coupled skills, pattern-guided enrichment tools, context-efficient representation, and regression testing for skill security."
+  },
+  "governingThought": "Real-world agent skills evolve actively but immaturely, and the evolution data points to five needs: execution-contract design for reliability, just-in-time updating of project-coupled skills, pattern-guided enrichment tools, context-efficient representation, and regression testing for skill security.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Reliability receives less attention in skill composition and change, which motivates execution-contract skill design with verification and recovery.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Many skills lack verification and recovery content when they are created.", "role": "evidence", "support": ["Only 35.2% of skills include verification steps and only 49.6% include recovery instructions, against 92.5% with functionality descriptions."]},
+        {"id": "K1.2", "claim": "Verification and recovery are also rarely touched when skills are modified.", "role": "evidence", "support": ["Verification accounts for 4.7% and recovery for 7.1% of modified subcomponents, while workflow execution accounts for 18.6% and knowledge internal guidance for 14.7%."]},
+        {"id": "K1.3", "claim": "Reliability is a non-negligible concern because skill outcomes can be highly unpredictable.", "role": "reason", "support": ["The paper cites the ambiguity of natural-language skills and the stochastic nature of LLM execution."], "evidenceGap": "The paper cites prior work on LLM non-determinism and ambiguity but measures no skill failure rate or unreliable outcome in its own data."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Evolution changes concentrate in project-coupled skills, which calls for automated just-in-time skill updating.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Most skills see little post-creation maintenance, so evolution is concentrated in a small subset.", "role": "evidence", "support": ["58.5% of skills undergo fewer than five evolution events and 4% undergo more than 20."]},
+        {"id": "K2.2", "claim": "The frequently evolved skills are the complex, project-coupled ones.", "role": "evidence", "support": ["86.9% of frequently evolved skills are packages that include auxiliary documents, scripts, or project-specific resources."], "evidenceGap": "Including auxiliary files is a proxy for project coupling. The paper does not show that these skills changed because their projects changed."},
+        {"id": "K2.3", "claim": "Project-coupled skills impose a high manual maintenance cost as their projects evolve.", "role": "reason", "evidenceGap": "The paper asserts the cost and measures no maintenance effort, time, or developer burden."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Change patterns are dominated by incremental enrichment and refinement, which motivates pattern-guided skill enhancers.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Incremental edits make up most of the observed change patterns.", "role": "evidence", "support": ["The five most common operations, led by Knowledge Enrichment at 9.00% and Workflow Refinement at 8.50%, make up 38.57% of labeled changes.", "Perfective maintenance accounts for 50.37% of changes, more than the other three types combined.", "Completeness Improvement is the top motivation at 15.61%."]},
+        {"id": "K3.2", "claim": "Structural reorganization is rare.", "role": "evidence", "support": ["Knowledge Restructuring (1.74%), Workflow Integration (0.07%), and Artifact Refactoring (0.63%) together account for 2.44% of labeled changes."]},
+        {"id": "K3.3", "claim": "Developers avoid structural changes because they risk breaking skill functionality and need careful thought.", "role": "reason", "evidenceGap": "The paper offers this as a possible reason and gathers no developer evidence for it."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Redundancy is a practical maintenance issue, which highlights the need for context-efficient skill representation.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Developers frequently simplify skills by removing unnecessary artifacts and duplicated instructions.", "role": "evidence", "support": ["Unnecessary Artifact Cleanup (3.99%), Expression Simplification (3.63%), Duplication Reduction (3.44%), and Workflow Simplification (2.07%) together account for 13.13% of labeled changes.", "One skill removed an update-check workflow that repeatedly ran after task completion, to cut redundant steps and tool overhead."]},
+        {"id": "K4.2", "claim": "Context-length pressure drives the simplification, and repeated skill invocations accumulate context in long-horizon tasks.", "role": "reason", "support": ["The paper gives one example of a removed workflow that cut redundant steps and tool overhead."], "evidenceGap": "The paper infers the context-pressure motive from one example and measures no token or context savings."}
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Security-motivated changes show limited risk reduction, which suggests skill regression testing that objectively verifies functionality and security.",
+      "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "Security-related motivations appear relatively infrequently among skill changes.", "role": "evidence", "support": ["Reliability- and risk-oriented maintenance receive limited attention in the motivation distribution."]},
+        {"id": "K5.2", "claim": "Most security-motivated commits show no scanner-observed reduction in high or critical risks.", "role": "evidence", "support": ["Across 876 validated Security Enhancement commits, Cisco scanner results were 15.2% decreased, 72.3% unchanged, and 12.5% increased.", "Snyk scanner results were 10.8% decreased, 81.8% unchanged, and 7.3% increased.", "The average reduction rate across the two scanners is 13.01%."]},
+        {"id": "K5.3", "claim": "The gap between intended and observed risk reduction shows developers' security intent does not yield security outcomes.", "role": "reason", "support": ["Scanner counts of high or critical risks before and after each commit were the only comparison metric."], "evidenceGap": "Two scanners' risk counts are a proxy for real security. Unchanged counts may reflect scanner limits or changes that were not about scanned risks."}
+      ]
+    }
+  ],
+  "notes": [
+    "Annotation of components, change patterns, and motivations was done by a single LLM judged on small manual samples, with accuracy of 0.881, 0.816, and 0.840. Roughly one label in five or six may be wrong, and the paper treats this as high agreement.",
+    "RQ2 to RQ4 cover only 5,628 actively evolved skills from repositories with more than 40 stars and files with more than 10 commits, so those findings may not describe the typical skill.",
+    "The dataset keeps skills with more than three commits, yet the paper reports 64.3% of skills with at least two valid commits. The two figures sit uneasily together and the paper does not reconcile them.",
+    "The five implications come from correlational descriptions of public GitHub history. None of the proposed tools is tested for whether it would help.",
+    "The data covers a window of about eight months starting September 2025, so long-run evolution is not observed."
+  ]
+}

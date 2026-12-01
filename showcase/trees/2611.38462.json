@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.38462, GUIOpsBench: a benchmark of GUI-centric cloud operations for multimodal agents."
+  },
+  "scqa": {
+    "situation": "Routine cloud operations such as provisioning and configuration are done day to day through graphical cloud consoles.",
+    "complication": "AIOps benchmarks target telemetry and APIs, and GUI-agent benchmarks target generic apps, so no benchmark tests whether VLM agents can run console procedures.",
+    "question": "Is a dedicated GUI-centric cloud operations benchmark needed, and what does it show about current models?",
+    "answer": "A console-specific benchmark is needed because routine cloud operations are GUI-centric and untested, and GUIOpsBench shows current VLMs fail at them without DOM-assisted grounding."
+  },
+  "governingThought": "A console-specific benchmark is needed because routine cloud operations are GUI-centric and untested, and GUIOpsBench shows current VLMs fail at them without DOM-assisted grounding.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Routine cloud operations are GUI-centric and worth automating.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Most routine operations are completed through the console GUI rather than APIs.",
+          "role": "evidence",
+          "support": [
+            "Of two months of production tickets at Company A, 89% were completed entirely through the GUI and 11% used a CLI, an API, or a mixed workflow.",
+            "Many console features have no API counterpart, and routine tasks that change production need to stay observable and interruptible."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Routine GUI tasks are frequent, repetitive, and in demand for automation.",
+          "role": "evidence",
+          "support": [
+            "The Google SRE handbook reports SREs spend roughly 33% of their time on toil.",
+            "In a survey of 20 SREs, 90% rated automating routine GUI tasks as at least as necessary as automating fault-driven ones."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Existing benchmarks do not test GUI-centric cloud operations.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "AIOps and cloud-operations benchmarks are text- and API-centric.",
+          "role": "evidence",
+          "support": [
+            "AIOpsLab, ITBench, and OpsEval evaluate agents on text-centric, API-driven tasks and do not test GUI interaction.",
+            "OpenRCA is limited to structured telemetry and OpsEval is a static knowledge test."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Cloud consoles differ from generic GUIs, so results on general GUI benchmarks do not transfer.",
+          "role": "reason",
+          "support": [
+            "Consoles have dense domain-specific visuals, SOP-driven workflows that need domain knowledge, and deep resource dependencies."
+          ],
+          "evidenceGap": "The paper argues the three differences from description and shows no transfer experiment from a general GUI benchmark to console tasks."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The dual-path collection engine yields a large, high-quality, broad-coverage benchmark.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The SOP-driven forward pipeline produces verified expert-like trajectories.",
+          "role": "evidence",
+          "support": [
+            "It built 624 Task-SOP pairs from official documentation of four providers.",
+            "Only trajectories with a Definite Pass from the judge agent are accepted automatically, the rest go to six senior SREs, and 53% of trajectories passed as Success."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The exploration-driven reverse pipeline expands coverage beyond documented procedures.",
+          "role": "evidence",
+          "support": [
+            "Exploration found 7,330 unique GUI states never visited by the forward pipeline, such as billing dashboards and quota pages.",
+            "After human review, 68% of synthesized trajectories were kept, giving 739 reverse-constructed Task Completion samples."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "LLM-derived labels are accurate.",
+          "role": "evidence",
+          "support": [
+            "Experts reviewed a random 20% of generated QA pairs and agreed with the labels 96% of the time."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Current VLMs perform poorly on console operations, and DOM-assisted grounding helps most.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Models lack domain-specific operational understanding.",
+          "role": "evidence",
+          "support": [
+            "Average F1 is 0.682 on navigation but 0.456 on Console Overview and 0.451 on Specific Operation.",
+            "Seed-1.6 has an F1 of 0.731 on navigation but 0.196 on Specific Operation."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Action grounding is the main bottleneck for vision-only agents.",
+          "role": "evidence",
+          "support": [
+            "No model exceeds 20% average grounding accuracy, and the best, GPT-5.2, reaches 19.09%.",
+            "The best vision-only average task success rate is 13.7%, from GPT-5.2, and the other models score 2.4%-7.3%."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Visual encoders lose information when compressing high-resolution consoles, which causes the grounding misses.",
+          "role": "reason",
+          "support": [
+            "Qualitative analysis found predicted coordinates drifting into adjacent whitespace or a neighboring cell when clicking small targets among repeated elements."
+          ],
+          "evidenceGap": "The paper infers the encoder cause from qualitative near-miss cases and runs no resolution or token-budget experiment."
+        },
+        {
+          "id": "K4.4",
+          "claim": "Giving agents DOM-based grounding raises task success sharply.",
+          "role": "evidence",
+          "support": [
+            "With TrajMAS, the highest average success rate rises to 50.1%.",
+            "Claude-Sonnet-4.5 goes from 2.4% to 48.9% and Gemini-3-Flash from 7.3% to 46.9%."
+          ],
+          "evidenceGap": "TrajMAS adds DOM, Set-of-Mark prompting, and a multi-agent loop together, and the paper reports no ablation that isolates the DOM contribution."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The motivation study comes from one provider, Company A, and a survey of 20 SREs, so the share of GUI-completed tickets may not hold elsewhere.",
+    "Two authors' affiliations include a large cloud company, and the same agent system, TrajMAS powered by GPT-5.2, both collects the benchmark data and is the framework tested, which may favor GPT-5.2.",
+    "Vision-only and TrajMAS results come from different harnesses, so the 13.7% to 50.1% gap compares systems and not only perception modes.",
+    "The paper selects mid-tier proprietary models for cost and latency, so the findings may not describe top-tier models."
+  ]
+}

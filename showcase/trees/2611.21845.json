@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.21845",
+    "excerpt": "EmbedGym: Letting Coding Agents Develop and Debug Embedded Firmware Without Physical Hardware (Zhao et al.), full paper text."
+  },
+  "scqa": {
+    "situation": "Coding agents do well on general software tasks because they can run code and tests in a closed loop.",
+    "complication": "Embedded firmware that compiles can still fail on real hardware through pin polarity, bus protocol, timing or networking bugs that an agent at a text terminal cannot observe, and prior embedded agents and benchmarks skip hardware execution, use GPIO-only simulators, or test boards in a static environment.",
+    "question": "How can coding agents develop and debug embedded firmware in a closed loop without physical hardware?",
+    "answer": "Giving coding agents an interactive virtual hardware environment (EmbedGym) lets them test and debug firmware like an engineer at a bench, and this raises pass rates far more than compiler or passive serial feedback."
+  },
+  "governingThought": "Giving coding agents an interactive virtual hardware environment (EmbedGym) lets them test and debug firmware like an engineer at a bench, and this raises pass rates far more than compiler or passive serial feedback.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Compiler output and passive serial logs miss the runtime hardware bugs that matter.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Firmware that compiles very often still fails its hardware assertions.",
+          "role": "evidence",
+          "support": [
+            "Agents compile 99.7% of tasks under L1-C, yet 19.9% of those firmwares fail hardware assertions at runtime, up to 73% on individual targets."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Passive serial logs add almost nothing because idle sensor values mask input-dependent bugs.",
+          "role": "evidence",
+          "support": [
+            "L2-R gives a net gain of only 0.9% (79.9% to 80.8%), fixing 7.1% of tasks while breaking 6.1% of previously passing ones.",
+            "In the UV sensor example the static reading UV: 0 hides a firmware that never enters UV mode."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Prior benchmarks that grade by compilation or self-printed logs falsely accept many broken firmwares.",
+          "role": "evidence",
+          "support": [
+            "Compile Only falsely accepts 29.0%-38.7% of passing firmwares and Serial Self-Check 24.9%-37.6%, measured against hidden hardware assertions."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "EmbedGym gives agents benchtop-style testing through emulation, a stimulus CLI and a deterministic clock.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Instruction-level emulation runs the exact binary that would be flashed, with modeled peripherals, circuits and networks.",
+          "role": "evidence",
+          "support": [
+            "avr8js, qemu and renode cover AVR, Xtensa LX7 and Cortex-M4F, connected to 41 peripheral models, an ngspice circuit solver and virtual WiFi/BLE endpoints."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A timestamped set/do/read CLI lets any agent perturb inputs and inspect hardware state.",
+          "role": "evidence",
+          "support": [
+            "set changes continuous properties, do triggers discrete actions, and read returns pin levels, bus traffic, display text or serial output; it only needs a shell command."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Binding the test clock to the emulator and aligning t=0 to application entry gives millisecond-level, cross-platform reproducible testing.",
+          "role": "evidence",
+          "support": [
+            "Startup to app code ranges from 4 microseconds on AVR to 402-502 ms on ESP32-S3; aligning t=0 cuts the offset to under 20 microseconds.",
+            "Wokwi-based EmbedAgent must hold each state for 2 s to mask wall-clock jitter."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Interactive hardware testing raises pass rates across models and targets, and cheaply.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Full interaction (L3-I) lifts every model, reaching 89.1% overall.",
+          "role": "evidence",
+          "support": [
+            "Gains range from +4.9% to +14.7% per model and up to +31% on a single target, over 14,352 graded trajectories across 8 models and 598 tasks.",
+            "Gains are largest on ESP-IDF (+11.6%) and Zephyr (+14.5%)."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The gains come from actively driving inputs, not from extra steps or budget.",
+          "role": "evidence",
+          "support": [
+            "Over 30 extra steps pass rates rise +4.5% in L1-C and +9.5% in L2-R versus +18.2% in L3-I.",
+            "Over L2-R, L3-I fixes 54% more L1-C failures on analog sensors, 29% on button or serial inputs and 21% on bus sensors, but only 6% on network peers."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "A generic agent with EmbedGym beats prior embedded agent frameworks on the same tasks and models.",
+          "role": "evidence",
+          "support": [
+            "L3-I reaches 90%/99%/97% on three models versus 77%/83%/90% for EmbedAgent Build-Fix and 67%/76%/82% for AutoEmbed."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Lightweight models with EmbedGym match frontier models without it at 30-70x lower cost.",
+          "role": "evidence",
+          "support": [
+            "GPT-6 Luna with L3-I reaches 89.0% at $0.0026 per task, matching Grok 4.6 (89.5% at $0.075) and Gemini 3.8 Flash (90.3% at $0.19) under L1-C."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "EmbedGym's grading is faithful to real hardware and its benchmark can be extended with little human effort.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Simulator grades agree with physical hardware on nearly all sampled firmwares.",
+          "role": "evidence",
+          "support": [
+            "On 60 firmwares (30 tasks, one pass and one fail each) flashed onto four physical MCU boards, 59 matched (98.3%).",
+            "The one mismatch came from an HMC5883L-compatible clone that does not enforce the datasheet's register lock."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The five-stage multi-agent workflow builds peripherals and tasks with only minutes of human effort per task.",
+          "role": "evidence",
+          "support": [
+            "Across 16 peripherals and 26 tasks, human effort is about 5 minutes per task; the first target takes 66 min and $7.94 per task and each additional target 30 min and $1.97."
+          ],
+          "evidenceGap": "The effort figures come from 16 of the 41 peripherals, and the paper gives both 4.6 and 5 minutes for human effort."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The agent with L1-C already beats the prior frameworks, so part of the gap in the baseline comparison comes from the agent harness rather than EmbedGym itself.",
+    "Sim-to-real agreement rests on 60 firmwares from 30 sampled tasks, which is a small sample against 598 tasks.",
+    "The task suite, peripheral models and trial solvers were built and tuned with the same simulator and some of the same models later evaluated, so benchmark circularity is a risk the paper does not discuss."
+  ]
+}

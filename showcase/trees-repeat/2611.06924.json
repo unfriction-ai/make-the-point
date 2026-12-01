@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Replay Is a Family of Assertions: Fork-Safety in Event-Sourced Agent Runtimes (arXiv 2611.06924), read in full through the limitations section."
+  },
+  "scqa": {
+    "situation": "Event-sourced agent runtimes keep an append-only log and commonly claim deterministic replay, cheap forking, and lineage.",
+    "complication": "These claims are treated as one guarantee, but a fixed-log fold, reactive settlement, recorded oracle results, and discarded external effects each need different conditions.",
+    "question": "What do replay and forking actually guarantee in an event-sourced agent runtime?",
+    "answer": "Replay and cheap forking in event-sourced agent runtimes are property-indexed semantic contracts that need explicit evidence and environment preconditions, not single guarantees."
+  },
+  "governingThought": "Replay and cheap forking in event-sourced agent runtimes are property-indexed semantic contracts that need explicit evidence and environment preconditions, not single guarantees.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "\"Replay\" names a family of distinct assertions, and none automatically implies the others.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Seven assertions (byte, trace, projection, path, decision, execution, environment) are compressed into the word replay, each needing its own evidence.",
+          "role": "evidence",
+          "support": [
+            "A system can preserve a decision while changing its path, or reproduce bytes while retaining too little in-log evidence to execute.",
+            "Equal decisions do not imply equal paths, and equal projected state does not imply an unchanged external world."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Sealed-artifact verification and log-alone replayability are different predicates.",
+          "role": "example",
+          "support": [
+            "The Synthetic Players capsule passes its public byte-exact verifier for 4,919 runs.",
+            "All 5,540 of its logs grade Observed, and zero are verified from the run log alone."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Reactive settlement is neither terminating nor confluent in general, so a repeatable order is not schedule independence.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A self-triggering behavior never settles.",
+          "role": "evidence",
+          "support": [
+            "A behavior that triggers on signal loop and re-emits it yields StepBoundReached for every generated bound from 1 through 100."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Overlapping writers make the terminal state depend on activation order.",
+          "role": "evidence",
+          "support": [
+            "Two behaviors writing 1 and 2 to the same fact give winner=2 under canonical order and winner=1 when reversed.",
+            "Across the FsCheck-generated family, canonical and reverse schedules always disagree."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Declaring disjoint write sets does not restore confluence.",
+          "role": "evidence",
+          "support": [
+            "An observer that reads whether right-ready is in state records 0 under canonical event order and 1 under reversed order, with all declared write sets disjoint."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "The production FIFO and registration-order scheduler can hide this non-confluence in ordinary replay tests.",
+          "role": "evidence",
+          "support": [
+            "Source audit of ActiveGraph v1.10.0 shows FIFO queueing and registration-order dispatch."
+          ],
+          "evidenceGap": "This rests on static source inspection only. The paper has no production behavior inventory and does not show that any deployed run is order-dependent."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Cheap forking is structurally cheap, but whether a child may execute or claim a world-state depends on the property asked and the effects at the cut.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Projecting a retained prefix is sound at every cut.",
+          "role": "evidence",
+          "support": [
+            "All 317,296 cuts across the 5,540 public logs satisfy the stated projection observation."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Cuts that split a request from its outcome, or retain a committed oracle result, do not license ordinary continuation.",
+          "role": "evidence",
+          "support": [
+            "36,251 cuts split a model request from its response and are Unsound for ExternalContinuation.",
+            "120,969 cuts are Conditional because the committed oracle result must be served from the record without re-execution."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "A prefix copy cannot undo an external effect in the discarded suffix.",
+          "role": "evidence",
+          "support": [
+            "142,894 cuts are Unsound for CounterfactualWorld because a committed oracle interaction lies in the discarded suffix.",
+            "Only 160,076 ExternalContinuation cuts are Sound, and all precede the first classified external request."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Where the runtime actually forked, retained prefixes were copied faithfully.",
+          "role": "evidence",
+          "support": [
+            "In 121 observed forks, 16,625 retained-prefix events show zero mismatches in ID, type, actor, payload, frame, cause, or timestamp.",
+            "None of the forks crosses an external-effect boundary; all cut at round.played."
+          ]
+        },
+        {
+          "id": "K3.5",
+          "claim": "A committed recorded oracle result can cross a fork with no second oracle call.",
+          "role": "example",
+          "support": [
+            "The public offline conformance fork reports zero inherited external calls, with a fork-bound HMAC assertion and receipt/log hash checks passing."
+          ],
+          "evidenceGap": "This is one deterministic offline fixture with one child, a process-produced counter, and a deliberately published key. The verifier does not inspect the asserted environment, and it does not test real providers."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Replay and fork licenses must be computed from evidence retained in the log, and they can be lost as the log grows.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Replay grades derive from projected evidence and effect completeness, not from source labels.",
+          "role": "evidence",
+          "support": [
+            "A NativeRuntime marker alone does not grant Native; checkpoint, boundary, and envelope prerequisites must also hold.",
+            "Event names that merely contain verification stay unclassified domain signals."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "A grade is not monotone under log extension.",
+          "role": "evidence",
+          "support": [
+            "A prefix that grades Boundary drops to Envelope once a HazardDetected evidence event is appended."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All empirical evidence comes from the ActiveGraph family (one capsule, its observed forks, one bridge fixture), and the paper says it has no independent runtime corpus, so generalization is conceptual.",
+    "Passing checks are finite FsCheck properties and named fixtures, not proofs, and the paper offers no minimal condition that restores confluence.",
+    "Every verdict is relative to a finite log snapshot and an adapter declaration that unclassified event types hide no external effects. A later hazard or new effect type can invalidate it.",
+    "The Synthetic Players capsule is synthetic experimental content, so the evidence says nothing about human behavior or real-model performance.",
+    "The paper's design recommendations (a fork API returning a receipt, refusal, or obligation, and a log that carries its own licenses) are proposals and are not tested in a production runtime."
+  ]
+}

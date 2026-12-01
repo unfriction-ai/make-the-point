@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "RoboDx (arXiv 2611.23816): benchmark generator for repair and diagnosis of injected faults in simulated robot navigation software."},
+  "scqa": {
+    "situation": "Coding agents repair robot software, and repairs are graded by tests or by whether the robot drives correctly.",
+    "complication": "A repair can pass every check and still leave a quiet injected fault in the code, and a pass/fail verdict does not count such faults.",
+    "question": "What should a robot-repair benchmark report beyond the verified repair rate, and what do the results show?",
+    "answer": "A robot-repair benchmark should report, beside the verified repair rate, whether a repair removes every injected fault and whether the agent can name the cause without the code, because verified repairs often leave quiet faults and agents rarely name both faults unless given the simulator's output for each hypothesis."
+  },
+  "governingThought": "A robot-repair benchmark should report, beside the verified repair rate, whether a repair removes every injected fault and whether the agent can name the cause without the code, because verified repairs often leave quiet faults and agents rarely name both faults unless given the simulator's output for each hypothesis.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A verified repair often leaves an injected fault in the code.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Verified repair rates are near 1.00 for the strongest models.", "role": "evidence", "support": ["Opus is verified on 98 of 100 tasks, GPT 6.1 on 97 and Sonnet on 98."]},
+        {"id": "K1.2", "claim": "On two-fault tasks, far fewer verified repairs remove both faults.", "role": "evidence", "support": ["Only 17 of Opus's 49 verified pair repairs remove both injected edits; GPT 6.1 removes both in 25 of 49 and Sonnet in 26 of 48.", "32 injected edits remain in Opus's verified pair repairs, and every one is a quiet fault."]},
+        {"id": "K1.3", "claim": "Most faults left behind are configuration constants whose correct value the README does not state, so leaving them need not mean a missed cause.", "role": "evidence", "support": ["18 of Opus's 32 surviving edits come from masking operators whose constants the README does not state.", "On pairs whose README states the correct form of every quiet fault, Opus removes both edits in 14 of 19 verified repairs."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Without the code, agents rarely name both faults on two-fault tasks.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Opus names the cause on most single-fault tasks but few two-fault tasks.", "role": "evidence", "support": ["Opus is correct on 32/44 singles and 10/50 pairs; GPT-5.5 on 2/50 pairs and Haiku on 0/50."]},
+        {"id": "K2.2", "claim": "The failure is not caused by the probes available, since reference procedures succeed.", "role": "evidence", "support": ["The EIG oracle is right on 50/50 pairs and random probing with exact inference on 47/50.", "In 46 of Opus's 52 wrong answers, the probes it bought already singled out the true hypothesis."]},
+        {"id": "K2.3", "claim": "Part of the low pair score may reflect a prompt that never says a cause can have two faults.", "role": "rebuttal", "support": ["The paper states the low pair scores cannot be separated from a preference for single-fault answers."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Agents lack the simulator's output for each hypothesis, and supplying it fixes diagnosis.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Shown the same observations with no probes to choose, models still miss most pair tasks.", "role": "evidence", "support": ["Four models are right on 27 to 38 of 94 tasks and on 0 to 5 of 50 pairs."]},
+        {"id": "K3.2", "claim": "Adding every hypothesis's signature raises models to near-perfect accuracy.", "role": "evidence", "support": ["Models reach 89 to 94 of 94 tasks and 48 to 50 of 50 pairs; a plain string comparison solves 94 of 94."]},
+        {"id": "K3.3", "claim": "Models cannot supply the signatures by predicting them.", "role": "evidence", "support": ["Only 0.14 to 0.18 of predicted observations match within 10%; Opus is right on 40 tasks with its predictions and 38 without, with no detectable gain."]},
+        {"id": "K3.4", "claim": "Letting an agent query a simulator about its hypotheses lets it name the cause on every task.", "role": "evidence", "support": ["Opus with the predict tool is task-correct on 1.00 of the main run, against 0.45 with budgeted probing."], "evidenceGap": "The control bundles several aids at once and ran in full for Opus only, so it cannot show which missing step explains the failure."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Real bug-fix tasks separate the agents only in part.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Haiku, weakest on generated tasks, also scores lowest on 97 real tasks.", "role": "evidence", "support": ["Haiku is verified on 0.76 strict and 0.84 lenient, against 0.91 and 0.94 for Opus."]},
+        {"id": "K4.2", "claim": "The three stronger models are not ordered by the real set.", "role": "evidence", "support": ["They lie within three tasks of each other under either reading."]}
+      ]
+    }
+  ],
+  "notes": [
+    "All results come from generated faults in one simulated kinematic robot with a small set of operator combinations, one attempt per task and two vendors; intervals are wide.",
+    "Several analyses (full-repair rate, diagnosis controls, prompt ablation) were designed after the first results and are post hoc.",
+    "A rule reading only the generator configuration scores 0.79 on the main run, so the generator's files give away some answers."
+  ]
+}

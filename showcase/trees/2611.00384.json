@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.00384, LinkedIn agent stack (AutoTorch, AutoResearch) for ML training lifecycle."},
+  "scqa": {
+    "situation": "Production ML development needs repeated architecture design, platform integration, debugging, training and evaluation, and LinkedIn is migrating models from TensorFlow and XGBoost to PyTorch.",
+    "complication": "The work is labor-intensive, and single-step code generation does not meet platform contracts or quality targets.",
+    "question": "Can an agent stack automate model generation, migration and optimization on production infrastructure?",
+    "answer": "An agent stack of two loops, AutoTorch for generation and migration and AutoResearch for optimization, run under external validation and state control, speeds up production ML work while engineers keep review and deployment decisions."
+  },
+  "governingThought": "An agent stack of two loops, AutoTorch for generation and migration and AutoResearch for optimization, run under external validation and state control, speeds up production ML work while engineers keep review and deployment decisions.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "External controls, not the LLM's own judgment, govern completion of long-running agent loops.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "AutoTorch uses executable hooks to gate each generate-evaluate-repair iteration.",
+          "role": "evidence",
+          "support": [
+            "Hooks check platform API compliance, trainability and conversion fidelity, and failed checks return diagnostics for repair.",
+            "A TensorFlow conversion is a high cloning match only with a composite score of at least 90 and passing mandatory checks."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A shared runtime and external orchestrator keep execution state apart from agent reasoning.",
+          "role": "evidence",
+          "support": [
+            "Sandboxes persist files and experiment history for seven days, and GPUs are brokered separately from agent execution.",
+            "A Python orchestrator tracks history, parallel trials, the incumbent and the wall-clock budget."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "AutoTorch completes most generation runs and most completed runs meet quality requirements.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "AutoTorch completed generation and full-scale training in 80% of runs.",
+          "role": "evidence",
+          "support": ["92 of 115 workflow runs completed; these are workflow executions, not necessarily distinct models."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Most completed runs produced models meeting post-training quality requirements.",
+          "role": "evidence",
+          "support": ["77 of 92 completed runs (83.7%) passed quality checks; the rate does not measure engineer overrides."]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "AutoResearch finds improvements on held-out data for a minority of production pipelines.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "AutoResearch improved the primary metric on held-out data in 28 of 100 pipelines.",
+          "role": "evidence",
+          "support": ["Selection was done on search-validation data, and the held-out comparison against the original baseline was reported separately."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Selected cases show gains from expert-steered and autonomous search.",
+          "role": "example",
+          "support": [
+            "A GNN recommender improved Recall@1000 by 9.3% over 49 trials, and widening an MLP improved held-out AUC by 1.2%.",
+            "The cases are not randomly sampled, and the GNN result lacks independent held-out status."
+          ],
+          "evidenceGap": "Hand-picked cases show what is possible, not how typical the gains are."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The stack cut elapsed migration time about 4x, from eight weeks to two.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Manual migration takes about eight weeks and agent-assisted migration about two.",
+          "role": "evidence",
+          "support": ["Engineering teams estimate these durations to a pipeline of comparable offline quality."],
+          "evidenceGap": "The figures are team estimates, with no measured baseline or stated sample, and they cover a different boundary than the measured export times."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Measured AutoTorch latencies are short next to the manual baseline.",
+          "role": "evidence",
+          "support": ["Generation to export, including engineer review, took 2.4 days at p50 and 5.8 days at p90."]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Engineers stay responsible for review and deployment, which bounds what the results show.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Offline gains may not carry over to online behavior.",
+          "role": "evidence",
+          "support": ["The paper names offline-online metric skew as a central limitation, and online serving and A/B testing are out of scope."]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Executable validation cannot prove equivalence across all inputs.",
+          "role": "evidence",
+          "support": ["Stage 1 parity scores use sampled inputs, without enforced disjointness between distillation and scoring samples, and guide repair rather than estimate equivalence."]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The 80% completion and 28% improvement rates come from different cohorts, so they do not combine into one success rate.",
+    "The paper states that score weights and the 90 threshold were not tested for sensitivity or calibration against full-training outcomes.",
+    "No comparison against a non-agent or single-shot generation baseline is reported."
+  ]
+}

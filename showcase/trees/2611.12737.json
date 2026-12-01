@@ -1,0 +1,34 @@
+{
+ "version":1,"mode":"analyze",
+ "source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.12737, Runway: governed inference validation pipeline around NVIDIA AIPerf"},
+ "scqa":{
+  "situation":"Regulated industries must show objective, documented evidence that a change to an inference engine, GPU instance or model was evaluated against acceptance criteria before deployment.",
+  "complication":"Standard practice picks the fastest engine from a one-time synthetic benchmark, which leaves selection criteria implicit and gives no auditable record.",
+  "question":"How should regulated teams validate LLM serving configurations?",
+  "answer":"Regulated LLM serving should be validated with a governed before-measure-after pipeline built around an unmodified trusted benchmark, because swept, audited measurements show configuration effects that a single-point benchmark hides."
+ },
+ "governingThought":"Regulated LLM serving should be validated with a governed before-measure-after pipeline built around an unmodified trusted benchmark, because swept, audited measurements show configuration effects that a single-point benchmark hides.",
+ "horizontalLogic":"inductive",
+ "keyLine":[
+  {"id":"K1","claim":"Measurement and decision are separate problems, so AIPerf should own the measurement and Runway the process around it.","role":"reason","children":[
+   {"id":"K1.1","claim":"Delegating measurement to unmodified AIPerf means no in-house load generator has to be defended to auditors.","role":"reason","support":["Runway reads AIPerf's profile_export_aiperf.json directly with no recalculation.","An in-house prototype took three engineer-weeks to reach parity with AIPerf and would still have needed independent justification."],"evidenceGap":"The paper's case that AIPerf is trusted rests on NVIDIA maintaining it and recommending it. It reports no validation of AIPerf's accuracy and no auditor's view."},
+   {"id":"K1.2","claim":"Experiment design before and SLA and cost gates after supply the process a regulated deployment needs.","role":"reason","support":["Sweeps expand into grids of cells, and only cells not yet measured are run.","A versioned SLA file yields a pass, partial or fail verdict, stored in report.json with cost and engine configuration.","Campaigns keep the question, configs, run script and findings as reviewable text."]}
+  ]},
+  {"id":"K2","claim":"A deterministic storage layout makes caching and audit one mechanism.","role":"reason","children":[
+   {"id":"K2.1","claim":"Each result's path records what was measured and a fingerprint file records how.","role":"evidence","support":["The path encodes dataset, instance, model, engine, version, experiment, and input length, output length and concurrency.","benchmark_config.json holds the settings that change what AIPerf measures, and a cache hit needs a matching fingerprint."]},
+   {"id":"K2.2","claim":"Cache hits let a report be reproduced without a GPU.","role":"evidence","support":["A full hit reproduces a report without a GPU, and --only-cache turns any miss into an error.","runway compare over hundreds of cells needs no GPU and takes seconds."]}
+  ]},
+  {"id":"K3","claim":"Swept, governed measurements reveal configuration effects that a single-point benchmark hides.","role":"reason","children":[
+   {"id":"K3.1","claim":"TensorRT-LLM and vLLM rankings invert with concurrency.","role":"evidence","support":["TensorRT-LLM led throughput by 35% at concurrency 1 and 10% at 10, while vLLM led by 3% at 50 and 19% at 100.","TensorRT-LLM won p95 latency in 12 of 12 shapes up to concurrency 10 and vLLM in 12 of 12 at 100."]},
+   {"id":"K3.2","claim":"The pricier g7e instance is the cheaper one per request.","role":"evidence","support":["g7e costs 1.81 times as much per hour but delivers 1.82 to 2.13 times the throughput.","Median cost per request is 0.85 to 0.99 times that of g6e across concurrency levels."]},
+   {"id":"K3.3","claim":"Engine configuration can outweigh engine choice.","role":"evidence","support":["With MTP, vLLM throughput was 0.92 times baseline at concurrency 32 and 0.80 times at 64, while TensorRT-LLM stayed at 1.32 times or more.","Campaign notes attribute a 2.55 times throughput gain to the TensorRT-LLM scheduler policy alone."],"evidenceGap":"The 2.55 times figure comes from campaign notes and is not shown in a table. vLLM used five draft tokens against the suggested two, and TensorRT-LLM ran a prerelease build, so confounds are not ruled out."}
+  ]}
+ ],
+ "notes":[
+  "Each cell is a single measurement with no confidence intervals, so small differences such as the 3% vLLM lead at concurrency 50 and the single inverted cell for g7e are indicative only.",
+  "Findings use synthetic token shapes, not production traffic, so they show relative behavior rather than performance on any MasterControl workload.",
+  "The paper states that quality evaluation is out of scope, so a performance gate is necessary but not sufficient.",
+  "The paper's own account of why rankings invert, the TensorRT-LLM default scheduler policy, is not isolated by the sweeps.",
+  "The architecture is an internal tool with no open-source release or external validation."
+ ]
+}

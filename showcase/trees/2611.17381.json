@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.17381, ProdPilot: a layered MCP system for production readiness and deployment of vibe-coded projects."
+  },
+  "scqa": {
+    "situation": "AI-assisted IDEs turn natural-language requests into applications, but the projects often fail on first deployment for operational reasons such as credentials in source, missing middleware, no container definition, no health endpoint and no pipeline.",
+    "complication": "Automated repair usually relies on free-form model generation, which varies between runs and is seldom checked independently.",
+    "question": "How much of production-readiness repair needs a model at all, and can the rest be made safe enough to gate and automate deployment?",
+    "answer": "Most production-readiness repair needs no model, and independent checker-based verification of every fix lets a local MCP server audit, repair, gate and deploy vibe-coded projects."
+  },
+  "governingThought": "Most production-readiness repair needs no model, and independent checker-based verification of every fix lets a local MCP server audit, repair, gate and deploy vibe-coded projects.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Most fixes need no model-written content.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Classifying the 50 rules by fix type leaves only six needing the IDE agent's model.",
+          "role": "evidence",
+          "support": [
+            "28 rules are fixed templates, 16 are filled by extraction and 6 are delegated, so 88.0% need no model-written content.",
+            "The share is computed by the rule store itself."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Real repositories mostly present violations of the deterministic classes.",
+          "role": "evidence",
+          "support": [
+            "Across 499 real repositories the audit found 7407 violations, and 6926 (93.5%) carry a static or parametric fix."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The deterministic fixes mostly pass their checkers when applied as written.",
+          "role": "evidence",
+          "support": [
+            "155 of 177 static contracts applied as written passed (87.6%), and 57 of 60 parametric contracts passed (95.0%).",
+            "Static passes rose to 89.8% after contracts declared the environment keys they read."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Verification that ignores authorship makes every fix safe to accept.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The rule's own checker, not the agent's report, decides each fix.",
+          "role": "evidence",
+          "support": [
+            "All 50 rules are judged by the audit's own checker, and the loop agreed with a full audit on every rule across five projects.",
+            "False reports of success and of failure were rejected for all three fix types.",
+            "A fix that breaks a previously passing rule is reverted."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Self-reported fixes are wrong often enough that independent verification matters.",
+          "role": "evidence",
+          "support": [
+            "Verification rejected 25 of 237 reported fixes (10.5%): 21 still failed their rule and 4 broke a rule that had passed."
+          ],
+          "evidenceGap": "The reporter was a stand-in executor, not a language model, so the 10.5% says little about how often a live agent would misreport."
+        },
+        {
+          "id": "K2.3",
+          "claim": "The six delegated rules are fixed correctly by live agents inside the contract's boundary.",
+          "role": "evidence",
+          "support": [
+            "Over ten trials with Cursor driving Grok 4.6 and Claude Code driving Claude Opus 5, every rule passed on the first attempt with no regressions."
+          ],
+          "evidenceGap": "It is one trial per rule on one day, which the authors call an existence result, not a rate, and the credential rotation behind the hygiene fixes was not done."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A deployability model trained on real outcomes gives the release gate a signal that rule compliance cannot.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The model ranks held-out projects well.",
+          "role": "evidence",
+          "support": [
+            "It scores 0.909 ROC AUC and 0.565 PR AUC on 169 held-out rows, against 0.269 PR AUC for a stack-only baseline."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Rule compliance and deployment outcome are different quantities.",
+          "role": "evidence",
+          "support": [
+            "Synthetic negatives deployed at 18.3% against 19.1% for real repositories.",
+            "No project passed all five smoke checks."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The gate cannot be fooled by a good score or by the model alone.",
+          "role": "evidence",
+          "support": [
+            "A project failing one P0 rule still scores 93 on Express, so P0 failures are checked separately.",
+            "The model may veto a project the rules accept but never admit one they reject.",
+            "In the full-chain run each of the three gate conditions decided cases the other two did not."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "A gated project reaches a live, smoke-tested service with active CI/CD.",
+      "role": "reason",
+      "support": [
+        "An Express API repaired from 69 to 100 was deployed in a single call in 82 seconds, passed 5 of 5 smoke checks, and its workflow redeployed two later commits."
+      ],
+      "evidenceGap": "Only one Express project was deployed live, and in the 23-sample run the external services behind stages 5 to 8 were scripted. No agent has yet invoked the deployment tool."
+    },
+    {
+      "id": "K5",
+      "claim": "The same server works across IDE agents without IDE-specific code.",
+      "role": "reason",
+      "support": [
+        "In VS Code, Cursor and Windsurf the five tools were listed and both contract forms returned intact.",
+        "Differences in launch configuration, approval behaviour and response size were handled in client configuration."
+      ],
+      "evidenceGap": "The cross-IDE check only listed tools and returned contracts, with no sample file changed, so it does not show full repair runs in each IDE."
+    }
+  ],
+  "notes": [
+    "Most reliability figures come from planted violations in sample projects and a stand-in executor, and several samples were built to be ambiguous.",
+    "The deployability estimate leans mostly on the local build result, and for React a local build is nearly the operation that sets the label.",
+    "The ruleset was written by the same work that evaluates against it, and the study covers two stacks and one provider.",
+    "No model trained on compliance labels was built, so the comparison RQ4 asks for is not made directly."
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.03162, Beyond Surface Metrics: Multi-Condition Requirements in Enterprise Maintenance and AI Coding Benchmarks"
+  },
+  "scqa": {
+    "situation": "Repository-level AI coding benchmarks score agents on tasks described by size, churn and generic labels.",
+    "complication": "Those surface descriptors do not say which operational conditions make a maintenance task complete, or how those conditions depend on each other.",
+    "question": "What should benchmarks report about maintenance tasks beyond surface metrics?",
+    "answer": "Maintenance benchmarks should report condition breadth, co-occurrence, and documented directional relationships as distinct properties, because surface profiles and condition counts alone do not capture how completion conditions combine."
+  },
+  "governingThought": "Maintenance benchmarks should report condition breadth, co-occurrence, and documented directional relationships as distinct properties, because surface profiles and condition counts alone do not capture how completion conditions combine.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Matched surface task profiles can conceal disjoint fulfillment-condition sets.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Benchmark task pairs matched on issue classification, file count and churn mostly differ in their conditions.",
+          "role": "evidence",
+          "support": [
+            "1,177 matched pairs have mean Jaccard distance 0.8138 (median 1.0000).",
+            "57.4% of pairs (676) have completely disjoint condition sets."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Two similar-looking Bug Fix tasks can demand unrelated conditions.",
+          "role": "example",
+          "support": [
+            "OpenLibrary #0143 (29 LOC, 1 file) needs relational state consistency; #0233 (27 LOC, 1 file) needs string sanitization and encoding compatibility; their distance is 1.0."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Condition counts alone do not capture how conditions are jointly specified.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Benchmark tasks are not simply less broad than enterprise issues.",
+          "role": "evidence",
+          "support": [
+            "SWE-bench Pro averages |B| = 2.47 versus Fineract 1.78 (Welch's t = 15.78)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Temporal and numerical conditions are specified together far more often in Fineract than in the benchmark tasks.",
+          "role": "evidence",
+          "support": [
+            "Phi for B4 and B2 is +0.430 in Fineract versus -0.013 in the pooled AI corpus.",
+            "Among B4-tagged items, B2 is also specified in 254/520 (48.85%) Fineract issues versus 5/86 (5.81%) benchmark tasks."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Completion can depend on directional obligations, and inspected benchmark assertions cover them to varying degrees.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Fineract requirements document linked obligations running from actions to conditions.",
+          "role": "evidence",
+          "support": [
+            "16 source-grounded relationships were traced, such as backdating triggering repayment recalculation.",
+            "One quoted excerpt reads: Repayment schedule will be recalculated with New EMI and Interest from the Interest applied schedule date."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Inspected benchmark tests sometimes leave an explicit obligation unasserted and sometimes cover it.",
+          "role": "example",
+          "support": [
+            "NodeBB #0030 asserts leaf permissions on mock objects while the required database migration script is unasserted.",
+            "Navidrome #0495 tests real backups, destructive DDL, restore and retention pruning."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The Fineract versus benchmark contrasts are descriptive and confounded by domain, so they cannot be attributed to benchmark design.",
+    "The 16 Fineract relationships and four benchmark cases were purposively selected, so they show possible structures, not prevalence.",
+    "Coding of all 944 benchmark tasks was done by one investigator with no dual-coder agreement, though quotes were checked by script.",
+    "The recommendation to report three distinct properties is the author's inference from descriptive results, not a tested intervention."
+  ]
+}

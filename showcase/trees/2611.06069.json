@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.06069", "excerpt": "Full paper text: SynMOE, a syntax-aware MOE-guided PEFT approach for code intelligence."},
+  "scqa": {
+    "situation": "PEFT adapts code language models cheaply by training few parameters, but it performs below full fine-tuning on code tasks.",
+    "complication": "Vanilla PEFT methods such as LoRA and (IA)3 assume low-rank or sparse updates and treat all code tokens uniformly, with no explicit code structure.",
+    "question": "How can PEFT use code structure to close the gap to full fine-tuning while staying efficient?",
+    "answer": "Routing AST syntactic labels through a mixture of LoRA or (IA)3 experts (SynMOE) improves PEFT on code tasks, matches full fine-tuning on some metrics, and costs less than full fine-tuning."
+  },
+  "governingThought": "Routing AST syntactic labels through a mixture of LoRA or (IA)3 experts (SynMOE) improves PEFT on code tasks, matches full fine-tuning on some metrics, and costs less than full fine-tuning.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {"id": "K1", "role": "reason", "claim": "Vanilla PEFT underperforms full fine-tuning on code because it lacks explicit modeling of code structure.", "support": ["Prior studies cited by the authors report PEFT below FT on code tasks.", "LoRA and (IA)3 assume low-rank or sparse updates and treat all input tokens uniformly."], "evidenceGap": "The causal link from missing code structure to the gap is the authors' argument; no experiment isolates it."},
+    {"id": "K2", "role": "reason", "claim": "SynMOE injects syntax into the expert-routing decision instead of into the token embeddings.", "children": [
+      {"id": "K2.1", "role": "evidence", "claim": "Syntactic labels come from AST leaf nodes and are aligned to each LM input token.", "support": ["Tree-sitter parses code; identifiers take their parent node type, other leaves take <NA>.", "Algorithm 1 labels special tokens, comment tokens, and sub-tokens of a leaf."]},
+      {"id": "K2.2", "role": "evidence", "claim": "Labels blend with a learned gate, so syntax steers expert weights without overwriting the token representation.", "support": ["Eq. 4 weights each expert by lambda times the label score plus (1 minus lambda) times the gate score.", "Only the experts, gate, and label embeddings are trained; the LM stays frozen."], "evidenceGap": "That adding label embeddings would obscure token representations is asserted; no experiment compares the two."}
+    ]},
+    {"id": "K3", "role": "reason", "claim": "SynMOE consistently beats vanilla and advanced PEFT methods.", "children": [
+      {"id": "K3.1", "role": "evidence", "claim": "It improves LoRA and (IA)3 on code search, clone detection, and line-level completion across five code LMs.", "support": ["Gains over the baselines range from 0.22% to 8.78%.", "Wilcoxon tests show significance in all but one comparison on completion, SynMOE+(IA)3 on Deepseek-Coder."]},
+      {"id": "K3.2", "role": "evidence", "claim": "It matches or exceeds LoKr, LoHa, and AdaLoRA.", "support": ["On clone detection and code search it is comparable to LoHa and AdaLoRA and significantly above LoKr.", "On completion it beats all three on every model and metric."]},
+      {"id": "K3.3", "role": "evidence", "claim": "Its advantage persists when training data is scarce.", "support": ["On UniXcoder it beats vanilla PEFT at every data ratio from 1% to 50%.", "On Deepseek-Coder it wins nearly every setting; SynMOE+LoRA trails slightly at 1%."]}
+    ]},
+    {"id": "K4", "role": "reason", "claim": "SynMOE reaches full-fine-tuning quality on part of the benchmark at lower cost.", "children": [
+      {"id": "K4.1", "role": "evidence", "claim": "It matches or beats full fine-tuning on clone detection and on edit similarity for several completion models.", "support": ["Clone detection MAP on UniXcoder is 92.01 for SynMOE+LoRA against 90.85 for FT.", "FT still scores higher on code search (68.10 vs 65.78 on CodeBERT) and on several exact-match results."], "evidenceGap": "Parity is selective: FT wins code search and many EM cells, so \"comparable or superior\" overstates the result."},
+      {"id": "K4.2", "role": "evidence", "claim": "It trains fewer parameters and uses less time and memory than full fine-tuning.", "support": ["Trainable parameters are about 1.90% (LoRA) and 0.41% ((IA)3) of the model.", "Per-epoch time is 3-7 minutes lower and memory 600-800 MB lower than FT."]}
+    ]},
+    {"id": "K5", "role": "reason", "claim": "Both the syntactic labels and the multi-expert design contribute to the gains.", "children": [
+      {"id": "K5.1", "role": "evidence", "claim": "Setting lambda to 0 (no syntactic labels) lowers results on every task.", "support": ["Average drops are 1.85% (search and clone) and 1.12% (completion) for LoRA-based SynMOE."]},
+      {"id": "K5.2", "role": "evidence", "claim": "Collapsing to a single expert lowers results more than removing labels.", "support": ["Average drops are 2.21% (search and clone) and 1.85% (completion) for LoRA-based SynMOE."], "evidenceGap": "A single expert removes both capacity and routing, so the drop cannot be attributed to the routing role alone."}
+    ]},
+    {"id": "K6", "role": "example", "claim": "SynMOE focuses on functional structure where vanilla PEFT is distracted by surface lexical cues.", "support": ["In one search case SynMOE retrieves the itertools.chain function; LoRA retrieves a function full of map keywords.", "In one clone pair LoRA scores 0.499 and (IA)3 0.151, against 1.0 for both SynMOE variants."], "evidenceGap": "Three hand-picked cases; the attention to structure is the authors' interpretation, with no analysis of the routing weights."}
+  ],
+  "notes": [
+    "The best lambda is tuned per task and model, apparently against reported results, which may favor SynMOE over untuned baselines.",
+    "Efficiency figures come from one model and one task (CodeGPT on completion); the largest model tested has about 1.5B parameters.",
+    "SynMOE needs a parser and labels at inference, a cost the efficiency comparison does not count.",
+    "The claim of orthogonality to other PEFT methods is stated but not tested."
+  ]
+}

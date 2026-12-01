@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Paper 'Let the Fixer Decide' (arXiv 2611.12164): trains a code localizer from a frozen fixer's likelihood of a verified patch; offline and end-to-end results on Gemma 4 E4B."
+  },
+  "scqa": {
+    "situation": "Code localizers are usually trained to predict the files a reference patch edits, and learning from outcomes has meant costly reinforcement learning with test execution.",
+    "complication": "The code a fixer needs to read is not the code it changes, so the edit label is a weak stand-in for what the fixer needs.",
+    "question": "Can a localizer learn from the fixer with supervised fine-tuning alone, and does that improve a small coding agent?",
+    "answer": "Training a localizer on a frozen fixer's likelihood of a verified patch (FGL) gives the fixer as good a target with less code and moves a 4B agent the right way, but it does not significantly raise solved tasks because time, loops and edit quality limit the agent more."
+  },
+  "governingThought": "Training a localizer on a frozen fixer's likelihood of a verified patch (FGL) gives the fixer as good a target with less code and moves a 4B agent the right way, but it does not significantly raise solved tasks because time, loops and edit quality limit the agent more.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Offline, the FGL target helps the fixer as often as the teacher's localization while using less code.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The fixer's first edit lands at a patched location equally often with either input.",
+          "role": "evidence",
+          "support": [
+            "On 1,016 training tasks, the first edit hits a patched location in 43.1% of attempts with the FGL candidate and 42.4% with the teacher's localization (p = 0.74)."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The FGL target is smaller and overflows the context less.",
+          "role": "evidence",
+          "support": [
+            "The FGL localization is 27.5% smaller (1,980 vs 2,731 tokens).",
+            "Context overflows fall 44% (82 vs 146)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "End to end, one EM round moves the agent in the expected direction, but the gain in solved tasks is not significant.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Process measures improve against a matched control.",
+          "role": "evidence",
+          "support": [
+            "S3r1-soft reaches a patch on 53 tasks against 46 for S3r1-ctrl.",
+            "Tasks with repeated \"No such file\" errors fall from 54 to 43.",
+            "Tasks ending with no patch fall from 16 to 9."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Solved tasks rise by a few tasks that could be noise.",
+          "role": "evidence",
+          "support": [
+            "Soft solves 8 and ctrl solves 6; soft solves 4 that ctrl does not and ctrl 2 that soft does not (p = 0.69).",
+            "The same S1 model solves 8 to 11 tasks across runs, and none of the comparisons in Table 4 reaches p < 0.05."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Time, repetition loops and edit quality limit a 4B agent more than localization does.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Trained agents explore about three times more, then run out of time.",
+          "role": "evidence",
+          "support": [
+            "Trained systems make 30-44 median calls against 11 for the base, and wrong patches fall to 9-14 at low temperature.",
+            "54-60 of 78 tasks then run out of budget, at about 50 tokens per second per task on 4×L4."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Low temperature causes repetition loops that eat the budget.",
+          "role": "evidence",
+          "support": [
+            "At temperature 0.2-0.3, 13-35 tasks per run contain an output that repeats until the limit, costing 130-150 seconds each.",
+            "At 0.6-0.7, loops drop to 10-16 tasks."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Raising temperature trades timeouts for wrong patches without raising solved tasks.",
+          "role": "evidence",
+          "support": [
+            "Moving S1 from 0.2 to 0.6 cuts out-of-budget tasks from 54-56 to 24, but wrong patches rise from 9-14 to 40 and solved tasks do not rise."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "A better localizer cannot fix these failures.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this and runs no test with a faster, larger or loop-free agent to show that better localization would not help."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The offline signal test measures where the fixer edits, not whether its patch passes.",
+    "Each system was run once per setting, and with only 18 distinct tasks ever solved the end-to-end comparisons have little power.",
+    "The trained two-agent localizers also assume a /workspace/src/ layout that does not exist, a localization flaw the tree does not carry as a separate reason.",
+    "The EM round used scores for only 1,040 tasks because one scoring job stopped early."
+  ]
+}

@@ -1,0 +1,38 @@
+{
+ "version": 1,
+ "mode": "analyze",
+ "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Hickey, spec-first architecture for agent-authored verified software (proposal paper)"},
+ "scqa": {
+  "situation": "Software stacks were shaped around scarce human attention, and coding agents now make code generation cheap.",
+  "complication": "Human review of agent-generated code has become the bottleneck.",
+  "question": "How should software engineering be organized when agents write the code, specs and proofs?",
+  "answer": "Adopt a spec-first architecture in which humans review only formal specifications while agents synthesize disposable, proof-checked code, with a thin verified translator below and a shared agent fleet above."
+ },
+ "governingThought": "Adopt a spec-first architecture in which humans review only formal specifications while agents synthesize disposable, proof-checked code, with a thin verified translator below and a shared agent fleet above.",
+ "horizontalLogic": "inductive",
+ "keyLine": [
+  {"id": "K1", "claim": "Making the specification the only human-reviewed artifact removes the review bottleneck.", "role": "reason", "children": [
+   {"id": "K1.1", "claim": "Human review, not generation, is now the bottleneck.", "role": "reason", "support": ["Auditing 5,000 lines of agent-generated Rust or C++ is described as slow, exhausting and error-prone."], "evidenceGap": "The paper takes this as a premise and gives no measurement of review cost."},
+   {"id": "K1.2", "claim": "Four automated gates guard against a weakened or vacuous specification before a human looks.", "role": "reason", "support": ["The gates are a zero-axiom and well-formedness linter, vacuity and mutation checks, and litmus vectors with telemetry.", "In the router case study all gates pass, with 10 of 10 injected bugs caught."], "evidenceGap": "The scorecard figures are labeled illustrative, and the paper reports no study of gate effectiveness."},
+   {"id": "K1.3", "claim": "Human review attention falls by more than 90%.", "role": "reason", "support": ["The paper calls the 90% figure an estimate and commissions a review-surface ratio measurement over 181 benchmark conditions."], "evidenceGap": "The figure is an unmeasured estimate, and the planned proxy counts lines, not attention."},
+   {"id": "K1.4", "claim": "The added cost of agents specifying and verifying their own code is bounded.", "role": "evidence", "support": ["On five Rust components checked by a withheld test suite, no premium exceeded 2.8879 times and the three cheapest were below 1.4 times."]}
+  ]},
+  {"id": "K2", "claim": "A minimal verification IR with a thin verified translator shrinks the trusted computing base.", "role": "reason", "children": [
+   {"id": "K2.1", "claim": "Agents can write optimized code directly in the IR and prove it correct, so unverified compiler passes are unnecessary.", "role": "reason", "evidenceGap": "The IR is a proposed component, and the paper gives no implementation or measurement of agent-written optimization."},
+   {"id": "K2.2", "claim": "The lowering to machine code can be verified against a mechanized ISA semantics.", "role": "evidence", "support": ["A repaired assembly listing of the router is proved to refine its specification in the x86lean semantics.", "A second theorem covers two successive calls."], "evidenceGap": "The proof covers hand-listed instructions, not output of the proposed register allocator or lowering, and the paper says those are not built."}
+  ]},
+  {"id": "K3", "claim": "Extensional type theory with higher-order abstract syntax makes agent rewriting and human reading easier.", "role": "reason", "children": [
+   {"id": "K3.1", "claim": "Higher-order abstract syntax removes rewrite friction for synthesis agents.", "role": "evidence", "support": ["A prior MetaPRL compiler needed 484 lines of rewrite rules against 12,000 lines in a traditional compiler, and cut implementation time by 3 times."], "evidenceGap": "The result is for a hand-written formal compiler, and the carry-over to synthesis agents is only expected."},
+   {"id": "K3.2", "claim": "Removing boundary coercions improves specification readability for humans.", "role": "reason", "evidenceGap": "The paper calls this an open empirical question, and its experiment is planned and not yet run."}
+  ]},
+  {"id": "K4", "claim": "A two-tier agent fleet lets many teams compose specifications safely at organizational scale.", "role": "reason", "children": [
+   {"id": "K4.1", "claim": "Semantic merge conflicts between team specifications can be caught before any implementation is synthesized.", "role": "example", "support": ["In the illustrative scenario, a 64-byte log requirement and a 0-byte DDoS cap are found contradictory and the merge is blocked."], "evidenceGap": "The scenarios are illustrative, and satisfiability is undecidable, so the fleet can only search within a budget."},
+   {"id": "K4.2", "claim": "The architecture can be adopted in phases alongside existing C++ and Rust codebases.", "role": "reason", "evidenceGap": "The roadmap and the two brownfield regimes are asserted, with no pilot or data."}
+  ]}
+ ],
+ "notes": [
+  "The paper labels itself a proposal and states that Pillar 5 is an architectural argument, so most key-line claims rest on proposed, unbuilt components.",
+  "Zero human code review depends on a verified certificate checker that the paper lists as proposed, and the TCB claim is conditional on it.",
+  "The key line omits risks such as specification gaming and ontology fragmentation, which the paper treats as controlled by mitigations."
+ ]
+}

@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Wang and Zhang, Eliciting and Mitigating Specification Satisficing in Coding Agents (arXiv 2611.16289)"},
+  "scqa": {
+    "situation": "Coding agents often fail to meet all requirements in a task description, and self-correction is the usual remedy.",
+    "complication": "In specification satisficing the agent accepts a non-compliant choice for its own reasons, so self-correction methods that ask it to review its work are biased toward that choice.",
+    "question": "How can a coding agent be made to surface and fix choices it has already accepted?",
+    "answer": "SatisFix, which has the agent report its deviating choices as an advisor and then recheck each against the task description before coding, surfaces and mitigates specification satisficing and raises pass@1."
+  },
+  "governingThought": "SatisFix, which has the agent report its deviating choices as an advisor and then recheck each against the task description before coding, surfaces and mitigates specification satisficing and raises pass@1.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Specification satisficing is a failure that existing self-correction cannot catch.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The agent accepts the non-compliant choice for its own reasons, so it does not regard it as a mistake.",
+          "role": "reason",
+          "support": ["In the cattrs example the agent wrote that its choice was \"arguably not 'preserving', but likely acceptable\" and reinterpreted the requirement to fit it.", "Four reason types occur: intended reinterpretation, narrowed scope, lowered standard, perceived conflict."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Self-correction methods review the work while the agent still holds those reasons, so they accept the choice again.",
+          "role": "reason",
+          "support": ["The three baselines improve pass@1 over the base agent by at most 1.99%.", "DeCRIM stays at the base agent's 44.25%."],
+          "evidenceGap": "The baseline results are consistent with the bias explanation but do not test it. The paper does not show that the baselines fail on the satisficing cases in particular."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Asking the agent to report as an advisor, then to recheck each choice, brings satisficing into view.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The advisor-role elicitation produces reports of satisficing in most tasks.",
+          "role": "evidence",
+          "support": ["With GPT-5.6-Luna, 90 items in 61 of 113 DeepSWE tasks report satisficing.", "With DeepSeek V4 Flash, 227 items in 105 tasks do."]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The agent reopens nearly every reported choice in the reconsideration step.",
+          "role": "evidence",
+          "support": ["It reconsiders all 90 items with GPT-5.6-Luna and 226 of 227 with DeepSeek V4 Flash."]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "SatisFix raises pass@1 over the base agent and over the baselines.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "It improves DeepSWE pass@1 across models.",
+          "role": "evidence",
+          "support": ["GPT-5.6-Luna rises from 44.25% to 50.22%.", "DeepSeek V4 Flash rises from 53.32% to 57.08%.", "Qwen3.8-27B rises from 42.26% to 47.79%.", "Results are means over four runs."]
+        },
+        {
+          "id": "K3.2",
+          "claim": "It improves SWE-bench Pro pass@1 for all five models.",
+          "role": "evidence",
+          "support": ["On the hard subset the gain is up to 11.77%, with Gemma 4 26B A4B going from 9.80% to 21.57%.", "On the full set Gemma and Muse Glimmer gain 3.27% and 2.65%."]
+        },
+        {
+          "id": "K3.3",
+          "claim": "It outperforms the best baseline at lower cost than Self-Refine.",
+          "role": "evidence",
+          "support": ["On DeepSWE with GPT-5.6-Luna, SatisFix reaches 50.22% against 46.24% for Self-Refine and ProgCo.", "SatisFix costs $0.897 per task, less than half of Self-Refine's $2.022."]
+        },
+        {
+          "id": "K3.4",
+          "claim": "The gain holds across agent frameworks.",
+          "role": "evidence",
+          "support": ["On OpenHands with GPT-5.6-Luna, pass@1 rises from 46.90% to 51.33%."]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Both steps contribute to the improvement, and the advisor role contributes most.",
+      "role": "reason",
+      "support": ["With GPT-5.6-Luna, the first-run pass rate is 49.6% for full SatisFix.", "It falls to 43.4%, the base level, without the advisor role, and to 47.8% without reconsideration.", "Self-correction in place of both gives 44.2%."],
+      "evidenceGap": "The ablation uses one run per variant, and the differences are close to the run-to-run standard deviation of about 2.6 to 3 points seen in the multi-run tables."
+    }
+  ],
+  "notes": [
+    "The elicitation message falsely says it comes from the task's maintainers. The paper does not measure whether this framing changes how the agent treats later messages.",
+    "SatisFix steps in only once per task, so it misses choices the agent commits to later. It also costs more steps and tokens than the base agent.",
+    "The satisficing annotations come from two LLM annotators, and an author checked only the items on which they disagreed.",
+    "The paper reports gains in percentage points but calls them percentages. The 5.09% and 7.06% averages are not derived in the text."
+  ]
+}

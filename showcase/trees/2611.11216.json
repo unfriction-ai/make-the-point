@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Preprint on replay fidelity in LLM agent evaluation: audit of 71 AppWorld failures, mechanism studies, BFCL pilot."
+  },
+  "scqa": {
+    "situation": "Agent debugging reuses failed executions, which requires evidence about what a replay reproduced.",
+    "complication": "Printed output, database changes, task verdicts and later-program state are different checks, and replay rejections or acceptances may mean different things under each.",
+    "question": "What does replay admission actually establish about reconstructed agent executions?",
+    "answer": "Replay admission depends on the validation target: a 26-case strict gap between reconstruction controls shrinks to four at the database/oracle endpoint, yet weaker projections still leave hidden state that matters for specified later operations."
+  },
+  "governingThought": "Replay admission depends on the validation target: a 26-case strict gap between reconstruction controls shrinks to four at the database/oracle endpoint, yet weaker projections still leave hidden state that matters for specified later operations.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Strict admission differences between reconstruction controls are mostly absent at the database/oracle endpoint.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Resetting the RNG before each interaction raises strict admission from 42 to 68 of 71 failures.", "role": "evidence", "support": ["N admits 42/71 (59.2%) and C admits 68/71 (95.8%); 26 pass only C and none pass only N.", "Admitted families rise from 21/32 to 30/32."]},
+        {"id": "K1.2", "claim": "The 26-case gap contracts to four when only database and verdict checks are required.", "role": "evidence", "support": ["Under D_pre AND V, N matches 66 and C matches 70, with one endpoint unknown.", "Under verdict/counts alone, both match 70."]},
+        {"id": "K1.3", "claim": "A strict text rejection should not be read as a failed endpoint reconstruction.", "role": "evidence", "support": ["Completing the remaining archived code for the 25 early N text stops resolves 24 endpoints, all matching on D_pre and V.", "The 25 stops are token-expiry text variations."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Matching checked projections can still hide state that specified later operations depend on.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "The four residual database discrepancies are real differences in materialized rows, not serialization artifacts.", "role": "evidence", "support": ["In all four cases N and C differ in phone table-row fingerprints in both repetitions, and C matches the archived delta files while N does not.", "Each policy reproduces its own fingerprints across repetitions."]},
+        {"id": "K2.2", "claim": "Omitted RNG state makes an identical API call produce different row effects between two accepted reconstructions.", "role": "evidence", "support": ["In case e85d92a_2 both policies return HTTP 200 and the same response, yet post-call Spotify and Gmail row fingerprints differ in both pairs.", "Aligning future Python RNG makes the row difference disappear in both pairs."], "evidenceGap": "This is one source case and one declared API, so it shows the effect is possible but not how often it occurs."},
+        {"id": "K2.3", "claim": "Credential-value equality, which database deltas do not record, changes authentication and write outcomes.", "role": "evidence", "support": ["The natural program gives shared read/write 200 under N and 401 under C, with playlist rows +1/0.", "Forcing the shared token makes both policies reject; forcing a distinct token makes both accept, in the one observed pair."], "evidenceGap": "The distinct-token arm has only one of two pairs observed, and the arms are controlled synthetic perturbations on selected cases."}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Post-oracle export exclusions come from the export reference and can be corrected without changing original output rows.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "A naive post-oracle export lowers admission artificially.", "role": "evidence", "support": ["It would reduce admission from N = 42 to 35 and C = 68 to 58.", "The affected export reads the currently bound class database, which changes after the in-process oracle."]},
+        {"id": "K3.2", "claim": "Native export from retained output trackers restores the reference comparison for all affected cases.", "role": "evidence", "support": ["All 10 affected C cases complete twice and the retained-output export matches all 12 archived delta files, with original rows and trackers unchanged.", "One unaffected control also keeps matching."], "evidenceGap": "The second unaffected control was infrastructure-unknown in both attempts, so the control result is not a zero-false-positive estimate."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "These findings are a bounded characterization of a finite historical cohort, not a general rate or utility estimate.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "A second environment shows no discrepancy under its tested checks.", "role": "evidence", "support": ["The 12-case BFCL pilot matches on decode, return, public-state and verdict checks across 24 attempts."], "evidenceGap": "The 12 cases were chosen for class coverage, are weighted toward file-system calls, and cannot estimate a discrepancy rate or show the AppWorld mechanism transfers."},
+        {"id": "K4.2", "claim": "The evidence does not establish debugger accuracy, repair gains or method-ranking distortion.", "role": "evidence", "support": ["The census observes admission, not an outcome matrix of method gains.", "The study uses one old AppWorld version, one harness and model lineage, and 32 failure-bearing families."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The paper's own limits section states that eight closeout attempts are censored or unknown, and that four infrastructure cap violations limit specific contrasts."
+  ]
+}

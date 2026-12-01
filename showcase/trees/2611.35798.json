@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.35798, RoboFACTS: a declarative experiment design framework for multi-robot trials in simulation and on hardware."},
+  "scqa": {
+    "situation": "Multi-robot research results come from trials in simulation and on physical robots, and the conditions of each trial are often tracked by hand.",
+    "complication": "A trial that did not run as declared can still count as evidence and change the reported result without anyone noticing.",
+    "question": "How can a laboratory make sure that only trials that ran as declared count as evidence?",
+    "answer": "Researchers should declare each experiment's factors and required record fields in RoboFACTS, so that checks before and after every trial let only passing trials count."
+  },
+  "governingThought": "Researchers should declare each experiment's factors and required record fields in RoboFACTS, so that checks before and after every trial let only passing trials count.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Hand-tracked trial conditions let silent errors count as evidence.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "A field report shows that manual metadata handling is not sustained.", "role": "evidence",
+         "support": ["In a ten-month service-robot campaign, only 7 % of recorded bag files were listed in a test report, because the manual effort was too high."],
+         "evidenceGap": "This is one campaign by other authors with one robot, offered for the general practice of hand tracking."},
+        {"id": "K1.2", "claim": "In the authors' own laboratory, few recordings could prove their validity before the framework.", "role": "evidence",
+         "support": ["The share of laboratory recordings with a complete record rose from 6.3 % before the cut to 86.2 % after it."],
+         "evidenceGap": "The low baseline is partly expected because the contract did not exist yet, and the later period also had more mature practice, so not all of the gain is due to the framework."}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Checks before and after each trial stop faulty trials from counting.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Verify steps reject trials whose software exited normally but whose recording is wrong.", "role": "evidence",
+         "support": ["In the laboratory the verify steps rejected 10 trials in which the action exited normally while the observer node published nothing or ran below 5 Hz.", "A retrospective run over older bags found two unmarked position-only flights whose drone stayed on the ground."]},
+        {"id": "K2.2", "claim": "On real drones the gate refused every injected fault.", "role": "evidence",
+         "support": ["The blocking gate refused all 8 attempts of four injected faults before recording anything, each on the check written for its fault."],
+         "evidenceGap": "Eight attempts on one drone at one site is a small sample."},
+        {"id": "K2.3", "claim": "In simulated teams the record names the faulty robot.", "role": "evidence",
+         "support": ["In 180 fleet attempts with 5 to 20 robots, all 120 faulty attempts were refused and the record named exactly the faulty agent in 115 of 120 refusals."]},
+        {"id": "K2.4", "claim": "A failure that passes every check becomes a new check, which then stops it.", "role": "evidence",
+         "support": ["After the fault study, two added checks blocked all 15 attempts of the three faults that had passed."],
+         "evidenceGap": "The authors wrote the added checks knowing the faults, so this shows that a failure can become a check, not how well a gate detects unknown failures."},
+        {"id": "K2.5", "claim": "The gate alone does not reduce silent errors where a later layer already catches the fault.", "role": "rebuttal",
+         "support": ["Over the four checked faults, 5 of 20 attempts were silently wrong in each arm, and the hypothesis that the gate reduces silent errors was not supported (p = 0.64).", "The leftover world without an autopilot had no check and was silently wrong 10 of 10 times."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Counting only passing trials changes the results that researchers report.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Counting every real-robot trial would have inflated the error of one condition.", "role": "evidence",
+         "support": ["In one arm-camera cell of 15 trials, counting every trial raises the mean error from 71 to 76 mm (+7 %, 95 % bootstrap interval 4 to 9 %)."]},
+        {"id": "K3.2", "claim": "Counting silently wrong trials biases a simulated result.", "role": "evidence",
+         "support": ["Silently wrong hovers have larger tracking errors, so the hover cell as the index counts it reads 28 % above its valid trials."]},
+        {"id": "K3.3", "claim": "The record keeps simulation-only evidence apart from hardware evidence.", "role": "evidence",
+         "evidenceGap": "The paper defines the report of simulation-only levels in Equation (5) and shows lighting levels staying in that set, but it presents no result where this report changed a conclusion."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Declarations are short and general enough for new users and tools to adopt.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "LLMs match the requested design more reliably with declarations than with free-form scripts.", "role": "evidence",
+         "support": ["Declarations matched the request in 32 of 32 answers for feasible tasks and free-form scripts in 27 of 32 (one-sided exact McNemar test, p = 0.031)."],
+         "evidenceGap": "Four of the five differences come from one task, so the result rests mainly on that task."},
+        {"id": "K4.2", "claim": "An LLM coding agent can declare and run a new experiment from the documentation alone.", "role": "evidence",
+         "support": ["A first agent reached full coverage of 4 of 4 verified trials in 35 minutes, and a second fresh agent did so in 26 minutes without human help."],
+         "evidenceGap": "One automated subject per run is not a usability study, and the second run came after the authors fixed defects the first agent found."},
+        {"id": "K4.3", "claim": "The core fits any experiment that software runs.", "role": "evidence",
+         "support": ["One Crazyflie hover without ROS ran through the gate, the verify step, and the coverage index with no change to the general package."],
+         "evidenceGap": "A single hover is the only non-ROS evidence, and the authors have not ported a study to another middleware."}
+      ]
+    }
+  ],
+  "notes": [
+    "The authors built the framework and also designed its tests, including the faults and the LLM tasks, and changed two pre-registered predictions after a pilot.",
+    "Only the authors have used the framework, at one site with one operator, so its usability for other laboratories is unknown.",
+    "The studies are small and narrow: one laboratory, one simulated flight software, ten LLM tasks, and ROS 2 only."
+  ]
+}

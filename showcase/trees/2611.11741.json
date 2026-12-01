@@ -1,0 +1,43 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.11741, Silinx: a browser-based HDL design platform for teaching digital systems on FPGA boards"},
+"scqa":{
+"situation":"Many digital systems courses teach on Spartan-3E and Spartan-6 boards that work well but need Xilinx ISE 14.7.",
+"complication":"ISE was discontinued in 2013, does not run on macOS or Apple silicon, and is hard to install on current computers and tablets.",
+"question":"How can these courses keep their boards and ISE-style workflow without installing ISE?",
+"answer":"Silinx keeps Spartan-3E and Spartan-6 teaching boards in use by offering an ISE-style HDL platform in the browser, with an open implementation flow whose bitstreams are checked byte for byte against ISE and whose size and timing results compare well with ISE."},
+"governingThought":"Silinx keeps Spartan-3E and Spartan-6 teaching boards in use by offering an ISE-style HDL platform in the browser, with an open implementation flow whose bitstreams are checked byte for byte against ISE and whose size and timing results compare well with ISE.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Courses on these boards are stuck with a tool that is no longer maintained.","role":"reason","children":[
+ {"id":"K1.1","claim":"The boards are still good for teaching and costly to replace.","role":"evidence","support":["The boards still work and teach the subject well, and replacing them for a whole class is expensive."]},
+ {"id":"K1.2","claim":"ISE 14.7 is the only supported tool and is hard to install today.","role":"evidence","support":["Both families are supported only by ISE 14.7, whose development stopped in 2013, and not by Vivado.","ISE does not run on macOS or natively on Apple silicon and installs awkwardly on recent Windows and Linux."]}
+]},
+{"id":"K2","claim":"Silinx gives students the ISE workflow and a full design-to-board path in a web browser with nothing to install.","role":"reason","children":[
+ {"id":"K2.1","claim":"It follows the ISE Project Navigator, so existing lab guides still apply.","role":"evidence","support":["Processes, design summary and reports follow ISE, and ISE projects can be imported and exported."]},
+ {"id":"K2.2","claim":"Modules can start from HDL, C/C++ or drawings, with HDL generated from the drawing or the C.","role":"evidence","support":["Silinx HLS passes all 73 of AMD's Vitis HLS introductory examples in C simulation, synthesis and co-simulation.","Editors cover schematics, ASM charts, state diagrams, Boolean functions with Karnaugh maps, and Petri nets."]},
+ {"id":"K2.3","claim":"Beginner help, simulation, board emulation and WebUSB programming cover the lab cycle.","role":"evidence","support":["Common errors come with an Explanation and a How to fix, in English or Portuguese.","The compiled emulator runs the course examples at 59 to 141 million cycles per second on an Apple M4 Pro.","Chrome or Edge programs the board over WebUSB."]},
+ {"id":"K2.4","claim":"Students will learn better with Silinx than with the old setup.","role":"rebuttal","evidenceGap":"The paper implies this benefit and presents no classroom study; it lists the study as future work."}
+]},
+{"id":"K3","claim":"The open flow writes Xilinx bitstreams that can be trusted because ISE is the oracle.","role":"reason","children":[
+ {"id":"K3.1","claim":"Silinx's bitstreams are byte-identical to ISE's and pass ISE's design rule check.","role":"evidence","support":["Each design is placed and routed by Silinx, converted by ISE, and compared with bitgen's output.","Negative controls give 372 DRC errors for a design with no routing and an antenna error for a single dangling PIP."],"evidenceGap":"The check covers only the designs tested, such as the ten course examples, and the paper reports no count of designs or comparisons."},
+ {"id":"K3.2","claim":"The bit database was obtained lawfully, by black-box observation of ISE's documented tools.","role":"evidence","support":["Small XDL test designs that differ in one feature are turned into bitstreams by ISE, and the changed bits are recorded.","No Xilinx program is decompiled and no Xilinx file is shipped."],"evidenceGap":"The legal reading, based on an EU software directive, is the author's own argument and no legal opinion backs it."},
+ {"id":"K3.3","claim":"Ten course examples and continuous integration guard against regressions.","role":"evidence","support":["Each example must build on every open-toolchain device and build in ISE with no warnings.","ISE tests run nightly and the comparison with ISE weekly."]}
+]},
+{"id":"K4","claim":"The open flow is smaller than ISE's and faster at the Area and Speed goals.","role":"reason","children":[
+ {"id":"K4.1","claim":"It uses fewer slices at every goal.","role":"evidence","support":["Geometric means over 45 designs show 15% fewer slices at Area, 21% at Speed and 20% at Fast.","The ratios vary widely: itc99-b05 is 2.10 times ISE's slices at Area."]},
+ {"id":"K4.2","claim":"Its critical paths are shorter at Area and Speed, but longer at Fast.","role":"evidence","support":["Critical paths are 14% shorter at Area and 8% shorter at Speed, and 12% longer at Fast.","ISE's trce measures both flows' paths on the routed design."]},
+ {"id":"K4.3","claim":"These differences matter little for introductory-course circuits.","role":"evidence","evidenceGap":"The paper asserts that small circuits meet the 50 MHz clock with a wide margin and gives no slack figures for the course examples."}
+]},
+{"id":"K5","claim":"Development with AI coding agents under test-first rules produced the platform at speed.","role":"reason","children":[
+ {"id":"K5.1","claim":"Written rules and an external oracle constrain the agents.","role":"evidence","support":["Every change ships with tests, merges only through reviewed pull requests with green CI, and a bitstream is either byte-identical to ISE's or it is not."]},
+ {"id":"K5.2","claim":"The pace of output was high.","role":"evidence","support":["From 6 October to 8 November 2026 the main branch received 2,326 commits and 50 releases."],"evidenceGap":"Commit and release counts measure volume and do not show that the rules improved correctness."}
+]}
+],
+"notes":[
+"The quality comparison covers the Spartan-3E only, and the paper gives none for the Spartan-6.",
+"The shipped device descriptions still derive from an ISE report; the measured ones do not yet replace them.",
+"The comparison runs on one chip, the XC3S1200E, and the run times are indicative only, because the flows ran on different machines.",
+"The author wrote the tool and the paper, and no independent party replicates the comparison."
+]
+}

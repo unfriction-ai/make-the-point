@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Inquest: log-guided root-cause code localization with a staged agent (arXiv 2611.19554)."
+  },
+  "scqa": {
+    "situation": "When a production issue is reported, engineers get a description and logs but no failing test and no way to reproduce the fault.",
+    "complication": "Logs show where a failure was detected, not where it was caused, so in 49% of reports the text names none of the files the fix changed.",
+    "question": "How can the faulty code be found automatically from a report and its logs?",
+    "answer": "Localize root-cause code with a staged agent in which code fixes the procedure, gathers evidence first (including files fixed in similar past issues), and lets the model make only three bounded decisions."
+  },
+  "governingThought": "Localize root-cause code with a staged agent in which code fixes the procedure, gathers evidence first (including files fixed in similar past issues), and lets the model make only three bounded decisions.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing approaches miss the task because logs mark where a failure was noticed, not where it was caused.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Reports often name none of the files the fix changed, so matching the report to the code it mentions starts from the wrong files.",
+          "role": "evidence",
+          "support": [
+            "In 49% of the real reports in the benchmark, no file the fix changed is named anywhere in the text.",
+            "In Kafka issue KAFKA-6624 the stack trace names only innocent files, and the fix landed in LogManager.scala."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Prior techniques lack the execution evidence, the code-level granularity, or the project history this setting needs.",
+          "role": "evidence",
+          "support": [
+            "Classical fault localization needs failing tests or coverage, which do not exist at report time.",
+            "Log-based root cause analysis stops above the level of code.",
+            "Issue-only agents are built and evaluated on Python repositories and ignore the project's resolved history."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A benchmark built for this setting makes the problem measurable.",
+      "role": "reason",
+      "support": [
+        "It holds 38,001 resolved issue reports with logs, the defective code snapshot, and the changed files, across 27 projects.",
+        "A separate pool of 172,331 resolved issues per project supports history-based methods under a temporal firewall."
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Inquest's fixed, code-owned procedure with bounded model decisions localizes faulty code accurately.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "It ranks the right file and module highly, even where the report names no faulty file.",
+          "role": "evidence",
+          "support": [
+            "On 26,544 evaluation reports it ranks a changed file first for 68.6% and in the top five for 85.9%.",
+            "It names the correct module for 90.2% and a changed function first for 53.8%.",
+            "On reports naming no faulty file it reaches 52.8% at rank one and 73.6% in the top five."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Reading code adds a large gain over retrieval alone.",
+          "role": "evidence",
+          "support": [
+            "The model-free retrieval layer reaches 41.2% Acc@1 and 70.3% Acc@5, so the agent adds 27.4 points of Acc@1 overall and 32.5 on the hard stratum."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "It beats other agent designs that use the same model.",
+          "role": "evidence",
+          "support": [
+            "On a 1,000-report sample it leads a LocAgent-style agent by 7.2 points and a CoSIL-style agent by 19.9 points of Acc@1.",
+            "It leads the same model used as a re-ranker by 6.3 points of Acc@1, and the model alone by 14.4."
+          ],
+          "evidenceGap": "The two published agents are the authors' own reimplementations, and the check of the CoSIL-style port fails."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The staged structure matters below the file level, and the evidence gathered first, including incident memory, supplies signal that no log names.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Against an unconstrained loop with the same model and tools, the structure gives equal file accuracy but better functions and explanations.",
+          "role": "evidence",
+          "support": [
+            "File-level Acc@1 differs by +0.7 points and Acc@5 by -0.9, both small.",
+            "Region Acc@1 rises from 39.8% to 53.8%.",
+            "57.3% of chain steps cite a selected log event in the staged workflow, and none do in the loop."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Past resolved incidents help recover files that no log line names.",
+          "role": "evidence",
+          "support": [
+            "Incident memory is ablated in the retrieval layer, where the paper reports its effect."
+          ],
+          "evidenceGap": "Memory is not ablated inside the agent, and no run removes the logs, so the agent's own gain from memory and from the logs is unmeasured."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Ground truth is the set of non-test files the fix modified, a proxy for causation, and the snapshot is the parent of the fix commit, not the revision deployed at report time.",
+    "The authors concede that at file level the unconstrained loop is slightly better at Acc@5 (by 0.9 points), and that on reports with a stack trace the staged workflow is no better.",
+    "Run-to-run noise is real: the top file agreed on only 70% to 90% of repeated runs, so differences of a point or two are within noise."
+  ]
+}

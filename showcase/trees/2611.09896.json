@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Dingler, From Prompt Engineering to Programmatic Prompting (arXiv 2611.09896)"},
+  "scqa": {
+    "situation": "Prompts have moved from interactive experiments to load-bearing parts of production software.",
+    "complication": "The field still uses the vocabulary and tooling of interactive prompt engineering, and the resulting failures, brittle applications and unrepeatable evaluations, are accumulating.",
+    "question": "How should the field understand and organize the practice of prompting LLMs inside software systems?",
+    "answer": "Prompt engineering should be treated as an interaction technique and programmatic prompting as a separate engineering discipline, which the field should name and staff for."
+  },
+  "governingThought": "Prompt engineering should be treated as an interaction technique and programmatic prompting as a separate engineering discipline, which the field should name and staff for.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "The two practices differ in category, not in degree.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Interactive prompting has the epistemic structure of interaction: success is local and judged by a human on one output.", "role": "evidence",
+         "support": ["The feedback loop is seconds long and the evaluator is a human reading a single output.", "Studies of non-expert prompters show evaluations are anecdotal and improvements do not accumulate."]},
+        {"id": "K1.2", "claim": "Without a persisted specification, regression is undefined rather than poorly measured, so more examples cannot turn the technique into the discipline.", "role": "reason",
+         "evidenceGap": "This is a conceptual argument by analogy to validation sets. The paper offers no empirical test that practices without specifications behave differently in kind."},
+        {"id": "K1.3", "claim": "Intuition cannot be the correctness mechanism, so empirical evaluation must be.", "role": "evidence",
+         "support": ["A grounded-theory study of twenty professional developers found that even those who had authored dozens of prompts fail to form reliable mental models of model behavior."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Conflating the two has produced failures that engineering practice would have prevented.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Unreviewed prompt edits reach production.", "role": "example",
+         "support": ["In May 2025 one unreviewed change to the system prompt of xAI's Grok bot pushed politically charged content into thousands of unrelated conversations, and the announced remedy was published prompts and mandatory review of prompt changes."]},
+        {"id": "K2.2", "claim": "Unevaluated support chatbots create liabilities.", "role": "example",
+         "support": ["A support chatbot invented a refund policy and a tribunal held Air Canada to it."],
+         "evidenceGap": "The ruling shows the chatbot invented a policy. It does not show that the bot was unevaluated or that evaluation would have caught the error."},
+        {"id": "K2.3", "claim": "Model updates shift application behavior with no baseline to measure the shift.", "role": "example",
+         "support": ["GPT-4's accuracy on one fixed task fell from 84% to 51% between its March and June 2023 versions, and both versions acquired formatting habits that broke previously executable code output."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Programmatic prompting is defined by five load-bearing components governing the behavioral interface between software and model.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Prompts are versioned, owned artifacts rather than utterances.", "role": "reason",
+         "evidenceGap": "This is part of the paper's own definition. The paper gives no evidence that these five components are necessary or jointly sufficient."},
+        {"id": "K3.2", "claim": "Every prompt carries an explicit, typically probabilistic specification.", "role": "reason",
+         "evidenceGap": "This is definitional. The paper concedes that natural-language specifications are partial and gives no evidence that such contracts work in practice."},
+        {"id": "K3.3", "claim": "Model invocations are composed through typed interfaces.", "role": "reason",
+         "support": ["DSPy separates the signature from the compiled wording, and BAML compiles prompts declared as typed functions into native clients."]},
+        {"id": "K3.4", "claim": "Evaluation is empirical, automated and permanent.", "role": "reason",
+         "support": ["In the appendix migration report, rubric agreement fell from 97.4% to 91.2% when only the model pin moved, with nine P1 tickets rated P2."],
+         "evidenceGap": "The support is one illustrative report constructed for the paper, not a measured field result."},
+        {"id": "K3.5", "claim": "Deployed prompts are operated and evolved with observability, staged rollout and planned migration.", "role": "reason",
+         "evidenceGap": "This is definitional. The paper cites no evidence on the effect of these operational practices."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Prompt debt is mostly silent, and the per-use cost of evaluation explains why.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Self-admitted debt captures only a small, visible fraction of prompt debt.", "role": "evidence",
+         "support": ["Mining over 93,000 LLM-integration files, Aljohani and Do find prompt-related debt the largest LLM-specific category of self-admitted debt."],
+         "evidenceGap": "The study measures the admitted fraction. Nothing cited measures the silent fraction, so its dominance is predicted by the argument rather than shown."},
+        {"id": "K4.2", "claim": "Evaluation bills per use while interactive iteration is near-free, which produces underinvestment.", "role": "reason",
+         "support": ["Evaluation cost scales with evaluation-set size, times samples per input, times calls per chain, while code test suites run in CI for free."],
+         "evidenceGap": "The cost-structure account is a hypothesis. The paper lists testing its adoption-cost effect as future work."}
+      ]
+    },
+    {
+      "id": "K5", "claim": "Programmatic prompting is distinct from its neighbors, so it deserves its own name.", "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "It differs from prompt tuning, which is model adaptation.", "role": "evidence",
+         "support": ["Prompt tuning optimizes uninterpretable continuous vectors by gradient descent and needs model internals, whereas programmatic prompting works in human-readable text on a fixed model."]},
+        {"id": "K5.2", "claim": "It is a coherent sub-discipline of LLM application development, as database engineering is within web development.", "role": "reason",
+         "support": ["Naming it lets curricula, tooling and roles target it directly."],
+         "evidenceGap": "The support is an analogy and a stated benefit. No evidence is given that the layer has its own theory and tools."},
+        {"id": "K5.3", "claim": "It is the framework for choosing rationally between prompting and fine-tuning, which are two implementations of one specified interface.", "role": "reason",
+         "evidenceGap": "The paper asserts this and cites no team or study that selects between the two this way."}
+      ]
+    },
+    {
+      "id": "K6", "claim": "The two likely objections do not defeat the thesis.", "role": "rebuttal",
+      "children": [
+        {"id": "K6.1", "claim": "Better models will not make the discipline unnecessary, because system properties do not improve with model quality alone.", "role": "rebuttal",
+         "support": ["Compilers improved for sixty years without making software engineering unnecessary."],
+         "evidenceGap": "The support is an analogy. No evidence is given about how LLM system properties scale with model quality."},
+        {"id": "K6.2", "claim": "The formalization is not premature, because it is structural rather than tool-prescriptive.", "role": "rebuttal",
+         "support": ["Specifications, tests, versions and observability have survived every technology shift since the 1960s."],
+         "evidenceGap": "The support is a historical generalization offered without examples."}
+      ]
+    }
+  ],
+  "notes": [
+    "The incident evidence in K2 is read as prompt debt falling due. That interpretation is the author's, and the incidents are anecdotes, not a sample.",
+    "The paper's own GEPA run used an eight-ticket golden set and a single trial, so it illustrates the argument and does not test it.",
+    "K1 and K5 are not fully exclusive of K3, because the definition and the boundary claims overlap. Together they cover the paper's three stated contributions, plus the objections."
+  ]
+}

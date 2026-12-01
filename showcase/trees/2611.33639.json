@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv 2611.33639",
+    "excerpt": "Paper: How Much Effort Does an AI Code Reviewer Need? Paired experiment of Claude Opus, Sonnet and Haiku 5.5 reviewing 90 Django patches at low, medium and high effort."
+  },
+  "scqa": {
+    "situation": "Coding agents write patches faster than people can review them, so teams gate merges with an AI reviewer whose effort setting trades cost for diligence.",
+    "complication": "A gate is worth its cost only if it rejects broken patches without rejecting good ones, and it is unclear how much effort that takes or whether the answer differs by model.",
+    "question": "How much effort does an AI code reviewer need to catch plausible-but-wrong patches?",
+    "answer": "Use Opus 5.5 at medium and Sonnet or Haiku 5.5 at high, and treat any setting as a complement to tests, not a replacement."
+  },
+  "governingThought": "Use Opus 5.5 at medium and Sonnet or Haiku 5.5 at high, and treat any setting as a complement to tests, not a replacement.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "High effort accepts fewer wrong patches than low in every model.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "For Opus, the preregistered test supports that high beats low.",
+          "role": "evidence",
+          "support": [
+            "False success fell from .67 at low to .45 at high.",
+            "High caught 13 wrong patches that low accepted, and low caught 1 that high accepted (exact McNemar p < .001)."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "For Haiku, the exploratory test supports that high beats low.",
+          "role": "evidence",
+          "support": [
+            "False success fell from .78 to .51.",
+            "High caught 16 wrong patches that low accepted, against 1 the other way (p < .001)."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "For Sonnet, high also accepted fewer wrong patches, though the exact test does not clear its threshold.",
+          "role": "evidence",
+          "support": [
+            "False success fell from .65 to .49.",
+            "The exact test (p = .018) misses its Holm threshold of .0125; the mid-p test (p = .011) passes."
+          ],
+          "evidenceGap": "The difference is not statistically supported under the exact test, and the Sonnet study is exploratory."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Medium is enough for Opus but not for the smaller models.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Opus at medium matched high within the 15-point margin and cost less.",
+          "role": "evidence",
+          "support": [
+            "Difference in false success was .018 (95% CI [−.065, .108]); medium and high disagreed on only 3 of 55 wrong patches.",
+            "Medium cost 20% less than high, short of the preregistered 30%.",
+            "Most of Opus's gain in agreement came from low to medium (.635 to .735)."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "For Sonnet and Haiku, medium saved much more but was not shown as accurate as high.",
+          "role": "evidence",
+          "support": [
+            "Medium cost 39% less than high for Sonnet and 51% less for Haiku.",
+            "The H2 intervals reach .234 and .269, above the 15-point margin.",
+            "Haiku at medium breached both limits: 5 correct patches rejected against a guardrail of 4, and 7 false alarms against a ceiling of 6."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Across models, Opus agrees best with the labels, while Haiku at high is the cheap contender.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Opus at medium or high had the highest balanced agreement.",
+          "role": "evidence",
+          "support": [
+            "Balanced agreement was .735 at medium and .744 at high.",
+            "Opus at medium turned away 29 of 55 wrong patches, against 28 for Sonnet at high and 27 for Haiku at high."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Haiku at high costs about 8% as much per review as Opus at medium, with an accuracy difference the data cannot resolve.",
+          "role": "evidence",
+          "support": [
+            "Cost was $0.0078 against $0.0946 per review.",
+            "The difference in Youden's J was −.094 (95% CI [−.285, .094]), too wide to call equivalent or worse.",
+            "Haiku at high gave 4 false alarms against Opus's 2 and returned 2 malformed verdicts."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "No setting is a strong gate, so a reviewer should complement tests.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Every setting accepted far more wrong patches than it rejected correct ones.",
+          "role": "evidence",
+          "support": [
+            "False success ran from .45 to .78 across the nine settings; false alarm ran from .06 to .20.",
+            "With 16.7% wrong incoming patches, accepted patches were 87.5% to 91.2% correct for Opus, against 83.3% with no reviewer."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Much of the apparent failure may come from tests that demand more than the issue asks.",
+          "role": "evidence",
+          "support": [
+            "The coder judged the issue requires the tested behavior for 6 of 55 wrong patches, not for 32, and unclear for 14.",
+            "Without the 32 not-required patches, no model shows that high beats low or that medium is non-inferior."
+          ],
+          "evidenceGap": "The requirement coding is post hoc, by a single Claude Opus 5.5 coder, the model under test, with no human check."
+        },
+        {
+          "id": "K4.3",
+          "claim": "For Opus, recall of the upstream fix went with accepting wrong patches.",
+          "role": "evidence",
+          "support": [
+            "Reviews flagged as drawing on memory of the fix accepted 34 of 48 wrong patches (.71), against 54 of 117 (.46) for unflagged ones.",
+            "Wrong patches on fully recalled issues were accepted more often at every effort."
+          ],
+          "evidenceGap": "This is a correlation for Opus only; patch difficulty could explain it, and the flags are model judgments."
+        },
+        {
+          "id": "K4.4",
+          "claim": "Many accepting reviews described the defect but passed the patch anyway.",
+          "role": "evidence",
+          "support": [
+            "Of 290 accepted reviews of wrong patches, 111 named a reference behavior in their feedback and 163 named a specific functional concern.",
+            "Haiku at high accepted 28 wrong patches, and 16 of those reviews named the defect."
+          ],
+          "evidenceGap": "The coding was done by language-model coders after the results were known, with no human validation."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Only the three Opus hypothesis tests are preregistered; all Sonnet and Haiku results are exploratory.",
+    "Labels come from strengthened tests derived from the official fix and were corrected after data collection (11 of 90 changed); hypothesis decisions held under the original labels.",
+    "Sonnet and Haiku ran three days after Opus at a later harness version, so model differences are confounded with drift.",
+    "The sample is 90 Django patches with one prompt, so the effort advice may not carry to other repositories or reviewer setups.",
+    "The authors declare that one of them develops the agent harness whose review gate motivated the study."
+  ]
+}

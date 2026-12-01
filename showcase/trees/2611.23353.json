@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Fault-injection study of an LLM agent tool-action runtime separating duplicate suppression from recovery."},
+  "scqa": {
+    "situation": "Language-model agents now call tools that change external systems, and those calls can be interrupted.",
+    "complication": "After an interrupted call the agent cannot tell whether the action happened: retrying risks duplication, assuming success may hide a missing action.",
+    "question": "Does stopping duplicate effects also make interrupted actions recoverable, and what do the safeguards cost?",
+    "answer": "In the tested runtime, idempotency suppressed duplicate effects but did not give recovery: the ledger and reconciliation did, at a large throughput and availability cost."
+  },
+  "governingThought": "In the tested runtime, idempotency suppressed duplicate effects but did not give recovery: the ledger and reconciliation did, at a large throughput and availability cost.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {"id": "K1", "claim": "Duplicate suppression and knowing the outcome are separate properties.", "role": "reason", "children": [
+      {"id": "K1.1", "claim": "Configurations with stable action identities and target idempotency recorded no repeated effects.", "role": "evidence", "support": ["In known original crash and replay pairs the full configuration had 0/200 repeated effects versus 117/200 for each simpler baseline.", "A2, which disables only reconciliation, also had 0/200 repeated effects."]},
+      {"id": "K1.2", "claim": "Without reconciliation, outcomes stayed ambiguous even though no duplicates occurred.", "role": "evidence", "support": ["With reconciliation disabled, 100/100 known crash-after-effect pairs were ambiguous, versus 0/100 for the full configuration."]}
+    ]},
+    {"id": "K2", "claim": "The ledger-related bundle is what makes effects accounted for and recovery succeed.", "role": "reason", "children": [
+      {"id": "K2.1", "claim": "Removing the ledger bundle orphaned every observed effect.", "role": "evidence", "support": ["A1 had 170/170 orphaned effects versus 0/170 for the full configuration."]},
+      {"id": "K2.2", "claim": "Removing the ledger bundle lowered recovery success.", "role": "evidence", "support": ["Recovery succeeded in 200/300 pairs for A1 versus 300/300 for the full configuration."]}
+    ]},
+    {"id": "K3", "claim": "The same pattern held under verified response loss or delay.", "role": "reason", "children": [
+      {"id": "K3.1", "claim": "The full runtime avoided the repeated effects that simpler baselines showed under response loss or delay.", "role": "evidence", "support": ["In the F4 supplement, repeated effects occurred in 0/100 trials for the full runtime versus 66/100 for each simpler baseline."]},
+      {"id": "K3.2", "claim": "Disabling reconciliation left response-loss outcomes ambiguous.", "role": "evidence", "support": ["A2 was ambiguous in 100/100 Linux trials and 99/99 observed Windows trials, versus 0 for the full runtime."]}
+    ]},
+    {"id": "K4", "claim": "The safeguards cost throughput and availability.", "role": "reason", "children": [
+      {"id": "K4.1", "claim": "The full runtime ran at about one-seventh of fail-open throughput.", "role": "evidence", "support": ["Operation-window throughput was 3.00 versus 20.57 ops/s on Windows and 41.94 versus 318.81 ops/s on Linux."]},
+      {"id": "K4.2", "claim": "Requiring evidence before completion left actions unresolved when evidence writes failed.", "role": "evidence", "support": ["Injected capture faults left 75/100 full-runtime trials per platform with missing evidence and an unresolved state."]}
+    ]}
+  ],
+  "notes": [
+    "The A1 ablation removes four capabilities together, so the paper cannot say which one is individually necessary, and cannot separate the action identifier from target idempotency.",
+    "All 7,513 trials per platform reuse 24 cases and 96 captured responses, and the two platforms are one implementation, not independent replication; trial-level p-values overstate independent evidence.",
+    "The F4 supplement was designed after the original outcomes and reuses the same inputs; 100 original F4 pairs were unknown, and one Windows A2 trial is missing.",
+    "Target, oracle and all configurations are same-team constructions in a controlled single-host setting; the paper says the results do not show production or multi-host behavior.",
+    "The paper also finds that fail-closed authorization blocked unauthorized effects (0/100 versus 100/100) and that simple B1 matched the full runtime on it; this sits outside the governing thought.",
+    "Part of the baseline gaps follows from design, since B0 to B2 have no ledger or recovery path; the A1 and A2 contrasts are more informative about mechanisms."
+  ]
+}

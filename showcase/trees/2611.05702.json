@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "TACT: A Pragmatic Approach to Qualitative Analysis with an AI Council (arXiv 2611.05702)"
+  },
+  "scqa": {
+    "situation": "Qualitative data can tell software teams what stakeholders need, but rigorous analysis takes expert time that few teams can afford.",
+    "complication": "Teams often leave responses unanalyzed or hand them wholly to an LLM, which offers little way to check rigor or keep human judgment.",
+    "question": "Is there a responsible alternative to forgoing analysis or delegating it entirely to an LLM?",
+    "answer": "Teams should use TACT, a bounded AI council procedure with deterministic checks and researcher-held interpretation, which enables reliable and economical qualitative analysis at scale."
+  },
+  "governingThought": "Teams should use TACT, a bounded AI council procedure with deterministic checks and researcher-held interpretation, which enables reliable and economical qualitative analysis at scale.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "TACT's design keeps AI work bounded, checkable and under researcher control.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Three AI models from different families work independently, so no single model's bias dominates.",
+          "role": "reason",
+          "support": [
+            "Analysts and coders each come from three model families and do not see each other's output.",
+            "Each coder writes a rationale before assigning a code."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Deterministic programs check evidence and settle consensus, so codes are traceable.",
+          "role": "reason",
+          "support": [
+            "A provenance check confirmed all 1405 quotes trace to their cited threads and no thread was skipped.",
+            "Majority vote and Krippendorff's alpha are computed by script, and provenance runs from code back to respondent."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Researchers keep every interpretive decision and guard against anchoring.",
+          "role": "reason",
+          "support": [
+            "Researchers code a blind-pass sample before seeing model output, approve the codebook, and code a held-out sample to check the council."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "On an independent dataset, TACT agreed with the reference coding and beat a single-model baseline.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "TACT's codebook and final coding agree with another team's manual coding.",
+          "role": "evidence",
+          "support": [
+            "Against Zhang et al.'s labels on 192 evaluation threads, the candidate codebook reached F1 0.75 (Lite) to 0.77 (Full) and the final coding F1 0.71 to 0.72."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "TACT outperforms what a team would do with one off-the-shelf LLM.",
+          "role": "evidence",
+          "support": [
+            "The single-model baseline scored F1 0.65 at the coding stage.",
+            "TACT-Lite and TACT-Full beat it in 97% and 99% of 1,000 paired bootstrap resamples."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The AI coders are consistent with one another and with the researchers.",
+          "role": "evidence",
+          "support": [
+            "Median Krippendorff's alpha was 0.77 (Lite) and 0.87 (Full).",
+            "Human-council Cohen's kappa on 50 held-out threads was 0.79 to 0.85."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "The reference-comparison scores reflect correct coding rather than a lenient mapping or model exposure to the data.",
+          "role": "rebuttal",
+          "support": [
+            "The authors report mapping breadth (1.5 to 1.7 categories per code) and froze the mapping before scoring.",
+            "The baseline had the same possible exposure to the public data and scored lower."
+          ],
+          "evidenceGap": "The mapping from council codes to reference categories was built by models, and the authors say they cannot rule out training-data exposure, so neither doubt is fully removed."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "TACT is economical.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Model calls cost little per 100 threads.",
+          "role": "evidence",
+          "support": [
+            "Model calls cost $35.26 (Lite) and $86.00 (Full) for 256 threads, or $13.77 and $33.59 per 100 threads."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "TACT-Lite delivers most of the benefit at under half of TACT-Full's cost, so teams can start there.",
+          "role": "evidence",
+          "support": [
+            "Lite's final coding F1 was 0.71 against Full's 0.72, at $13.77 against $33.59 per 100 threads."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "TACT is practical to adopt in varied settings.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "TACT-Lite was distilled from and used in three earlier studies.",
+          "role": "evidence",
+          "support": [
+            "Three studies ran all or part of Lite on corpora of up to 3,300 responses, with alpha 0.81 to 0.97 and human-council kappa 0.95 in one."
+          ],
+          "evidenceGap": "The earlier studies are the authors' own and the paper reports their reliability but not agreement with any independent reference coding."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Teams can adopt TACT whole or in parts, and the pipeline is released.",
+          "role": "evidence",
+          "support": [
+            "Stages can be used alone, such as discovery for open coding or only the coding stages with an existing frame.",
+            "The prompts, scripts and validation corpus are released in a replication package."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Results hold beyond the validated setting.",
+          "role": "rebuttal",
+          "evidenceGap": "The authors state they do not claim universality, and validation used one English-language forum, so this claim is open."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper's own authors designed TACT, ran the validation and coded the held-out sample, so the evidence is self-reported.",
+    "Precision was lower than recall, partly because the council's codes were finer-grained than the reference categories; the paper offers cognitive load as a plausible but untested explanation.",
+    "In the validation, the first codebook failed the reliability threshold on 34 of 80 codes and was consolidated to 72, and Lite's coding was not an end-to-end Lite run.",
+    "Only 183 reference labels were usable, so the agreement estimates rest on a small base."
+  ]
+}

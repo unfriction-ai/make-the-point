@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.31929 Shuttle: dependency-attributed workflow evolution for smart contract auditing (LucidScan)."},
+  "scqa": {
+    "situation": "LLM-based smart contract auditing depends on model capability and workflow design, and stronger coding agents can now revise workflows from execution feedback.",
+    "complication": "Unconstrained revisions rarely give stable gains: end-to-end outcomes hide which step lost a clue, and iterating on few projects causes case-specific overfitting and prompt bloat.",
+    "question": "How can an auditing workflow be evolved so that it improves reliably and generalizes to unseen projects?",
+    "answer": "Evolve the auditing workflow with Shuttle, a constrained system that attributes failures on a run dependency graph and enforces generality rules, because this lifts recall on unseen projects and in a live contest."
+  },
+  "governingThought": "Evolve the auditing workflow with Shuttle, a constrained system that attributes failures on a run dependency graph and enforces generality rules, because this lifts recall on unseen projects and in a live contest.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Provenance-graph attribution locates where clues are lost and removes harmful edits that aggregate scores hide.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Graph attribution makes better edit decisions than plain logs.",
+          "role": "evidence",
+          "support": [
+            "On G2 to G3, the plain-log agent rolled back all edits, while the graph ledger dropped the threat-model rewrite (-14) and kept the question planner (+18) and condition derivation (+2), lifting hits from 122 to 136.",
+            "On G6 to G7, the plain-log agent adopted everything, while the graph agent dropped two zero-gain edits that broke 2 prior hits."
+          ],
+          "evidenceGap": "The comparison covers two rounds and two LLM analyst agents, so it shows the mechanism in two cases and does not show it is reliably better."
+        },
+        {
+          "id": "K1.2",
+          "claim": "The full configuration keeps improving while graph-free ablations regress.",
+          "role": "evidence",
+          "support": [
+            "At G3 the full configuration reaches 61.9% training recall, against 18.8% for Mguide, 40.0% for Mtrace and 24.5% for Mmiss.",
+            "Eight rounds raise training recall from 28.7% to 82.1%, with three of the eight rounds adopting all edits and five removing some."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Generality constraints prevent overfitting and prompt bloat.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Without generality blind review, evolution overfits and inflates prompts.",
+          "role": "evidence",
+          "support": [
+            "The weakly constrained pilot raised development recall from 25.2% to 88.5% while per-project scan tokens grew 26.6 times.",
+            "Its validation recall ranged from 96% on V1 to 31% on V8."
+          ],
+          "evidenceGap": "The pilot used a different, chronologically collected project set and had several differences from the full method, so it does not isolate blind review as the cause."
+        },
+        {
+          "id": "K2.2",
+          "claim": "The constrained method transfers to projects not used in evolution.",
+          "role": "evidence",
+          "support": [
+            "On 13 validation projects, per-project average recall rises from 28.6% at G0 to 70.3% at G8, with 11 projects improving and 2 tying.",
+            "Three-run union coverage rises from 36.8% to 78.9%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The evolved LucidScan G8 beats external tools and performs well in a live contest.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "G8 beats external tools on the validation split.",
+          "role": "evidence",
+          "support": [
+            "G8 scores 70.3% against 44.3% for the best external tool, Pashov with Sonnet 4.6, a lead of 26.0 pp.",
+            "On the 5 projects KnowDit evaluated, G8 reaches 61.9% and KnowDit 24.9%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "G8 ranks near the top of a live public audit contest.",
+          "role": "evidence",
+          "support": [
+            "It found 6 of 8 High issues (tied #1), 34 of 72 scored H/M clusters (#2), and finished #3 overall.",
+            "78 of 84 submitted findings were valid (92.9%)."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "A scan is cheap per project.",
+          "role": "evidence",
+          "support": [
+            "A G8 scan costs USD 4.92 in direct API spend per project per run."
+          ],
+          "evidenceGap": "The source reports no cost for the baselines or for human auditors, and omits the full evolution cost, so it gives no basis to call this cheap."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The three key-line supports mix mechanisms (K1, K2) with results (K3), so they are not fully parallel.",
+    "Only one full evolution trajectory was run, and attribution and root-cause judging use LLM judges, with only 60 judgments independently checked.",
+    "External baselines ran once with default settings, while G8 was averaged over three runs.",
+    "Live contest submissions also used scope filtering, deduplication and proof-of-concept verification outside the workflow."
+  ]
+}

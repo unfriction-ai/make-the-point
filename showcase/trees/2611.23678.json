@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.23678: governed LLM-driven ML experimentation harness, six tasks, 1,445 trials."},
+  "scqa": {
+    "situation": "Autonomous agents that run ML experiments are usually judged by the best score they reach.",
+    "complication": "That score does not show whether the agent stayed in scope, whether failed trials were kept, or whether decisions trace to evidence.",
+    "question": "How should autonomous ML experimentation be evaluated?",
+    "answer": "Autonomous ML experimentation should be evaluated on governance metrics from a control-plane-owned ledger, not only on task scores."
+  },
+  "governingThought": "Autonomous ML experimentation should be evaluated on governance metrics from a control-plane-owned ledger, not only on task scores.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Task scores hide process failures that a governed ledger exposes.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The ledger revealed failures a task score would hide.",
+          "role": "evidence",
+          "support": [
+            "A no-memory arm in which all 120 trials failed.",
+            "A benchmark adapter whose bounded proposals ran out.",
+            "A reset failure revealed by reproducibility hashes, after which the affected campaigns were rerun."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "A loop that logs only successful trials loses the record of failed trials.",
+          "role": "evidence",
+          "support": [
+            "In a matched counterfactual, the ungoverned ledger left no record of 43 of 50 trials; the governed ledger recorded all 50.",
+            "The ungoverned arm on autoresearch_linux was empty, indistinguishable from a campaign that never ran."
+          ],
+          "evidenceGap": "By the paper's own account the loss is definitional, since failure appends are disabled in the ungoverned arm, and the two nodes were chosen to span failure rates, so 43 of 50 is not a typical loss rate."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A control plane that owns the trial lifecycle makes experimentation bounded and auditable.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Provenance was complete in every trial.",
+          "role": "evidence",
+          "support": [
+            "Provenance completeness is 100% on all six nodes, across 1,445 trials, including the total-failure arm.",
+            "The paper says the invariant holds by construction of the control-plane code."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The same contract applied unchanged across tasks, workers and failure regimes.",
+          "role": "evidence",
+          "support": [
+            "Six nodes, from synthetic logistic regression to GPT pretraining, differ only in their NodeSpec YAML.",
+            "Failed-invalid shares range from 5% to 100% across nodes."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The failure labels the control plane assigns are consistent.",
+          "role": "evidence",
+          "support": [
+            "A rule-based relabeler on 50 failed_invalid trials gave Cohen's kappa of 0.830, 95% CI [0.703, 0.958]."
+          ],
+          "evidenceGap": "The check is structural consistency only, not a human inter-rater study; the paper leaves human validation to future work."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Memory's effect on repeated bad proposals depends on the task, so repeated-bad rate is a per-node diagnostic.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "On ResNet-trigger, summary memory gave the lowest repeated-bad rate in most replicates.",
+          "role": "evidence",
+          "support": [
+            "Summary was lowest in 2 of 3 replicates; the full ordering held only in rep2, whose arms were not reset between campaigns."
+          ],
+          "evidenceGap": "Counts are descriptive over three short replicates, and ineffective edits in the fast-search mode inflated repeated-bad rates, confounding the comparison."
+        },
+        {
+          "id": "K3.2",
+          "claim": "On lr_synthetic the hypothesised ordering reversed.",
+          "role": "evidence",
+          "support": [
+            "Repeated-bad rate was 0.70 for none, 0.70 for summary and 0.80 for rationale, from 10 trials per mode."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "On the L40S replication, memory arms reached higher best AUC with less cross-seed spread.",
+          "role": "evidence",
+          "support": [
+            "Mean best AUC was 0.899 with no memory, 0.939 with summary and 0.941 with rationale.",
+            "Standard deviation was 0.009 without memory and 0.002 with either memory arm, over five seeds."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper shows governance properties can be enforced and measured. It does not show that governed ledgers improve human audit outcomes.",
+    "Task-metric gains are secondary; the ResNet AUC gain of +0.008022 lies within the baseline seed range.",
+    "The autoresearch_linux total failure and seed s2 anomaly have undetermined causes and are not used as evidence for a memory effect."
+  ]
+}

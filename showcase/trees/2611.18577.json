@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Systematic literature review of 34 articles on LLMs for model checking and formal/semi-formal model generation in software engineering."
+  },
+  "scqa": {
+    "situation": "Formal verification and model checking give strong correctness guarantees but need heavy expertise and manual effort to build formal models, and LLMs are being applied to automate software engineering tasks.",
+    "complication": "The literature on LLMs for formal modeling is sparse and scattered, and LLMs struggle with semantic correctness.",
+    "question": "How are LLMs applied to automate model checking and formal or semi-formal model generation, and what gaps remain?",
+    "answer": "LLM-based formal modeling is promising but immature: LLMs handle syntax well and semantics poorly, so work relies on repair loops, intermediate representations and human review, and LLM-automated model checking itself is still largely unexplored."
+  },
+  "governingThought": "LLM-based formal modeling is promising but immature: LLMs handle syntax well and semantics poorly, so work relies on repair loops, intermediate representations and human review, and LLM-automated model checking itself is still largely unexplored.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The literature clusters around six overlapping trends in applying LLMs to formal and semi-formal modeling.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Seven of the articles generate formal models for model checking, and seven more support model checking in other ways.",
+          "role": "evidence",
+          "support": [
+            "Seven articles automate formal model generation for model checking, such as MDPs, Kripke structures, CSP# and Rebeca models.",
+            "Seven articles cover specification repair, property generation, counterexample explanation and constraint minimization."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The other trends cover downstream verification, iterative repair, UML and SysML generation, and recovering models from code.",
+          "role": "evidence",
+          "support": [
+            "The six trends are automating model checking, formal models for downstream verification, iterative and repair-based methods, UML generation, SysML generation, and models from code.",
+            "The trends are not mutually exclusive, and articles may appear under several."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "LLMs perform well on syntax but poorly on semantic correctness, which motivates mitigation strategies.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Syntactic generation and repair work reasonably well, while semantic fidelity is weak.",
+          "role": "evidence",
+          "support": [
+            "Five articles report that LLMs do well on syntactic repair and generation but struggle with semantics.",
+            "Hasan et al. found LLMs did well on syntactic Alloy repairs but struggled with semantic issues.",
+            "GPT-4 never produced Rebeca models that compiled on the first attempt in Moezkarimi et al."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Studies respond with counterexample-guided repair loops, intermediate representations and human-in-the-loop validation.",
+          "role": "evidence",
+          "support": [
+            "PAT-Agent uses counterexamples and violation traces to guide localized repairs, because many generated models compile but fail requirements.",
+            "Eight articles find that direct prompting is less effective than an intermediate step between natural language and the formal model.",
+            "Articles argue for collaboration rather than replacement, with early human validation."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Outcomes are mixed overall, with 16 of 34 articles reporting strong results and five reporting weak ones.",
+          "role": "evidence",
+          "support": [
+            "16 articles report strong or promising results, five report weak results, and the rest fall in between."
+          ],
+          "evidenceGap": "The strong, weak and neutral labels are the reviewers' own judgments, and the paper gives no explicit rating criteria."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "LLM-based automation of model checking itself is largely unexplored.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Only a small share of the reviewed work targets model checking directly.",
+          "role": "evidence",
+          "support": [
+            "Seven articles generate formal models for model checking and a similar number explore adjacent tasks, out of 34.",
+            "Saccon et al. is the only work found that synthesizes MDPs for model checking with LLMs.",
+            "Little research on the narrower topic appeared before 2024."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Related areas such as code-to-model recovery and co-synthesis of models and properties are also thin.",
+          "role": "evidence",
+          "support": [
+            "Only two articles recover formal or semi-formal models from code.",
+            "Only three articles generate the formal model and the property together."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The current evidence base is limited in scale, rigor and currency, so its conclusions are tentative.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Evaluations are small and often manual or qualitative.",
+          "role": "evidence",
+          "support": [
+            "Most frameworks are evaluated on small, hand-selected datasets or case studies.",
+            "Several articles report primarily qualitative results, and many authors inspect generated models manually.",
+            "Very few studies evaluate large or industrially representative systems."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "The LLMs evaluated are outdated, so conclusions may not reflect current capability.",
+          "role": "evidence",
+          "support": [
+            "GPT-5 and GPT-5-mini each appear in only one article, and most studies use GPT-3.5, GPT-4 or GPT-4o."
+          ],
+          "evidenceGap": "The paper only speculates that newer models may do substantially better and tests no re-evaluation."
+        },
+        {
+          "id": "K4.3",
+          "claim": "LLM nondeterminism and skipped semantic evaluation undermine reproducibility and trust.",
+          "role": "evidence",
+          "support": [
+            "Identical prompts can yield inconsistent outputs, and few articles address this directly.",
+            "Several articles check only whether the artifact compiles or parses, not whether it matches the requirements."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "LLMs hold substantial promise for lowering the expertise and manual effort that formal verification needs, and interest is growing.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "Research interest is rising steeply.",
+          "role": "evidence",
+          "support": [
+            "Most selected articles were published in 2025, with a notable number already in 2026 before the April cutoff."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "LLMs can ease adoption of model checking by bridging natural language and formal notation.",
+          "role": "evidence",
+          "support": [
+            "Promising results are reported for tools such as PAT-Agent and GIVUP."
+          ],
+          "evidenceGap": "The paper presents this as plausible extrapolation from adjacent work and cites no study of actual adoption or effort reduction."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The review includes UML and SysML articles because formal-modeling work is sparse, so the findings blend formal and semi-formal modeling.",
+    "The search string and title-and-abstract screening may have excluded relevant UML and SysML work, and workshop papers of lower quality were included on purpose.",
+    "The stated 2020 start date and the 2022 onward result set are not the same window."
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.29807", "excerpt": "Full paper: Blind to What They Can Fix: A Detection Gap in Self-Improving Agents (Cao, Deng, Kersting)."},
+  "scqa": {
+    "situation": "AI agents write programs that run tasks without a model at every step and improve them from execution feedback, reaching high scores.",
+    "complication": "Once deployed, nobody watches; when the environment changes, the checks the agents wrote may not report the resulting failures.",
+    "question": "Do self-improving agents' own checks detect failures, and does it matter?",
+    "answer": "Self-improving agents write checks that miss half or more of their programs' failures even though they could repair those failures, so self-improvement should be evaluated on whether a system notices its own failures, not only on scores."
+  },
+  "governingThought": "Self-improving agents write checks that miss half or more of their programs' failures even though they could repair those failures, so self-improvement should be evaluated on whether a system notices its own failures, not only on scores.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "High scores do not come with checks that detect failures.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "The program's own checks stay silent on half or more of the failures in four of five domains.", "role": "evidence",
+         "support": ["Codex checks miss 52% in Seaquest, 55% in Kangaroo, 64% in service autoscaling, 89% in AppWorld.", "Sixteen new AppWorld programs miss 95% in a registered replication; Craftax is the exception (0% missed)."]},
+        {"id": "K1.2", "claim": "No alarm threshold or longer improvement turns the checks into a usable alarm.", "role": "evidence",
+         "support": ["In Seaquest, requiring k contradictions with k from 1 to 20 gives misses of 49% to 73%, or 11% to 44% at 47% to 79% false alarms.", "Across three generations of autoscaling programs misses fall 95%, 79%, 64%."]},
+        {"id": "K1.3", "claim": "Detectors outside the program catch most of the same failures.", "role": "evidence",
+         "support": ["The outcome rule misses 7%, 9%, 8% in Seaquest, Kangaroo, autoscaling; the general monitor misses 5%, 18%, 0%.", "The general monitor alarms on 52% to 69% of units where the program keeps working, and fails in AppWorld (61% missed) and Craftax (68% false alarms)."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The same agents repair most of the failures their checks miss once called.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Codex repairs nine-tenths or more of the failures on which its checks were silent.", "role": "evidence",
+         "support": ["69 of 77 in Seaquest, all 37 in service autoscaling, all 55 in AppWorld, with no hint about the change.", "Missed-and-repaired share is 64%, 80%, 95% of all failures when programs without checks count as silent."]},
+        {"id": "K2.2", "claim": "The repair result holds for some open models but not others.", "role": "evidence",
+         "support": ["Qwen3.8-27B: 65% missed and repaired in autoscaling; Mistral-Medium-3.5 and gemma-4-31B: only 10% and 9% because their repairs fail there."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The gap arises largely because the checks cover too few of the relations in the execution records.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Adding recorded relations to a fixed program removes most misses.", "role": "evidence",
+         "support": ["Informative relations cut misses from 52% to 4% in Seaquest and 65% to 4% in autoscaling; equally many unrelated relations leave 50% and 63%.", "32 randomly drawn relations leave 4%, 4%, 15% missed."],
+         "evidenceGap": "Informative relations are chosen with knowledge of the change, and the authors concede this shows the signal is in the records, not that agents find it."},
+        {"id": "K3.2", "claim": "Stating the checks' purpose lets Codex write checks that catch most failures, but open models do not follow.", "role": "evidence",
+         "support": ["Informed Codex misses fall from 69% to 6% in Seaquest and 95% to 0% in AppWorld.", "Informed Qwen3.8-27B, Mistral and gemma still miss 84%, 87%, 100% in AppWorld.", "Informed Seaquest checks work by adding progress-deadline checks; their mechanism checks miss 70%."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "With a capable repairer, deployment value is limited by timely calls, not repair.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Timely triggers recover far more value than the program's own checks.", "role": "evidence",
+         "support": ["Ten-day value: 0.46 and 0.56 with own checks vs 0.81 and 0.83 with the general monitor in Seaquest and autoscaling.", "A perfect repairer behind the own checks adds only 0.01 and 0.03."],
+         "evidenceGap": "Replays reuse recorded sessions with at most one call, and part of the Seaquest gain comes from the one-session limit."},
+        {"id": "K4.2", "claim": "The timely trigger keeps its advantage at realistic session costs, but only while repairs succeed.", "role": "evidence",
+         "support": ["At one day of task value per session the general monitor stays ahead until a session costs 3.7 days.", "For Mistral and gemma the general monitor raises value only from 0.38 to 0.46 and 0.47."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The evidence is thin outside Seaquest: pooled joint intervals reach down to 40% in Seaquest, 44% in autoscaling and 8% in Kangaroo, and only AppWorld's lower bound exceeds one half.",
+    "The AppWorld failure criterion was fixed after the two registered criteria gave too few failures; it was then registered for a replication.",
+    "Of 120 registered predictions, 69 held, 36 failed and 14 were undetermined, including the predictions that informed Codex would still miss failures.",
+    "The own checks exist only in formats that ask for them, and improvement loops that select versions by detection were not tested.",
+    "The general monitor has reference runs the own checks lack and was developed on Seaquest."
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Felder, Cena and Chen, Waypoint: Collaborative Planning and Authorising with Coding Agents (formative study N=10, within-subjects study N=16)."
+  },
+  "scqa": {
+    "situation": "Developers delegate tasks to autonomous coding agents and use plan modes to review intended changes before execution.",
+    "complication": "Agents produce plans as flat conversational text, so developers struggle to pinpoint flawed assumptions, attach localised feedback, or check that a revision addresses their concerns.",
+    "question": "How can a system support developers in reviewing and revising an implementation plan before an agent implements it?",
+    "answer": "Replacing chat plans with structured, editable plans, as Waypoint does, makes pre-execution review more focused and gives developers more control, at the price of longer review and costlier implementation."
+  },
+  "governingThought": "Replacing chat plans with structured, editable plans, as Waypoint does, makes pre-execution review more focused and gives developers more control, at the price of longer review and costlier implementation.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Flat chat plans make review shallow and feedback coarse.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Practitioners skim or rubberstamp plans.",
+          "role": "evidence",
+          "support": [
+            "Six of ten interviewees described skimming, time-capping, or passing through plan review.",
+            "Five had accepted plans they did not fully understand."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Feedback and navigation in chat are indirect.",
+          "role": "evidence",
+          "support": [
+            "Interviewees reported numbered lists that restarted at 1, hundreds of terminal lines, and cross-cutting changes that were likely to fail."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Waypoint's structure and anchored comments direct review toward behaviour and verification.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Interventions shifted toward verification and required behaviour and away from presentation and session steering.",
+          "role": "evidence",
+          "support": [
+            "Requests for tests, gates, or evidence: 20 with Waypoint versus 6 native.",
+            "Corrections to required behaviour: 15 versus 7.",
+            "Presentation changes: 7 versus 12. Session steering: 2 versus 8."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Participants found it easier to give feedback on specific parts of the plan.",
+          "role": "evidence",
+          "support": [
+            "Ease of feedback rated 4.71 versus 2.86 (p = .002, n = 14).",
+            "15 of 16 participants picked Waypoint as easier for giving feedback."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Participants reported more control and readiness to authorise the plan.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Participants felt in greater control and better able to judge assumptions.",
+          "role": "evidence",
+          "support": [
+            "Control rated 4.13 versus 3.25 (p = .004).",
+            "Judging assumptions rated 3.81 versus 3.13 (p = .031)."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Participants were more willing to let the agent execute the plan autonomously.",
+          "role": "evidence",
+          "support": [
+            "Willingness rated 3.88 versus 3.38 (p = .035).",
+            "14 of 16 picked Waypoint as making them more confident about large or risky changes."
+          ],
+          "evidenceGap": "These are stated ratings in a study, not authorisation decisions in participants' own projects, and understanding itself did not differ significantly."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Commitments accepted during review were followed more often in implementation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Waypoint plans had a higher share of commitments followed.",
+          "role": "evidence",
+          "support": [
+            "31 of 33 Waypoint commitments were followed versus 11 of 18 native commitments."
+          ],
+          "evidenceGap": "The commitment pools differed in size and composition, the counts are descriptive with no significance test, and the comparison does not isolate Waypoint as the cause."
+        },
+        {
+          "id": "K4.2",
+          "claim": "Waypoint implementations left more verification material.",
+          "role": "evidence",
+          "support": [
+            "Every Waypoint run added test cases, versus 13 of 16 native runs.",
+            "Mean test cases added were 7.6 versus 3.3.",
+            "No Waypoint run introduced a newly failing repository test, while two native runs did."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The added structure costs more review time and implementation expense.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "The review and revision loop took longer with Waypoint.",
+          "role": "evidence",
+          "support": [
+            "Mean 18.0 minutes versus 8.2 for native (W = 7, p = .001)."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "Autonomous implementation took longer and cost more with Waypoint.",
+          "role": "evidence",
+          "support": [
+            "Mean 21.7 minutes and US$4.15 versus 15.0 minutes and US$3.29."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Waypoint was compared with native plan modes as a bundled workflow, so no result isolates a single feature.",
+    "The evaluation used 16 participants, two tasks from one web application, and a sample weighted toward developers with five or fewer years of experience.",
+    "The formative interviews drew on 10 practitioners recruited through the authors' networks.",
+    "Self-reported understanding and the comprehension quiz showed no significant difference between conditions, and perceived correctness and NASA-TLX workload did not differ either.",
+    "All 32 planned implementations and the 16 no-plan references passed every ticket-valid test, so those tests do not separate the workflows.",
+    "Participants did not inspect the implementations or execution records produced after they accepted their plans."
+  ]
+}

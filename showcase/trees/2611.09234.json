@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "mode": "analyze",
+ "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Paper on a lightweight MBSE plus AI approach to requirements quality in SMEs, with a proof of concept at SOGECLAIR Simulation."},
+ "scqa": {
+  "situation": "SMEs in aerospace need early validation and verification of requirements, and MBSE promises to support it.",
+  "complication": "MBSE adoption is hard for SMEs, and existing solutions are complex, poorly integrated, and do not cover early V&V.",
+  "question": "How can MBSE be adapted to SME constraints to support early V&V, traceability, and reuse of requirements?",
+  "answer": "A lightweight MBSE approach that adds AI-assisted requirements analysis, a central model, and tool integration can improve requirements quality and traceability in SMEs without adding complexity."
+ },
+ "governingThought": "A lightweight MBSE approach that adds AI-assisted requirements analysis, a central model, and tool integration can improve requirements quality and traceability in SMEs without adding complexity.",
+ "horizontalLogic": "inductive",
+ "keyLine": [
+  {"id": "K1", "claim": "SMEs need a lightweight approach because existing MBSE solutions and practices do not fit them.", "role": "reason", "children": [
+   {"id": "K1.1", "claim": "SMEs lack structured SE practices and resources to refine requirements.", "role": "evidence", "support": ["SE standards were written for large organizations and tailoring them takes expertise, time, and resources.", "SMEs struggle to allocate enough resources to analyze and improve requirements quality."]},
+   {"id": "K1.2", "claim": "Existing MBSE frameworks and tools are too complex and do not cover early V&V.", "role": "evidence", "support": ["Proposed solutions are seen as overly complex, poorly integrated, and misaligned with SME needs.", "Existing SME efforts focus on adoption strategies and process tailoring, not early V&V."]},
+   {"id": "K1.3", "claim": "SOGECLAIR Simulation shows five typical weaknesses in its requirements process.", "role": "example", "support": ["Requirements are in natural language without standard patterns or quality criteria.", "V&V happens late, information is fragmented, traceability is limited, and knowledge stays implicit."]}
+  ]},
+  {"id": "K2", "claim": "The proposed solution addresses each of these weaknesses with lightweight components.", "role": "reason", "children": [
+   {"id": "K2.1", "claim": "AI-assisted analysis against ISO 29148, INCOSE guidelines, and EARS supports early V&V of requirements.", "role": "evidence", "support": ["NLP detects ambiguity, inconsistency, and insufficient detail, and LLMs propose alternative formulations.", "The PoC uses prompt engineering, and the system architect validates every suggestion."]},
+   {"id": "K2.2", "claim": "A lightweight central model integrated with Jira gives traceability and enables reuse.", "role": "evidence", "support": ["Explicit links connect requirements, implementation elements, and verification artifacts.", "The authors say reuse is only partially supported in the current implementation."]}
+  ]},
+  {"id": "K3", "claim": "The proof of concept shows the approach improves requirements quality and traceability.", "role": "reason", "children": [
+   {"id": "K3.1", "claim": "AI-assisted analysis improves requirements quality at early stages.", "role": "evidence", "support": ["The paper reports preliminary proof-of-concept results."], "evidenceGap": "No metrics, baseline, or number of requirements assessed are given."},
+   {"id": "K3.2", "claim": "The approach reduces manual review effort and focuses attention on critical issues.", "role": "evidence", "support": ["Preliminary stakeholder feedback suggests this."], "evidenceGap": "The feedback is informal, with no sample size, measurement, or comparison to manual review."},
+   {"id": "K3.3", "claim": "The approach enhances traceability across engineering artifacts.", "role": "evidence", "evidenceGap": "The paper describes the traceability links but reports no result on coverage or impact analysis."}
+  ]},
+  {"id": "K4", "claim": "The approach can be adopted without significantly increasing process complexity.", "role": "reason", "children": [
+   {"id": "K4.1", "claim": "It integrates with existing tools and workflows.", "role": "evidence", "support": ["It integrates Jira and fits the existing SOGECLAIR Simulation workflow."]},
+   {"id": "K4.2", "claim": "Adoption can be gradual, though some staff resist workflow changes.", "role": "rebuttal", "support": ["Some resistance to adoption was observed, mainly due to changes in established workflows."], "evidenceGap": "The paper gives no data on how the added tooling affects process complexity."}
+  ]}
+ ],
+ "notes": ["The evaluation is one case study in one company, so the claim for SMEs generally is not tested.", "Future work calls for a more comprehensive assessment of effectiveness, which confirms that the results are preliminary."]
+}

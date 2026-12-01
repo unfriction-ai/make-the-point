@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.38658, TinyMonOS: an OS and toolchain written entirely by Claude, with lessons on oracle design."
+  },
+  "scqa": {
+    "situation": "Coding agents are judged mostly on changes to code that already works, and earlier large agent-built systems were compiled by human-written tools.",
+    "complication": "Writing an OS from an empty repository is harder, because failures are often silent and the AI also had to write the compiler that builds it.",
+    "question": "Can an AI write a bootstrapped OS and toolchain, and what made it possible?",
+    "answer": "An AI agent wrote a bootstrapped OS and its own toolchain with no human-written code, and well-designed oracles are what made that possible."
+  },
+  "governingThought": "An AI agent wrote a bootstrapped OS and its own toolchain with no human-written code, and well-designed oracles are what made that possible.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The agent wrote the whole stack, from boot sector to self-hosting toolchain.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The OS has its own boot loader, kernel, file system, shell and two languages.",
+          "role": "evidence",
+          "support": [
+            "TinyMonOS boots in QEMU through its own two-stage boot loader into a 32-bit kernel with a disk driver, file system, shell, scripting language and compiler.",
+            "The kernel is 5003 lines and the toolchain 6430 lines."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The agent's assembler, C compiler and linker compile themselves to a byte-identical fixed point.",
+          "role": "evidence",
+          "support": [
+            "Stage 2 and Stage 3 binaries of as, cc and ld are byte-identical, and Stage 2 builds the boot loader, kernel and disk-image tool."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The human wrote no code.",
+          "role": "evidence",
+          "support": [
+            "The human gave goals, 14 of 28 prompts were nudges like \"go\", and two of 23 commits were not the agent's: an empty initial commit and a ten-line Makefile committed by the human."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "It is the first bootstrapped operating system written by an AI.",
+          "role": "evidence",
+          "support": [
+            "The authors know of no prior report, and they list earlier agent-built systems that all rely on human-written compilers."
+          ],
+          "evidenceGap": "The priority claim rests on the author's knowledge only, with no systematic search of prior work."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Oracles made the build possible.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "The agent combined expected-output, differential and fixed-point oracles and used them constantly.",
+          "role": "evidence",
+          "support": [
+            "The agent ran its four scripted oracles 125 times and 23 of those runs failed.",
+            "14 of the 23 failing runs came in phase T7, when the build switched to the new toolchain."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Most defects are silent, so an oracle that waits for an error misses them.",
+          "role": "evidence",
+          "support": [
+            "45 of the 113 product defects produced no error message, against 40 that showed up at build time.",
+            "An in/out instruction without its operand-size prefix surfaced as superblock corruption, and the CPU exception handlers saw none of the three examples."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "A test that boots the whole machine catches defects that unit tests miss.",
+          "role": "evidence",
+          "support": [
+            "No toolchain test used the assembler's .dq directive, which computed its high 32 bits wrongly; only the OS system test caught it because the boot loader's disk address packet uses it.",
+            "18 product defects were caught by an oracle that boots the machine."
+          ]
+        },
+        {
+          "id": "K2.4",
+          "claim": "The agent's oracles had defects too, and a false PASS is the most dangerous.",
+          "role": "evidence",
+          "support": [
+            "12 of the 127 defects were in oracle tooling, including ad-hoc commands that printed IDENTICAL after a step had already failed.",
+            "The weak pointer test that passed with the broken imul was never strengthened."
+          ]
+        },
+        {
+          "id": "K2.5",
+          "claim": "The agent's own oracles were what made the build possible, not other factors.",
+          "role": "evidence",
+          "evidenceGap": "The paper shows the agent used oracles heavily, but it runs no comparison without oracles or with weaker ones, so causation is asserted."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The toolchain was harder than the OS.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Most defects were in the toolchain.",
+          "role": "evidence",
+          "support": [
+            "91 of the 113 product defects were in the toolchain, 57 in the C compiler alone."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The toolchain took far longer than the OS.",
+          "role": "evidence",
+          "support": [
+            "The OS with both languages took 35 minutes from plan approval, and the toolchain took 6.2 hours of agent activity, about nine times as long."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Guidelines for oracle design carry over to agentic work in general.",
+      "role": "reason",
+      "support": [
+        "Five guidelines follow: combine all oracle kinds, run end-to-end system tests, derive verdicts robustly, validate the oracle on a healthy system, and keep the test harness out of its own way."
+      ],
+      "evidenceGap": "The guidelines come from one session with one model, which the authors say shows the result is possible, not how often it happens."
+    },
+    {
+      "id": "K5",
+      "claim": "The system is still founded on human code.",
+      "role": "rebuttal",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "The model learned from decades of human code.",
+          "role": "evidence",
+          "support": [
+            "The paper says it was trained on operating systems, compilers, assemblers, textbooks, manuals and answers to questions that people wrote."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "The bootstrap starts from a human compiler.",
+          "role": "evidence",
+          "support": [
+            "Stage 1 was produced by gcc, used exactly once, and the agent took the x86 instruction set, BIOS boot protocol, ELF format and C language as given."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All figures come from the author's own transcript analysis, and defects were listed by annotator agents, so counts depend on that method.",
+    "The reasons are not strictly exclusive: the oracle claims and the toolchain-difficulty claim overlap, since most defects counted in both were toolchain defects.",
+    "The tree omits the Tiny Monsters game and the process metrics, which the paper presents as demonstrations rather than as support for its point."
+  ]
+}

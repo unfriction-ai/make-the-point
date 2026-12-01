@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Systematic review of 27 studies on data quality and data trustworthiness in AI-driven software-intensive embedded systems."
+  },
+  "scqa": {
+    "situation": "AI-driven software-intensive embedded systems depend on training and runtime data, and poor data quality can weaken the basis for relying on their outputs.",
+    "complication": "Evidence on how data-quality problems reduce data trustworthiness, and how they are managed across the lifecycle, is fragmented.",
+    "question": "Which data-quality concerns reduce data trustworthiness in these systems, what evidence links them, and how are they managed?",
+    "answer": "Data-quality management for AI-driven embedded systems must move from runtime monitoring to lifecycle assurance, because upstream source problems can become embedded in training baselines and escape runtime checks."
+  },
+  "governingThought": "Data-quality management for AI-driven embedded systems must move from runtime monitoring to lifecycle assurance, because upstream source problems can become embedded in training baselines and escape runtime checks.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The literature reports 16 data-quality concerns that fall into two complementary views, Source Quality and Content Quality.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Source Quality covers origin, acquisition, provenance, sensor condition, and handling of data.",
+          "role": "evidence",
+          "support": ["Source Quality items appear in 16 of the 27 studies."]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Content Quality covers whether values, labels, coverage, and distributions remain suitable for the task, context, and time.",
+          "role": "evidence",
+          "support": ["Content Quality items appear in 24 of the 27 studies."]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Evidence links these concerns to reduced reliance on data, but only through technical outcomes, not human trust or system trustworthiness.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Scores built from data-quality measures track model error.",
+          "role": "evidence",
+          "support": ["Under injected noise, the data-quality-derived score fell as prediction error rose, with a Pearson correlation of −0.95."],
+          "evidenceGap": "The score is built from data-quality measures, so the result shows tracking in one experiment and not an independent effect. Two other scoring proposals are not validated or calibrated."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Data-quality problems degrade model performance and leave classifiers overconfident on unfamiliar inputs.",
+          "role": "evidence",
+          "support": [
+            "In a simulated hydraulic-monitoring case, progressive sensor drift reduced recall from 91.1% to 78.3% across federated-learning rounds.",
+            "Studies of out-of-distribution inputs show neural classifiers may remain confident on unfamiliar data."
+          ],
+          "evidenceGap": "The recall figure comes from one simulated case."
+        },
+        {
+          "id": "K2.3",
+          "claim": "No reviewed study shows that data quality alone determines human trust or system safety.",
+          "role": "evidence",
+          "support": [
+            "The studies measure error, recall, confidence, rejection, fallback, or safety alarms, and none directly evaluates operator trust.",
+            "An out-of-distribution input does not necessarily cause a safety violation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Upstream source or handling problems can become embedded in training baselines and escape runtime monitors.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "A problem introduced before training can become part of the training data, reference distribution, or model.",
+          "role": "evidence",
+          "support": [
+            "One study describes this risk for poisoned training baselines of cyber-physical systems.",
+            "Later studies show corrupted contributions and sensor drift persisting until explicit monitoring or correction."
+          ],
+          "evidenceGap": "The authors derived this pattern across studies. No single study validates it end to end, and the sensor-drift illustration is simulated."
+        },
+        {
+          "id": "K3.2",
+          "claim": "A runtime monitor that uses the affected baseline may miss the original problem or detect only a downstream symptom.",
+          "role": "evidence",
+          "evidenceGap": "The paper presents this as a proposition built from upstream-failure and runtime-monitoring studies and cites no study that tests it."
+        },
+        {
+          "id": "K3.3",
+          "claim": "The pattern is not universal, because independent checks can interrupt it.",
+          "role": "rebuttal",
+          "support": ["Independent provenance evidence, trusted reference data, sensor redundancy, and training-time checks can interrupt the pathway."],
+          "evidenceGap": "The paper lists these mitigations without evaluating how effective they are."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Methods cluster at runtime, and no study integrates upstream, training-time, runtime, and feedback controls.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Runtime monitoring and response is the largest of eight method categories.",
+          "role": "evidence",
+          "support": ["Eleven studies fall in the runtime monitoring category, using certainty scores, reconstruction error, activation coverage, calibrated uncertainty, and distance measures."]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Upstream and training-time controls are thinly covered and weakly linked to runtime assurance.",
+          "role": "evidence",
+          "support": [
+            "Requirements and evidence assurance, and freshness-aware delivery, each appear in one study.",
+            "Only three studies address training-data or model-update integrity."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Data-quality evidence rarely reaches operators.",
+          "role": "evidence",
+          "support": [
+            "Only one study reports communicating an out-of-distribution condition to an operator.",
+            "No study evaluates how operators interpret or act on data-quality evidence."
+          ]
+        }
+      ]
+    }
+  ],
+  "prose": "Data-quality management for AI-driven embedded systems must move from runtime monitoring to lifecycle assurance, because upstream source problems can become embedded in training baselines and escape runtime checks. The review found 16 concerns in two complementary views. Evidence links them to reduced reliance only through technical outcomes. Upstream problems can persist in baselines that runtime monitors then trust. Methods cluster at runtime and no study integrates the full lifecycle.",
+  "notes": [
+    "The first author alone did selection, extraction, appraisal, and coding, so terminology normalization and the Source Quality and Content Quality classification may reflect one reviewer's judgement.",
+    "The corpus is dominated by cyber-physical, industrial IoT, and autonomous systems, and the authors bound their conclusions to the learning-enabled systems it represents.",
+    "The recommendation to move to lifecycle assurance is an inference from gaps in the literature, and the authors say it needs validation in deployed systems."
+  ]
+}

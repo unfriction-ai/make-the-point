@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv 2611.18575", "excerpt": "Survey of image-to-code generation for software engineering, full text."},
+  "scqa": {
+    "situation": "Much software intent is expressed visually (screenshots, mockups, UML, bug images) before it is implemented by hand.",
+    "complication": "Research on turning such images into code is spread across communities, systems, benchmarks and metrics that rarely compare.",
+    "question": "How should the image-to-code literature for software engineering be organized, and what does it show?",
+    "answer": "Image-to-code for software engineering is best organized as a six-stage pipeline that matured over five eras, where explicit structure and render-and-refine loops work best, but visual fidelity is a poor proxy for quality and fragmented evaluation holds the field back."
+  },
+  "governingThought": "Image-to-code for software engineering is best organized as a six-stage pipeline that matured over five eras, where explicit structure and render-and-refine loops work best, but visual fidelity is a poor proxy for quality and fragmented evaluation holds the field back.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {"id": "K1", "claim": "The field is a coherent, scoped family that one six-stage pipeline can organize.", "role": "reason", "children": [
+      {"id": "K1.1", "claim": "Scope is set by purpose: visual input, software-engineering code output.", "role": "evidence", "support": ["User-interface, diagram, repair, test and general software targets are admitted.", "Chart, vector-graphics, hardware-description and robotics code are excluded."]},
+      {"id": "K1.2", "claim": "The pipeline of understanding, recognition, layout, planning, generation and verification lets failures be attributed to a stage.", "role": "evidence", "support": ["A page that looks right but behaves wrong points at verification.", "Right widgets in the wrong places point at layout reasoning."], "evidenceGap": "These are two illustrative cases; the survey does not test stage attribution systematically."}
+    ]},
+    {"id": "K2", "claim": "The field matured through five overlapping eras, and the execution feedback loop defines the latest.", "role": "reason", "children": [
+      {"id": "K2.1", "claim": "Eras run from rule-based, transformer, detection and foundation-model to agentic, with data and models scaling together.", "role": "evidence", "support": ["REMAUI used hand-written grouping rules; pix2code replaced them with a learned network.", "Design2Code framed the benchmark with 484 real webpages.", "WebCode2M supplies 2.56 million reverse-rendered real pairs."]},
+      {"id": "K2.2", "claim": "Rendering the code and revising against the target in a closed loop is what separates agentic generation from earlier eras.", "role": "evidence", "support": ["Loops are trained by visual policy optimization.", "The loop surfaces reward hacking, motivating render-grounded rewards and renderability gates."]}
+    ]},
+    {"id": "K3", "claim": "Explicit structure and determinism where correctness is checkable improve results.", "role": "reason", "children": [
+      {"id": "K3.1", "claim": "Inserting an explicit structural stage reliably beats emitting code straight from pixels.", "role": "evidence", "support": ["ScreenCoder, UICopilot, VSA, DOne, LayoutCoder, DesignCoder, Prototype2Code and LaTCoder all recover a hierarchy first."], "evidenceGap": "The evidence is a list of systems using structure, each self-reported on its own benchmark, with no controlled cross-system comparison."},
+      {"id": "K3.2", "claim": "Hybrids work best: the model supplies semantics and an algorithm supplies guarantees.", "role": "evidence", "support": ["A deterministic Canny edge map raises node and edge accuracy of a vision-language model without training.", "ScreenCoder uses a deterministic planning agent to map pixels to a layout tree."]},
+      {"id": "K3.3", "claim": "Enforcing grammar, type and binding constraints during decoding may beat post-hoc checks.", "role": "evidence", "support": ["One proposed design, VSA, enforces such constraints as token-level constraints so loops stay loops."], "evidenceGap": "The authors themselves label this an unvalidated design hypothesis awaiting independent validation."}
+    ]},
+    {"id": "K4", "claim": "Visual fidelity is an unreliable proxy for the quality of generated code.", "role": "reason", "children": [
+      {"id": "K4.1", "claim": "Fidelity and maintainability pull apart.", "role": "evidence", "support": ["The highest-fidelity model emitted the least maintainable markup, with a 37.7% arbitrary-token rate.", "Two very different code structures can render to identical pixels."], "evidenceGap": "The 37.7% figure is a single-study magnitude, not a cross-system statistic."},
+      {"id": "K4.2", "claim": "Fidelity does not imply functional correctness.", "role": "evidence", "support": ["Pages matching at 0.71 to 0.79 CLIP succeed on only 0.20 to 0.52 of their interactions."]},
+      {"id": "K4.3", "claim": "Reward hacking is the central obstacle of the reinforcement-learning line.", "role": "evidence", "support": ["Render-grounded rewards and a renderability gate lift the valid-render rate from about 40% to 80%."]}
+    ]},
+    {"id": "K5", "claim": "Fragmented evaluation and uneven progress are the main open problems.", "role": "reason", "children": [
+      {"id": "K5.1", "claim": "Incompatible protocols mean numbers rarely transfer across papers.", "role": "evidence", "support": ["Fidelity, correctness, structure and judge-based metrics are measured separately.", "Results are overwhelmingly self-reported on self-constructed benchmarks with no shared leaderboard."]},
+      {"id": "K5.2", "claim": "Functional correctness, cross-framework transfer and accessibility lag far behind data scale and visual fidelity.", "role": "evidence", "support": ["The best agent on industry-scale iOS repair reaches only 12%.", "Generated interfaces routinely violate ARIA and WCAG."], "evidenceGap": "Without a shared leaderboard the gaps appear only within individual benchmarks, so the lag is asserted rather than measured across systems."},
+      {"id": "K5.3", "claim": "Design-system generalization, long-horizon generation, interaction and hallucinated components also remain open.", "role": "evidence", "support": ["Omission of elements dominates on dense pages.", "Decomposition trades global coherence for fitting the page in context."]}
+    ]}
+  ],
+  "notes": [
+    "The survey is a literature map; its quantitative figures are described by the authors as illustrative single-single-study magnitudes.",
+    "The five key-line reasons mix organization, history and findings, so they overlap loosely rather than forming a strict MECE split."
+  ]
+}

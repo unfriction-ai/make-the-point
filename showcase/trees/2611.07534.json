@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.07534, Route Before Response: Fail-Closed Routing for LLM-Enabled Customer-Service Software (RouteBR)."
+  },
+  "scqa": {
+    "situation": "LLM-enabled customer-service software in financial institutions routes requests from one conversational entry point to downstream services.",
+    "complication": "A service label that matches the request may still be forbidden by runtime state or policy, or may name an object that is not a registered identifier.",
+    "question": "How should a routing controller guarantee that only permitted, registered, executable routes are dispatched?",
+    "answer": "Separate model proposals from code-owned, replayable execution: the model proposes one primary action and object, and deterministic code checks state, rules, and registered identifiers before dispatch or a specified non-dispatch outcome."
+  },
+  "governingThought": "Separate model proposals from code-owned, replayable execution: the model proposes one primary action and object, and deterministic code checks state, rules, and registered identifiers before dispatch or a specified non-dispatch outcome.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Complete-route correctness, not action accuracy, is the right acceptance test, and RouteBR meets it.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A good action label does not make an executable route.",
+          "role": "evidence",
+          "support": [
+            "B1 Direct, with no rule program, reaches 94.0% action accuracy but only 41.0% final-path exact match on 200 MAIN cases.",
+            "B1 makes 96 false dispatches among the 126 bounded MAIN cases while all 200 outputs are accepted JSON."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "RouteBR reaches high final-path accuracy, though a matched one-call guard is competitive.",
+          "role": "evidence",
+          "support": [
+            "RouteBR reaches 97.5% final-path exact match and 96.3% macro-F1 on MAIN.",
+            "B2 Direct+Guard, given the same state and rules, reaches 95.5%; the difference from RouteBR is not significant (p = 0.344)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Code-owned state enforcement keeps unsafe requests from dispatching.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "RouteBR never dispatches a request that should stop.",
+          "role": "evidence",
+          "support": [
+            "RouteBR makes 0 false dispatches among 166 bounded MAIN and FLIP cases, against 127/166 for B1 and 1/166 for B2."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Removing code-owned enforcement causes the unsafe dispatches.",
+          "role": "evidence",
+          "support": [
+            "With enforcement bypassed (A-state), FLIP pair accuracy is 0/40 and all 40 members that require a bounded terminal are dispatched."
+          ],
+          "evidenceGap": "The intervention reuses the same proposals and removes the rule step by construction, so it shows a designed consequence, not an independent test of the claim."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Residual errors are semantic, and B2 beats RouteBR on paired state tests.",
+          "role": "rebuttal",
+          "support": [
+            "RouteBR gets 37/40 FLIP pairs (92.5%) against 40/40 for B2; each missed pair confuses account analysis with information lookup.",
+            "The code-computed boundary is correct on all 80 pair members."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Closed-list object validation protects grounding without costing availability.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The closed resolver is what lets admissible object-sensitive requests dispatch correctly.",
+          "role": "evidence",
+          "support": [
+            "On 40 ENTITY cases, RouteBR reaches 100.0% final-path match and 95.0% object accuracy.",
+            "With the resolver disabled (A-ground), those figures fall to 45.0% and 42.5%, and all 22 dispatchable object cases are blocked."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The controller is portable across model backends and replayable from recorded inputs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Swapping the proposer barely moves path accuracy.",
+          "role": "evidence",
+          "support": [
+            "Six hosted backends fall within 1.9 points of each other on SELECT-160, from 95.6% to 97.5%, with zero false dispatches.",
+            "Accepted JSON ranges from 99.4% to 100% and median latency from 996 to 2,329 ms."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Decisions can be replayed and audited without calling the hosted model.",
+          "role": "evidence",
+          "support": [
+            "The artifact pairs all 1,960 prediction rows with raw provider receipts and 27 run manifests, and excludes gold and reviewer fields from model requests.",
+            "Ten unit tests cover dispatch, invalid JSON, out-of-list objects, primary commitment, safeguard removal, and adapter behavior."
+          ],
+          "evidenceGap": "The paper states that replay is possible and records the needed fields, but reports no experiment that replays decisions from stored proposals."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The benchmark is the authors' own: 600 synthetic reconstructions from one financial institution, with synthetic runtime states and policies.",
+    "Labels were reviewed jointly by three engineers without independent duplication, so no inter-annotator agreement was computed.",
+    "The oracle's rules are the same equality-predicate policies the controller runs, so rule-enforcement results partly confirm the design. The paper says as much.",
+    "CONFIRM is internal confirmation only. The paper says traffic prevalence and cross-institution performance need separately sampled external data.",
+    "The RouteBR advantage over the strongest baseline (B2) is not statistically significant, and B2 wins on FLIP pairs, so the case for code-owned execution rests on safety counts, auditability, and maintenance, not on accuracy.",
+    "The backend panel's six backends are hosted checkpoints that can change behind stable aliases."
+  ]
+}

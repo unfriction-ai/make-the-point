@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Frattini, Feldt, Lenberg, Software-Engineering-as-an-Artifact: a futures-studies scenario and four practitioner interviews."
+  },
+  "scqa": {
+    "situation": "Generative AI and LLM agents are changing software engineering, but most visions of its future assume the current process stays in place.",
+    "complication": "If the SE process itself materializes in artifacts and engines, research built on today's process may lose relevance.",
+    "question": "How should SE research respond to a possible future in which the SE process is materialized as an engine?",
+    "answer": "SE research should reason about the extreme future in which the SE process materializes as an engine, because even a partial arrival shapes which research directions stay relevant."
+  },
+  "governingThought": "SE research should reason about the extreme future in which the SE process materializes as an engine, because even a partial arrival shapes which research directions stay relevant.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "The SE process may increasingly materialize in artifacts, so humans would engineer the process instead of the product.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "AI already augments and partly automates individual SE tasks, starting at lower abstraction levels.",
+          "role": "evidence",
+          "support": [
+            "LLMs and agents augmented and partially automated tasks like coding and code review.",
+            "Automation starts at the lower levels of the V-model and escalates upward."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "First engines already exist for simple types of systems.",
+          "role": "example",
+          "support": [
+            "Prompt-to-app platforms such as Lovable and Replit Agent produce and update web applications from natural-language requests.",
+            "Agents like DroidAgent carry out entire SE activities such as GUI testing."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The argument needs only partial materialization: for some systems and a growing share of requests, an engine becomes as reliable as and cheaper than the human process.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this threshold and offers no data on engine reliability or cost against the human process."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Practitioners found the scenario largely plausible and desirable.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Interviewees rated the scenario positively overall, and uniformly supported its consistency and differentiation.",
+          "role": "evidence",
+          "support": [
+            "Four industry leaders from FinTech, MedTech, Automotive and Telecommunication rated six criteria on a 5-level scale.",
+            "The paper reports an overall positive sentiment with several notable exceptions."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Two interviewees reported that parts of industry already work this way.",
+          "role": "evidence",
+          "support": [
+            "Participant A: for the new items being built, \"it's a convention\" to build them this way.",
+            "Participant D: the goal is to move people from in the loop to on the loop, with an engine \"as reliable as a compiler is\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Whether tacit engineering knowledge can be codified is the main contested limit on the scenario.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Participant C doubts that latent skills can all be materialized in natural-language artifacts.",
+          "role": "evidence",
+          "support": [
+            "C rated plausibility 2 and cited Polanyi: \"we know more than we can tell\".",
+            "C named the emergence of taste in vibecoding as a symptom of non-materializable preferences."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Knowledge that resists codification marks where an engine must escalate to a human.",
+          "role": "reason",
+          "evidenceGap": "The paper states this as a design principle and shows no engine that escalates this way."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Reasoning about the end state yields concrete research directions and keeps research relevant.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The scenario and interviews point to five research directions.",
+          "role": "evidence",
+          "support": [
+            "Codifiability of skills, certification of generated software, human-engine interfaces and workforce integration come from the interviews.",
+            "Engineering the engine, meaning testing, debugging and versioning skills like code, comes from the vision beyond the interviews."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Research that keeps studying yesterday's process risks becoming irrelevant to practice.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this risk and cites no case of research losing relevance after a process shift."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The sample is four managers chosen by convenience, and three of the four hold AI-specific roles, so they may lean toward AI-driven change.",
+    "The first author presented the scenarios and elicited the ratings in the same session, which the authors say may inflate ratings.",
+    "Plausibility is a deliberately low bar: the ratings show the scenario was not dismissed, not that it is likely.",
+    "Participants rated the scenario before the qualifications in the future section were added.",
+    "The paper says the future is neither certain nor near, and its scenario cannot be falsified in the short term."
+  ]
+}

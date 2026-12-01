@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.18576: multi-vocal literature review of energy measurement and optimization in ICT, data centers, cloud, and LLM code optimization. Text ends partway through Section IV-C."
+  },
+  "scqa": {
+    "situation": "ICT growth, driven by data centers and cloud computing, raises electricity use and environmental impact, and Green Software Engineering tries to treat energy as a first-class software concern.",
+    "complication": "Tools, metrics, units, baselines and granularities are fragmented, tools have limited external validation, and prior reviews split the field into subfields and exclude gray literature.",
+    "question": "What does current practice in measuring and optimizing software energy use in data center and cloud environments look like, including LLM-driven code optimization, and where are the gaps?",
+    "answer": "A multi-vocal review of 181 sources maps how ICT software energy is measured and optimized, including with LLMs, and shows that fragmented measurement and missing cross-layer frameworks limit comparability and reproducibility."
+  },
+  "governingThought": "A multi-vocal review of 181 sources maps how ICT software energy is measured and optimized, including with LLMs, and shows that fragmented measurement and missing cross-layer frameworks limit comparability and reproducibility.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Sustainability measurement in ICT can be organized into a taxonomy of metric domains, measurement approaches and tools.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Sustainability metrics fall into three domains: power/energy, energy efficiency, and environmental impact.",
+          "role": "evidence",
+          "support": [
+            "The authors derive a taxonomy with these three domains from 27 sources.",
+            "The domains give complementary views: raw resource use, use per unit of output, and broader consequences."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Software-level energy is mostly attributed through model-based estimation, not measured directly.",
+          "role": "evidence",
+          "support": [
+            "Three approaches exist: external measurement, on-device measurement, and model-based estimation.",
+            "All three apply to hardware, but for software elements energy is typically attributed from hardware measurements and resource-usage data."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Few tools are dedicated primarily to energy efficiency as opposed to power and energy metering.",
+          "role": "evidence",
+          "support": [
+            "Most works derive efficiency indicators from existing power and energy data by normalizing to a defined workload."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Software- and system-level optimization falls into four strategy groups, and the literature favors coordinated, cross-layer approaches.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Dynamic power and resource management adapts allocation and power states to changing demand.",
+          "role": "evidence",
+          "support": [
+            "A survey covers heuristics-based, scheduling-based and dynamic power management techniques such as DVFS, energy-aware task scheduling and adaptive workload balancing.",
+            "Energy-saving techniques should stay aligned with service-level agreements."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "VM and container consolidation saves energy by cutting idle capacity, at the cost of migration overhead and SLA risk.",
+          "role": "evidence",
+          "support": [
+            "Reducing the number of active physical machines while preserving capacity can save substantial energy.",
+            "Live migration enables consolidation but is resource-intensive and risks SLA violations.",
+            "A joint VM and container framework is reported to outperform isolated consolidation strategies."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Energy-aware software and system design can yield substantial savings when treated as a first-class design concern.",
+          "role": "evidence",
+          "support": [
+            "One study reports measurable savings from energy-aware choices in data structures, control flow and memory access, based on a comparison of a conventional and an optimized implementation.",
+            "A power profiling study finds that distributing constant compute work across different numbers of cores changes energy use."
+          ],
+          "evidenceGap": "The cited support is a single implementation comparison and a profiling observation, which do not show that savings are substantial in general."
+        },
+        {
+          "id": "K2.4",
+          "claim": "System-wide coordination across layers is needed because isolated optimizations leave savings unrealized.",
+          "role": "evidence",
+          "support": [
+            "A layered energy model separates fixed from dynamic components, and simulated coordinated strategies such as improved virtualization, containerization and cooling control show substantial savings.",
+            "Cloud adoption is reported to improve client-side energy efficiency through economies of scale and resource pooling."
+          ],
+          "evidenceGap": "The coordinated-savings result comes from simulation, and no study is cited that compares coordinated against isolated optimization in practice."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "LLM-based code generation and transformation for efficiency is an emerging area that is mostly evaluated with runtime and memory proxies rather than measured energy.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Most LLM studies target code generation, predominantly in Python, and evaluate runtime and memory, with fewer reporting energy.",
+          "role": "evidence",
+          "support": [
+            "The abstract states this as a finding of the review.",
+            "The review states that many studies evaluate efficiency indirectly through execution time and memory usage, while some measure energy directly."
+          ],
+          "evidenceGap": "The supplied text ends before the LLM results are reported, so no counts, study details or Python share are visible."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Performance proxies such as runtime and memory can translate into energy savings, depending on workload and platform.",
+          "role": "reason",
+          "evidenceGap": "The review asserts this as the reason for including proxy studies and cites no evidence linking the proxies to energy."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Gaps in measurement practice and in unified optimization frameworks hamper comparability and reproducibility.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Measurement is fragmented across targets, units, baselines and tools.",
+          "role": "evidence",
+          "support": [
+            "Prior work uses heterogeneous targets and units (energy, power, carbon) and reports different baselines and granularities.",
+            "Tools are relied on despite limited external validation."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Existing reviews are siloed by subfield and exclude gray literature, so a cross-cutting synthesis is missing.",
+          "role": "evidence",
+          "support": [
+            "Existing systematic reviews analyze individual subfields in detail.",
+            "Prior reviews generally concentrate only on peer-reviewed publications.",
+            "The authors know of no review that evaluates the end-to-end energy impact of LLM-based code generation."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Vendor-neutral telemetry, network-level metrics and unified cross-layer optimization frameworks are still missing.",
+          "role": "evidence",
+          "evidenceGap": "The abstract lists these gaps, but the supplied text ends before the discussion that would substantiate them."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The supplied text is cut off in Section IV-C, so the LLM findings and the discussion, limitations and conclusion sections are not available to check.",
+    "The review reports 635 screened records and 181 included sources (122 peer-reviewed, 59 gray), from a search of Google Scholar and Google Search with the first 50 hits per query, so coverage may be biased. The authors defer this discussion to Section V-B, which is not in the text.",
+    "Most optimization findings are the authors' summaries of other studies, and the review does not assess the strength of those studies.",
+    "The text calls the optimization section RQ3 in one place, although it answers RQ2."
+  ]
+}

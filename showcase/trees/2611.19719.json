@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Found, but Not Fixed: iterative LLM pipeline (LLM4CVE) for repairing vulnerable C and Python functions."},
+  "scqa": {
+    "situation": "Vulnerability detection tools and the CVE system find flaws, but fixing them still depends on slow, expert manual work.",
+    "complication": "Existing automated repair often yields invalid code or new regressions and needs expert guidance, leaving long windows of exposure.",
+    "question": "Can an iterative LLM pipeline bridge the gap between finding and fixing vulnerabilities?",
+    "answer": "An iterative generate-evaluate-refine LLM pipeline (LLM4CVE) repairs vulnerable functions with higher fidelity than one-shot generation and far faster than manual work, and a LoRA-tuned open-source model can match proprietary ones."
+  },
+  "governingThought": "An iterative generate-evaluate-refine LLM pipeline (LLM4CVE) repairs vulnerable functions with higher fidelity than one-shot generation and far faster than manual work, and a LoRA-tuned open-source model can match proprietary ones.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Iterative feedback produces better patches than one-shot generation or an existing repair tool.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Adding feedback raises CodeBLEU similarity to ground-truth fixes.", "role": "evidence",
+         "support": ["Llama 3 70B gained 20% in CodeBLEU moving from guided one-shot to guided+feedback.", "Gemini 3 flash showed the biggest gain on Python and the best non-fine-tuned result on C."]},
+        {"id": "K1.2", "claim": "The pipeline outscores VulRepair on marked C code.", "role": "evidence",
+         "support": ["VulRepair (CodeT5) scored 0.68; the iterative pipeline scored 0.74 to 0.82 across GPT-3.5-Turbo, GPT-4o, GPT-5.1 and Gemini 3 flash."]},
+        {"id": "K1.3", "claim": "The patches are functionally and securely correct, not merely similar to the reference.", "role": "evidence",
+         "support": ["A patched iperf3 binary built with a generated fix for CVE-2016-4303 rejected malformed input that crashed the unpatched binary.", "Three case studies (CVE-2020-12141, CVE-2013-2174, CVE-2015-9542) showed patches matching or extending the maintainers' fix."],
+         "evidenceGap": "One end-to-end build and three hand-picked case studies do not show that patches across the dataset are secure; the paper says it did not quantify secondary vulnerabilities and CodeBLEU gives no security guarantee."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Automation collapses remediation time compared with manual repair.",
+      "role": "reason",
+      "support": ["Table 4 lists 28 days for human remediation against 5 minutes (GPT) or 10 minutes (open-source plus LoRA) per patch, after 1 hour or 24 hours of setup."],
+      "evidenceGap": "The 28-day baseline is an assumed estimate drawn from industry figures, not measured on these CVEs, and the pipeline times leave out the human verification the paper says the final candidate needs."
+    },
+    {
+      "id": "K3",
+      "claim": "A LoRA-tuned open-source model is a viable alternative to proprietary models.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Fine-tuned Llama 3 70B matches the proprietary models with feedback.", "role": "evidence",
+         "support": ["Llama 3 70B with LoRA performed on par with Gemini 3 flash and above the GPT models in the guided+feedback C results."]},
+        {"id": "K3.2", "claim": "Open-source models allow private on-site deployment without losing accuracy.", "role": "evidence",
+         "evidenceGap": "The paper asserts the privacy and data-sovereignty benefit and gives no deployment study or privacy comparison."}
+      ]
+    }
+  ],
+  "notes": [
+    "The feedback loop scores each patch by CodeBLEU against the vulnerable input, not against the ground-truth fix, so the loop rewards staying close to the original code and may not track security.",
+    "The loop is capped at two iterations, and the paper leaves the effect of more iterations to future work.",
+    "The 20% improvement is reported for Llama 3 70B, yet the conclusion states it as a general result.",
+    "The setup is limited to single functions of 500 tokens or fewer, so interprocedural vulnerabilities are outside the evidence."
+  ]
+}

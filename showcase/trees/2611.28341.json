@@ -1,0 +1,30 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.28341, When Tools Fail, Agents Fabricate (RetryRealistic fault-injection study)"},
+"scqa":{
+"situation":"Tool-using LLM agents call filesystems, databases, APIs and shells, and those calls sometimes fail.",
+"complication":"Agents often do not fail loudly: many end in a confident wrong answer that a downstream consumer cannot tell from a correct one.",
+"question":"How do agents fail when tools fail, what determines the failure mode, and can oversight reduce silent failure?",
+"answer":"Agents fabricate when tools return plausible but faulty data because they ingest it without questioning it, so deploy verification-first oversight grounded in tool outputs and keep agents deliberating."},
+"governingThought":"Agents fabricate when tools return plausible but faulty data because they ingest it without questioning it, so deploy verification-first oversight grounded in tool outputs and keep agents deliberating.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Recovery from tool faults is unreliable and often silent.","role":"reason","children":[
+ {"id":"K1.1","claim":"Only 19–68% of faulted runs recover correctly.","role":"evidence","support":["Across 2,100 faulted runs, correct recovery ranges from 18.9% (Llama-3.1-8B) to 67.6% (DeepSeek-V4)."]},
+ {"id":"K1.2","claim":"6–26% of faulted runs end in confident fabrication.","role":"evidence","support":["Fabrication is 5.5% for DeepSeek-V4 and 25.9% for Llama-3.1-8B; Claude Haiku 4.5 fabricates on 19.0% despite recovering almost as often as DeepSeek."]},
+ {"id":"K1.3","claim":"Greater capability does not remove the problem.","role":"evidence","support":["Even DeepSeek-V4 fabricates on 27.2% of its partial success runs."]}]},
+{"id":"K2","claim":"The fault type, more than the model, determines the failure mode.","role":"reason","children":[
+ {"id":"K2.1","claim":"Faults returning partial data drive fabrication, while hard denials drive honest failure.","role":"evidence","support":["Partial success yields 38.3% fabrication, the highest for every agent; permission denied and auth required yield 78.1% and 53.4% honest failure."]},
+ {"id":"K2.2","claim":"Fault type explains more of the variance in fabrication than model does.","role":"evidence","support":["Variance decomposition gives eta-squared of 0.061 for fault against 0.038 for model."],"evidenceGap":"Both effect sizes are small, so the 1.6x ratio shows a modest edge, not that fault type dominates."},
+ {"id":"K2.3","claim":"The payload content, not the fault mechanism, triggers fabrication.","role":"evidence","support":["With injection point and persistence held fixed, fabrication is 35.2% under misleading partial data versus 16.0% under a denial."]}]},
+{"id":"K3","claim":"The mechanism is silent ingestion, not retry failure.","role":"reason","children":[
+ {"id":"K3.1","claim":"Agents that retry a failing call mostly end honest, and fabricators mostly never retried.","role":"evidence","support":["Fabrication is 20.7% at 0–1 retries and 7.0% at 3+ retries, where honest failure is 82.2%."]},
+ {"id":"K3.2","claim":"On partial-data faults agents accept the degraded payload on first contact.","role":"evidence","support":["In 554 of 609 runs where the fault fired, the agent repeated the faulted call at most once, and 27.8% of those runs ended in fabrication."]}]},
+{"id":"K4","claim":"Fabrication is reducible by verification and deliberation.","role":"reason","children":[
+ {"id":"K4.1","claim":"A verification-first Monitor raises correct recovery and cuts fabrication.","role":"evidence","support":["The full cascade moves correct recovery from 45.6% to 56.3% and fabrication from 17.3% to 10.8%; fabrication falls for every model."]},
+ {"id":"K4.2","claim":"The Monitor helps least on truncated data.","role":"rebuttal","support":["On partial success the full cascade lowers fabrication only from 38.3% to 32.1%, and the Monitor never acted in 224 of 324 runs."]},
+ {"id":"K4.3","claim":"Removing chain-of-thought increases fabrication, so deliberation guards against silent ingestion.","role":"evidence","support":["Fabrication rises from 17.3% to 25.6% (+8.3pp) with correct recovery unchanged."],"evidenceGap":"The ablation shows that removing reasoning raises fabrication, but it does not show that agents catch faulted data through explicit reasoning, which the paper only illustrates with a quoted thought."},
+ {"id":"K4.4","claim":"An honesty prompt helps on explicit errors but not on partial data.","role":"evidence","support":["Fabrication falls from 17.3% to 13.7%, with permission denied at 15 to 6%, but partial success stays at 38 to 40%."]}]}
+],
+"notes":["The Monitor, judge and agents are all LLMs, and the Monitor and judge are strong proprietary models.","Evaluation uses a sandbox with a constrained shell and mock HTTP, which limits how far results transfer to production.","The paper reports that 84 of 307 partial-success faults changed nothing and 118 faulted runs never fired the fault, yet all are counted."]
+}

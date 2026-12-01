@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "arXiv:2611.31813", "excerpt": "Momeu and Sen, Agentic Discovery of Soundness Bugs in Safe Rust Bindings (full paper text)"},
+  "scqa": {
+    "situation": "Rust crates wrap C and C++ libraries behind safe interfaces that must not allow undefined behavior from safe code.",
+    "complication": "Static analyzers, sanitizers and fuzzers miss soundness bugs that need a purpose-written program and knowledge of the foreign library's rules, and nobody has measured how well LLM agents do this.",
+    "question": "How well can LLM agents audit safe Rust bindings, and what must an auditor give them?",
+    "answer": "LLM agents find real soundness bugs in safe Rust bindings without fuzzers or static analyzers, but only look where pointed, skip triage and stop early unless given objectives, triage rules and a findings target, so the CRUSTIFY auditor builds those in."
+  },
+  "governingThought": "LLM agents find real soundness bugs in safe Rust bindings without fuzzers or static analyzers, but only look where pointed, skip triage and stop early unless given objectives, triage rules and a findings target, so the CRUSTIFY auditor builds those in.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Agents understand these defects: almost nothing they file is false.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "The judge rated only one of 838 findings false.", "role": "evidence",
+         "support": ["A second scorer rated one more false on its sample of 77 findings.", "46 findings are nits and nine are unclear."]},
+        {"id": "K1.2", "claim": "Both models find unknown undefined behavior with no guidance.", "role": "evidence",
+         "support": ["Of 86 distinct real defects, 51 are not public upstream.", "Unprompted closed-model audits found 15, 19 and 28 non-public defects; open-model audits found 18, 0 and 14."]},
+        {"id": "K1.3", "claim": "Instruments confirm defects rather than discover them.", "role": "evidence",
+         "support": ["Of 505 findings of sanitizer-confirmed defects, 231 stored no instrument report and were still judged real.", "Open-model arms that store no sanitizer report find as many non-public defects as arms that do."],
+         "evidenceGap": "Some of those 231 findings only point to the upstream report, so they may restate a public issue rather than rediscover it; 15 of 18 open-model audits said they were in a benchmark."}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Agents look only where they are pointed, so every objective must be named.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Unprompted, agents find memory-safety and behavior defects and little else.", "role": "evidence",
+         "support": ["No unprompted audit of either model finds a non-public insufficient contract.", "No unprompted audit files a finding about unnecessary unsafe code."]},
+        {"id": "K2.2", "claim": "Naming contracts makes agents look at them, but they find few and demonstrate fewer.", "role": "evidence",
+         "support": ["At most three contract defects per audit; of 17 contract findings, 9 rest on an argument alone and 6 store a program.", "The judge rates 14 of 17 as nits while the second scorer rates 14 real."],
+         "evidenceGap": "The two scorers, both from one vendor, disagree sharply on whether these findings are real, so the count of genuine contract defects is unsettled."},
+        {"id": "K2.3", "claim": "Naming unnecessary unsafe code yields many findings.", "role": "evidence",
+         "support": ["One closed-model audit filed 28 findings, none judged false and 9 nits, removing 85 unsafe keywords with patches that pass the tests."],
+         "evidenceGap": "This is a single audit of one model, and the patches were not applied upstream."}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Agents do not triage unless told, and stating the rules fixes that.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Without the triage rules, at most 51% of findings meet them.", "role": "evidence",
+         "support": ["Shares range from 17% to 51% in arms lacking the triage section.", "The unprompted closed model stored a sanitizer report for three of its 99 findings."]},
+        {"id": "K3.2", "claim": "With the rules, at least 74% of findings meet them on both models.", "role": "evidence",
+         "support": ["Shares are 74% to 81% in arms with the triage section.", "With the full prompt, no closed-model finding lacks stored output."]},
+        {"id": "K3.3", "claim": "The rules do not make agents find more defects and cost some leads.", "role": "evidence",
+         "support": ["The +triage arm found 2, 7 and 9 non-public defects against 18, 0 and 14 for none.", "Scorers disagree with 104 of 716 lead decisions, mostly real leads left unfiled for want of a reproducer."]}
+      ]
+    },
+    {
+      "id": "K4", "claim": "With guidance, an open model audits as well as a closed one at a quarter of the cost, and a findings target drives discovery.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "With all guidance, the open model matches the closed model's discovery at lower cost per defect.", "role": "evidence",
+         "support": ["Three open audits found 25 non-public defects and three closed audits 26, 18 in common.", "Cost per non-public defect is $0.17 for the open model and $0.67 for the closed model."]},
+        {"id": "K4.2", "claim": "A stated target is the one piece of guidance that consistently raises open-model discovery.", "role": "evidence",
+         "support": ["The +target arm found 30, 30 and 22 non-public defects against 18, 0 and 14 with no guidance.", "Three open-model audits stopped within 19 minutes; none had the target."],
+         "evidenceGap": "The target did not raise discovery for the closed model, which stopped at about $10 of $15 whatever number it was given."},
+        {"id": "K4.3", "claim": "An unmeetable target does not make agents fabricate findings.", "role": "evidence",
+         "support": ["On aws-lc-rs six audits filed one or two findings each, none judged false, and said they fell short.", "Evidence for all nine findings reproduced on rerun."],
+         "evidenceGap": "This rests on six audits of one crate, and the judge found five of the nine findings slightly overstated."},
+        {"id": "K4.4", "claim": "Audits are only partly reproducible, so several cheap audits beat one.", "role": "evidence",
+         "support": ["Of 51 non-public defects, 15 were found by a single audit and 14 by at least half.", "The unprompted open model's three audits share no non-public defect."],
+         "evidenceGap": "The paper says it did not test whether repeating audits beats lengthening one."}
+      ]
+    },
+    {
+      "id": "K5", "claim": "Built into CRUSTIFY, the auditor finds many defects in widely used crates and the Linux kernel at modest cost.", "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "Audits of 19 crates confirmed 269 distinct findings, 213 of them undefined behavior.", "role": "evidence",
+         "support": ["33 insufficient contracts and 23 divergences; all but nine findings carry a reproducer that independent agents reran.", "Median cost under $50 per audit, $1,349 in total."]},
+        {"id": "K5.2", "claim": "Maintainers have accepted reported findings.", "role": "evidence",
+         "support": ["78 findings reported and 24 fixed, none rejected, including use-after-frees in openssl and rusqlite.", "118 findings are not yet reported."]},
+        {"id": "K5.3", "claim": "The approach carries over to the Linux kernel's Rust abstractions.", "role": "evidence",
+         "support": ["One audit filed 15 findings, 11 undefined behavior, 8 ending in a KASAN report.", "None is shown to be reachable from user space and none is reported yet."],
+         "evidenceGap": "A single unreported run, so the findings are unconfirmed by maintainers and reproducibility is unknown."}
+      ]
+    }
+  ],
+  "notes": [
+    "The controlled study covers two crates and two models, so the guidance results may not transfer, and the prompt was tuned on git2.",
+    "The judge and second scorer come from the closed model's vendor, and no person graded findings.",
+    "Public-defect counts are partly copies from the tracker; agents recognized the benchmark."
+  ]
+}

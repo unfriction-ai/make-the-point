@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.00628",
+    "excerpt": "AgentPRO: Coordinating Compiler Optimizations for LLM Agent Workflows (Ren and Wang), full paper text."
+  },
+  "scqa": {
+    "situation": "LLM agents repeatedly call a model to generate actions and read tool results, paying for repeated context and generation.",
+    "complication": "Optimizations at the region and operation scopes interact, and the evidence for them arrives at different times, so a single pass cannot capture the savings.",
+    "question": "How can agent token cost and latency be reduced while preserving task completion?",
+    "answer": "Coordinating region and operation compiler passes through one shared IR, applied at JIT, adaptive and PGO stages, cuts agent token cost by about 42% on AppWorld, with a strong fixed default preferred over learned configuration selection."
+  },
+  "governingThought": "Coordinating region and operation compiler passes through one shared IR, applied at JIT, adaptive and PGO stages, cuts agent token cost by about 42% on AppWorld, with a strong fixed default preferred over learned configuration selection.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Region and operation optimizations are coupled and fed by evidence that arrives at different times, so they need a shared hierarchical IR.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Removing an operation can change whether regions can be fused.",
+          "role": "evidence",
+          "support": [
+            "An O/R audit showed that removing preparation before fusion yields a two-slot collection schedule, whereas the reverse order leaves three slots."
+          ],
+          "evidenceGap": "These are IR slot counts, which the paper says demonstrate applicability changes and not measured performance of the proposed revisiting manager."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Plan, current observations and historical profiles each expose different optimization opportunities at different times.",
+          "role": "evidence",
+          "support": [
+            "In the library task, JIT groups S3-S5, adaptive checks rewrite S6 playlist reads, and PGO narrows S1 API discovery."
+          ],
+          "evidenceGap": "The support is a single AppWorld task; the paper does not show this timing structure across tasks."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The combined passes cut mean token cost by about 42% on 115 AppWorld tasks while completing most of them.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Automatic AgentPRO reduces all-attempt mean tokens by 41.85% and mean component time by 6.61%.",
+          "role": "evidence",
+          "support": [
+            "It completes 110 of 115 tasks; the always-on policy completes 107.",
+            "Mean tokens fall from 180.38K to 104.89K, with failed executions and recovery retained."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The savings come from ordinary execution rather than recovery.",
+          "role": "evidence",
+          "support": [
+            "Of JAP's 75,975-token mean reduction versus baseline, 75,347 tokens (99.17%) are outside recovery."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Token savings translate into much smaller latency savings.",
+          "role": "evidence",
+          "support": [
+            "Input tokens are 98.12% of fresh executor usage in JAP, and JP and JAP make nearly the same number of requests (9,735 and 9,743).",
+            "The JAP-JP component-time gap is 0.455 seconds."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "JIT, adaptive and PGO combinations trade tokens, completion and latency against each other.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "JAP gives the best token-completion combination while JP gives the lowest component time.",
+          "role": "evidence",
+          "support": [
+            "JAP uses 1.41% fewer tokens than JP and 5.68% fewer than AP, and completes three and eight more executions.",
+            "JP takes 32.26 seconds against 32.72 for JAP and 32.83 for AP."
+          ],
+          "evidenceGap": "The 95% intervals for JAP versus JP and JAP versus AP token reduction include zero, so the ordering is not established statistically."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Recovery cost, not ordinary cost, explains the gaps between optimized configurations.",
+          "role": "evidence",
+          "support": [
+            "JAP uses 1.477 million fewer recovery tokens than JP, offset by 0.961 million more ordinary tokens.",
+            "Recovery accounts for 65.2% of the JAP-AP gap, and AP's 6.4% failed attempts account for 15.3% of its tokens."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "PGO's profile acquisition cost is large but amortizable.",
+          "role": "evidence",
+          "support": [
+            "Profile acquisition cost 35.077M tokens, giving an illustrative break-even of about 462 executions at a 75.98K-token gap per JAP attempt."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Adaptive optimization demonstrates guarded read elimination but not an independent net benefit.",
+      "role": "reason",
+      "support": [
+        "Three certified rewrites remove 12 playlist reads, but JIT and JIT+adaptive each use 11 S6 model calls.",
+        "The median total token difference is 83.5, and paired median token and latency intervals include zero."
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "A strong fixed default is preferable to learned selection of configurations.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "The learned selector does not beat a training-selected fixed policy.",
+          "role": "evidence",
+          "support": [
+            "On scenario-held-out folds it uses 2.47% more mean tokens and 1.71% more component time, and completes three fewer executions."
+          ]
+        },
+        {
+          "id": "K5.2",
+          "claim": "A fixed JAP default captures most of the available headroom.",
+          "role": "evidence",
+          "support": [
+            "JAP is within 5% of the token-best choice on 85 of 115 tasks.",
+            "A hindsight token oracle among JP, AP and JAP is only 0.86% below fixed JAP."
+          ],
+          "evidenceGap": "The wider seven-configuration oracle is 8.54% below JAP, so headroom exists in that display; the oracles are also hindsight references, not deployable policies."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The headline comparison is against a stored baseline from an earlier backend, so the paper itself rules out an identical-backend causal reading.",
+    "The pass manager that revisits passes under a cost budget and the cost-guided selection are proposed, not evaluated; the claims rest on bounded rule-based prototype passes.",
+    "Evaluation is limited to one benchmark (AppWorld), one model (DeepSeek), and a cohort of 115 tasks selected because the baseline succeeded on them.",
+    "Task-level success rates describe the baseline-qualified cohort, and the baseline completes all 115 by construction."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+ "version": 1,
+ "mode": "analyze",
+ "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Paper on Description-Guided IR and RoutineGen Refiner for SmartThings routine generation."},
+ "scqa": {
+  "situation": "SmartThings routines are nested JSON with explicit value types, which LLMs often generate incorrectly, so an intermediate representation (IR) is used.",
+  "complication": "An IR schema designed from routine JSON can reproduce that nesting and typing, and a library tuned on a high-performance LLM may fail with the cheaper service LLM.",
+  "question": "How should the IR schema and its library be designed so a service LLM generates routines accurately?",
+  "answer": "Design the IR schema from natural-language behavior descriptions rather than routine JSON, and refine the library with the service LLM's outputs plus developer review."
+ },
+ "governingThought": "Design the IR schema from natural-language behavior descriptions rather than routine JSON, and refine the library with the service LLM's outputs plus developer review.",
+ "horizontalLogic": "inductive",
+ "keyLine": [
+  {"id": "K1", "claim": "Description-Guided IR yields more accurate routine generation than IR designed from routine JSON or direct generation.", "role": "reason", "children": [
+   {"id": "K1.1", "claim": "It beats direct generation in all three service-model settings.", "role": "evidence", "support": ["Mean accuracy was 98.00% vs 84.67% with Flash-Lite/medium, 96.00% vs 86.33% with Flash/low, and 92.00% vs 87.33% with Flash/minimal.", "Gains ranged from 4.67 to 13.33 percentage points."]},
+   {"id": "K1.2", "claim": "It beats Baseline IR, mainly with Flash-Lite/medium.", "role": "evidence", "support": ["Flash-Lite/medium: 98.00% vs 95.00%; with Flash/low and Flash/minimal the gains were under one point and run-level accuracies overlapped."], "evidenceGap": "Gains over Baseline IR are small or overlapping in two of three settings, and the paper says the comparison is of complete libraries, not an isolated effect of descriptions."},
+   {"id": "K1.3", "claim": "It gives more consistent quality across independent development runs than direct generation.", "role": "evidence", "support": ["Observed accuracy ranges were narrower across three runs per setting."], "evidenceGap": "Three runs per setting is a small basis for a claim about consistency."},
+   {"id": "K1.4", "claim": "Omitting JSON structure from design inputs avoids reproducing complex nesting and type wrappers.", "role": "reason", "support": ["In an air-conditioner example, a Baseline IR library required {\"text\":\"dry\"} and translation failed on the scalar \"dry\"; a Description-Guided library accepted the scalar and passed."], "evidenceGap": "A single anecdote illustrates the mechanism; no ablation isolates the effect of descriptions."}
+  ]},
+  {"id": "K2", "claim": "Refining the library with the intended service LLM's outputs is needed to reach high accuracy.", "role": "reason", "children": [
+   {"id": "K2.1", "claim": "Refinement compensates for weak initial libraries.", "role": "evidence", "support": ["With Flash-Lite/medium, accuracy ranged from 44% to 95% after bootstrapping and rose to 97-99% after automated refinement."]},
+   {"id": "K2.2", "claim": "Libraries developed only with the high-performance LLM do worse with the service LLM.", "role": "evidence", "support": ["Switching IR generation from Opus to Flash-Lite cut accuracy by 4.00 points on fixed Opus-only libraries.", "Libraries refined with Flash-Lite outputs scored 4.67 points higher with Flash-Lite."]}
+  ]},
+  {"id": "K3", "claim": "Developer review in an outer loop is needed to resolve problems that library edits cannot fix.", "role": "reason", "children": [
+   {"id": "K3.1", "claim": "Developer review corrected erroneous expected outputs, which the automated loop cannot edit.", "role": "example", "support": ["A request and expected routine wrongly referenced a dehumidifier as the motion sensor; the developer corrected both."]},
+   {"id": "K3.2", "claim": "Developer review resolved conflicting interpretations of requirements and device specifications.", "role": "example", "support": ["A temperature threshold of 25 was proposed to convert to 77 by the display setting; the developer set a rule that unitless values follow the device specification."], "evidenceGap": "The paper states that this loop's effectiveness is outside the quantitative evaluation, so these are illustrative cases only."}
+  ]},
+  {"id": "K4", "claim": "The approach works in production.", "role": "reason", "children": [
+   {"id": "K4.1", "claim": "The library is deployed in SmartThings Pet Care Assistant, launched in September 2026.", "role": "evidence", "evidenceGap": "The paper reports deployment but no service-operation results, and it excludes them from the evaluation."}
+  ]}
+ ],
+ "notes": [
+  "Offline results come from a 100-case LLM-generated Final Evaluation Dataset, and semantically similar requests may appear in development data.",
+  "The authors say scores do not show the best each method could reach, and that further tuning might change the gaps.",
+  "Description-Guided IR had higher latency than Baseline IR in all three settings.",
+  "Refusal evaluation checks only for a nonempty reason, not whether the reason is correct.",
+  "Neither generalization to other domains nor to unseen environments was tested."
+ ]
+}

@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.29321, multi-agent LLM workflow for method-level refactoring of Rust code, with end-to-end and paired review experiments."
+  },
+  "scqa": {
+    "situation": "Rust developers refactor methods by extraction, inlining and moving, and must preserve behavior despite ownership, borrowing and lifetime rules.",
+    "complication": "When configurations generate different patches, outcome differences come from both proposals and review, so the contribution of specialist review is hard to isolate.",
+    "question": "What does specialist review contribute when the candidate patch and downstream validation are held fixed?",
+    "answer": "On this workload, specialist review caught known faults before execution and cut Docker work, but its effect on total time depended on review overhead and which patches reached validation."
+  },
+  "governingThought": "On this workload, specialist review caught known faults before execution and cut Docker work, but its effect on total time depended on review overhead and which patches reached validation.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Review policies caught seeded faults before container validation, but they differed in coverage and in false rejections.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "A designated specialist rejected every faulty patch at review and let every reference patch proceed.",
+          "role": "evidence",
+          "support": [
+            "It rejected six of six behavior-changing patches before Docker validation.",
+            "It had zero false rejections across the six reference patches."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The fixed panel also caught all six faults early but rejected two reference patches that passed the task checks.",
+          "role": "evidence",
+          "support": [
+            "Its performance reviewer raised concerns about compiler inlining of a new or relocated helper in the rustc-hash hashing extraction and the crossbeam backoff move.",
+            "The audit did not benchmark those suspected regressions."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Adaptive routing missed one fault because no routing rule selected a specialist for it.",
+          "role": "evidence",
+          "support": [
+            "Adaptive collaboration rejected five of six faulty patches at review.",
+            "The petgraph reverse-iteration patch (nth_back(1)) reached the task test, which caught it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Early rejection reduced execution work.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Every review policy ran fewer Docker invocations than direct validation.",
+          "role": "evidence",
+          "support": [
+            "Direct validation used 24 Docker invocations over 12 patches; the designated specialist used 12, adaptive 14, and the fixed panel 8.",
+            "The panel's count includes four invocations avoided by stopping the two reference patches."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "The effect of review on elapsed time depended on review overhead and on the mix of patches.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The designated specialist saved time only when enough incoming patches were faulty.",
+          "role": "evidence",
+          "support": [
+            "Relative to direct validation it added 5.6 s on average per reference patch and saved 8.8 s on average per faulty patch.",
+            "The authors estimate a break-even fault fraction of about 39%.",
+            "It recorded the lowest total wall-clock time, 129.5 s against 148.9 s for direct validation."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The fixed panel did the least container work yet took the longest overall.",
+          "role": "evidence",
+          "support": [
+            "Its total time was 225.0 s against 148.9 s for direct validation.",
+            "Its review stage alone took 176.7 s across 12 runs, against 62.0 s for the designated specialist."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "The same policy had different timing outcomes on different tasks even when its decisions matched the labels.",
+          "role": "example",
+          "support": [
+            "On the short-input hash pair, the specialist took 19.0 s on the reference against 5.9 s direct, and 4.5 s on the fault against 6.0 s direct.",
+            "On the queue fault, the specialist took 3.7 s against 20.1 s direct."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "In end-to-end generation, multi-agent configurations raised cost without improving first-pass acceptance.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "All three configurations passed all six tasks on the first attempt, with different costs.",
+          "role": "evidence",
+          "support": [
+            "Model calls were 6 for the single agent, 13 for adaptive, and 31 for the fixed team.",
+            "Median time was 39.9 s, 58.5 s and 71.0 s respectively."
+          ]
+        }
+      ]
+    }
+  ],
+  "prose": "On this workload, specialist review caught known faults before execution and cut Docker work, but its effect on total time depended on review overhead and which patches reached validation. Review policies caught seeded faults before container validation: the designated specialist caught all six with no false rejections, the fixed panel caught all six but rejected two reference patches, and adaptive routing missed one. Early rejection cut Docker invocations from 24 to as few as 8. Elapsed time depended on overhead and patch mix: the designated specialist saved time only when enough patches were faulty, the fixed panel did the least container work but took longest, and timing varied by task. In end-to-end generation, the multi-agent configurations used more calls and time with no gain in first-pass acceptance.",
+  "notes": [
+    "The faulty patches were seeded and pre-qualified so that a downstream test detects each one, so the results say nothing about faults in naturally generated patches.",
+    "Each task and configuration pair ran once with one model, so there is no measure of variation across runs.",
+    "The 39% break-even point is an illustrative estimate from averages over six patch pairs, and the authors say it can shift with model latency, test runtime and fault mix.",
+    "The balanced six-and-six patch set does not reflect the prevalence of faulty patches in practice."
+  ]
+}

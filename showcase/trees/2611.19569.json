@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.19569, Learning from Mutants: Teaching Small Language Models to Synthesise Loop Invariants (abstract through threats to validity)."
+  },
+  "scqa": {
+    "situation": "LLMs are promising for synthesising loop invariants for program verification, but frontier models sit behind third-party APIs.",
+    "complication": "Small language models run locally but perform poorly off the shelf and need high-quality training data, which lacks failing invariants with verifier feedback.",
+    "question": "How can small language models be trained to synthesise loop invariants well?",
+    "answer": "Fine-tuning small language models on semantic mutants of ground-truth invariants, paired with verifier feedback, lets them synthesise loop invariants far better than the base models."
+  },
+  "governingThought": "Fine-tuning small language models on semantic mutants of ground-truth invariants, paired with verifier feedback, lets them synthesise loop invariants far better than the base models.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Small language models are worth using but need task-specific training data.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Small models avoid the access and reproducibility problems of frontier LLMs.",
+          "role": "evidence",
+          "support": [
+            "Code never leaves the user's machine and no provider can withdraw access.",
+            "GPT-4 was withdrawn from OpenAI's API in 2026, so early GPT-4 invariant work can no longer be reproduced."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Off the shelf, small models perform poorly at invariant synthesis.",
+          "role": "evidence",
+          "support": [
+            "Base Gemma-4-E4B and Qwen3.5-4B verify fewer than 10% of test programs zero-shot.",
+            "Gemma-4-E4B with thinking enabled verifies only 26.7%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Mutating ground-truth invariants yields many failure-labelled training examples from a fixed set of verified programs.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Existing datasets lack failing invariants with verifier feedback.",
+          "role": "evidence",
+          "support": [
+            "Existing verified-program datasets provide correct invariants only.",
+            "DafnyPro and ATLAS train on failed attempts but obtain them by running language models."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "The blow-up of mutants, a burden in mutation testing, becomes an asset for data generation.",
+          "role": "evidence",
+          "support": [
+            "Each verification-failing mutant yields a training example.",
+            "First-order mutants from 1600 source programs gave about 16k examples."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Fine-tuning on this data sharply raises verification rates, across model families.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "The best Gemma configuration verifies far more programs than the base model.",
+          "role": "evidence",
+          "support": [
+            "On 472 DafnyBench programs it verifies 50.8% zero-shot against 8.1% for the base model, a 6.3 times improvement."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The approach transfers to Qwen3.5-4B.",
+          "role": "evidence",
+          "support": [
+            "Qwen's zero-shot verification rate rises from 9.3% to 53.6%.",
+            "Fine-tuned Qwen exceeds the equivalent Gemma configuration significantly in the zero-shot setting (p = 0.008)."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Fine-tuned models beat a base model that spends tokens on thinking.",
+          "role": "evidence",
+          "support": [
+            "Every single-dataset Gemma configuration outperforms thinking-enabled base Gemma (26.7%) zero-shot."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "How the training data is composed affects the gains.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Higher-order mutants are more effective training data than first-order mutants.",
+          "role": "evidence",
+          "support": [
+            "With about 6k examples each, program verification rises from 36.7%/39.8% (first-order) to 43.0%/46.0% (second-order) and 44.7%/46.2% (fourth-order).",
+            "The first-to-second-order gain is significant in both settings; the second-to-fourth gain is not."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Adding mutation-based examples to direct synthesis examples improves iterative refinement.",
+          "role": "evidence",
+          "support": [
+            "The combined dataset reaches 48.1%/50.4% against 44.3%/45.6% for direct synthesis alone.",
+            "The gain over direct synthesis alone is significant under iterative refinement (p = 0.010)."
+          ],
+          "evidenceGap": "The combined dataset involves roughly seven times as many optimisation steps over the same ground-truth invariants, and no matched-budget comparison was run, so longer training may explain part of the gain."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Each configuration was fine-tuned and evaluated once, so several small differences between configurations are not statistically significant and may not survive repeated training runs.",
+    "The evaluation covers one language (Dafny), one benchmark, and two model families of similar size.",
+    "The source did not compare mutation data against extra ground-truth programs at matched volume, so it shows more data from a fixed set, not that mutants are more valuable per example."
+  ]
+}

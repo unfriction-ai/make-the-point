@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Position paper on using coding-agent trajectories as review evidence in agent-authored pull requests."},
+  "scqa": {
+    "situation": "Coding agents open pull requests at scale, and people remain accountable for what gets merged.",
+    "complication": "Most agent-authored PRs get little or no human review, and reviewers see only the diff and the agent's own description, not the execution trajectory.",
+    "question": "How can reviewers get the information they need from agent-authored PRs?",
+    "answer": "Agent-authored PRs should keep the PR but carry short, step-cited evidence extracted from the agent's trajectory, organized around reviewer information needs."
+  },
+  "governingThought": "Agent-authored PRs should keep the PR but carry short, step-cited evidence extracted from the agent's trajectory, organized around reviewer information needs.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Conventional review of agent-authored PRs leaves reviewer needs unmet.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Most agent-authored PRs get little or no human review.", "role": "evidence", "support": ["Most agent-authored PRs receive no review, and reviewed ones are often reviewed only by other agents.", "About 80% of AI-co-authored PRs from non-owners merge without explicit review."]},
+        {"id": "K1.2", "claim": "The diff and agent description omit what was inspected, what failed, and how claims were verified.", "role": "evidence", "support": ["In 23,247 agent-authored PRs, the most common inconsistency was a phantom change: a description claiming work absent from the diff.", "Highly inconsistent PRs were far less likely to be merged."]},
+        {"id": "K1.3", "claim": "Agent reviewers cover less than human reviewers do.", "role": "evidence", "support": ["In 278,790 review conversations, more than 95% of AI agent comments addressed code improvement or defect detection, while humans also contributed to understanding, testing, and knowledge transfer."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "A trajectory can answer many reviewer information needs that a diff alone cannot.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Provenance is answered directly, and most other needs are answered partly.", "role": "evidence", "support": ["Needs N1–N7 from Pascarella et al. plus four added needs (A1–A4) are mapped to trajectory actions.", "Only specialized expertise (N6) is not answerable from a trajectory."], "evidenceGap": "The ratings are the authors' own judgments from a literature mapping; no reviewer or trajectory data tests whether the evidence actually answers each need."},
+        {"id": "K2.2", "claim": "Five needs become harder to meet for agent-authored PRs, so trajectory evidence matters most there.", "role": "evidence", "support": ["N5, N7, A1, A3, and A4 are reported harder to meet in AI-era studies.", "Test-passing patches can be incorrect, and failed agent PRs more often fail CI."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "A rule-based extractor can turn trajectories into short summaries whose items trace to trajectory steps.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Deterministic rules over classified trajectory events produce evidence for each need.", "role": "evidence", "support": ["The extractor indexes steps, classifies views, searches, edits, reverts, and test runs, and records exit codes and failing tests."], "evidenceGap": "The extractor is proposed, not built or evaluated; the only demonstration is one hand-built example from a single run."},
+        {"id": "K3.2", "claim": "Summaries should separate what the agent claims from what recorded tool outputs show.", "role": "evidence", "support": ["Evidence should state whether each check was the project's own tests or an agent-written script, and label the agent's reasoning as its explanation.", "In the example, the agent edited its own test script after the first rerun and claimed a focused fix while the patch included non-fix files."], "evidenceGap": "The example is a single illustrative trajectory; it shows the distinction can be drawn but not how often it matters."},
+        {"id": "K3.3", "claim": "The CAFE(S) properties give workable requirements for review evidence.", "role": "evidence", "support": ["Evidence should be clear, actionable, faithful, efficient, and secure, with a checker confirming each cited step exists and contains the quoted content."], "evidenceGap": "CAFE(S) was designed for context flowing into agents; applying it to reviewer-facing summaries is asserted, not validated. The checker does not verify claims drawn from each step."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Whether trajectory evidence improves review is still an open question that planned studies will test.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "FQ1 tests whether the evidence helps human reviewers, measured chiefly by how often they approve incorrect changes.", "role": "evidence", "support": ["Reviewers will see the diff alone, the raw trajectory, or the extracted evidence."]},
+        {"id": "K4.2", "claim": "FQ2 and FQ3 test whether agent reviewers can use the evidence and whether reviewer differences change its use.", "role": "evidence", "support": ["LLM reviewers will get the FQ1 setup, and GenderMag facets will inform presentation variants."]}
+      ]
+    }
+  ],
+  "notes": [
+    "This is a position paper: it reports no empirical test of its central claim that trajectory evidence helps reviewers.",
+    "Whether raw trajectories are too long for review is asserted in the abstract and not measured.",
+    "A cited study found the full trajectory did not give the best trade-off for catching incorrect patches, which sits in tension with the proposal and is not resolved."
+  ]
+}

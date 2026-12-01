@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv 2611.12646",
+    "excerpt": "Exploratory case study of 43 senior software engineering students using AI in a semester-long team architecture project; surveys and focus groups, reflexive thematic analysis. Text ends mid-sentence in the Limitations section."
+  },
+  "scqa": {
+    "situation": "Students and junior developers are expected to use AI while learning demanding skills like software architecture in team projects.",
+    "complication": "Prior work mostly covers short exercises and perceptions, so little is known about what sustained AI reliance feels like or does to judgment and motivation.",
+    "question": "How do senior software engineering students experience AI as they learn software architecture in a team project?",
+    "answer": "Students who leaned on AI without the knowledge to judge its output surrendered their judgment and became disconnected from their work, while those who had or built that knowledge kept judgment, so education and industry should secure knowledge and autonomy first and develop ways to detect surrender."
+  },
+  "governingThought": "Students who leaned on AI without the knowledge to judge its output surrendered their judgment and became disconnected from their work, while those who had or built that knowledge kept judgment, so education and industry should secure knowledge and autonomy first and develop ways to detect surrender.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Underprepared and pressured students let their AI reliance deepen until they surrendered their judgment.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Participants started motivated but underprepared for the stack and under deadline pressure.",
+          "role": "reason",
+          "support": [
+            "20 of 43 participants reported no web development experience.",
+            "P5 said much of the class had no experience with TypeScript or Docker and AI was the only glue that let them progress.",
+            "P37 felt they had a very short time to make big decisions and then jump into implementation."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Participants ceded architectural decisions to AI without noticing.",
+          "role": "reason",
+          "support": [
+            "Participants denied letting AI make architectural decisions, yet P34 used AI to find out what files a working backend structure needs and what to put in them."
+          ],
+          "evidenceGap": "The authors interpret scaffolding the backend as ceding architecture from one survey response; participants themselves did not describe it that way."
+        },
+        {
+          "id": "K1.3",
+          "claim": "Participants kept working with AI output they could not check, and so ended up in a codebase they could not judge.",
+          "role": "reason",
+          "support": [
+            "P21 said AI was helpful yet confusing because they still did not understand what was being done.",
+            "Asked what they did with information they could not validate, P14 said they would keep going and P22 said to cross their fingers, with several others nodding.",
+            "P44 described a loop of fixing one error and getting a new one without knowing whether they were nearer the goal."
+          ]
+        },
+        {
+          "id": "K1.4",
+          "claim": "When stuck, participants reached further into AI instead of repairing their understanding.",
+          "role": "reason",
+          "support": [
+            "FG50 first tried a different AI model because of time constraints, and it gave similar answers.",
+            "P25 solved a database bug only by switching models and still could not explain the cause themselves.",
+            "P22 called AI a massive crutch and said their group could not have progressed without it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Surrender carried an emotional toll that left participants little reason to break the reliance.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Participants felt ashamed, deferred to AI, and found it frustrating or gaslighting when it was confidently wrong.",
+          "role": "reason",
+          "support": [
+            "P19 felt shame at having to rely on AI rather than their own knowledge.",
+            "P22 said none of the team felt they knew more than the AI, so why not trust it.",
+            "FG51 called AI an intelligent gaslighter and FG53 described a friend who had been manipulating them."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Participants described their work as pointless, empty, and not their own.",
+          "role": "reason",
+          "support": [
+            "P5 said prompting for four months was pointless.",
+            "P16 said they were emotionally disconnected and had no pride in the work.",
+            "P22 said it did not feel like their work."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The disconnect made the cycle harder to break, because a participant who takes no ownership has little reason to rebuild understanding.",
+          "role": "reason",
+          "support": [
+            "P19 described getting excitement from saying make me this code, with no sense of ownership or pride.",
+            "P6 called the reliance a slippery slope."
+          ],
+          "evidenceGap": "That disconnect sustained reliance is the authors' reading of these quotes; participants did not report it as a reason, and the authors say the project itself may also have felt purposeless."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Participants who kept or regained judgment did so through knowledge of the technologies and strategies that kept AI work checkable.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Prior experience let some participants judge what good code looks like.",
+          "role": "reason",
+          "support": [
+            "P5 reviewed all AI code and could debug it because of a TypeScript co-op.",
+            "P43 only had AI do tasks they knew how to do themselves and caught its mistakes.",
+            "P3 relied on AI less because of earlier exposure to diagrams and TypeScript."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Others recognized a gap and built the knowledge, helped by relaxed deadlines and a lecture and lab.",
+          "role": "reason",
+          "support": [
+            "P10 relied on AI less because the reduced workload left room to research.",
+            "P32 said the professor's scaffolding talk got them thinking about using AI properly.",
+            "One team all spent three hours on tutorial videos for their framework after a failure just before the first deadline."
+          ],
+          "evidenceGap": "Evidence comes from a few self-reports, and P41's team did not mention the deadline change; the authors could not say whether the lecture or the relaxed deadlines caused the recovery."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Participants discovered working strategies that preserved judgment and understanding.",
+          "role": "reason",
+          "support": [
+            "FG48 killed a chat and started a new one when it went off track.",
+            "P37 used smaller chats and custom instructions.",
+            "P4 had AI work in incremental steps and P9 edited AI plans before code was written.",
+            "P12 and P19 had AI explain code line by line and add comments."
+          ],
+          "evidenceGap": "The strategies are self-reported; the study did not test whether they protected judgment, and P37 still described heavy reliance."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Education and industry need to secure knowledge and autonomy before AI use and develop ways to detect surrender.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Teaching AI literacy alone is not enough.",
+          "role": "reason",
+          "support": [
+            "Participants knew AI could be wrong and accepted that risk anyway.",
+            "The authors argue that students need prior knowledge and an environment that supports autonomy, and that withholding AI until knowledge is built may be better."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Closed survey items missed the surrender, so better diagnostics are needed.",
+          "role": "reason",
+          "support": [
+            "Almost all participants reported high programming confidence at the start and said AI helped their team reach goals or save time.",
+            "Only the open responses and focus groups surfaced the shame, disconnect, and surrender."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Junior developers in industry face the same conditions and may be at similar risk.",
+          "role": "reason",
+          "support": [
+            "The authors point to a developer with 19 years of experience who described apathy toward AI-generated work, and to a longitudinal study in which 25% of developers reported AI reducing their developer experience."
+          ],
+          "evidenceGap": "This extends findings from one course to industry using one anecdote and a statistic about developers in general, with no data on juniors."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The source text ends mid-sentence in the Limitations section, so later limitations are not captured.",
+    "Reflexive thematic analysis was used, so the authors do not count participants or claim generalizability; the findings come from one course, with teams that had conflict excluded from the focus groups.",
+    "Surrender was not discussed with participants; it is the authors' construct, and many participants spoke in both themes.",
+    "Self-Determination Theory was adopted after the themes were built, and the authors say the motivation claims are suggestive because no validated instrument measured motivation."
+  ]
+}

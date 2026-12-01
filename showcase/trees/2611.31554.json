@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Paper 'Agent Recovery Gone Wrong: Measuring Harm Beyond Duplicate Calls' (arXiv 2611.31554): measurement of recovery harm on recorded AppWorld agent trajectories."
+  },
+  "scqa": {
+    "situation": "Code-executing LLM agents submit blocks of code that issue several API writes, and when a block fails midway the agent rewrites it and continues.",
+    "complication": "Prior work studies injected faults, so it is unknown how often recovery harms external state when failures occur naturally in agent-written code.",
+    "question": "How often does recovery after partial execution harm external state, and do repeat detection and idempotency identity prevent it?",
+    "answer": "Recovery after a confirmed partial execution harms external state in about one in four cases, and neither repeat detection nor idempotency identity is enough, so runtimes must also limit recovery writes and compare state with the task."
+  },
+  "governingThought": "Recovery after a confirmed partial execution harms external state in about one in four cases, and neither repeat detection nor idempotency identity is enough, so runtimes must also limit recovery writes and compare state with the task.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Recovery after a confirmed partial execution often leaves harm in the external state.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "About one in four continuations after a confirmed partial execution is harmful.",
+          "role": "evidence",
+          "support": [
+            "30 of 143 confirmed partial executions with a determinable outcome are followed by a harmful recovery.",
+            "The stratification-weighted estimate is 24.6% with a 95% interval of 15.6 to 34.4."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Duplication is two thirds of the harm, and the rest is deletion or wrong first-time writes.",
+          "role": "evidence",
+          "support": [
+            "Of the 30 harmful recoveries, 20 are duplications, 4 are destructions and 6 are wrong changes."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Harm is almost never repaired later in the run.",
+          "role": "evidence",
+          "support": [
+            "49 of 51 continuations with a harmful action still have the violation at the end, including all 30 confirmed ones."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Repeat-based signals miss much of this harm.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Rule B finds most duplications but under half of all harm.",
+          "role": "evidence",
+          "support": [
+            "Rule B recall is 0.75 on duplication and 0.41 on all harm, with precision 0.91."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "A monitor of repeated calls cannot detect a first-time deletion or a wrong first-time write.",
+          "role": "evidence",
+          "support": [
+            "Of Rule B's 30 misses, 23 are destructions and wrong changes, and the other seven are duplications outside its scope."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Idempotency identity does not close the gap.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Identifiers supplied by the model do not reduce harm.",
+          "role": "evidence",
+          "support": [
+            "In the pilot, harm was 6, 6, 5 and 7 continuations across conditions A, B, C and E, with no detectable reduction.",
+            "In D, the model avoided all three conflicts by issuing a new identifier."
+          ],
+          "evidenceGap": "The pilot has 17 selected episodes, one local 20B model, one prompt and a non-deterministic server, so it cannot show that model-supplied identifiers fail in general."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Identity derived from call content covers only part of the harmful recoveries.",
+          "role": "evidence",
+          "support": [
+            "Counterfactually, it would have matched every harmful write in 14 to 18 of the 30 harmful recoveries.",
+            "It would have matched none of the six recoveries with a wrong first-time write."
+          ],
+          "evidenceGap": "This is a counterfactual on observed trajectories and an upper bound, since it assumes the agent would not change its arguments after a refusal."
+        },
+        {
+          "id": "K3.3",
+          "claim": "A content key would also suppress writes the task requires.",
+          "role": "evidence",
+          "support": [
+            "The key would have matched 250 to 254 required writes, located in 30 episodes, 23 of which have no harm."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Limiting the scope of recovery writes and comparing state with the task would address the harm that identity and repeat signals miss.",
+      "role": "reason",
+      "evidenceGap": "The paper states that its data motivate these directions but do not evaluate them, and it tests neither scoped recovery writes nor state-versus-task monitoring."
+    }
+  ],
+  "notes": [
+    "The sample is dominated by one configuration of gpt-oss-20b, which provides 77 of 143 confirmed episodes, and only 9 of 200 sampled episodes use 2026 models.",
+    "Labels come from LLM annotators with one human author auditing them, and Cohen's kappa between annotators is 0.63.",
+    "All state-level results come from one simulated benchmark, and snapshot coverage limits confidence outside the shopping application."
+  ]
+}

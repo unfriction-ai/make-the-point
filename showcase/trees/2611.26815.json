@@ -1,0 +1,37 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.26815, ARGUS: spec-grounded adaptive triage and formal exclusion synthesis for coverage closure"},
+"scqa":{
+"situation":"Closing the last 5%-15% of code and functional coverage is a main schedule bottleneck in silicon tapeouts, and LLM loops have been proposed to automate it.",
+"complication":"Flat LLM loops explode in tokens, produce illegal stimulus, and hallucinate unsafe exclusions of unreachable code on industrial blocks.",
+"question":"How can coverage closure be automated at industrial scale without those failures?",
+"answer":"ARGUS, which combines spec-derived block contracts, adaptive macro/micro triage, and formally proven exclusions, closes coverage with 27.2× to >180× fewer LLM tokens, no dirty merges, and no false exclusions."},
+"governingThought":"ARGUS, which combines spec-derived block contracts, adaptive macro/micro triage, and formally proven exclusions, closes coverage with 27.2× to >180× fewer LLM tokens, no dirty merges, and no false exclusions.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Adaptive macro-clustering triage collapses correlated holes and cuts LLM token use sharply.","role":"reason","children":[
+ {"id":"K1.1","claim":"Clustering turns thousands of raw holes into a few dozen root-cause queries.","role":"evidence","support":["Macro query counts fell from 1,304 to 37 on uart_core, 2,750 to 31 on i2c_core, and 7,064 to 56 on aes_cipher_core."]},
+ {"id":"K1.2","claim":"Token consumption falls by 27.2× to 95.7× on the benchmarks.","role":"evidence","support":["Estimated tokens fell from 527,200 to 19,400 on uart_core and from 5,551,600 to 58,000 on Layout-MultiPipe-Top."],"evidenceGap":"The token figures are labelled estimates, and the flat-loop baseline appears to be modelled rather than run."},
+ {"id":"K1.3","claim":"Switching to micro-surgery at or below the threshold τ beats clustering or micro analysis alone.","role":"evidence","support":["Spec plus micro analysis with τ = ∞ saved only 1.26× to 1.33× tokens, against 27.2× to 95.7× for full ARGUS."],"evidenceGap":"The ablation conflates τ-switching with SpecExtractor and macro clustering. It does not sweep τ, and the default τ = 10 is not justified."}
+]},
+{"id":"K2","claim":"Spec-grounded contracts and oracle-paired scoreboards keep stimulus legal.","role":"reason","children":[
+ {"id":"K2.1","claim":"Without the spec contract, stimulus generation violates microarchitectural invariants.","role":"evidence","support":["On Layout-3D-Subsys, the no-spec variant produced 8 of 31 scoreboard-failing tests that violate the Cmax ≤ Cpack pooling invariant.","On aes_cipher_core, any deviation from the sparse encoding triggers a fatal alert."]},
+ {"id":"K2.2","claim":"The 3-step sanity gate yields zero dirty merges.","role":"evidence","support":["The gate runs compile-only checks, a single-test smoke run with zero UVM errors, and a single-VDB delta triage before merging."],"evidenceGap":"The paper reports no count of gate rejections or dirty-merge measurements. Zero dirty merges is asserted from the gate's design."}
+]},
+{"id":"K3","claim":"Formally proven exclusions safely close the structurally unreachable tail.","role":"reason","children":[
+ {"id":"K3.1","claim":"All 21,071 synthesized exclusions are sound, with zero false exclusions.","role":"evidence","support":["Table IV reports 0 false exclusions across five benchmarks, in categories such as compile-time SecMasking=0 tie-offs, loop bounds, and FSM mutual exclusion."],"evidenceGap":"The audit method is not described, and the author ran it. The paper shows no proofs, no independent formal-tool cross-check, and no account of what counted as reachable."},
+ {"id":"K3.2","claim":"Excluding unreachable points lifts effective closure to 100% on the five core benchmarks.","role":"evidence","support":["Effective closure rises from 94.37% to 100% on uart_core and from 93.52% to 100% on i2c_core once exclusions are applied."]}
+]},
+{"id":"K4","claim":"ARGUS scales to industrial subsystems where flat LLM loops and formal tools time out.","role":"reason","children":[
+ {"id":"K4.1","claim":"It triages a 2,626-module subsystem in 0.265 seconds.","role":"evidence","support":["Streaming raw URG reports previously took 81 agent steps and about 15 minutes, against 0.265 s and a digest under 200 tokens."]},
+ {"id":"K4.2","claim":"It closes industrial blocks to 99.32% and 99.67% overall coverage.","role":"evidence","support":["Industrial-Fetch-Top reached 99.32% overall with 100% Line, Branch, and FSM. Industrial-DRAM-Arb reached 99.67% after excluding 9 dead write-return slices."]},
+ {"id":"K4.3","claim":"Commercial formal reachability tools time out on these hierarchies.","role":"evidence","evidenceGap":"The paper reports no run of VC Formal or JasperGold on these designs. Table V states the limitation qualitatively."}
+]}
+],
+"notes":[
+"The headline 100% closure counts the excluded points as covered, so it depends on exclusion soundness, which is audited only by the author.",
+"The \"monotonic\" token-compression series of 27.2×, 36.4×, 64.8×, and 95.7× skips the Layout-3D result of 33.9×, so the series is not monotonic in block size.",
+"Four of the five benchmarks and the whole scalability study use proprietary designs that other researchers cannot reproduce.",
+"The >180× token figure compares a digest against agent output tokens, not against a flat-LLM baseline run on the same task."
+]
+}

@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "excerpt": "arXiv 2611.21620, survey of AIOps pipelines to agentic service operations (Zhao, Qian, Yin, Deng)"},
+  "scqa": {
+    "situation": "AIOps has produced effective detectors, localizers and diagnostic models, and language-model agents now invoke operational tools and can propose or execute mitigation.",
+    "complication": "Existing surveys classify methods by what they predict, not by what decisions they may make or what evidence justifies that authority, so offline accuracy can be mistaken for evidence of production autonomy.",
+    "question": "How far can agentic service operations be trusted today, and what must be shown before they gain more authority?",
+    "answer": "Operational authority should rise only as evaluation evidence at that same level shows recovery and acceptable side effects, because current agentic systems are mostly copilots or read-only investigators and none carries controlled production-outcome evidence for write authority."
+  },
+  "governingThought": "Operational authority should rise only as evaluation evidence at that same level shows recovery and acceptable side effects, because current agentic systems are mostly copilots or read-only investigators and none carries controlled production-outcome evidence for write authority.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "role": "reason",
+      "claim": "Existing taxonomies and evaluations do not tie what a system may do to the evidence supporting it.",
+      "children": [
+        {"id": "K1.1", "role": "evidence", "claim": "Prior surveys organize work by task, modality, or model family, which cannot separate recommending, gathering evidence, and changing production state.", "support": ["Table 1 compares representative surveys and marks authority and evidence grade as primary concerns only for this survey.", "Reviews often isolate one topic such as log analysis, anomaly detection, or root-cause localization."]},
+        {"id": "K1.2", "role": "evidence", "claim": "Metrics and benchmarks rarely relate an evaluation setting to the authority exercised, so offline or sandbox success may be mistaken for evidence of production autonomy.", "support": ["The survey states that existing metrics and benchmarks rarely relate an evaluation setting to the authority a system exercises.", "Point adjustment, benchmark triviality, and mislabelling have made weak time-series detectors appear competitive."]}
+      ]
+    },
+    {
+      "id": "K2", "role": "reason",
+      "claim": "The audit of 22 language-model-enabled systems shows low evaluated authority and no controlled outcome evidence for writes.",
+      "children": [
+        {"id": "K2.1", "role": "evidence", "claim": "Most audited systems remain copilots or read-only investigators.", "support": ["Fourteen systems are at L1, six at L2, none at supervised L3, and two at L4.", "Diagnosis accounts for 12 systems and localization for three; none is evaluated at learning."]},
+        {"id": "K2.2", "role": "evidence", "claim": "The two write-capable systems use constrained envelopes and neither carries E4 production-outcome evidence.", "support": ["Nissist has E3 evidence from a user study with 20 on-call engineers and five incidents, with no rollback analysis.", "STRATUS has E1 evidence from interactive benchmarks, with its guarantee not measured in production.", "The only E4 result in the broader literature reviewed is Narya's bounded preventive mitigation."]},
+        {"id": "K2.3", "role": "evidence", "claim": "Evidence thins as authority rises because executed actions expose production to the error being measured.", "support": ["Twelve entries report E3 evidence, but most concerns advice or investigation.", "Narya's fifteen-month comparison measures a direct operational outcome by constraining the action space."], "evidenceGap": "The causal explanation (exposure to production error) is asserted; the audit counts show the pattern but do not test why it occurs."},
+        {"id": "K2.4", "role": "evidence", "claim": "Final-answer accuracy on realistic diagnosis benchmarks remains low.", "support": ["OpenRCA's best reported solve rate is 11.34% on 335 failures.", "In OpenRCA 2.0, 76.0% correct-service accuracy falls to 61.5% for a verified path and 20.7% for the complete root-cause set.", "ORCA-bench reports hallucinated causes for up to 40% of cases."]}
+      ]
+    },
+    {
+      "id": "K3", "role": "reason",
+      "claim": "A four-plane architecture, evidence grades, an evaluation ladder, and a controlled adoption path make authority track evidence.",
+      "children": [
+        {"id": "K3.1", "role": "evidence", "claim": "A four-plane reference architecture locates where systems fail and where authority is gated.", "support": ["The evidence, cognitive, tool, and assurance planes map to weak grounding, early hypothesis commitment, unmediated tools, and unsafe changes.", "Every write passes through the assurance gate and returns as new evidence."], "evidenceGap": "The architecture is derived from reviewed systems and is not itself evaluated; by the survey's own grading it is E0 (concept)."},
+        {"id": "K3.2", "role": "evidence", "claim": "Evidence grades E0 to E4 and an evaluation ladder keep claims within the setting actually tested.", "support": ["Only E4, a prospective canary or production comparison, establishes an outcome.", "The ladder runs from static datasets through replay, sandbox, and shadow mode to canary production, and a claim may never be promoted above the highest rung evaluated."]},
+        {"id": "K3.3", "role": "evidence", "claim": "A controlled adoption path promotes authority step by step and revokes it when conditions change.", "support": ["Steps run from a service catalog and replay through read-only shadow mode to supervised actions, with a bounded loop only after repeated shadow and canary evidence.", "Narya follows the rule of a frequent, reversible, automatically testable first action target, with nine production experiments."], "evidenceGap": "The adoption path is a proposal; Narya is the only cited instance and the survey reports no study that followed the full path."}
+      ]
+    }
+  ],
+  "notes": [
+    "The governing thought combines the survey's descriptive finding with its normative recommendation; the paper states both but never as one sentence.",
+    "The audit's L-level and E-grade assignments are the authors' own judgments of evaluated behavior, and the survey presents no independent check of them."
+  ]
+}

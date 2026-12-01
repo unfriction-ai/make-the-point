@@ -1,0 +1,43 @@
+{
+ "version": 1,
+ "mode": "analyze",
+ "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.20033, Gomes et al., secondary analysis of 50 primary studies (69 LLM-assisted tasks) on LLM-related threats to validity in empirical software engineering."},
+ "scqa": {
+  "situation": "Empirical software engineering depends on explicit control and reporting of methodological decisions, and LLMs are increasingly embedded in its workflows for classification, coding, extraction, synthesis and evaluation.",
+  "complication": "LLMs are probabilistic, opaque and prompt-sensitive, so part of the research logic moves into prompts, configurations and interactions that existing validity frameworks do not capture and studies rarely report.",
+  "question": "What must LLM-assisted empirical software engineering do to remain rigorous?",
+  "answer": "Rigorous LLM-assisted empirical software engineering requires making prompts, model configurations, interaction protocols, validation procedures and downstream reuse of LLM outputs visible as part of the research method."
+ },
+ "governingThought": "Rigorous LLM-assisted empirical software engineering requires making prompts, model configurations, interaction protocols, validation procedures and downstream reuse of LLM outputs visible as part of the research method.",
+ "horizontalLogic": "inductive",
+ "keyLine": [
+  {"id": "K1", "claim": "LLM-related threats to validity are substantially underreported.", "role": "reason", "children": [
+   {"id": "K1.1", "claim": "Fewer than half of LLM-assisted tasks report any LLM-related threat.", "role": "evidence", "support": ["30 of 69 tasks (43.5%) explicitly reported at least one LLM-related threat; 39 (56.5%) did not."]},
+   {"id": "K1.2", "claim": "Reporting is thin even where LLMs act autonomously or touch participant data.", "role": "evidence", "support": ["Automation tasks: 22 of 42 (52.4%) reported a threat, while 20 reported none.", "None of the three survey tasks reported LLM-related threats, though they used LLMs for persona-based response generation and thematic analysis."]},
+   {"id": "K1.3", "claim": "Missing reports leave readers unable to judge how LLM outputs were checked or how errors affected the analysis.", "role": "reason", "evidenceGap": "The paper asserts this and offers no data on whether readers or reviewers were actually unable to assess these studies."}
+  ]},
+  {"id": "K2", "claim": "The threats that are reported fall into recurring kinds.", "role": "reason", "children": [
+   {"id": "K2.1", "claim": "Threats to empirical evidence construction are the most frequent.", "role": "evidence", "support": ["19 of 33 coded threat occurrences: classification and labeling errors (10), screening and filtering errors (4), generated-artifact unreliability (4), extraction errors (1)."]},
+   {"id": "K2.2", "claim": "Prompt and workflow contingency makes results depend on how the LLM is driven.", "role": "evidence", "support": ["5 occurrences: prompt-dependent interpretation (3) and workflow instability (2).", "One study reported that rephrasing its GPT-4 prompt gave different results."]},
+   {"id": "K2.3", "claim": "LLM-based evaluation introduces evaluator bias.", "role": "evidence", "support": ["4 occurrences, all coded as LLM evaluation bias, for example a study that relied on GPT-4 to judge assertion message quality."]},
+   {"id": "K2.4", "claim": "LLM errors propagate downstream into later analyses and conclusions.", "role": "evidence", "support": ["3 occurrences, for example a study that linked ChatGPT classification and summarization to its quantitative correlations."]},
+   {"id": "K2.5", "claim": "Findings depend on the chosen model, its version and its domain fit.", "role": "evidence", "support": ["2 occurrences, for example a study noting that GPT model updates could alter its experimental outcomes."]}
+  ]},
+  {"id": "K3", "claim": "These threats cut across classical validity dimensions rather than fitting a single one.", "role": "reason", "children": [
+   {"id": "K3.1", "claim": "Reported threats concentrate in construct validity.", "role": "evidence", "support": ["Construct validity accounts for the largest share of mapped relationships; the 10 classification and labeling error occurrences all map to it, reported by nine primary studies."]},
+   {"id": "K3.2", "claim": "Internal and conclusion validity capture procedural instability and propagation into final claims.", "role": "evidence", "support": ["Screening errors, artifact unreliability, workflow instability and evaluator bias map to internal validity; evaluator bias and downstream distortion map to conclusion validity.", "External validity is rarely reported (model dependence only), and no threats mapped to search or synthesis bias."]},
+   {"id": "K3.3", "claim": "A single threat can affect several dimensions and cascade through the workflow.", "role": "reason", "support": ["The authors let one threat map to more than one dimension when conceptually justified."], "evidenceGap": "The authors state the propagation and interaction effects come from analytical synthesis, not controlled empirical validation, so the cascade is argued rather than demonstrated."}
+  ]},
+  {"id": "K4", "claim": "Existing practice assumes deterministic tools, so LLM influence stays partly hidden.", "role": "reason", "children": [
+   {"id": "K4.1", "claim": "LLM behavior is probabilistic, opaque and only partially controllable.", "role": "reason", "support": ["One study reported prompt rephrasing changed results; another reported that proprietary model updates could alter outcomes."], "evidenceGap": "Support is two self-reported anecdotes from primary studies; the paper does not test output variability itself."},
+   {"id": "K4.2", "claim": "Prompts, configurations and interaction history act as methodological instruments and variables that encode assumptions about constructs.", "role": "reason", "evidenceGap": "This is the authors' conceptual model; no support line shows these elements changing a study's findings, and future work is left to test that."}
+  ]}
+ ],
+ "notes": [
+  "The corpus is 50 studies from 12 curated venues, with ChatGPT in 38 of 62 model usages, so findings may not generalize beyond early, ChatGPT-centred work.",
+  "Underreporting is measured only against threats authors explicitly stated, so it cannot show how many real threats went unreported.",
+  "Coding was done by one researcher and reviewed by a second, with no agreement statistic given, and the authors acknowledge possible categorization bias.",
+  "The governing thought is a recommendation; the paper does not test whether visibility measures improve validity.",
+  "The paper also says its findings do not show LLM-assisted workflows to be inherently invalid or unreliable."
+ ]
+}

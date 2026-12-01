@@ -1,0 +1,39 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.02285, Hickey, spec-first architecture with verification agents"},
+"scqa":{
+"situation":"Software stacks have been shaped around scarce human attention, and coding agents now make code generation cheap.",
+"complication":"Human review of agent-generated code, not generation, is now the bottleneck.",
+"question":"How should software engineering be organized when agents synthesize code, specifications and proofs together?",
+"answer":"Adopt a spec-first architecture in which the formal specification is the main human-reviewed artifact and agents produce verified code, a verification IR and organization-scale collaboration, adopted in phases."},
+"governingThought":"Adopt a spec-first architecture in which the formal specification is the main human-reviewed artifact and agents produce verified code, a verification IR and organization-scale collaboration, adopted in phases.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Making the formal specification the primary reviewed artifact removes the human code-review bottleneck.","role":"reason","children":[
+ {"id":"K1.1","claim":"A small proof-checked specification can replace reading the implementation and proof scripts.","role":"reason","support":["A kernel mechanically checks that the implementation satisfies a 25-line specification.","In the router case study a 15-line specification diff replaces 350 lines of VIR and 1,200 lines of proof script."],"evidenceGap":"The case-study figures are labeled illustrative, and the paper offers no measurement that review of specifications is cheaper or catches more than code review."},
+ {"id":"K1.2","claim":"Four automated gates guard against an agent weakening or gaming a specification.","role":"reason","support":["The gates are boundary-only change views, a zero-axiom and well-formedness linter, vacuity and mutation checks, and litmus vectors with telemetry.","The scorecard shows all gates passing on the router, with 10 of 10 injected bugs caught."],"evidenceGap":"The scorecard is illustrative, and no data show how often the gates catch real specification gaming."},
+ {"id":"K1.3","claim":"Human review attention falls by more than 90%.","role":"evidence","support":["The paper calls the figure an estimate and commissions a first measurement as a ratio of specification lines to implementation and proof lines."],"evidenceGap":"The figure is an unmeasured estimate, and line ratio is only a declared proxy for attention."},
+ {"id":"K1.4","claim":"Specifying and verifying costs a bounded premium in synthesis.","role":"evidence","support":["On five Rust components the cost premium never exceeded 2.8879x, and the three cheapest sat below 1.4x, with one model and three runs per condition."]}
+]},
+{"id":"K2","claim":"A minimal Verification IR with a thin verified translator shrinks the trusted base.","role":"reason","children":[
+ {"id":"K2.1","claim":"Agents can do optimizations directly in verified IR code, leaving only a thin verified lowering step.","role":"reason","evidenceGap":"The paper asserts this as a design consequence and gives no prototype of the IR or the lowering."},
+ {"id":"K2.2","claim":"The lowered router code refines its specification in a mechanized x86-64 semantics.","role":"example","support":["A theorem in the x86lean semantics covers the repaired router listing, and a second theorem covers two successive calls.","A first draft of the listing was refuted by two concrete states and repaired."]},
+ {"id":"K2.3","claim":"The trusted-base claim holds only if a verified certificate checker for the IR logic is built.","role":"rebuttal","support":["The paper marks the checker as proposed and the trusted-base claim as conditional on it.","The register allocator and α-conversion check are not built."]}
+]},
+{"id":"K3","claim":"Extensional type theory with higher-order abstract syntax eases agent rewriting and may ease human reading.","role":"reason","children":[
+ {"id":"K3.1","claim":"Higher-order binders cut the rewrite effort for compiler transformations.","role":"evidence","support":["In a prior MetaPRL compiler the rewrite rules took 484 lines against 12,000 in a traditional compiler, and implementation time fell 3x."],"evidenceGap":"The result comes from a hand-written compiler, and its carry-over to synthesis agents is only expected."},
+ {"id":"K3.2","claim":"Extensional types remove boundary coercions for human readers.","role":"reason","support":["The Lean and CTT versions of the router ACL specification are compared, and only the Lean one shows a coercion at the module boundary."],"evidenceGap":"One side-by-side example is offered, and the paper concedes the net readability effect is an open question."},
+ {"id":"K3.3","claim":"A frozen-protocol experiment will test whether readability actually improves.","role":"example","support":["Five paired specifications, a neutral-notation baseline, a trap question, a certificate control, and model and human reader cohorts."],"evidenceGap":"The experiment has not been run, and the CTT specifications are checked by hand because no usable toolchain exists."}
+]},
+{"id":"K4","claim":"A two-tier agent fleet lets many teams compose specifications and detect conflicts before code exists.","role":"reason","children":[
+ {"id":"K4.1","claim":"Semantic merge conflicts, found by searching for a satisfiability witness, replace textual conflicts.","role":"reason","evidenceGap":"The mechanism is proposed, undecidability is handled by a compute budget, and no implementation or evaluation is given."},
+ {"id":"K4.2","claim":"The three-engineer scenarios show the fleet absorbing fusion, proof maintenance and regression checks.","role":"example","support":["Four scenarios cover a header change, a flawed specification, a merge conflict and an outside SIMD contribution."],"evidenceGap":"The paper states the scenarios and figures are illustrative, so they are not evidence of performance."}
+]},
+{"id":"K5","claim":"Adoption is feasible in phases, with the main risks controlled.","role":"reason","children":[
+ {"id":"K5.1","claim":"A three-phase roadmap starts on host languages and bounded subsystems before fleet-scale fusion.","role":"reason","support":["Phase 1 deploys copilots and gates over existing C++ and Rust, phase 2 pilots bounded subsystems, and phase 3 builds the shared fleet."]},
+ {"id":"K5.2","claim":"Specification gaming, unmodeled boundary semantics and ontology fragmentation each have a mitigation.","role":"reason","support":["Mitigations are read-only specifications with vacuity and mutation gates, a human-audited hardware layer with runtime monitors, and a staff-level ontology owner."],"evidenceGap":"The mitigations are described but not tested, and the paper itself rates specification gaming high severity."},
+ {"id":"K5.3","claim":"Only the review gates and the agent-referee evaluation are built, and the rest is proposed.","role":"rebuttal","support":["The status table lists the salt gates, SaltBench and x86lean as built, and the IR, checker, fleet and readability experiment as proposed."]}
+]}
+],
+"notes":["The paper calls itself a proposal, and Pillar 5 is an architectural argument without empirical grounding.","K1.4 reports a cost premium, which cuts against the review-saving claim, and the paper gives no net comparison.","The key line follows the paper's pillars, and K5 mixes the roadmap with candid limits."]
+}

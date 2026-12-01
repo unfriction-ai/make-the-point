@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.18571, Loop Engineering: design-and-experience report from MewDesign with a 50-record audit."},
+  "scqa": {
+    "situation": "Coding agents can edit repositories and run tests, but production delivery also needs context, authority, verification, recovery and handoffs.",
+    "complication": "Conversational multi-agent designs lose context in summaries, share false premises and self-attest completion.",
+    "question": "How can organizations delegate production software work to agent loops while keeping state inspectable, authority bounded and acceptance accountable?",
+    "answer": "Coordinating asynchronous agent loops through version-bound, evidence-gated records in shared repository state, with humans gating consequential steps, gives early evidence of feasible, traceable and bounded progression in one production setting."
+  },
+  "governingThought": "Coordinating asynchronous agent loops through version-bound, evidence-gated records in shared repository state, with humans gating consequential steps, gives early evidence of feasible, traceable and bounded progression in one production setting.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1", "claim": "Loops can coordinate through durable shared state instead of private conversational handoffs.", "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Coordination state persisted outside agent sessions.", "role": "evidence",
+         "support": ["The audit found 50 marker records across 26 GitHub work items.", "Marker count is not a task count, and the unit is a comment record, not a scheduler invocation."]},
+        {"id": "K1.2", "claim": "Planning, implementation, review and release advanced through shared state across real changes.", "role": "evidence",
+         "support": ["Three test releases (cases A, B, C; 18, 42 and 4 changed files) reached terminal runtime evidence.", "Five pull requests acquired a test lock; three were merged and two stopped before merge."]}
+      ]
+    },
+    {
+      "id": "K2", "claim": "Version-bound receipts and evidence gates stop stale progression.", "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Approval is a consumable receipt valid only for the exact head revision.", "role": "evidence",
+         "support": ["In Case C, a response with the approval phrase plus extra text failed the exact grammar; only an exact response let the Builder proceed."]},
+        {"id": "K2.2", "claim": "A new head invalidated prior approval and evidence, and the workflow refused to reuse stale CI.", "role": "example",
+         "support": ["In Case C, a new head h′ at 14:59 invalidated the old lock, approval and evidence.", "At 15:56 the Guardian returned a stop result rather than reuse green checks tied to an earlier target relationship."],
+         "evidenceGap": "This is one observed trace. The paper states it establishes no stale-evidence rejection rate."},
+        {"id": "K2.3", "claim": "Completion requires evidence read from a system distinct from the initiating action.", "role": "evidence",
+         "support": ["All three test releases had runtime evidence from sources distinct from the deployment request.", "Case C recorded runtime identity, zero restarts, a successful port response, bounded logs and two passing end-to-end checks."]}
+      ]
+    },
+    {
+      "id": "K3", "claim": "Humans keep authority over consequential transitions, and the Harness bounds what loops can do.", "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Humans gate plan versions, exact test commits and all production transitions.", "role": "evidence",
+         "support": ["Master merge and production release are not automated.", "Database migrations, production data writes, payment or permission logic, traffic changes, force pushes and destructive cleanup stay outside autonomous authority."]},
+        {"id": "K3.2", "claim": "The Harness restricts each loop to the minimum authority for its phase.", "role": "evidence",
+         "support": ["Each loop has a stated non-authority, such as the Planner not writing code and the Test Controller not deploying production.", "The enforcement matrix classes controls as structured, mixed, machine-observed or cooperative."],
+         "evidenceGap": "The paper says not every prohibition is enforced below the agent layer, and the audit measured no bypass attempts or adversarial behavior."}
+      ]
+    },
+    {
+      "id": "K4", "claim": "Runs can resume by reconstructing state from records rather than model memory.", "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Leases, durable markers and probe-before-write checks guard against duplicate effects and support resumption.", "role": "evidence",
+         "support": ["Each loop reconstructs state, acquires a phase lease, probes for existing side effects and keys write-back by item, phase and version.", "A configuration audit withheld activation of one automation whose ownership did not match its declared responsibility."],
+         "evidenceGap": "No interruption or fault-injection trial measured recovery correctness, duplicate-effect rate or convergence time, and leases are not linearizable."}
+      ]
+    }
+  ],
+  "notes": [
+    "The study is a single-deployment design-and-experience report with no baseline, so it supports feasibility but not causal or comparative claims.",
+    "All authors are affiliated with MewDesign, and the system designer also performed the artifact extraction and analysis.",
+    "Raw records are proprietary, so external replication is not possible."
+  ]
+}

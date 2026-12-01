@@ -1,0 +1,26 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","excerpt":"arXiv 2611.37105, LineageForge paper on LLM-built smart contract vulnerability datasets"},
+"scqa":{
+"situation":"Smart contract vulnerability (SCV) datasets are needed to train and evaluate detectors, because deployed contract code is immutable.",
+"complication":"Existing datasets lack traceable real-world origins, lack execution-based validation of labels, and have few instances per vulnerability type.",
+"question":"How can verifiable SCV datasets be built at scale from real-world attacks?",
+"answer":"LineageForge uses LLMs to extend real-incident vulnerabilities across many compatible contracts, building protected and vulnerable pairs that are validated by executed PoC attacks."},
+"governingThought":"LineageForge uses LLMs to extend real-incident vulnerabilities across many compatible contracts, building protected and vulnerable pairs that are validated by executed PoC attacks.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Existing SCV datasets fall short on provenance, validation, and scale.","role":"reason","children":[
+ {"id":"K1.1","claim":"Injected or rule-based vulnerabilities lack traceable links to real incidents.","role":"reason","support":["Mutation operators and fixed rules are used by SolidiFI and MuSE."]},
+ {"id":"K1.2","claim":"Tool-labeled datasets lack execution-based ground truth.","role":"reason","support":["Tool-generated labels may contain false positives and cannot show a vulnerability is triggerable."]},
+ {"id":"K1.3","claim":"Even verified, incident-linked datasets have few instances per vulnerability.","role":"reason","evidenceGap":"The paper asserts the limit without counting instances in any existing dataset."}]},
+{"id":"K2","claim":"The two-module pipeline turns one incident into many verified contract pairs.","role":"reason","children":[
+ {"id":"K2.1","claim":"IGD finds compatible contracts and packages source evidence.","role":"reason","support":["ABI and function-level filtering, then refinement with evidence matching, yield a source package per contract."]},
+ {"id":"K2.2","claim":"EGCC builds protected and vulnerable versions and accepts a pair only if the attack succeeds on one and fails on the other.","role":"reason","support":["Two quality gates combine compilation, LLM source review, and PoC execution review."]}]},
+{"id":"K3","claim":"Experiments show the pipeline works at scale and its labels are credible.","role":"reason","children":[
+ {"id":"K3.1","claim":"It produced 1,059 validated records from seven incidents.","role":"evidence","support":["1,970 candidates were processed and 1,059 passed PoC validation, a 53.8% pass rate; 901 are graded strong."]},
+ {"id":"K3.2","claim":"Construction context substantially improves attack generation.","role":"evidence","support":["Full context passed 27 of 40 pairs versus 7 for minimal history."],"evidenceGap":"Only 40 pairs from two lineages, with 21 and 19 per lineage, from one run."},
+ {"id":"K3.3","claim":"Most strong labels hold up under independent review.","role":"evidence","support":["181 of 196 sampled strong records (92.3%) passed all three criteria in both reviews."],"evidenceGap":"The reviewer was an LLM told the prior strong grade, so it is not independent of the pipeline's own judgments."},
+ {"id":"K3.4","claim":"Paired protected contracts are better negatives than unrelated ones.","role":"evidence","support":["PEMR rose from 4.44% to 95.56% on ODOS and from 0.91% to 66.36% on Legendary.","False positives on external negatives rose, from 0.00% to 8.00% on ODOS and from 12.73% to 39.09% on Legendary."],"evidenceGap":"Only two lineages and small MLP models on TF-IDF features; accuracy was non-monotonic in training size."}]}
+],
+"notes":["Seven lineages are the only incidents tested, and results are dominated by ODOS and Legendary.","Datasets share vulnerable code derived from the same incident, so held-out generalization across lineages is untested.","Models used in the pipeline and review are LLMs, so labels depend on LLM judgment at each gate."]
+}

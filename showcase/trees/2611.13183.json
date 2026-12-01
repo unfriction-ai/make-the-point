@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "AgentScript-Eval workshop paper: 100-task benchmark for Salesforce's AgentScript DSL, five models, seven configurations."},
+  "scqa": {
+    "situation": "Code generation looks close to saturated on benchmarks dominated by well-represented languages such as Python and Java, while enterprise software increasingly relies on proprietary DSLs such as AgentScript.",
+    "complication": "Enterprise DSLs are scarce or absent from public pretraining data and have no public executable benchmarks, so it is unknown whether general coding competence transfers.",
+    "question": "How well do LLMs and agents generate code in an enterprise DSL, and what restores performance when they fall short?",
+    "answer": "In an enterprise DSL, LLM code generation is far weaker than general-purpose results suggest, and success depends on the agentic harness and the wording of domain guidance rather than on model scale or price."
+  },
+  "governingThought": "In an enterprise DSL, LLM code generation is far weaker than general-purpose results suggest, and success depends on the agentic harness and the wording of domain guidance rather than on model scale or price.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Current LLMs struggle with AgentScript, and the difficulty is concentrated in authoring from scratch.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Even the best zero-shot model solves few tasks and most programs never compile.", "role": "evidence",
+         "support": ["The best model reaches 25.0% pass@3 in a 14.0 to 25.0% field.", "The highest compile rate is 48.0%.", "Few-shot examples lift Opus's compile rate to 60.0% while lowering its pass@3 to 21.0%."]},
+        {"id": "K1.2", "claim": "No zero-shot model can author an agent from scratch, and no configuration passes more than a sixth of authoring tasks.", "role": "evidence",
+         "support": ["Every model scores 0.0% on authoring.", "No configuration exceeds 16.7% on authoring.", "Optimization is already 53.3% zero-shot, and debugging rises from 22.5% to 45.0% under the strongest skill pack."]},
+        {"id": "K1.3", "claim": "Missing generative coverage of the DSL, not local reasoning, is the bottleneck.", "role": "reason",
+         "evidenceGap": "The paper infers this from authoring failing while scaffolded editing does not. It runs no test that separates DSL coverage from other differences between the task types, such as how much scaffold each supplies."}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Model scale and price are weak predictors of success.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "The 31B open-weight Gemma-4 matches frontier models on compilation and partial credit at the lowest token cost.", "role": "evidence",
+         "support": ["Gemma-4 compiles 48.0% against 38.0% for the best hosted models.", "Its pass rate is 28.1% against 31.3% for the best.", "It uses 7.0k tokens per task, the lowest of the five models.", "It trails on strict pass@3, at 15.0% against 25.0%."]},
+        {"id": "K2.2", "claim": "Among hosted models, the ordering does not follow price.", "role": "evidence",
+         "support": ["Sonnet 5 trails the smaller GPT-5 mini on compile rate (21.0% vs 32.0%) and pass rate (17.4% vs 20.9%)."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Letting the model compile, run and revise its own program is the largest single lever.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Giving Opus a compiler to iterate against yields the largest gain from any harness change.", "role": "evidence",
+         "support": ["Pass@k rises from 25.0% to 33.0%.", "Mean pass rate rises from 31.3% to 46.5%."],
+         "evidenceGap": "The paper credits the gain to compile-run-revise rather than framework choice, but the baseline is a full coding-agent harness that differs from direct generation in more than the loop, and the pass@k figures use different k."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Once a model can iterate, how domain guidance is written matters more than how it is packaged.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Moving the same skill pack from inert documentation to a live plugin made results worse.", "role": "evidence",
+         "support": ["Opus drops from 28.0% to 14.0% and Sonnet from 27.0% to 16.0%.", "Under v2 the model spent more turns on failed than passed tasks (15.4 vs 13.1)."]},
+        {"id": "K4.2", "claim": "Rewriting one skill's guidance in the unchanged plugin produced the best result in the study.", "role": "evidence",
+         "support": ["Opus reaches 37.0% pass@1, 98.0% compile rate and 61.1% pass rate.", "The edit halved the skill's entry point (830 to 461 lines) and split its references, at unchanged word count.", "Mean turns fall to 12.0."]},
+        {"id": "K4.3", "claim": "Guidance density, not packaging, was the binding constraint.", "role": "reason",
+         "evidenceGap": "The paper bases this on one rewrite of one skill on one model. It does not test other rewrites or other delivery formats, and the rewrite changed structure and length together."}
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "Compiling is not the same as behaving correctly, even with the best configuration.",
+      "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "The best agentic configuration still leaves many tasks at partial credit despite near-universal compilation.", "role": "evidence",
+         "support": ["The compile rate reaches 98%.", "The best configuration leaves 40 of 100 tasks at partial credit."]}
+      ]
+    }
+  ],
+  "notes": [
+    "Direct generation is scored at k=3 and agentic runs at k=1, so pass@k figures across the two groups are not like-for-like.",
+    "Each configuration appears to be a single run on 100 tasks, and the paper gives no variance, so small gaps such as 14% vs 15% may be noise.",
+    "The agentic and skill-pack comparisons lean mainly on Opus 4.8, with Sonnet 5 results in an appendix that was not provided.",
+    "The paper covers one DSL from one vendor, so the claim about enterprise DSLs in general is an extrapolation."
+  ]
+}

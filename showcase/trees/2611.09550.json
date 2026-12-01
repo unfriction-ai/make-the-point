@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "Vision paper on deliberate pacing for human oversight in agentic software development, with a 20-source multivocal literature review and a research agenda."},
+  "scqa": {
+    "situation": "Agentic AI lets software development activities proceed without continuous human involvement, and development culture prioritizes speed.",
+    "complication": "Agents can implement consequential decisions before developers evaluate them, and human involvement does not by itself ensure meaningful oversight.",
+    "question": "How can developers keep meaningful oversight of agent-driven development without giving up the benefits of autonomy?",
+    "answer": "Adopt deliberate pacing, meaning intentionally adjusting when and how autonomous development proceeds, to preserve meaningful human oversight, and study when, how and where it pays off."
+  },
+  "governingThought": "Adopt deliberate pacing, meaning intentionally adjusting when and how autonomous development proceeds, to preserve meaningful human oversight, and study when, how and where it pays off.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Agentic AI changes the relative cost of human involvement.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Reviewing designs, validating requirements and understanding generated code become a growing share of development effort.",
+          "role": "evidence",
+          "support": ["Practitioners argue that understanding, debugging and modifying code, rather than writing it, are the bottlenecks that faster generation does not resolve."],
+          "evidenceGap": "The support is one practitioner blog post. The paper offers no measurement of effort shares."
+        },
+        {
+          "id": "K1.2",
+          "claim": "Agents extend asynchronous execution to design and implementation decisions, so pacing must weigh delay, human attention and the oversight created.",
+          "role": "reason",
+          "support": ["Earlier research on code review bots shows that automating development activities can affect throughput and developer communication."],
+          "evidenceGap": "The bot study concerns review automation, not agents making design decisions."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The timing of human involvement determines whether oversight is meaningful.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Reviewing an agent's work after completion is not always equivalent to intervening before consequential decisions are implemented.",
+          "role": "reason",
+          "support": ["An agent that picks an architectural dependency and builds components and tests on it leaves several artifacts depending on that choice by review time, so reconsidering it may need substantial rework."],
+          "evidenceGap": "The support is a hypothetical scenario. The paper presents no observed case or data."
+        },
+        {
+          "id": "K2.2",
+          "claim": "Intervening too early may give developers too little information for an informed decision.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this and gives no example or study."
+        },
+        {
+          "id": "K2.3",
+          "claim": "Without well-timed oversight, teams accumulate cognitive and intent debt.",
+          "role": "reason",
+          "support": ["Developers lose shared understanding of the system, or decisions drift from the goals and constraints meant to guide development."],
+          "evidenceGap": "The paper cites a framing from another paper and shows no evidence that pacing prevents this debt."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Pacing decisions interact across the whole software development life cycle.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Interventions at different stages are not interchangeable.",
+          "role": "reason",
+          "support": ["Reviewing an implementation cannot always make up for requirements that fail to reflect stakeholder needs."],
+          "evidenceGap": "This is the authors' argument by example, with no empirical backing."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Delaying an intervention can raise the cost of later corrections, while frequent interruptions can add delay and coordination overhead without better outcomes.",
+          "role": "reason",
+          "evidenceGap": "Both directions are stated as possibilities. The paper reports no data on either cost."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Research should test when, how and where deliberate pacing helps, because the evidence is not yet in.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Developer interviews, recorded sessions and agent traces can show when pacing is beneficial.",
+          "role": "example",
+          "support": ["RQ1 examines when developers let agents run and when they pause, and the cost of those pauses in attention, time and rework."]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Comparing continuous monitoring, pauses before decisions and retrospective review can show how timing affects oversight.",
+          "role": "example",
+          "support": ["RQ2 assesses developers' ability to identify, understand and influence agent decisions, and the costs involved."]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Quasi-experiments and simulation can show how pacing interventions interact across the life cycle.",
+          "role": "example",
+          "support": ["RQ3 uses these methods because controlled longitudinal experiments across the whole life cycle are very high effort."]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper is a vision paper. It reports no empirical test of deliberate pacing, and its motivating evidence is a literature review.",
+    "The literature review covers humans slowing down their own coding. The paper admits that most sources assume developers write the code, so the step to pacing agents is the authors' extension.",
+    "The paper also says oversight can come without slowing down, for example through asynchronous monitoring, so deliberate pacing is not shown to be necessary."
+  ]
+}

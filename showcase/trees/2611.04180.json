@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {"kind": "text", "ref": "paper.txt", "excerpt": "arXiv 2611.04180, EvoML: validation-gated ML pipeline synthesis with expert-grounded self-evolving skills"},
+  "scqa": {
+    "situation": "Agentic AutoML systems use LLMs to build end-to-end ML pipelines from minimal user input.",
+    "complication": "Existing systems need templates or human guidance, lack validation gates so errors propagate silently, and do not turn failures into persistent improvements.",
+    "question": "How can ML pipeline synthesis be fully automated, reliable and improve across runs?",
+    "answer": "EvoML, which combines validation-gated execution, expert-grounded skills and post-run skill evolution, synthesizes ML pipelines with full automation and the best final model quality among the compared systems."
+  },
+  "governingThought": "EvoML, which combines validation-gated execution, expert-grounded skills and post-run skill evolution, synthesizes ML pipelines with full automation and the best final model quality among the compared systems.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {"id": "K1", "claim": "Validation gates keep faulty artifacts from propagating, which sustains both automation and model quality.", "role": "reason", "children": [
+      {"id": "K1.1", "claim": "Removing the gates lowers automation where failures arise.", "role": "evidence", "support": ["EAC falls from 1.0 to as low as 0.5333 on IXI and 0.6000 on FastMRI without gates.", "The simpler OrganMNIST, FLARE21 and ACDC are largely unaffected."]},
+      {"id": "K1.2", "claim": "Removing the gates lowers model quality, most on the hardest tasks.", "role": "evidence", "support": ["FMQ falls from 0.9199 to 0.7422 on FLARE22 and from 0.9498 to 0.7116 on FastMRI.", "OrganMNIST remains nearly unaffected."]},
+      {"id": "K1.3", "claim": "Error propagation is structurally precluded because each phase runs only on artifacts that passed all upstream gates.", "role": "reason", "support": ["Each gate applies structural, execution and semantic checks to every phase's output."], "evidenceGap": "This follows from the design, not from a measurement. The semantic check is made by an LLM, so a flawed artifact could still pass it."}
+    ]},
+    {"id": "K2", "claim": "Grounding the skills in the nnU-Net workflow raises quality, autonomy and consistency.", "role": "reason", "children": [
+      {"id": "K2.1", "claim": "Replacing the grounded skills with generic executor-designed steps lowers automation, quality and consistency.", "role": "evidence", "support": ["EAC falls as low as 0.6667 on FLARE22.", "FMQ falls from 0.9199 to 0.7150 on FLARE22 and from 0.9498 to 0.7967 on FastMRI.", "Run-to-run variance roughly doubles."]},
+      {"id": "K2.2", "claim": "Final quality depends less on model capacity than on whether the pipeline respects the task structure, which grounding enforces.", "role": "example", "support": ["On FastMRI, EvoML uses the correct input pairing, VarNet3D and an L1-SSIM loss and scores 0.9498 SSIM.", "Command-line tools synthesise the input from the target and score 0.8521 to 0.8579. AutoML-Agent and M3Builder import segmentation defaults and score 0.6583 and 0.1979."], "evidenceGap": "One case study compares systems that differ in many ways at once. It does not isolate grounding as the cause."}
+    ]},
+    {"id": "K3", "claim": "Post-run evolution turns recovered scripts and guidance into library updates, so execution improves as experience accumulates.", "role": "reason", "children": [
+      {"id": "K3.1", "claim": "Evolution cuts synthesis time and token use.", "role": "evidence", "support": ["Total synthesis time falls by roughly 41%, from 490 to 290 minutes.", "Token consumption falls by roughly 30%, from 71 to 50 million."]},
+      {"id": "K3.2", "claim": "Evolution raises first-pass success and reduces retries through cross-task reuse.", "role": "evidence", "support": ["Excluding BTCV, first-pass skill success rises from 36/63 (57.1%) to 50/63 (79.4%).", "Validation-triggered retries fall from 27 to 13.", "IXI improves from 3/9 to 9/9 first-pass skill executions, and the two configurations coincide on BTCV."]}
+    ]},
+    {"id": "K4", "claim": "EvoML beats all five baselines on every dataset.", "role": "reason", "children": [
+      {"id": "K4.1", "claim": "EvoML is the only method with full automation on every dataset.", "role": "evidence", "support": ["EvoML reaches EAC 1.0 on all eight datasets.", "M3Builder drops to 0.4667 on FLARE22 and FastMRI, MLZero ranges from 0.5111 to 0.7778, and AutoML-Agent drops to 0.7778 on BTCV and 0.7555 on IXI."]},
+      {"id": "K4.2", "claim": "EvoML has the best and most stable model quality on every dataset.", "role": "evidence", "support": ["On FastMRI it scores 0.9498 against the next-best 0.8579, and on IXI 0.7859 against 0.7215.", "Its FMQ standard deviation is below 0.013 everywhere, against ±0.2127 for AutoML-Agent on IXI and ±0.1317 for M3Builder on FLARE22."]},
+      {"id": "K4.3", "claim": "The advantage extends beyond medical imaging to general ML tasks.", "role": "evidence", "support": ["EvoML has the best FMQ on CIFAR-10 (0.9674), VOC2012 (0.7401) and AG News (0.9548)."], "evidenceGap": "Three simple tasks with narrow margins, for example 0.7401 against 0.7328 on VOC2012, show a lead but do not show that the grounded skills transfer."}
+    ]},
+    {"id": "K5", "claim": "EvoML substitutes cheap automated synthesis for scarce expert effort at competitive quality.", "role": "reason", "children": [
+      {"id": "K5.1", "claim": "EvoML needs far less time and money than expert-engineered solutions.", "role": "evidence", "support": ["EvoML synthesises a pipeline in about 20 to 45 minutes for $10 to $35.", "Expert leaderboard solutions take 8 to 40 hours, roughly $800 to $6,000 in labour.", "EvoML beats the expert reference on FLARE21, FLARE22 and Promise12, is close on OrganMNIST3D and FastMRI, and is lower on ACDC and BTCV."], "evidenceGap": "The expert hours and labour costs are given as typical figures with no source, and they exclude unattended training, which takes EvoML about 60 hours."}
+    ]}
+  ],
+  "notes": [
+    "The key line mixes mechanisms (K1 to K3) with outcomes (K4, K5), so the siblings are not strictly the same kind of idea.",
+    "The authors ran the baselines themselves and gave AutoML-Agent and M3Builder skeleton or template files, so the comparison depends on their configuration choices.",
+    "Each method ran three times per dataset. The ablations report no spread, and the evolution ablation uses a single fixed dataset order.",
+    "The evaluation centres on eight medical-imaging datasets, the domain closest to the nnU-Net grounding, with only three general tasks.",
+    "EvoML trains for about 60 hours on a typical segmentation task, against about 10 for the baselines."
+  ]
+}

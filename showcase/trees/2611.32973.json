@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.32973",
+    "excerpt": "SpecEngineeringBench paper: benchmark of 100 instances, seven coding agents, two tasks (test generation, defect reporting)."
+  },
+  "scqa": {
+    "situation": "Coding agents increasingly write tests and verify code, but existing benchmarks hand them issue reports, target files, or entry points.",
+    "complication": "Real prerelease testing gives only a specification and a repository with several unknown defects, so what and where to test is left to the agent.",
+    "question": "Given only a specification and an uninspected repository, can coding agents autonomously uncover, localize, and substantiate defects?",
+    "answer": "On SpecEngineeringBench, frontier coding agents write valid, high-coverage tests yet expose few defects and localize fewer at finer granularity, although authoring tests still beats running existing suites alone."
+  },
+  "governingThought": "On SpecEngineeringBench, frontier coding agents write valid, high-coverage tests yet expose few defects and localize fewer at finer granularity, although authoring tests still beats running existing suites alone.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Valid tests and broad coverage do not translate into defect exposure.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Agents' tests mostly pass on the repaired code but rarely fail on the defective code.",
+          "role": "evidence",
+          "support": [
+            "Mean Head Pass Rate is 91.47% across seven agents, while mean Fail-to-Pass Rate is 26.36%.",
+            "In 49,317 inspected tests, 67.44% pass on the repaired snapshot without failing on the defective one."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Reaching the changed code does not ensure tests discriminate between defective and repaired behavior.",
+          "role": "evidence",
+          "support": [
+            "Change-focused Coverage averages 80.48%.",
+            "Even in the 80-100% coverage interval, mean F2P ranges only from 24.24% to 37.82% across models."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Agents take test oracles from the existing implementation instead of the specification.",
+          "role": "reason",
+          "support": [
+            "Trajectory inspection indicates agents infer oracles from repository outputs, default fixtures, and existing return patterns.",
+            "A Superset case registers 99 tests with 100% Head Pass Rate and 0% F2P."
+          ],
+          "evidenceGap": "The oracle-source finding rests on qualitative trajectory review, with no rate for how often it occurs; the reported failure-mechanism shares sum to more than 100%."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Defect localization degrades at finer granularity and for defects spanning several files.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Recall falls sharply from file level to function level.",
+          "role": "evidence",
+          "support": [
+            "Mean localization recall is 78.11% at file level, 51.29% at function level, and 51.88% at hunk level."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Agents localize fewer than half of reference bugs, and almost none that span multiple files.",
+          "role": "evidence",
+          "support": [
+            "Bugs localized range from 33.14% to 49.04% across models.",
+            "Single-file bugs localize at 40.63%-59.05%, multi-file bugs at 2.00%-7.84%."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Agents stop investigating after the first visible failure.",
+          "role": "reason",
+          "support": [
+            "Premature search termination accounts for 36.0% of reviewed localization failures.",
+            "After localizing one bug, GPT-6-Astra leaves the remaining bugs unlocalized in 83.00% of instances."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Authoring tests from the specification beats running the repository's existing tests, but only modestly.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Agent-authored tests raise recall over repository-provided tests.",
+          "role": "evidence",
+          "support": [
+            "For GPT-5.6-Sol on 100 instances, file, function, and hunk recall rise by 4.99, 2.77, and 2.69 percentage points."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The gain is concentrated in a subset of instances and costs precision.",
+          "role": "evidence",
+          "support": [
+            "Function recall improves in 31% of instances and hunk recall in 35%, with a median paired change of zero.",
+            "Precision falls by 2.74, 1.60, and 3.25 percentage points at file, function, and hunk level."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The existing-suite versus authored-test comparison covers one model, GPT-5.6-Sol, so the conclusion in the governing thought is generalized beyond what was tested.",
+    "All results come from the benchmark authors' own evaluation, with no independent replication.",
+    "Some figures are inconsistent in the source: function-level precision loss appears as 1.60 and 1.61, and some analyses use five systems while the headline averages use seven."
+  ]
+}

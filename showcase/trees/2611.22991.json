@@ -1,0 +1,35 @@
+{
+"version":1,"mode":"analyze",
+"source":{"kind":"text","ref":"paper.txt","excerpt":"arXiv 2611.22991, RagHarnessDebugger: Jev-guided agentic RAG for ContractNLI repair auditing"},
+"scqa":{
+"situation":"Agentic RAG systems repair their own answers by fetching evidence, testing policies and deciding what to accept, and are judged mainly by accuracy.",
+"complication":"Accuracy can hide whether repairs work: repairs and regressions can cancel out, and an acceptance rule can block most fixable errors.",
+"question":"How can one tell whether a RAG repair harness's repairs are working, and how can it be improved?",
+"answer":"Recording and auditing every repair decision exposes failures that accuracy hides, and fixing them improves a contract-inference RAG harness."},
+"governingThought":"Recording and auditing every repair decision exposes failures that accuracy hides, and fixing them improves a contract-inference RAG harness.",
+"horizontalLogic":"inductive",
+"keyLine":[
+{"id":"K1","claim":"Accuracy alone hides repair churn.","role":"reason","children":[
+ {"id":"K1.1","claim":"The first harness version matched the initial answers' accuracy while changing many answers.","role":"evidence","support":["Development accuracy was 80.12% against 80.25% for the initial answers, with a 20.9% repair rate and a 5.3% regression rate.","Replication accuracy was 79.68% against 79.81%, with 16.6% repairs and 4.4% regressions."]}
+]},
+{"id":"K2","claim":"Acceptance discards most repairs that were available.","role":"reason","children":[
+ {"id":"K2.1","claim":"The revised harness missed most errors that had a valid correct candidate.","role":"evidence","support":["It missed 77% (51 of 66) of available repairs on development and 76% (44 of 58) on replication.","No missed repairs occurred when the reading gate was closed."]},
+ {"id":"K2.2","claim":"Follow-up branches could not change answers.","role":"evidence","support":["None of the 33 development follow-ups changed the final label.","In 27 of 36 focused readings on initially incorrect answers, the correct label was outside the reachable set."]}
+]},
+{"id":"K3","claim":"Label-free audit flags make review of missed repairs cheap.","role":"reason","children":[
+ {"id":"K3.1","claim":"The blocked-conclusion flag concentrated missed repairs into a small share of executions.","role":"evidence","support":["It captured 88% of missed repairs on development and 86% on replication while flagging 15% and 13% of executions.","At the same review budget it found 45 versus 30 missed repairs on development and 38 versus 23 on replication, compared with the reading gate."]}
+]},
+{"id":"K4","claim":"Audit-guided revision improved the harness.","role":"reason","children":[
+ {"id":"K4.1","claim":"The revision cut regressions and cost.","role":"evidence","support":["Regression rate fell from 5.3% to 0.9% on development and from 4.4% to 1.2% on replication.","Cost per 1,000 executions fell by 30.5% on development and 32.3% on replication."]},
+ {"id":"K4.2","claim":"The revised harness beat the BM25-only baseline and the whole-contract reference on accuracy.","role":"evidence","support":["Accuracy was 81.38% against 77.75% for BM25 only on development, and 80.75% against 77.01% on replication.","Whole-contract reference accuracy was 80.25% on development and 78.34% on replication."],"evidenceGap":"No interval is given for the revised-versus-whole-contract difference, and the paired gain over the first version has intervals that include zero."}
+]},
+{"id":"K5","claim":"Jev is most useful for guiding small evidence decisions, not as a reader.","role":"reason","children":[
+ {"id":"K5.1","claim":"Jev outperformed the LLM readers only on smaller-scoped decisions such as ranking evidence.","role":"evidence","evidenceGap":"The paper states this as an audit finding and reports no numbers comparing Jev with the readers on ranking."}
+]}
+],
+"notes":[
+"The paper never states a recommendation as such; the governing thought is the best-effort reading of its central claim.",
+"The replication set was inspected in an earlier evaluation, so it is not an untouched hold-out.",
+"Replay shows the veto prevented 87% and 80% of potential regressions but blocked 63% and 59% of potential repairs; this nuance is not in the tree.",
+"Gains over the initial answers are small and intervals are unadjusted contract-cluster bootstraps on a single dataset, ContractNLI."]
+}

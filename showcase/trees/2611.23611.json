@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.23611, RefinementGuard: translation validation and fail-closed admission for hidden agent-tool lowerings."
+  },
+  "scqa": {
+    "situation": "Tool runtimes lower an agent-selected operation into a hidden parallel graph to cut latency and parent context.",
+    "complication": "The hidden graph can mistranslate the operation while staying well-formed, acyclic and locally valid at every node.",
+    "question": "How can a runtime admit hidden lowerings only when they still implement the selected operation?",
+    "answer": "Qualify each hidden lowering against an independent reference with parent-semantic obligations, and admit only the exact certified artifact and domain through a fail-closed guard."
+  },
+  "governingThought": "Qualify each hidden lowering against an independent reference with parent-semantic obligations, and admit only the exact certified artifact and domain through a fail-closed guard.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Structural and node-local checks miss parent-semantic defects that paired parent-semantic validation (B3) catches.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "On development/qualification faults, B3 rejects far more than the lower layers combined.",
+          "role": "evidence",
+          "support": [
+            "Of 100 non-equivalent faults, B0 rejects 12, B1 and B2 reject none, and B3 rejects 49.",
+            "The operator-cluster bootstrap 95% CI for B3 is [33.7%, 64.8%]."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Most B3 detections are invisible to every lower layer.",
+          "role": "evidence",
+          "support": [
+            "B3 rejects 37/88 (42.0%) of cases accepted by every lower layer.",
+            "37/49 (75.5%) of B3 detections are unique beyond the ladder."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "The result replicates on a disjoint frozen input split for localization.",
+          "role": "evidence",
+          "support": [
+            "B3 rejects 38/56 (67.9%) of localization mutants, CI [49.1%, 88.5%].",
+            "35/53 localization mutants accepted by every lower layer are rejected by B3."
+          ],
+          "evidenceGap": "The same frozen mutants are reused on new inputs, so this shows input replication and not generalization to unseen operators, and it covers localization only."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "B3 balances defect sensitivity with tolerance for valid implementation variation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Obligation-based validation accepts valid variants that exact equality rejects.",
+          "role": "evidence",
+          "support": [
+            "B3 accepts 60/60 correct lowerings; exact equality accepts 0/60.",
+            "Equality rejects 100/100 faults against 49/100 for B3."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "B3 rejections are attributable and replayable.",
+          "role": "evidence",
+          "support": [
+            "All 49 development B3 detections have attributable obligation evidence.",
+            "All 2,768 stored reason-code instances replay."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The 51 residual misses identify concrete specification gaps for the next obligation version.",
+          "role": "evidence",
+          "support": [
+            "45 residual misses alter task-semantic fields and six alter accounting or visibility.",
+            "Frequent families include ranking or confidence perturbations and weakened checks within current thresholds."
+          ],
+          "evidenceGap": "No refined obligations are shown closing these misses, so the refinement queue is a plan and not a demonstrated result."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Hidden execution keeps its latency and context benefits for localization but not for patch validation.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Guarded localization is much faster than serial execution under controlled asynchronous delay.",
+          "role": "evidence",
+          "support": [
+            "The paired serial/guarded median-latency ratio is 4.50× over 40 inputs, CI [4.38, 4.62].",
+            "Median latency is 819.8 ms serial and 174.9 ms guarded."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Hidden execution exposes much less context to the parent.",
+          "role": "evidence",
+          "support": [
+            "Median parent-visible context falls from 4,275 to 1,097.5 tokens for localization (74.3%).",
+            "It falls from 632 to 208 tokens for patch validation (67.1%)."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Patch validation shows no speedup, and zero-delay runs expose orchestration overhead.",
+          "role": "evidence",
+          "support": [
+            "The patch serial/guarded ratio is 1.02× [0.95, 1.09].",
+            "At zero delay, guarded localization takes 53.5 ms against 30.5 ms serial."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Hidden execution causes no quality degradation on the controlled workload.",
+          "role": "evidence",
+          "support": [
+            "All 24 contract-system-delay tolerance cells pass.",
+            "Localization MRR and recall stay at 1.0, and patch false-pass and false-fail rates stay at zero."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Certificate-bound, fail-closed admission keeps evidence tied to the exact artifacts and domain it covers.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "The guard recomputes every binding before scheduling and falls back to the reference on any mismatch.",
+          "role": "evidence",
+          "support": [
+            "A missing, stale, mismatched, quarantined or out-of-domain certificate keeps candidateStarted=false and invokes the reference.",
+            "Admission averages 0.00693 ms for localization and 0.00744 ms for patch validation."
+          ],
+          "evidenceGap": "Several fallback branches are covered only by source audit, and the fake-provider smoke test is partial for patch validation."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The scope is two repository contracts on controlled repositories, with no real repositories, live-model trajectories or remote effects.",
+    "One human adjudicator, who was the repository owner, labeled equivalence with mutation identity visible. No inter-rater agreement is reported.",
+    "The B3 rate of 49/100 is a modest sensitivity, and the paper frames the goal as selective admission and not maximum rejection.",
+    "Mutation faults are author-designed, so their rejection rate does not estimate the rate of real-world mistranslations."
+  ]
+}

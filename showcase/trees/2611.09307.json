@@ -1,0 +1,154 @@
+{
+ "version": 1,
+ "mode": "analyze",
+ "source": {
+  "kind": "text",
+  "ref": "paper.txt",
+  "excerpt": "Wake 5: A Python Framework for Solidity Testing, Fuzzing, and Static Analysis (arXiv 2611.09307)"
+ },
+ "scqa": {
+  "situation": "Smart-contract fuzzers differ by an order of magnitude in throughput and in how they construct inputs, and language-model agents now write harnesses.",
+  "complication": "Published comparisons rarely separate throughput from input construction, so it is unclear what limits the bugs a fuzzer finds.",
+  "question": "What is the binding constraint of stateful smart-contract fuzzing, and what does it imply for the fuzzer's role?",
+  "answer": "Input construction, not throughput, is the binding constraint of stateful smart-contract fuzzing, so the fuzzer's role is shifting from search to execution, which Wake 5 is designed for."
+ },
+ "governingThought": "Input construction, not throughput, is the binding constraint of stateful smart-contract fuzzing, so the fuzzer's role is shifting from search to execution, which Wake 5 is designed for.",
+ "horizontalLogic": "inductive",
+ "keyLine": [
+  {
+   "id": "K1",
+   "claim": "Wake 5's in-process EVM removes the throughput gap between a Python-hosted framework and Rust-native fuzzers.",
+   "role": "reason",
+   "children": [
+    {
+     "id": "K1.1",
+     "claim": "Wake 5 matches Foundry's throughput and is far faster than Echidna.",
+     "role": "evidence",
+     "support": [
+      "Median 29,931 transactions per second for Wake 5, 30,186 for Foundry and 2,600 for Echidna.",
+      "Medians over 15 twenty-minute runs per tool, one core each."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "K2",
+   "claim": "Throughput does not set eight-hour coverage; the generator prior does.",
+   "role": "reason",
+   "children": [
+    {
+     "id": "K2.1",
+     "claim": "An 11.6x throughput spread bought at most five assertions in eight hours.",
+     "role": "evidence",
+     "support": [
+      "Medians of 75 (Wake), 71 (Foundry) and 70 (Echidna) of 153 reachable assertions; the union of all campaigns is 93.",
+      "Wake exceeds Echidna in all five seeds (p = 0.016); Foundry and Echidna are not separated (p = 0.25)."
+     ]
+    },
+    {
+     "id": "K2.2",
+     "claim": "Wake's integer generator concentrates half its probability mass where constant-guarded assertions can be hit.",
+     "role": "evidence",
+     "support": [
+      "Pr[X < 2^32] = 0.50984, against about 2.3e-10 under uniform sampling.",
+      "For an exact 32-bit constant the hit probability is about 1.3e8 times that of uniform sampling."
+     ]
+    },
+    {
+     "id": "K2.3",
+     "claim": "Once shallow assertions are exhausted, every random-input tool waits on the same low-probability event.",
+     "role": "reason",
+     "evidenceGap": "The paper infers this from the plateau and the exact prior analysis; its experiment isolating the prior against uniform, small-value and dictionary arms is ongoing and unreported, and the L64 run sits in an appendix."
+    }
+   ]
+  },
+  {
+   "id": "K3",
+   "claim": "An agent-written harness that derives inputs with a constraint solver completes the benchmark, so the fuzzer's role reduces to execution.",
+   "role": "reason",
+   "children": [
+    {
+     "id": "K3.1",
+     "claim": "The agent-written harness reached all 153 assertions in every campaign.",
+     "role": "evidence",
+     "support": [
+      "Five campaigns completed in 33 to 79 minutes (median 39), against 8-hour fuzzer campaigns that leave more than half unfinished.",
+      "Inputs came from Z3 queries, navigation from breadth-first search, and every candidate was replayed on a fresh deployment."
+     ],
+     "evidenceGap": "Five runs of one model on one synthetic maze benchmark whose guards suit an SMT solver; three campaigns kept only step logs, and the advantage is not separated from that of a constraint solver as such."
+    },
+    {
+     "id": "K3.2",
+     "claim": "The agent workflow lacks a stopping rule.",
+     "role": "evidence",
+     "support": [
+      "Three campaigns ended on their own 59, 123 and 170 minutes after their last assertion; two were stopped by the operator.",
+      "Wall time ran from 33 minutes to 3.5 hours and cost from $7 to $46."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "K4",
+   "claim": "Static-analysis facts help agents verify findings but not discover them.",
+   "role": "reason",
+   "children": [
+    {
+     "id": "K4.1",
+     "claim": "Recall did not improve for any of the three models.",
+     "role": "evidence",
+     "support": [
+      "Tools on versus off: 38 vs 39, 32 vs 34 and 32 vs 32 of 55 known bugs."
+     ],
+     "evidenceGap": "No paired comparison reaches p < 0.05 and the study is not powered to detect small recall effects; it covers one Go codebase and one vendor's models."
+    },
+    {
+     "id": "K4.2",
+     "claim": "Precision and correct rejection rose for all three models, at higher language-model cost.",
+     "role": "evidence",
+     "support": [
+      "Correct rejection rose 1.3 to 5.1 points and precision 1.3 to 6.1 points; cost rose up to 12.7%.",
+      "The smallest p-value for correct rejection is 0.219."
+     ],
+     "evidenceGap": "The gains are not statistically significant, precision has different denominators per arm, and Terra called the tools in only 32% of runs."
+    }
+   ]
+  },
+  {
+   "id": "K5",
+   "claim": "Agent-written harnesses inherit failure modes that the benchmark does not measure.",
+   "role": "reason",
+   "children": [
+    {
+     "id": "K5.1",
+     "claim": "Correlated oracles let a model derived from the implementation reproduce its defects.",
+     "role": "example",
+     "support": [
+      "Illustration: if a contract credits msg.value * 2 by mistake and the agent copies that rule into the model, the equality assertion passes where the contract is wrong."
+     ],
+     "evidenceGap": "A hypothetical example; the paper reports no observed case and says whether agents derive independent invariants is open."
+    },
+    {
+     "id": "K5.2",
+     "claim": "Non-deterministic completion means a harness that builds and passes carries no evidence its security model is adequate.",
+     "role": "example",
+     "support": [
+      "In one audit, two agent runs reported 4/1/1 and 5/3/2 critical/high/medium findings; the run that took three times longer found fewer in every severity."
+     ],
+     "evidenceGap": "One engagement, two runs, and the effort units differ between human and agent rows."
+    },
+    {
+     "id": "K5.3",
+     "claim": "Priority inversion leads agents to start low-value tasks and defer high-value ones.",
+     "role": "example",
+     "evidenceGap": "The paper reports this as observed in practice but gives no data, count or case."
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "The paper's own threats-to-validity section concedes the synthetic benchmark, the release-candidate Wake commit, per-tool idiomatic harnesses and only five seeds per tool.",
+  "The claim that the fuzzer's role is shifting from search to execution is an interpretation of the K3 results, which the paper itself calls a comparison of workflows, not engines.",
+  "The claim that Wake 5 is designed for this role is a design statement; no result tests Wake's MCP server on Solidity."
+ ]
+}

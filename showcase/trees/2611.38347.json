@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Short empirical paper on tests in 335 self-declared vibe-coded GitHub repositories."
+  },
+  "scqa": {
+    "situation": "Vibe coding, prompting AI to write code with little review, is spreading, and software testing is a basic safeguard against its risks.",
+    "complication": "It is unclear whether projects built with minimal code review include tests at all.",
+    "question": "To what extent are vibe-coded projects tested?",
+    "answer": "About half of vibe-coded projects include tests, well below popular GitHub projects, but they add tests early and test adoption is rising."
+  },
+  "governingThought": "About half of vibe-coded projects include tests, well below popular GitHub projects, but they add tests early and test adoption is rising.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Vibe-coded projects test far less than popular projects.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Only about half of vibe-coded repositories contain test files.",
+          "role": "evidence",
+          "support": [
+            "52.8% (177 of 335) include tests, against 88.4% for recently popular, 91.6% for popular and 94.6% for very popular repositories.",
+            "The gaps to the three popular groups are significant (p < 0.001) with medium effect sizes."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Vibe-coded repositories have the test suites that exist at a much smaller scale.",
+          "role": "evidence",
+          "support": [
+            "Among repositories with tests, the median is 13 test files, against 234.5 to 327 for the popular groups."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Vibe-coded repositories use CI/CD less, and mention tests in it less.",
+          "role": "evidence",
+          "support": [
+            "43.6% have CI/CD files, against 91.9% for very popular projects.",
+            "Of those, 69.2% mention tests, against 92.2% for very popular projects."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "When vibe-coded projects have tests, they add them early and keep updating them.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Tests appear at the start of the history.",
+          "role": "evidence",
+          "support": [
+            "48.6% (86 of 177) of repositories with tests include them in the first commit.",
+            "The median first test is in the 2nd commit, on the same day as the first commit."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Tests are updated as the code evolves.",
+          "role": "evidence",
+          "support": [
+            "The median repository with tests has 11 of 79 commits changing test files, a median ratio of 25%."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Test adoption in vibe-coded projects is rising over time.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Later-created repositories are more likely to have tests.",
+          "role": "evidence",
+          "support": [
+            "The share with tests rose from 42.9% (45 of 105) for 2025 to 57.4% (132 of 230) for 2026.",
+            "The 6-month view rose from 31.0% (Feb to Jun 2025) to 65.2% (Jul to Nov 2026).",
+            "The 2-month view rose from 18.2% (Feb to Mar 2025) to 72.2% (Oct to Nov 2026)."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "The rise may come from agents that write tests as a by-product, better models, and practitioners who are more aware of the risks.",
+          "role": "reason",
+          "evidenceGap": "The paper offers these three explanations as possibilities, tests none of them, and leaves the question to future work."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Having tests does not show that vibe-coded projects use them well.",
+      "role": "rebuttal",
+      "support": [
+        "The study does not assess test quality.",
+        "Other studies report that LLM-generated tests can suffer from test smells, over-mocking and lack of behavioral fidelity."
+      ],
+      "evidenceGap": "No test in the dataset was examined for quality. The claim that these tests may share such problems is inferred from other studies and from the developers' limited experience."
+    }
+  ],
+  "notes": [
+    "Popular repositories are chosen by star count, while the vibe-coded set has a median of 9 stars. The control group, matched on stars, commits and dates, tests at a similar rate (57.0% vs 52.8%, p = 0.313), so the gap to popular projects may reflect popularity rather than vibe coding.",
+    "The late-period rates rest on small groups: 72.2% is 26 of 36 and 40.0% is 4 of 10. The 2-month series is not monotone (64.3% in Jun to Jul 2026 falls to 57.7% in Aug to Sep 2026 before rising), so a description of consistent growth is stronger than the figures.",
+    "Repositories are grouped by creation date only. The paper does not rule out changes in who labels projects as vibe-coded as a cause of the trend.",
+    "Tests are detected by file path, so tests inside source files, such as Rust unit tests, are missed. The set is limited to self-declared vibe-coded repositories with at least 5 stars, so results may not generalize."
+  ]
+}

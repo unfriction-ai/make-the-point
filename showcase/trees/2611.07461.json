@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "arXiv:2611.07461",
+    "excerpt": "Paper text through Section 5.4: abstract, introduction, method, eight-family experiments, cross-family analysis."
+  },
+  "scqa": {
+    "situation": "Frontier LLMs paired with harnesses such as Codex and Claude Code are used to complete real-world tasks end to end.",
+    "complication": "They still fall short on public benchmarks (37.3% and 51.8% on Terminal-Bench 4.0) because tasks fail at the step from reaching a resource to applying it, the last mile, and each harness rebuilds that competence.",
+    "question": "How can an agent handle a real-world task end to end?",
+    "answer": "Equip each reusable resource with a resident LLM as an agent-native primitive, and build each task's harness from a library of such primitives with HEELO, which composes them per task, revises on evidence, and admits new primitives only after validation."
+  },
+  "governingThought": "Equip each reusable resource with a resident LLM as an agent-native primitive, and build each task's harness from a library of such primitives with HEELO, which composes them per task, revises on evidence, and admits new primitives only after validation.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Existing harnesses fail at the last mile because the competence to apply a resource stays with the caller.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "Frontier models in their native harnesses resolve only a minority to about half of real-world benchmark tasks.",
+          "role": "evidence",
+          "support": [
+            "GPT-5.6 Sol with Codex resolves 37.3% and Claude Opus 5 with Claude Code resolves 51.8% on Terminal-Bench 4.0 at maximum effort.",
+            "Claude-4.6-Sonnet succeeds in all four trials on half of the airline tasks of tau2-Bench."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The failures sit in applying a reached resource: grounding arguments, composing results, and tracing failures.",
+          "role": "reason",
+          "evidenceGap": "The paper asserts this diagnosis and defines the three aspects, but does not report a failure-mode breakdown of the benchmark tasks that shows the failures concentrate in these steps."
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "An agent-native primitive keeps the competence with the resource, and HEELO engineers the harness around such primitives.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "A primitive pairs a resource with a resident LLM that applies it in context, exposes an interface, and messages other primitives.",
+          "role": "reason",
+          "support": [
+            "Definition 3.1 gives (r_i, m_i) = M([a_i; c_i; x_i]) with a natural-language interface d_i for discovery.",
+            "Primitives can assess their own relevance and run carried validation such as tests or schemas."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "HEELO composes a task-specific graph, verifies against environment evidence, revises only implicated primitives, and admits new primitives after validation.",
+          "role": "reason",
+          "support": [
+            "COMPOSE activates only needed primitives, VERIFY returns a verdict with implicated primitives, and VALIDATE gates library entry by tests, compiler, source, or matched runs."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "Companion-study theory bounds activation by task demand and says when per-task composition beats the best fixed harness.",
+          "role": "reason",
+          "support": [
+            "Proposition 3.1 bounds activated primitives by the minimum of library size and rho times realized demand.",
+            "Proposition 3.2 gives an if-and-only-if condition: selection loss below the fixed-harness gap.",
+            "Proposition 3.3 shows reranking a similarity pool is capped by pool coverage."
+          ],
+          "evidenceGap": "The proofs are in companion studies and an appendix not included here, and Proposition 3.2 holds only under a simplified additive model."
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Eight primitive families each beat their reference baseline on public benchmarks.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Dev-Primitives and Harness Primitives lift software-engineering and terminal tasks over same-backbone harnesses.",
+          "role": "evidence",
+          "support": [
+            "Dev-Primitives raise Terminal-Bench 4.0 from 37.3% under Codex to 55.5% with GPT-5.6 Sol at maximum effort.",
+            "On SWE-bench Verified, Dev-Primitives improve 19 of 20 backbones and tie on Claude Opus 5.",
+            "Harness Primitives raise Pass@1 from 73.0% to 80.5% on 100 SWE-bench Verified tasks and from 60.0% to 72.2% on 45 Terminal-Bench 2.0 tasks, above Codex at 79.0% and 56.7%."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Tool, Code, and Agent Primitives lift tool use, repository delivery, and multi-agent accuracy.",
+          "role": "evidence",
+          "support": [
+            "Tool Primitives raise ToolBench pass rate from 55.8% to 75.1% on Qwen3-8B, at up to 7.7x lower cost than GPT-5.4 on tau2-Bench.",
+            "Code Primitives raise repository delivery from 0.3180 to 0.5134 over execution feedback.",
+            "Agent Primitives raise mean accuracy from 58.8% for a single agent to 75.3% on Qwen3-8B."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Math, Knowledge, and Navigation Primitives lift selection coverage, source-grounded answers, and search in large spaces.",
+          "role": "evidence",
+          "support": [
+            "Math Primitives reach 95.0% Putnam hit@5 against 84.2% for the strongest reranker.",
+            "Knowledge Primitives gain 14.3 points over Hybrid RAG on average with GPT-5.6 Luna.",
+            "Navigation Primitives raise GAIA-Text-103 accuracy from 45.6% to 58.3%."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "HEELO leads every comparison it reports across the families.",
+          "role": "reason",
+          "evidenceGap": "Each family is evaluated in its own companion study with its own baselines, and the paper reports no failures of the framework. Several leads are small, such as 1.2 points on Claude Opus 5 and 0.9 points in one SWE-QA setting, and Knowledge Primitives fall below Hybrid RAG on AppWorld with GPT-OSS-120B."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The gain comes from applying each resource inside its primitive, and the task decides which primitives run.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Extra inference or mere access to the same resources does not reproduce the gain.",
+          "role": "evidence",
+          "support": [
+            "With matched backbone, calls, and tokens, value resolution without Tool Primitives reaches 34.2% against 75.1% with them.",
+            "Showing retrieved components as read-only context gives 0.3544 delivery, near the 0.3469 of no library and below 0.5134."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Activation follows task demand and per-task composition beats fixed or random choices.",
+          "role": "evidence",
+          "support": [
+            "Active Navigation Primitives grow 1.23x while the space grows 16x, against 15.29x and 15.33x for LongAgent and Chain of Agents.",
+            "STITCH reaches 80.5% Pass@1 on SWE-bench Verified against 76.0% for the best fixed primitive and 73.3% for a random composer.",
+            "Keeping all Dev-Primitives active lowers scores by 1.2 to 3.0 points at 1.61 to 1.88 times the cost."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Evidence-driven revision matters: removing it or its diagnosis step costs accuracy.",
+          "role": "evidence",
+          "support": [
+            "Without result validation, ToolBench pass rate falls from 75.1% to 47.6%.",
+            "Without diagnosis feedback, Terminal-Bench 4.0 resolution falls from 51.8% to 41.2%.",
+            "Without task-local recovery, ANTMAN 512K F1 falls from 84.03 to 60.12."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "On real-world actions, connecting Claude Code and Codex to HEELO completes far more tasks, faster and cheaper.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K5.1",
+          "claim": "On the 46 heelo.dev tasks, task completion rises from 9 to 39 for Claude Code and from 9 to 35 for Codex.",
+          "role": "evidence",
+          "support": [
+            "Mean task scores rise from 28% to 90% for Claude Code and from 25% to 83% for Codex, with pass criteria fixed before the first run."
+          ],
+          "evidenceGap": "The 46 tasks are on the authors' own platform, with no independent replication and no baseline beyond the two harnesses."
+        },
+        {
+          "id": "K5.2",
+          "claim": "Per completed task, HEELO cuts time by 1.9x and 2.3x and cost by 1.55x.",
+          "role": "evidence",
+          "support": [
+            "Claude Code needs 3.4 minutes and $0.80 instead of 6.3 minutes and $1.24.",
+            "Codex needs 3.5 minutes and $0.42 instead of 8.0 minutes and $0.65."
+          ],
+          "evidenceGap": "Per-completed-task averages compare 39 or 35 completions with only 9, so the two groups cover different task sets and are not matched."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The paper is a synthesis of eight companion studies; most results are restated from those studies and not independently reproduced here.",
+    "The excerpt ends mid-sentence in Section 5.4, so any conclusion section is not covered.",
+    "The five key-line reasons mix the problem (K1), the proposal (K2), and three evidence groups (K3 to K5), so they are not strictly parallel."
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Systematic review of 45 studies on AI coding assistants and developer productivity (Wittig, Mailach, Siegmund)."
+  },
+  "scqa": {
+    "situation": "AI coding assistants are widely adopted, which makes their effect on developer productivity a central practical concern.",
+    "complication": "Studies report widely varying effects and use heterogeneous productivity markers, settings and reporting styles, so results are hard to compare.",
+    "question": "What does the literature show about AI coding assistants and developer productivity, and how far can it be trusted?",
+    "answer": "AI coding assistants can support productivity, but the evidence is fragmented and not yet comparable, so it does not support simple, context-independent conclusions."
+  },
+  "governingThought": "AI coding assistants can support productivity, but the evidence is fragmented and not yet comparable, so it does not support simple, context-independent conclusions.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Productivity is operationalized through many different markers, so the evidence base is fragmented.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The corpus uses many markers, but each study uses only a few.",
+          "role": "evidence",
+          "support": [
+            "The review identified 187 unique markers across 45 papers.",
+            "Both phases had a median of 5 unique markers per paper."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "Explicit productivity research centers on time, output and artifact proxies, while human-centered outcomes appear mainly under the SPACE lens.",
+          "role": "evidence",
+          "support": [
+            "Time is the largest category with 84 markers.",
+            "Well-being markers occur only in phase two.",
+            "Psychological aspects and Satisfaction markers roughly double or triple in phase two."
+          ]
+        },
+        {
+          "id": "K1.3",
+          "claim": "Even central constructs such as task completion time can usually be compared only by direction, not by magnitude.",
+          "role": "evidence",
+          "support": [
+            "Task completion time is reported in seconds, minutes, hours, percentage changes, Likert items and qualitative coding.",
+            "Many positively worded Likert items cannot express a clear negative effect."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Confounding factors are acknowledged but not analyzed systematically.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Studies name many confounders, but most appear only once.",
+          "role": "evidence",
+          "support": [
+            "44 unique confounding variables appear in 15 of 27 phase-one papers.",
+            "38 of the 44 were reported only once.",
+            "The median is 1 confounder per paper."
+          ]
+        },
+        {
+          "id": "K2.2",
+          "claim": "Even the most frequently discussed confounders give a mixed picture.",
+          "role": "evidence",
+          "support": [
+            "Junior developers appear to benefit more from AI tools.",
+            "Findings for senior developers range from smaller gains to no effect, exclusive benefit or decline.",
+            "Higher task complexity is associated with less positive impacts."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Reported effects are mostly positive, but the positivity depends on how effects are measured and reported.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Positive results dominate overall.",
+          "role": "evidence",
+          "support": [
+            "Of 167 coded results, 63.5% are positive, 22.8% neutral and 10.2% negative."
+          ]
+        },
+        {
+          "id": "K3.2",
+          "claim": "Tendency-based findings are more positive than statistically evaluated ones.",
+          "role": "evidence",
+          "support": [
+            "81.5% of tendency-based results are positive, against 53.9% of statistically evaluated ones.",
+            "Statistically evaluated results are 31.6% neutral and 13.2% negative."
+          ]
+        },
+        {
+          "id": "K3.3",
+          "claim": "Perceived markers are more positive than objective markers.",
+          "role": "evidence",
+          "support": [
+            "71.1% of perceived results are positive, against 54.5% of objective ones."
+          ]
+        },
+        {
+          "id": "K3.4",
+          "claim": "Productivity markers trend positive while developers' assessments of the tools themselves trend negative.",
+          "role": "evidence",
+          "support": [
+            "AI assessment is the most negative category, with 5 of 8 results negative, mostly about tool accuracy."
+          ]
+        }
+      ]
+    }
+  ],
+  "prose": "AI coding assistants can support productivity, but the evidence is fragmented and not yet comparable, so it does not support simple, context-independent conclusions. First, productivity is operationalized through many different markers: 187 across the corpus, with a median of 5 per paper. Second, confounders are acknowledged but not analyzed systematically: most of 44 variables appear once. Third, reported effects are mostly positive, but more so in tendency-based and perceived findings than in statistically evaluated and objective ones.",
+  "notes": [
+    "The Fisher's exact tests behind the reporting-format contrasts are exploratory and do not account for several results coming from one paper.",
+    "Screening and verification were done by one author, with a second and third author checking subsets.",
+    "The corpus mixes peer-reviewed papers, preprints and industry reports, and phase one is only 37% peer reviewed.",
+    "The review did not use snowballing, and the effect-direction coding abstracts away from effect sizes."
+  ]
+}

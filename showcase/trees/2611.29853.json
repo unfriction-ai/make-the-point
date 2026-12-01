@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "Sasaki et al., Landscape and Taxonomy of Prompt Engineering Patterns in Software Engineering (IT Professional, 2025): an SLR and taxonomy."
+  },
+  "scqa": {
+    "situation": "LLMs such as GPT and Codex are used in software engineering for code generation and developer assistance.",
+    "complication": "Prompt engineering for software engineering is fragmented, and no review consolidates what prompt strategies exist.",
+    "question": "Which prompt engineering patterns exist for software engineering, what are their attributes, and do they still matter as LLMs evolve?",
+    "answer": "A systematic review of 158 studies yields a taxonomy of 26 prompt engineering patterns in four categories, and well-designed prompt patterns stay crucial for getting the most from LLMs in software engineering."
+  },
+  "governingThought": "A systematic review of 158 studies yields a taxonomy of 26 prompt engineering patterns in four categories, and well-designed prompt patterns stay crucial for getting the most from LLMs in software engineering.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "A systematic literature review produced a taxonomy of 26 prompt engineering patterns in four categories (RQ1).",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K1.1",
+          "claim": "The review followed a PRISMA-based selection funnel that narrowed the search to 28 studies.",
+          "role": "evidence",
+          "support": [
+            "Keyword search found 149 studies, expanded to 158 with additional sources.",
+            "Title and abstract screening left 37, and 28 were selected for in-depth analysis.",
+            "Initial searches on IEEE Xplore yielded no relevant studies, so the search moved to Google Scholar."
+          ]
+        },
+        {
+          "id": "K1.2",
+          "claim": "The 26 patterns fall into learning-driven, interaction-focused, task-specific and model-optimization categories.",
+          "role": "evidence",
+          "support": [
+            "Eight articles each address learning approach (PA), interaction-focused methods (PB) and task-specific patterns (PC).",
+            "Two articles address model optimization (PD)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "The patterns show growing research interest, a focus on Codex and GPT models, and use across major development phases (RQ2).",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K2.1",
+          "claim": "Research interest in prompt patterns is growing.",
+          "role": "evidence",
+          "support": [
+            "Articles per quarter rose from two in 2021 Q4 to eight in 2023 Q1."
+          ],
+          "evidenceGap": "Two quarterly counts from a keyword search of 28 selected studies do not establish a trend, and the source gives no control for overall growth in LLM publications."
+        },
+        {
+          "id": "K2.2",
+          "claim": "The GPT-3 lineage dominates the models studied.",
+          "role": "evidence",
+          "support": [
+            "Codex (or GitHub Copilot) is the most discussed model, in 18 articles.",
+            "GPT-3 variants follow with nine articles.",
+            "CodeGen, CodeT5 and PolyCoder are also referenced."
+          ]
+        },
+        {
+          "id": "K2.3",
+          "claim": "The patterns serve several software development phases and mainly improve functional suitability and interaction capability.",
+          "role": "evidence",
+          "support": [
+            "Software construction is the most discussed knowledge area, followed by testing, maintenance and design.",
+            "Codex is used mostly in construction and testing, while GPT-3 variants are applied across various stages.",
+            "Patterns mainly enhance functional suitability and interaction capability, then maintainability and flexibility, under ISO/IEC 25010:2023."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Well-designed prompt patterns remain crucial to LLM performance in software engineering as models evolve.",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K3.1",
+          "claim": "Prompt patterns improve the accuracy, efficiency and scalability of LLM-driven tasks.",
+          "role": "evidence",
+          "evidenceGap": "The review counts and classifies patterns and reports no measured gains in accuracy, efficiency or scalability."
+        },
+        {
+          "id": "K3.2",
+          "claim": "Gradual execution and output (PB6) helps developers iteratively refine code, improving reliability and time efficiency.",
+          "role": "example",
+          "support": [
+            "The authors offer PB6 as the example in their discussion."
+          ],
+          "evidenceGap": "The source gives one asserted example with no data on reliability or time saved."
+        },
+        {
+          "id": "K3.3",
+          "claim": "Prompt patterns stay important even as LLM capabilities grow.",
+          "role": "evidence",
+          "support": [
+            "The authors state that as LLMs evolve, prompt strategies must adapt to remain effective."
+          ],
+          "evidenceGap": "The studies date from 2023, and the authors admit models then had shorter context and weaker inference, so the review does not test the claim on current models."
+        }
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "Future research should cover four directions (RQ3).",
+      "role": "reason",
+      "children": [
+        {
+          "id": "K4.1",
+          "claim": "Underexplored domains such as software requirements need study.",
+          "role": "reason",
+          "support": [
+            "LLMs could streamline elicitation and design processes."
+          ]
+        },
+        {
+          "id": "K4.2",
+          "claim": "Formal frameworks should evaluate prompt effectiveness quantitatively in real-world settings.",
+          "role": "reason",
+          "support": [
+            "Metrics should be standardized across LLMs."
+          ]
+        },
+        {
+          "id": "K4.3",
+          "claim": "Multimodal LLMs should be explored for inputs such as diagrams.",
+          "role": "reason",
+          "support": [
+            "Diagrams could give enhanced task support."
+          ]
+        },
+        {
+          "id": "K4.4",
+          "claim": "Ethics and security need attention.",
+          "role": "reason",
+          "support": [
+            "Biases must be addressed and secure practices adopted to build trust in LLM applications."
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The source calls the taxonomy based on a review of both peer-reviewed and gray literature, but the stated search used only IEEE Xplore and Google Scholar keywords.",
+    "The paper says it analyzes 2024 emerging capabilities, but its data and limitation statement place the findings at mid-2023.",
+    "The 8, 8, 8 and 2 article counts sum to 26, the same number as the patterns, so the source's article and pattern counts may be conflated; the study set is 28."
+  ]
+}

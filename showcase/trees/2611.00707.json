@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "excerpt": "arXiv 2611.00707: paired evaluation of no retry (N), verification-triggered redraw (R) and diagnostic repair (D) for two local 4-bit models on 72 tasks."
+  },
+  "scqa": {
+    "situation": "Executable checks can reject incorrect programs from local small language models, and a recovery policy must then choose between fresh sampling and diagnostic repair.",
+    "complication": "Rejection alone does not say which recovery is better, and a public check that accepts a wrong program blocks recovery entirely.",
+    "question": "Does one verifier-triggered redraw beat a single answer, and does diagnostic repair beat that redraw?",
+    "answer": "Redraw raised observed success for both local models, but with 72 tasks and one block no paired contrast survives correction, and the fixed public gate caps recovery by accepting wrong answers."
+  },
+  "governingThought": "Redraw raised observed success for both local models, but with 72 tasks and one block no paired contrast survives correction, and the fixed public gate caps recovery by accepting wrong answers.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "One verifier-triggered redraw raised observed success over a single answer for both models.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Ornith rose from 37/72 to 43/72 with redraw.", "role": "evidence", "support": ["Success went from 51.4% to 59.7%; 6 tasks improved and 0 worsened."]},
+        {"id": "K1.2", "claim": "Gemma rose from 40/72 to 45/72 with redraw.", "role": "evidence", "support": ["Success went from 55.6% to 62.5%; 5 tasks improved and 0 worsened."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "Diagnostic repair is not consistently better than redraw; the difference depends on the model.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "For Ornith, repair was worse than redraw.", "role": "evidence", "support": ["Repair reached 38/72 against 43/72 for redraw; 0 tasks improved and 5 worsened."]},
+        {"id": "K2.2", "claim": "For Gemma, repair was slightly better than redraw.", "role": "evidence", "support": ["Repair reached 46/72 against 45/72 for redraw; 3 tasks improved and 2 worsened."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "None of the four prespecified paired contrasts is significant after correction, so the data show neither superiority nor equivalence.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Holm-adjusted exact tests all stay above 0.05.", "role": "evidence", "support": ["The minimum adjusted p-value is 0.125; Ornith R-N has raw p 0.03125."]},
+        {"id": "K3.2", "claim": "Wide post-review bounds leave a 10-point effect of either sign plausible.", "role": "evidence", "support": ["All four simultaneous bounds include zero, +10 and -10 points, for example [-23.9, +37.6] for Ornith R-N."]}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "The fixed public gate limits recovery because it accepts wrong answers and so never triggers a retry on them.",
+      "role": "reason",
+      "children": [
+        {"id": "K4.1", "claim": "Public checks falsely accept a substantial share of candidates.", "role": "evidence", "support": ["25/69 Ornith and 11/62 Gemma accepted candidates fail final tests.", "16 of 40 Python prompts have no runnable doctest examples and get only syntax, import and callable checks."]},
+        {"id": "K4.2", "claim": "Accepted initial errors cap perfect-retry success well below 100%.", "role": "evidence", "support": ["17/54 Ornith and 9/49 Gemma initial accepts failed final grading.", "The perfect-retry bounds are 55/72 (76.4%) for Ornith and 63/72 (87.5%) for Gemma."]},
+        {"id": "K4.3", "claim": "Observed retries recovered only some of the rejected tasks.", "role": "evidence", "support": ["Of 18 Ornith and 23 Gemma rejected tasks, redraw passed 6 and 5; repair passed 1 and 6."]}
+      ]
+    },
+    {
+      "id": "K5",
+      "claim": "The results are a finite-cohort record, not a general ranking of models or policies.",
+      "role": "reason",
+      "children": [
+        {"id": "K5.1", "claim": "The design samples one trajectory per task and two checkpoints.", "role": "evidence", "support": ["There is one stochastic trajectory per task and model, so variation across sampling blocks is not estimated.", "The study states that the two checkpoints are not a representative panel."]},
+        {"id": "K5.2", "claim": "Task provenance and authorship limit external validity.", "role": "evidence", "support": ["32 SQL and shell tasks are author-written with small fixture sets; public and final HumanEval tests share provenance and training contamination is not excluded."]}
+      ]
+    }
+  ],
+  "notes": [
+    "The author labels the study a conceptual replication and states that the cited prior studies use different protocols, models and endpoints, so no cross-paper comparison is drawn.",
+    "Cost per net pass (for example 7.77 loop seconds for Ornith redraw against 56.18 for repair) is reported by the source but left out of the tree because the source calls the ratios unstable.",
+    "Perfect-retry bounds and verifier partitions are post-review analyses chosen after outcomes were known, not prespecified contrasts."
+  ]
+}

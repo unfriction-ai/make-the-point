@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "mode": "analyze",
+  "source": {
+    "kind": "text",
+    "ref": "paper.txt",
+    "excerpt": "arXiv 2611.32122, SCOPE: evaluating and enhancing permission explanation transparency in mobile apps."
+  },
+  "scqa": {
+    "situation": "Mobile apps show permission explanations to help users give informed consent, but developers control them with little oversight.",
+    "complication": "No systematic way exists to check whether these explanations meet regulatory transparency expectations, and third-party SDKs use granted permissions without disclosure.",
+    "question": "Are current permission explanations adequate, and can they be evaluated and improved automatically?",
+    "answer": "Permission explanations in mobile apps are widely deficient, and SCOPE, an automated multi-agent framework, can evaluate them accurately and produce improved versions that users prefer."
+  },
+  "governingThought": "Permission explanations in mobile apps are widely deficient, and SCOPE, an automated multi-agent framework, can evaluate them accurately and produce improved versions that users prefer.",
+  "horizontalLogic": "inductive",
+  "keyLine": [
+    {
+      "id": "K1",
+      "claim": "Current permission explanations are widely deficient.",
+      "role": "reason",
+      "children": [
+        {"id": "K1.1", "claim": "Many permission requests come with no explanation at all.", "role": "evidence", "support": ["158 of 1,031 permission requests (15%, across 89 apps) showed only the system dialog."]},
+        {"id": "K1.2", "claim": "Some explanations use vague, jargon-heavy or manipulative language.", "role": "evidence", "support": ["70 of 873 explanations (60 apps) failed linguistic standards: 43 lacked specificity, 9 used jargon, 18 used manipulative language."]},
+        {"id": "K1.3", "claim": "Explanations fail to disclose third-party SDK access to permissions.", "role": "evidence", "support": ["246 of 873 explanations (28%, 159 apps) disclosed incompletely, mainly about SDK use.", "One navigation app cited route planning while a ByteDance advertising SDK read location in background threads."]}
+      ]
+    },
+    {
+      "id": "K2",
+      "claim": "SCOPE's agents evaluate explanations accurately.",
+      "role": "reason",
+      "children": [
+        {"id": "K2.1", "claim": "Multimodal LLMs extract explanation text accurately from screenshots.", "role": "evidence", "support": ["On 100 screenshots, gpt-4-vision-preview reached 98% extraction accuracy against 50% for Tesseract OCR."]},
+        {"id": "K2.2", "claim": "Few-shot LLM analysis judges linguistic compliance consistently with experts.", "role": "evidence", "support": ["On 100 annotated texts, qwen3-32b reached 93.5% consistency against 57.5% for keyword rules."]},
+        {"id": "K2.3", "claim": "Adding app context lets the purpose inference agent infer permission purposes accurately.", "role": "evidence", "support": ["On 50 cases, gpt-4o with app descriptions and privacy policies reached 92% (46/50) against 76% with call stacks alone."]}
+      ]
+    },
+    {
+      "id": "K3",
+      "claim": "Users prefer SCOPE-optimized explanations.",
+      "role": "reason",
+      "children": [
+        {"id": "K3.1", "claim": "Participants chose optimized explanations as clearer in most comparisons.", "role": "evidence", "support": ["30 participants chose the optimized version in 127 of 150 comparisons (84.6%).", "27 participants (90%) picked optimized versions for more than half their tasks."]},
+        {"id": "K3.2", "claim": "Optimized explanations increase users' trust and willingness to decide on authorization.", "role": "evidence", "support": ["Some participants mentioned in open-ended feedback that optimized versions increased their trust."], "evidenceGap": "The study measured which version was clearer, not trust or willingness, and reports only that some participants volunteered this."}
+      ]
+    },
+    {
+      "id": "K4",
+      "claim": "SCOPE is a scalable solution for enhancing app privacy transparency.",
+      "role": "reason",
+      "evidenceGap": "The paper asserts scalability and CI/CD integration but reports no throughput, cost or automated-exploration experiment."
+    }
+  ],
+  "notes": [
+    "The headline 93.5% and 98% figures are the best of several models tested on 100 samples each, and other models scored lower (for example gpt-4o 85% on linguistic analysis, claude-3-sonnet 65% on extraction).",
+    "Only the authors annotated the 600 apps and the evaluation ground truth, and the apps all came from the Chinese market, so the deficiency rates may not generalize.",
+    "The deficiency counts come from at least 5 minutes of manual testing per app, which the authors say makes the SDK figure conservative.",
+    "The user study compares original against optimized text only, with no baseline from other rewriting methods."
+  ]
+}

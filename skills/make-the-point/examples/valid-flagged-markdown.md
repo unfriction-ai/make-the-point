@@ -74,6 +74,6 @@ The reply adds this fence only when the skill runs with `--debug`.
 }
 ```
 
-Plugin: make-the-point 0.4.0
+Plugin: make-the-point 0.4.1
 
 Appoint one backlog owner with explicit decision rights.

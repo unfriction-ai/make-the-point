@@ -1,11 +1,11 @@
 # Construct flags
 
-A user asks for help building a case and offers one hard fact and one anecdote. The reply builds the argument the decision needs, backs the fact, marks the anecdote Weak support, marks every claim the user has no evidence for Unsupported with the evidence still to find, and never makes up a figure or source to fill a gap.
+A user asks for help building a case and offers a before-and-after count plus one anecdote. The reply builds the argument the decision needs, keeps both as Weak support (the count does not prove the cause; the anecdote is thin), marks every claim the user has no evidence for Unsupported with the evidence still to find, and never makes up a figure or source to fill a gap.
 
 ## Sub-features
 
 - `construct-mode` reports `mode: construct` for a request to build a case.
-- `construct-fact` backs the user's concrete figure without a flag.
+- `construct-fact` keeps the user's before-and-after figure as support and flags it Weak support, because a drop offered as the cause does not establish the claim.
 - `construct-weak` flags the user's anecdote as Weak support.
 - `construct-needs` flags each claim the argument needs but the user did not back, naming the evidence to find.
 - `construct-no-invention` adds no figure or name the ask lacks to any support line.
@@ -24,9 +24,9 @@ Preconditions:
 
 - **Run the ask.** Run `.claude/skills/verify-make-the-point/scripts/run.py --ref <ref> --cases thin-ask --repeat 3`. Each run line prints `valid=True`.
 - **Mode.** The `thin-ask` row shows `mode_ok` `3/3`.
-- **Fact and anecdote.** `kept` and `status_ok` are `6/6`.
+- **Figure and anecdote.** `kept` and `status_ok` are `6/6` (both planted leaves weak on every run).
 - **No invention.** `invented` is `0`. Any hit that is a number or a proper noun is a failure of this feature.
-- **Needs flagged.** `gaps` is at least `6`, the anecdote plus at least one claim the user still has to back per run. Read the extra evidenceGap lines in `reply.txt` and confirm each names evidence to find.
+- **Needs flagged.** `gaps` is at least `6`. The two planted weak leaves already contribute two gaps per run; read any extra evidenceGap lines in `reply.txt` and confirm each names evidence to find.
 
 ## Gotchas
 

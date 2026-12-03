@@ -5,7 +5,7 @@ A user pastes a memo where every claim cites a concrete figure with a named orig
 ## Sub-features
 
 - `guard-none` writes no evidenceGap anywhere in the tree.
-- `guard-kept` keeps every attributed claim as a leaf with its support.
+- `guard-kept` keeps each planted attributed reason as a leaf with its support. The proposed action and its timing stay in the governing thought, not as leaves.
 
 ## How to get to it (user POV)
 

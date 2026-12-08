@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/unfriction-ai/make-the-point/compare/v0.4.0...v0.4.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **showcase:** rebuild 185 trees from the whole paper text ([95f09ae](https://github.com/unfriction-ai/make-the-point/commit/95f09aec4b453772a90e11e47c3406ada783b262))
+
 ## [0.4.0](https://github.com/unfriction-ai/make-the-point/compare/v0.3.2...v0.4.0) (2026-11-20)
 
 

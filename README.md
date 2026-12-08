@@ -8,10 +8,10 @@ Send one of these prompts. Each of the first four prompts analyzes one source so
 
 ### Read an arXiv paper
 
-Replace `<id>` with the paper id. Send this prompt.
+Replace `<id>` with the paper id. Send this prompt. If that page is missing, change `html` to `pdf` in the link.
 
 ```
-Read https://arxiv.org/abs/<id>
+Read https://arxiv.org/html/<id>
 
 /make-the-point
 ```
@@ -38,7 +38,7 @@ Paste the Slack message in place of the first line. Send this prompt.
 
 ### Read a pull request description
 
-Replace `<pull-request-url>` with the link to the pull request. Send this prompt.
+Replace `<pull-request-url>` with the link to the pull request. Send this prompt. If the page asks you to log in, paste the description in place of the Read line.
 
 ```
 Read <pull-request-url>

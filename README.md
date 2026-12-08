@@ -58,6 +58,53 @@ Write a message I can send from these notes.
 /make-the-point
 ```
 
+<details>
+<summary>See these prompts filled in</summary>
+
+To read this paper, send this prompt.
+
+```
+Read https://arxiv.org/pdf/2611.00723
+
+/make-the-point
+```
+
+To read the post "Not Yet", send this prompt.
+
+```
+Read https://reading-the-argument.adroithouse16.chatgpt.site/seths-blog
+
+/make-the-point
+```
+
+To read this message, send this prompt.
+
+```
+Thanks for reaching out. Could you share a bit more about the scope of the role? Is it focused on testing product features, or does it involve building shared tooling and platforms for engineering teams? I'm primarily looking for software engineering roles in Developer Experience, Developer Productivity, or AI enablement, and I'd be keen to hear about any openings in those areas.
+
+/make-the-point
+```
+
+To read the description of pull request 30, send this prompt.
+
+```
+Read https://github.com/unfriction-ai/make-the-point/pull/30
+
+/make-the-point
+```
+
+To write a reply from these notes, send this prompt.
+
+```
+Write a message I can send from these notes.
+
+Reply to a note about a role. Ask whether the work is testing product features or building shared tooling for engineering teams. Say the roles I want are in Developer Experience, Developer Productivity, or AI enablement.
+
+/make-the-point
+```
+
+</details>
+
 ## Install from GitHub (Claude Desktop)
 
 1. Open **Customize → Plugins → Add → Add marketplace**.

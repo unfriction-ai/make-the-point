@@ -2,6 +2,62 @@
 
 Make the Point helps you understand, construct, and communicate a central argument with the Minto Pyramid Principle. The canonical output is an ArgumentTree JSON document. Prose is a view of that tree. Replies show the tree as nested Markdown. Run `/make-the-point --debug <source>` to also show the JSON. The schema is `skills/make-the-point/argument-tree.schema.json`. The checker is `skills/make-the-point/scripts/validate-tree.py`. The plugin sends no data of its own. It uses only the text, link, or image you provide in the chat.
 
+## Send a prompt
+
+Send one of these prompts. Each of the first four prompts analyzes one source someone else wrote. The last prompt constructs a message you want to send.
+
+### Read an arXiv paper
+
+Replace `<id>` with the paper id. Send this prompt.
+
+```
+Read https://arxiv.org/abs/<id>
+
+/make-the-point
+```
+
+### Read a blog post
+
+Replace `<post-url>` with the link to the post. Send this prompt.
+
+```
+Read <post-url>
+
+/make-the-point
+```
+
+### Read a Slack message
+
+Paste the Slack message in place of the first line. Send this prompt.
+
+```
+<paste the Slack message>
+
+/make-the-point
+```
+
+### Read a pull request description
+
+Replace `<pull-request-url>` with the link to the pull request. Send this prompt.
+
+```
+Read <pull-request-url>
+
+/make-the-point
+```
+
+### Write a message you want to send
+
+Paste your notes in place of the middle line. Send this prompt.
+
+```
+Write a message I can send from these notes.
+
+<paste your notes>
+
+/make-the-point
+```
+
 ## Install from GitHub (Claude Desktop)
 
 1. Open **Customize → Plugins → Add → Add marketplace**.
